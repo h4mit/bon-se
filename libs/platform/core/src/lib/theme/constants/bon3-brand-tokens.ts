@@ -93,7 +93,7 @@ export const BON3_BRAND_TOKENS: Record<string, string> = {
    // text on brand and status fills, and scrims, shadows and dark text on light fills.
    '--text-on-primary': '#FFFFFF',
    '--color-scrim': '#0F172A',
-   '--teyf-field-height-small': '2.75rem',
-   '--teyf-field-height-medium': '3.5rem',
-   '--teyf-field-height-large': '4rem'
+   '--field-height-small': '2.75rem',
+   '--field-height-medium': '3.5rem',
+   '--field-height-large': '4rem'
 };

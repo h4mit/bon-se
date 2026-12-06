@@ -85,26 +85,22 @@ describe('AppSettingsService', () => {
       ).toBe('1');
    });
 
-   it('applies the Teyf field height contract from the active theme', async () => {
+   it('applies the form field height contract from the active theme', async () => {
       const service = TestBed.inject(AppSettingsService);
 
       service.hydrate(runtimeConfig);
       await TestBed.inject(ApplicationRef).whenStable();
 
       expect(
-         document.documentElement.style.getPropertyValue(
-            '--teyf-field-height-small'
-         )
+         document.documentElement.style.getPropertyValue('--field-height-small')
       ).toBe('2.75rem');
       expect(
          document.documentElement.style.getPropertyValue(
-            '--teyf-field-height-medium'
+            '--field-height-medium'
          )
       ).toBe('3.5rem');
       expect(
-         document.documentElement.style.getPropertyValue(
-            '--teyf-field-height-large'
-         )
+         document.documentElement.style.getPropertyValue('--field-height-large')
       ).toBe('4rem');
    });
 
@@ -133,9 +129,7 @@ describe('AppSettingsService', () => {
       await TestBed.inject(ApplicationRef).whenStable();
 
       expect(
-         document.documentElement.style.getPropertyValue(
-            '--teyf-color-success-500'
-         )
+         document.documentElement.style.getPropertyValue('--color-success-500')
       ).toBe('#222222');
 
       service.setTheme('dark');
@@ -145,9 +139,7 @@ describe('AppSettingsService', () => {
          document.documentElement.style.getPropertyValue('--color-primary-500')
       ).toBe('');
       expect(
-         document.documentElement.style.getPropertyValue(
-            '--teyf-color-success-500'
-         )
+         document.documentElement.style.getPropertyValue('--color-success-500')
       ).toBe('');
       expect(
          document.documentElement.style.getPropertyValue('--color-primary')

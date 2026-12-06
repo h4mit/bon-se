@@ -189,7 +189,6 @@ export class AppSettingsService {
    private apply(state: AppSettingsState, mode: ResolvedThemeMode): void {
       const root = this.doc.documentElement;
       const activeTheme = state.theme;
-      // Teyf and the shell style dark mode from [data-theme='dark'].
       root.setAttribute('data-theme', mode);
       root.setAttribute('data-palette', activeTheme);
       root.style.colorScheme = mode;
@@ -222,14 +221,6 @@ export class AppSettingsService {
          for (const [token, value] of Object.entries(DARK_MODE_TOKENS)) {
             root.style.setProperty(token, value);
             this.appliedTokenNames.add(token);
-         }
-      }
-      const activeTokens = { ...currentThemeTokens, ...dbTokens };
-      for (const [token, value] of Object.entries(activeTokens)) {
-         if (token.startsWith('--color-success')) {
-            const teyfToken = token.replace('--color-', '--teyf-color-');
-            root.style.setProperty(teyfToken, value);
-            this.appliedTokenNames.add(teyfToken);
          }
       }
       const primaryColor =

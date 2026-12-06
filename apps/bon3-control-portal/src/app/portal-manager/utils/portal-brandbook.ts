@@ -152,9 +152,9 @@ export function brandTokenMap(
       '--border-light': tokens['--color-neutral-200'],
       '--text-on-primary': '#FFFFFF',
       '--color-scrim': '#0F172A',
-      '--teyf-field-height-small': '2.75rem',
-      '--teyf-field-height-medium': '3.5rem',
-      '--teyf-field-height-large': '4rem',
+      '--field-height-small': '2.75rem',
+      '--field-height-medium': '3.5rem',
+      '--field-height-large': '4rem',
       ...overrides
    };
 }
