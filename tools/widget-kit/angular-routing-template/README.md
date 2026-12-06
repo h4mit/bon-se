@@ -10,6 +10,20 @@ Bon3 source code: the contract lives in [`AGENTS.md`](AGENTS.md), the
 detailed guide in [`docs/`](docs/README.md) and the host types in
 `projects/widget/src/lib/widget-contract.ts`.
 
+## Independent login widgets
+
+In a fresh fork, pick a unique widget name and choose `authentication` when initializing the repository.
+
+```sh
+pnpm run init
+pnpm install
+pnpm run dev
+```
+
+Set `VITE_PREVIEW_PORTAL_NAME` in the widget's ignored `.env.local` to the name of a portal configured in your development BFF. The Vite `/api` proxy must point to that BFF. Serve the shared runtime from `public/widget-runtime/` or set `WIDGET_DEV_RUNTIME_TARGET` to your local Portal Shell origin. The generated starter includes login, a five-digit OTP, registration and password recovery. Each team owns its screens, identifiers, release versions and translations.
+
+After OTP verification, call the mounted host with `WIDGET_AUTH_SESSION_ACTIONS.current`. The host checks the BFF session and returns `[{ token }]`; `token` is null for a visitor. A verified session gets a random display reference scoped to this tab and portal. `rotate` replaces that reference. `signOut` asks the BFF to revoke the matching portal session. All three actions take no payload. Treat the reference as opaque and keep it out of API calls and storage. The BFF holds the Keycloak credentials. On the portal dashboard, open **Session display reference** to see the current value.
+
 ## Quick start
 
 If this repository came from forking `widget-kit` directly (instead of being
@@ -38,8 +52,7 @@ If `proxy.conf.json` points `/api` straight at a team backend that still
 expects a bearer token (instead of through Control, which attaches the
 session itself), copy `.env.local.example` to `.env.local` and set
 `VITE_DEV_BEARER_TOKEN`. `widgetDevAuthInterceptor` then adds
-`Authorization: Bearer <token>` to `/api` requests — only in a dev build
-(`import.meta.env.DEV`), never in the production bundle.
+`Authorization: Bearer <token>` to development content-widget API requests outside `/api/auth`. Authentication widgets use the BFF session cookies in preview and production.
 
 ## Starting a new widget from this repository
 
@@ -124,7 +137,6 @@ dist/, release/           generated, ignored
 
 Read `AGENTS.md`, then use the `bon3-widget-developer` skill for Bon3
 rules and the `angular-developer` skill for Angular questions.
-
 
 ## Publishing a widget
 

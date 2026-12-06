@@ -255,19 +255,27 @@ before pushing; a file the widget customized on purpose (for example
 `AGENTS.md` with widget-specific notes) may still need a manual pick between
 `--ours` and the incoming version.
 
+## Independent login widgets
+
+Create a repository for each team or product. Pick a unique widget name and choose `authentication` in either the workspace wizard or the standalone kit's `pnpm run init`.
+
+```sh
+pnpm run widget-kit:create --name widget-retail-login --kind authentication --out ../widget-retail-login
+cd ../widget-retail-login
+pnpm install
+pnpm run dev
+```
+
+Set `VITE_PREVIEW_PORTAL_NAME` in the widget's ignored `.env.local` to the name of a portal configured in your development BFF. The Vite `/api` proxy must point to that BFF. Serve the shared runtime from `public/widget-runtime/` or set `WIDGET_DEV_RUNTIME_TARGET` to your local Portal Shell origin. The generated starter includes login, a five-digit OTP, registration and password recovery. Each team owns its screens, identifiers, release versions and translations.
+
+After OTP verification, call the mounted host with `WIDGET_AUTH_SESSION_ACTIONS.current`. The host checks the BFF session and returns `[{ token }]`; `token` is null for a visitor. A verified session gets a random display reference scoped to this tab and portal. `rotate` replaces that reference. `signOut` asks the BFF to revoke the matching portal session. All three actions take no payload. Treat the reference as opaque and keep it out of API calls and storage. The BFF holds the Keycloak credentials. On the portal dashboard, open **Session display reference** to see the current value.
+
 ## Upload Flow
 
-1. Build the widget repository.
-2. In the Control Portal widget release registry, import
-   `dist/widget-release.json` to fill widget ID, version, element tag,
-   display name and integrity.
-3. Upload `dist/index.js` as the widget build artifact.
-4. Submit the release.
-5. For a `content` release, bind it to a page slot through the page layout
-   builder.
-6. For an `authentication` release, open Portal Management and assign it in the
-   portal's Authentication section. Authentication releases are deliberately
-   excluded from page-slot selection.
+1. Run `pnpm run build` in the widget repository.
+2. Open the Control Portal widget release registry. Select the matching files from `release/` together: `<widgetId>.fa.js`, `<widgetId>.en.js` and `<widgetId>.release.json`.
+3. Register the release and make it active. Open Portal Management, select the portal, choose that release in **Authentication**, then save. This grants the mounted login widget access to the host's three session actions for this portal.
+4. For a content widget, choose its release in the page layout builder. To roll back a portal login, select the previous ready, active authentication release and save. Open the portal in a new page to load the selected bundle.
 
 An authentication widget receives its current host route as
 `widgetConfig.initialRoute` and must support the portal auth routes it owns

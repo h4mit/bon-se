@@ -42,6 +42,7 @@ The architecture overview is [`docs/architecture/README.md`](docs/architecture/R
 - Object storage is a private S3-compatible bucket. Only the BFF storage adapter and reviewed migration tooling may use its endpoint and credentials.
 - Do not add direct PostgreSQL, Kafka, or domain-level Elastic integrations. Observability uses the approved RUM/OTLP -> Collector -> Elastic boundary only.
 - Startup must not seed portals, pages, widgets, or users. Use explicit APIs and reviewed migrations.
+- Only the portal-assigned authentication mount handles `portal.auth.session.*.v1`. Its display reference is an in-memory value scoped to a verified tab and portal. Scoped BFF logout checks the matching session, portal and CSRF.
 - A portal may be public. Absence of an active authentication widget must not block the portal.
 - Never hard-code `bon3`; portal identity comes from `/:portalName/:lang` and backend context.
 

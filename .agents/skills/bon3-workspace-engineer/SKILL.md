@@ -64,7 +64,7 @@ State the invariant being protected and make the smallest coherent change.
 | Generic frontend infrastructure | `libs/platform/core` |
 | Portal rendering | `libs/platform/portal-runtime` / `libs/platform/shell` |
 | Remote widget execution | `libs/platform/widget-runtime` |
-| Product-specific login UI | Independent authentication widget repository |
+| Product-specific login UI | Independent authentication widget repository, assigned by portal. Only its mount can read or rotate the in-memory display reference and request scoped BFF sign-out. |
 
 Avoid pass-through abstractions, deep imports, persistence models as contracts, duplicated HTTP wrappers, and frontend-only authorization.
 

@@ -10,6 +10,8 @@ Bon3 source code and must not depend on it: everything you need is in this
 repository (`AGENTS.md`, `docs/`, `projects/widget/src/lib/widget-contract.ts`).
 The portal owns the page, the URL, the session, the theme and the layout.
 
+Authentication releases use the mounted host actions in `WIDGET_AUTH_SESSION_ACTIONS` after OTP verification. The display reference belongs to one tab and portal. Login, verification and logout use cookie-authenticated Bon3 endpoints. Build and submit the two localized bundles and their release metadata together.
+
 ## Always
 
 1. Read `AGENTS.md` first. It is the contract; this skill is the routine.

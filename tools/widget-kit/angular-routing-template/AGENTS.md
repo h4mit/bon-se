@@ -17,7 +17,7 @@ Rules marked **[checked]** fail `pnpm run build` through
 
 - The widget is an Angular custom element (`elementTag` in
   `widget.manifest.json`, always `b3w-*`). Portal Shell finds it by that tag.
-Angular, RxJS and Angular forms come from the shared `bon3-angular@3.0.0` ES module. The widget declares the Bon3 element tags it uses in `src/main.ts`. The runtime imports their Lit definitions before registering the widget and sets `Bon3Widgets.ready[widgetId]` immediately. Keep Lit and the design-system implementation out of the locale bundles. Use typed standalone Angular directives to bind to the elements.
+  Angular, RxJS and Angular forms come from the shared `bon3-angular@3.0.0` ES module. The widget declares the Bon3 element tags it uses in `src/main.ts`. The runtime imports their Lit definitions before registering the widget and sets `Bon3Widgets.ready[widgetId]` immediately. Keep Lit and the design-system implementation out of the locale bundles. Use typed standalone Angular directives to bind to the elements.
 
 The runtime exposes `bon3-alert`, `bon3-app-header`, `bon3-bottom-navigation`, `bon3-bottom-navigation-item`, `bon3-button`, `bon3-card`, `bon3-field`, `bon3-icon` and `bon3-menu-item`. The starter renders primary and secondary buttons and a dismissible error alert. Components inherit the portal's palette and light/dark theme.
 
@@ -141,6 +141,24 @@ widgetHost.request({
 widgetHost.subscribe(action, callback); // returns an unsubscribe function
 ```
 
+### Authentication widget sessions
+
+Assigning an active authentication release grants only its mounted host API three versioned actions. Each accepts no payload and resolves to a single result in the usual host result array.
+
+| Action                            | Result                                                               |
+| --------------------------------- | -------------------------------------------------------------------- |
+| `portal.auth.session.current.v1`  | Read the display reference for this tab's verified portal session.   |
+| `portal.auth.session.rotate.v1`   | Generate a new display reference for the same authenticated session. |
+| `portal.auth.session.sign-out.v1` | End that portal's BFF session and clear its display reference.       |
+
+```ts
+const [session] = await widgetHost.execute<WidgetAuthSessionResponse>({
+   action: WIDGET_AUTH_SESSION_ACTIONS.current
+});
+```
+
+`session.token` is a random display string or `null`. The host reads the assigned portal from the mount and checks its session with the BFF. Content slots and retained handles from a previous mount cannot execute these actions. The reference stays in memory and has no authority at an API boundary. Use cookie-authenticated relative BFF requests for login and OTP. Individual widget releases run as trusted JavaScript in the host page.
+
 Host intents widgets may send with `execute`: `portal.session-changed` (the
 widget signed in or completed KYC) and `portal.action-bar.badge` with
 `{ key, value }`, where `value` is a count ≥ 0 or `true`/`false`, to set the
@@ -240,6 +258,7 @@ one `widgetHost` object per mount, so compare by identity only if you need to.
 - `content` widgets are assigned to page slots and must be independent of the
   portal auth flow.
 - Use the shared runtime for Angular, RxJS and Bon3 elements.
+
 ## 9. Known browser issues
 
 - `dvh` follows the visible viewport (mobile URL bar). Test on a real device or

@@ -70,6 +70,7 @@ Widgetها فقط از قرارداد عمومی host استفاده می‌کن
 - `bon3-control` مستقیماً به PostgreSQL، Kafka یا Elastic متصل نیست.
 - Control Portal احراز هویت داخلی دارد و به Keycloak وابسته نیست.
 - احراز هویت Portal Shell اختیاری است؛ نبود authentication widget نباید مانع ورود به پورتال public شود.
+- هر تیم می‌تواند از Widget Kit یک مخزن مستقل با نوع `authentication` بسازد. مدیر پورتال نسخهٔ منتشرشده را انتخاب می‌کند. ویجت فعال از طریق شل به شناسهٔ نمایشی همان نشست و درخواست خروج دسترسی دارد. [راهنمای ساخت و نصب](docs/widget/widget-kit.md#independent-login-widgets)
 - احراز هویت در سطح پورتال assign می‌شود و مستقل از channel است؛ انتخاب authentication widget آن را برای تمام channelهای همان پورتال فعال می‌کند.
 - تم انتخابی هر کاربر احرازشده با کلید مرکب کاربر و پورتال در MongoDB نگهداری می‌شود؛ پورتال دیگر preference مستقلی دارد و حذف یک تم، کاربر را به تم پیش‌فرض جاری همان پورتال برمی‌گرداند.
 - `challenge_id`، access token و refresh token متعلق به BFF هستند و در body یا storage مرورگر قرار نمی‌گیرند.

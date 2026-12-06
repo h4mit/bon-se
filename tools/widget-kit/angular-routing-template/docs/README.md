@@ -2,6 +2,20 @@
 
 Angular 22 workspace for a routable Bon3 remote widget.
 
+## Independent login widgets
+
+In a fresh fork, pick a unique widget name and choose `authentication` when initializing the repository.
+
+```sh
+pnpm run init
+pnpm install
+pnpm run dev
+```
+
+Set `VITE_PREVIEW_PORTAL_NAME` in the widget's ignored `.env.local` to the name of a portal configured in your development BFF. The Vite `/api` proxy must point to that BFF. Serve the shared runtime from `public/widget-runtime/` or set `WIDGET_DEV_RUNTIME_TARGET` to your local Portal Shell origin. The generated starter includes login, a five-digit OTP, registration and password recovery. Each team owns its screens, identifiers, release versions and translations.
+
+After OTP verification, call the mounted host with `WIDGET_AUTH_SESSION_ACTIONS.current`. The host checks the BFF session and returns `[{ token }]`; `token` is null for a visitor. A verified session gets a random display reference scoped to this tab and portal. `rotate` replaces that reference. `signOut` asks the BFF to revoke the matching portal session. All three actions take no payload. Treat the reference as opaque and keep it out of API calls and storage. The BFF holds the Keycloak credentials. On the portal dashboard, open **Session display reference** to see the current value.
+
 ## Projects
 
 - `widget`: publishable Angular library under `projects/widget`.
