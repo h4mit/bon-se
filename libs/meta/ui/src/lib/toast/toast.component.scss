@@ -1,0 +1,34 @@
+.toast-region {
+   position: fixed;
+   top: 24px;
+   left: 50%;
+   transform: translateX(-50%);
+   z-index: 10000;
+   display: flex;
+   flex-direction: column;
+   gap: 8px;
+   width: min(520px, calc(100vw - 32px));
+   pointer-events: none;
+}
+.toast-region--top-start,
+.toast-region--bottom-start {
+   inset-inline-start: 24px;
+   inset-inline-end: auto;
+   transform: none;
+}
+.toast-region--top-end,
+.toast-region--bottom-end {
+   inset-inline-start: auto;
+   inset-inline-end: 24px;
+   transform: none;
+}
+.toast-region--bottom-start,
+.toast-region--bottom-center,
+.toast-region--bottom-end {
+   top: auto;
+   bottom: 24px;
+}
+teyf-alert {
+   display: block;
+   pointer-events: auto;
+}

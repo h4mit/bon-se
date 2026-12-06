@@ -1,0 +1,102 @@
+:host {
+   display: block;
+   min-height: 100%;
+}
+
+.kyc-required {
+   display: grid;
+   min-height: calc(100dvh - 5rem);
+   place-items: center;
+   padding: 1.5rem;
+   background:
+      radial-gradient(
+         circle at 15% 20%,
+         color-mix(in srgb, var(--color-primary) 16%, transparent) 0,
+         transparent 34%
+      ),
+      radial-gradient(
+         circle at 85% 80%,
+         color-mix(in srgb, var(--color-primary) 10%, transparent) 0,
+         transparent 32%
+      ),
+      var(--color-bg);
+}
+
+.kyc-required__card {
+   width: min(100%, 32rem);
+   padding: 2.5rem 2rem;
+   text-align: center;
+   background: color-mix(in srgb, var(--color-surface) 96%, transparent);
+   border: 1px solid var(--color-border);
+   border-radius: 1.75rem;
+   box-shadow: 0 1.5rem 4rem
+      color-mix(in srgb, var(--color-scrim) 12%, transparent);
+}
+
+.kyc-required__mark {
+   display: grid;
+   width: 4.75rem;
+   height: 4.75rem;
+   margin: 0 auto 1.5rem;
+   place-items: center;
+   color: var(--text-on-primary);
+   font-size: 2.25rem;
+   font-weight: 800;
+   background: var(--brand-gradient);
+   border-radius: 50%;
+   box-shadow: 0 1rem 2rem
+      color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+
+h1 {
+   margin: 0;
+   color: var(--text-primary);
+   font-size: clamp(1.5rem, 5vw, 2rem);
+}
+
+.kyc-required__description {
+   max-width: 26rem;
+   margin: 1rem auto 0;
+   color: var(--text-secondary);
+   line-height: 1.9;
+}
+
+.kyc-required__stage {
+   display: grid;
+   gap: 0.4rem;
+   margin-top: 1.75rem;
+   padding: 1rem;
+   color: var(--text-secondary);
+   background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+   border: 1px solid color-mix(in srgb, var(--color-primary) 24%, transparent);
+   border-radius: 1rem;
+}
+
+.kyc-required__stage span {
+   font-size: 0.8rem;
+}
+
+.kyc-required__stage strong {
+   color: var(--color-primary);
+   line-height: 1.7;
+}
+
+button {
+   min-width: 10rem;
+   margin-top: 2rem;
+   padding: 0.75rem 1.5rem;
+   color: var(--text-on-primary);
+   cursor: pointer;
+   background: var(--color-primary);
+   border: 0;
+   border-radius: 0.875rem;
+}
+
+button:hover {
+   background: var(--color-primary-600);
+}
+
+button:focus-visible {
+   outline: 3px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
+   outline-offset: 3px;
+}

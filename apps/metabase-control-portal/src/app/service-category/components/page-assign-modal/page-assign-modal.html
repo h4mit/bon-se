@@ -1,0 +1,78 @@
+@if (open()) {
+<div
+   class="modal-backdrop"
+   role="presentation"
+   (libBackdropClick)="onClose()"
+   (keydown.escape)="onClose()"
+>
+   <div
+      class="service-modal assign-widgets-modal"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="text('control.services.assign_pages_title')"
+   >
+      <header class="modal-header">
+         <div>
+            <h3>{{ text('control.services.category.assign_pages_title') }}</h3>
+            <p class="modal-subtitle">
+               {{ text('control.services.category.assign_pages_subtitle') }}
+               <strong
+                  >{{ categoryName() ||
+                  text('control.services.category.assign_pages_new') }}</strong
+               >
+            </p>
+         </div>
+         <button type="button" class="btn-primary" (click)="onClose()">
+            {{ text('control.services.category.close') }}
+         </button>
+      </header>
+
+      <div class="widgets-selection-body">
+         @if (availablePages().length === 0) {
+         <p class="empty">
+            {{ text('control.services.category.no_pages_found') }}
+         </p>
+         } @else {
+         <div class="widgets-search-bar">
+            <input
+               type="search"
+               class="widgets-search-input"
+               [value]="searchQuery()"
+               (input)="setSearchQuery($any($event.target).value)"
+               [placeholder]="text('control.services.category.search_pages')"
+            />
+         </div>
+         @if (filteredPages().length === 0) {
+         <p class="empty">
+            {{ text('control.services.category.no_pages_match') }}
+         </p>
+         } @else {
+         <div class="widgets-list">
+            @for (p of filteredPages(); track p.path || p.pageName) {
+            <label class="widget-select-row">
+               <input
+                  type="checkbox"
+                  [checked]="selectedPaths().includes(p.path || p.pageName)"
+                  (change)="togglePageSelection(p.path || p.pageName, $any($event.target).checked)"
+               />
+               <div class="widget-info">
+                  <strong>{{ p.labelFa || p.pageName }}</strong>
+                  <small dir="ltr">({{ p.path || p.pageName }})</small>
+               </div>
+            </label>
+            }
+         </div>
+         } }
+      </div>
+
+      <div class="actions">
+         <button type="button" class="btn-primary" (click)="onSave()">
+            {{ text('control.services.category.save_pages') }}
+         </button>
+         <button type="button" class="btn-cancel" (click)="onClose()">
+            {{ text('control.services.category.cancel') }}
+         </button>
+      </div>
+   </div>
+</div>
+}

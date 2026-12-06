@@ -1,0 +1,23 @@
+{
+   "name": "workspace-tools",
+   "$schema": "../../node_modules/nx/schemas/project-schema.json",
+   "sourceRoot": "tools/workspace-tools/src",
+   "projectType": "library",
+   "tags": [
+      "scope:tooling",
+      "type:tool",
+      "platform:node",
+      "distribution:workspace"
+   ],
+   "targets": {
+      "build": {
+         "executor": "@nx/js:tsc",
+         "outputs": ["{options.outputPath}"],
+         "options": {
+            "outputPath": "dist/tools/workspace-tools",
+            "main": "tools/workspace-tools/src/index.ts",
+            "tsConfig": "tools/workspace-tools/tsconfig.lib.json"
+         }
+      }
+   }
+}

@@ -1,0 +1,29 @@
+<div class="widget-host-wrapper">
+   <!-- Loading state -->
+   @if (loadState() === 'loading') {
+      <div
+         class="widget-host-loading"
+         role="status"
+         aria-label="Loading widget"
+      >
+         <span class="widget-host-spinner"></span>
+      </div>
+   }
+
+   <!-- Error state -->
+   @if (loadState() === 'error') {
+      <div class="widget-host-error" role="alert">
+         <span>Widget could not be loaded: {{ widgetId() }}</span>
+         @if (errorMessage()) {
+            <small>{{ errorMessage() }}</small>
+         }
+      </div>
+   }
+
+   <!-- Kept in the DOM so afterRenderEffect can mount without timers. -->
+   <div
+      #widgetContainer
+      class="widget-host-container"
+      [hidden]="loadState() !== 'loaded'"
+   ></div>
+</div>

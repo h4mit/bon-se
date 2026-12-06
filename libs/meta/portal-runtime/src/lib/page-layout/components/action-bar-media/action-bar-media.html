@@ -1,0 +1,11 @@
+@if (animated()) {
+<span
+   #container
+   class="logo logo--animated"
+   role="img"
+   [attr.aria-label]="label()"
+   [hidden]="hidden()"
+></span>
+} @else {
+<img class="logo" [src]="media().url | assetUrl" [alt]="label()" />
+}

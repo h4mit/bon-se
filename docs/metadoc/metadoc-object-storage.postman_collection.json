@@ -1,0 +1,254 @@
+{
+   "info": {
+      "_postman_id": "c04a4890-4b12-4fe5-90c1-a39670cc11e1",
+      "name": "Metadoc v1 - metabase-control acceptance",
+      "description": "Direct acceptance checks for the Metadoc OpenAPI consumed by metabase-control. Uploads use X-API-Key; downloads and links follow the current public OpenAPI contract.",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+   },
+   "auth": { "type": "noauth" },
+   "item": [
+      {
+         "name": "Images",
+         "item": [
+            {
+               "name": "Admin upload image",
+               "request": {
+                  "method": "POST",
+                  "header": [
+                     { "key": "Accept", "value": "application/json" },
+                     {
+                        "key": "X-Accept-Language",
+                        "value": "{{accept_language}}"
+                     },
+                     { "key": "X-Request-ID", "value": "{{$guid}}" },
+                     {
+                        "key": "X-API-Key",
+                        "value": "{{metadoc_api_key}}",
+                        "type": "text"
+                     }
+                  ],
+                  "body": {
+                     "mode": "formdata",
+                     "formdata": [
+                        {
+                           "key": "file",
+                           "type": "file",
+                           "src": "{{image_file_path}}"
+                        }
+                     ]
+                  },
+                  "url": "{{metadoc_base_url}}{{metadoc_api_prefix}}/admin/images/upload"
+               },
+               "event": [
+                  {
+                     "listen": "test",
+                     "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                           "pm.test('created', () => pm.response.to.have.status(201));",
+                           "const body = pm.response.json();",
+                           "pm.test('valid upload envelope', () => { pm.expect(body.success).to.eql(true); pm.expect(body.data.refId).to.be.a('string').and.not.empty; pm.expect(body.data.createdAt).to.be.a('string').and.not.empty; });",
+                           "pm.environment.set('image_ref_id', body.data.refId);"
+                        ]
+                     }
+                  }
+               ]
+            },
+            {
+               "name": "Download image",
+               "request": {
+                  "method": "GET",
+                  "header": [
+                     { "key": "Accept", "value": "application/octet-stream" },
+                     {
+                        "key": "X-Accept-Language",
+                        "value": "{{accept_language}}"
+                     },
+                     { "key": "X-Request-ID", "value": "{{$guid}}" }
+                  ],
+                  "url": "{{metadoc_base_url}}{{metadoc_api_prefix}}/images/download/{{image_ref_id}}"
+               },
+               "event": [
+                  {
+                     "listen": "test",
+                     "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                           "pm.test('image returned', () => pm.response.to.have.status(200));",
+                           "pm.test('image content type', () => pm.expect(pm.response.headers.get('Content-Type')).to.match(/^image\/(jpeg|png|webp)/));",
+                           "pm.test('inline disposition', () => pm.expect(pm.response.headers.get('Content-Disposition')).to.include('inline'));"
+                        ]
+                     }
+                  }
+               ]
+            },
+            {
+               "name": "Get image link",
+               "request": {
+                  "method": "GET",
+                  "header": [
+                     { "key": "Accept", "value": "application/json" },
+                     {
+                        "key": "X-Accept-Language",
+                        "value": "{{accept_language}}"
+                     },
+                     { "key": "X-Request-ID", "value": "{{$guid}}" }
+                  ],
+                  "url": "{{metadoc_base_url}}{{metadoc_api_prefix}}/images/link/{{image_ref_id}}"
+               },
+               "event": [
+                  {
+                     "listen": "test",
+                     "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                           "pm.test('link returned', () => pm.response.to.have.status(200));",
+                           "const body = pm.response.json();",
+                           "pm.test('valid link envelope', () => { pm.expect(body.success).to.eql(true); pm.expect(body.data.url).to.match(/^https?:\/\//); pm.expect(body.data.contentType).to.match(/^image\//); pm.expect(body.data.name).to.be.a('string').and.not.empty; });"
+                        ]
+                     }
+                  }
+               ]
+            }
+         ]
+      },
+      {
+         "name": "Files",
+         "item": [
+            {
+               "name": "Admin upload file",
+               "request": {
+                  "method": "POST",
+                  "header": [
+                     { "key": "Accept", "value": "application/json" },
+                     {
+                        "key": "X-Accept-Language",
+                        "value": "{{accept_language}}"
+                     },
+                     { "key": "X-Request-ID", "value": "{{$guid}}" },
+                     {
+                        "key": "X-API-Key",
+                        "value": "{{metadoc_api_key}}",
+                        "type": "text"
+                     }
+                  ],
+                  "body": {
+                     "mode": "formdata",
+                     "formdata": [
+                        {
+                           "key": "file",
+                           "type": "file",
+                           "src": "{{file_path}}"
+                        }
+                     ]
+                  },
+                  "url": "{{metadoc_base_url}}{{metadoc_api_prefix}}/admin/files/upload"
+               },
+               "event": [
+                  {
+                     "listen": "test",
+                     "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                           "pm.test('created', () => pm.response.to.have.status(201));",
+                           "const body = pm.response.json();",
+                           "pm.test('valid upload envelope', () => { pm.expect(body.success).to.eql(true); pm.expect(body.data.refId).to.be.a('string').and.not.empty; pm.expect(body.data.createdAt).to.be.a('string').and.not.empty; });",
+                           "pm.environment.set('file_ref_id', body.data.refId);"
+                        ]
+                     }
+                  }
+               ]
+            },
+            {
+               "name": "Download file",
+               "request": {
+                  "method": "GET",
+                  "header": [
+                     { "key": "Accept", "value": "application/octet-stream" },
+                     {
+                        "key": "X-Accept-Language",
+                        "value": "{{accept_language}}"
+                     },
+                     { "key": "X-Request-ID", "value": "{{$guid}}" }
+                  ],
+                  "url": "{{metadoc_base_url}}{{metadoc_api_prefix}}/files/download/{{file_ref_id}}"
+               },
+               "event": [
+                  {
+                     "listen": "test",
+                     "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                           "pm.test('file returned', () => pm.response.to.have.status(200));",
+                           "pm.test('content type present', () => pm.expect(pm.response.headers.get('Content-Type')).to.be.a('string').and.not.empty);",
+                           "pm.test('attachment disposition', () => pm.expect(pm.response.headers.get('Content-Disposition')).to.include('attachment'));"
+                        ]
+                     }
+                  }
+               ]
+            },
+            {
+               "name": "Get file link",
+               "request": {
+                  "method": "GET",
+                  "header": [
+                     { "key": "Accept", "value": "application/json" },
+                     {
+                        "key": "X-Accept-Language",
+                        "value": "{{accept_language}}"
+                     },
+                     { "key": "X-Request-ID", "value": "{{$guid}}" }
+                  ],
+                  "url": "{{metadoc_base_url}}{{metadoc_api_prefix}}/files/link/{{file_ref_id}}"
+               },
+               "event": [
+                  {
+                     "listen": "test",
+                     "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                           "pm.test('link returned', () => pm.response.to.have.status(200));",
+                           "const body = pm.response.json();",
+                           "pm.test('valid link envelope', () => { pm.expect(body.success).to.eql(true); pm.expect(body.data.url).to.match(/^https?:\/\//); pm.expect(body.data.contentType).to.be.a('string').and.not.empty; pm.expect(body.data.name).to.be.a('string').and.not.empty; });"
+                        ]
+                     }
+                  }
+               ]
+            }
+         ]
+      },
+      {
+         "name": "Errors",
+         "item": [
+            {
+               "name": "Unknown refId is explicit",
+               "request": {
+                  "method": "GET",
+                  "header": [
+                     { "key": "Accept", "value": "application/json" },
+                     {
+                        "key": "X-Accept-Language",
+                        "value": "{{accept_language}}"
+                     },
+                     { "key": "X-Request-ID", "value": "{{$guid}}" }
+                  ],
+                  "url": "{{metadoc_base_url}}{{metadoc_api_prefix}}/files/download/{{missing_ref_id}}"
+               },
+               "event": [
+                  {
+                     "listen": "test",
+                     "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                           "pm.test('not found', () => pm.response.to.have.status(404));",
+                           "const body = pm.response.json();",
+                           "pm.test('safe error envelope', () => { pm.expect(body.success).to.eql(false); pm.expect(body.requestId).to.be.a('string').and.not.empty; });"
+                        ]
+                     }
+                  }
+               ]
+            }
+         ]
+      }
+   ]
+}

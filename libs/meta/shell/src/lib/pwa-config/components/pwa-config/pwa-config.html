@@ -1,0 +1,70 @@
+<section class="pwa-config">
+   <header class="pwa-config__header">
+      <div>
+         <span class="pwa-config__eyebrow">{{ text('pwa.eyebrow') }}</span>
+         <h2>{{ text('pwa.heading') }}</h2>
+         <p>{{ text('pwa.subtitle') }}</p>
+      </div>
+      <div class="pwa-config__actions">
+         <button
+            type="button"
+            (click)="install()"
+            [disabled]="!deferredPrompt()"
+         >
+            {{ text('pwa.action.install') }}
+         </button>
+         <button
+            type="button"
+            (click)="checkForUpdate()"
+            [disabled]="checking()"
+         >
+            {{ text(checking() ? 'pwa.action.checking' : 'pwa.action.check') }}
+         </button>
+         <button
+            type="button"
+            (click)="activateUpdate()"
+            [disabled]="!updateReady()"
+         >
+            {{ text('pwa.action.activate') }}
+         </button>
+      </div>
+   </header>
+
+   <div
+      class="pwa-config__metrics"
+      [attr.aria-label]="text('pwa.metrics.aria')"
+   >
+      @for (metric of metrics(); track metric.label) {
+      <article class="pwa-config__metric" [attr.data-tone]="metric.tone">
+         <span>{{ metric.label }}</span>
+         <strong>{{ metric.value }}</strong>
+      </article>
+      }
+   </div>
+
+   <div class="pwa-config__grid">
+      <section class="pwa-config__panel">
+         <h3>{{ text('pwa.cache.heading') }}</h3>
+         <div class="pwa-config__policies">
+            @for (policy of cachePolicies; track policy.title) {
+            <article>
+               <div>
+                  <strong>{{ text(policy.title) }}</strong>
+                  <p>{{ text(policy.detail) }}</p>
+               </div>
+               <span>{{ text(policy.ttl) }}</span>
+            </article>
+            }
+         </div>
+      </section>
+
+      <section class="pwa-config__panel pwa-config__panel--accent">
+         <h3>{{ text('pwa.capability.heading') }}</h3>
+         <ul>
+            @for (capability of capabilities; track capability) {
+            <li>{{ text(capability) }}</li>
+            }
+         </ul>
+      </section>
+   </div>
+</section>

@@ -1,0 +1,15 @@
+@if (loading.isVisible()) {
+<div
+   class="progress-bar"
+   role="progressbar"
+   aria-live="polite"
+   aria-busy="true"
+   [attr.aria-valuenow]="loading.activeProgress()"
+>
+   <span
+      class="progress-bar__fill"
+      [class.progress-bar__fill--indeterminate]="loading.activeProgress() === null"
+      [style.width.%]="loading.activeProgress()"
+   ></span>
+</div>
+}

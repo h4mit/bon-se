@@ -1,0 +1,46 @@
+<div
+   class="settings-drawer-backdrop"
+   role="presentation"
+   (libBackdropClick)="store.settingsDrawerOpen.set(false)"
+   (keydown.escape)="store.settingsDrawerOpen.set(false)"
+>
+   <aside
+      class="settings-drawer"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="store.text('control.layouts.page_settings')"
+   >
+      <header class="settings-drawer__head">
+         <h3>{{ store.text('control.layouts.page_settings') }}</h3>
+         <button
+            type="button"
+            (click)="store.settingsDrawerOpen.set(false)"
+            aria-label="Close settings"
+         >
+            x
+         </button>
+      </header>
+
+      <form
+         [formGroup]="store.form"
+         (ngSubmit)="store.save(true)"
+         class="settings-panel"
+      >
+         <mcp-page-info-section />
+         <mcp-page-appearance-section />
+         <mcp-page-action-bar-section />
+         <mcp-page-menu-section />
+         <mcp-page-access-section />
+         <mcp-page-schema-section />
+
+         <div class="settings-drawer__actions">
+            <button
+               type="submit"
+               [disabled]="store.saving() || store.form.invalid || !store.hasActivePortal() || hasEmptySection()"
+            >
+               {{ store.text('control.layouts.save') }}
+            </button>
+         </div>
+      </form>
+   </aside>
+</div>

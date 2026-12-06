@@ -1,0 +1,60 @@
+<main class="login-page">
+   <section
+      class="brand-panel"
+      [attr.aria-label]="text('control.login.brand_aria')"
+   >
+      <img
+         class="brand-mark"
+         src="/bon3-logo.svg"
+         width="156"
+         height="156"
+         alt=""
+      />
+      <h1>{{ text('control.login.title') }}</h1>
+      <p class="brand-tagline">{{ text('control.brand.tagline') }}</p>
+      <p>{{ text('control.setup.subtitle') }}</p>
+   </section>
+   <section
+      class="form-panel"
+      [attr.aria-label]="text('control.setup.form_aria')"
+   >
+      <form (submit)="$event.preventDefault(); submit()">
+         <header>
+            <span>{{ text('control.login.eyebrow') }}</span>
+            <h2>{{ text('control.setup.title') }}</h2>
+         </header>
+         <label>
+            <span>{{ text('control.login.phone') }}</span>
+            <input
+               type="tel"
+               inputmode="numeric"
+               autocomplete="tel"
+               [formField]="setupForm.phone"
+            />
+         </label>
+         <label>
+            <span>{{ text('control.login.password') }}</span>
+            <input
+               type="password"
+               autocomplete="new-password"
+               [formField]="setupForm.password"
+            />
+         </label>
+         <label>
+            <span>{{ text('control.setup.confirmation') }}</span>
+            <input
+               type="password"
+               autocomplete="new-password"
+               [formField]="setupForm.confirmation"
+            />
+         </label>
+         @if (errorKey(); as key) {
+         <p class="error" role="alert">{{ text(key) }}</p>
+         }
+         <button type="submit" [disabled]="blocked()">
+            {{ text(loading() ? 'admin.action.loading' : 'control.setup.submit')
+            }}
+         </button>
+      </form>
+   </section>
+</main>

@@ -1,0 +1,43 @@
+<teyf-app-header [heading]="title()" [scrollMode]="scrollMode()">
+   @if (logo(); as logo) { @if (logo.pageName) {
+   <a
+      slot="start"
+      class="logo-link"
+      [routerLink]="['../', logo.pageName]"
+      [attr.aria-label]="logo.pageName"
+   >
+      <lib-action-bar-media
+         [media]="logo"
+         [label]="brand()?.name || title() || ''"
+      />
+   </a>
+   } @else {
+   <lib-action-bar-media
+      slot="start"
+      [media]="logo"
+      [label]="brand()?.name || title() || ''"
+   />
+   } } @else if (brand(); as brand) {
+   <img
+      slot="start"
+      class="brand-logo"
+      [src]="brand.logo | assetUrl"
+      [alt]="brand.name"
+   />
+   } @if (actions().length) {
+   <span slot="end" class="actions">
+      @for (action of actions(); track action.pageName) {
+      <a
+         class="action-link"
+         [routerLink]="['../', action.pageName]"
+         [attr.aria-label]="action.pageName"
+      >
+         <lib-action-bar-media [media]="action.icon" variant="icon" />
+         @if (action.badge; as badge) {
+         <lib-action-bar-badge [badge]="badge" />
+         }
+      </a>
+      }
+   </span>
+   }
+</teyf-app-header>

@@ -1,0 +1,80 @@
+<main
+   class="app-shell"
+   [class.app-shell--standalone-page]="!isCurrentRouteInMenu()"
+>
+   <aside
+      class="sidebar"
+      [attr.aria-label]="i18n.t('shell.sidebar.aria-label')"
+   >
+      <a class="brand" [routerLink]="homeRoute()">
+         @if (brandLogo()) {
+         <img
+            class="brand-logo"
+            [src]="brandLogo()"
+            width="44"
+            height="44"
+            alt=""
+         />
+         } @else {
+         <span class="brand-mark" aria-hidden="true">{{ brandInitial() }}</span>
+         }
+         <span>
+            <strong>{{ brandName() }}</strong>
+            <small>{{ brandSlogan() }}</small>
+         </span>
+      </a>
+
+      <section
+         class="service-menu"
+         [attr.aria-label]="i18n.t('shell.service-menu.aria')"
+      >
+         <h2>{{ i18n.t('shell.service-menu.title') }}</h2>
+         @if (menuGroups().length) { @for (group of menuGroups(); track
+         group.category) {
+         <section class="service-group">
+            <h3>{{ group.label }}</h3>
+            <ul>
+               @for (item of group.items; track item.key) {
+               <li>
+                  <a [routerLink]="item.route" routerLinkActive="active">
+                     @if (isImageAsset(item.icon)) {
+                     <img
+                        class="item-icon-img"
+                        [src]="item.icon | assetUrl"
+                        alt=""
+                        aria-hidden="true"
+                     />
+                     } @else {
+                     <span aria-hidden="true">{{ item.icon || 'PAGE' }}</span>
+                     }
+                     <strong> {{ item.label }} </strong>
+                  </a>
+               </li>
+               }
+            </ul>
+         </section>
+         } } @else {
+         <p class="service-empty">{{ i18n.t('shell.service-menu.empty') }}</p>
+         }
+      </section>
+   </aside>
+
+   @if (isCurrentRouteInMenu() && mobileNavItems().length > 0) { @defer (when
+   teyfLoaded()) {
+   <teyf-bottom-navigation
+      class="mobile-bottom-nav"
+      role="navigation"
+      [attr.aria-label]="i18n.t('shell.mobile-nav.aria') || 'Mobile navigation'"
+      [attr.dir]="currentLang() === 'fa' ? 'rtl' : 'ltr'"
+      [items]="mobileNavItems()"
+      [selectedId]="currentMobileNavId()"
+      [lottieSpeed]="0.5"
+      (teyf-change)="onMobileNavChange($event)"
+      >&#8203;</teyf-bottom-navigation
+   >
+   } }
+
+   <section class="content">
+      <router-outlet />
+   </section>
+</main>

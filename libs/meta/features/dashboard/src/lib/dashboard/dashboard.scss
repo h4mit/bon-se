@@ -1,0 +1,6 @@
+:host {
+   display: block;
+   // min-height (not height): content taller than the viewport must grow the
+   // scroll area so the shell's bottom-navigation padding applies after it.
+   min-height: 100%;
+}

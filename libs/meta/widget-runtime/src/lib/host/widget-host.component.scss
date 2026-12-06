@@ -1,0 +1,51 @@
+:host {
+   display: block;
+}
+
+.widget-host-wrapper {
+   position: relative;
+   width: 100%;
+   min-height: 48px;
+}
+
+/* Loading spinner */
+.widget-host-loading {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   padding: 24px;
+}
+
+.widget-host-spinner {
+   display: inline-block;
+   width: 32px;
+   height: 32px;
+   border: 3px solid rgba(0, 0, 0, 0.1);
+   border-top-color: currentColor;
+   border-radius: 50%;
+   animation: widget-spin 0.7s linear infinite;
+}
+
+@keyframes widget-spin {
+   to {
+      transform: rotate(360deg);
+   }
+}
+
+/* Error state */
+.widget-host-error {
+   padding: 12px 16px;
+   border: 1px solid #f5c6cb;
+   border-radius: 4px;
+   background: #fff5f5;
+   color: #842029;
+   font-size: 0.875rem;
+   display: flex;
+   flex-direction: column;
+   gap: 4px;
+}
+
+/* Widget container fills its slot */
+.widget-host-container {
+   width: 100%;
+}

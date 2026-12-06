@@ -1,0 +1,101 @@
+<div
+   class="modal-backdrop"
+   role="presentation"
+   (libBackdropClick)="closed.emit()"
+   (keydown.escape)="closed.emit()"
+>
+   <div
+      class="ab-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="ab-dialog-title"
+   >
+      <header class="ab-dialog__head">
+         <div>
+            <h3 id="ab-dialog-title">
+               {{ target() === 'title' ? 'عنوان بالای صفحه' : 'دکمهٔ میان‌بر' }}
+            </h3>
+            <p>
+               {{ target() === 'title' ? 'متنی که وسط نوار بالای صفحه دیده
+               می‌شود.' : 'یک آیکون که با زدن آن، کاربر به صفحهٔ دیگری می‌رود.'
+               }}
+            </p>
+         </div>
+         <button
+            type="button"
+            class="ab-dialog__close"
+            aria-label="بستن"
+            (click)="closed.emit()"
+         >
+            ×
+         </button>
+      </header>
+
+      @if (target() === 'title') {
+      <label class="ab-field">
+         <span>عنوان</span>
+         <input
+            #titleInput
+            type="text"
+            [value]="title()"
+            placeholder="مثلاً: داشبورد"
+         />
+         <small>خالی بگذارید تا عنوانی نمایش داده نشود.</small>
+      </label>
+      <div class="ab-dialog__actions">
+         <button type="button" class="action-ghost" (click)="closed.emit()">
+            انصراف
+         </button>
+         <button
+            type="button"
+            class="action-primary"
+            (click)="saveTitle(titleInput.value)"
+         >
+            ذخیره
+         </button>
+      </div>
+      } @else {
+      <mcp-page-icon-upload-box
+         label="آیکون"
+         uploadText="انتخاب فایل"
+         previewAlt="آیکون"
+         hint="یک تصویر کوچک و مربعی (SVG، PNG) یا انیمیشن ‎.lottie"
+         previewErrorText="این انیمیشن نمایش داده نمی‌شود. فایل دیگری انتخاب کنید."
+         removeText="حذف"
+         [previewUrl]="iconUrl() | assetUrl"
+         [previewType]="icon()?.type ?? 'static'"
+         [uploading]="uploading()"
+         (fileSelected)="upload($event)"
+         (removed)="icon.set(null)"
+      />
+      <label class="ab-field">
+         <span>با زدن آیکون به این صفحه برود</span>
+         <select (change)="selectPage($event)">
+            <option value="">یک صفحه انتخاب کنید</option>
+            @for (page of store.pages(); track page.pageName) {
+            <option
+               [value]="page.pageName"
+               [selected]="selectedPage() === page.pageName"
+            >
+               {{ page.labelFa || page.pageName }}
+            </option>
+            }
+         </select>
+      </label>
+      <mcp-page-action-bar-badge-section [(badge)]="badge" />
+      <div class="ab-dialog__actions">
+         <button type="button" class="action-ghost" (click)="closed.emit()">
+            انصراف
+         </button>
+         <button
+            type="button"
+            class="action-primary"
+            [disabled]="!canSave()"
+            (click)="saveAction()"
+         >
+            ذخیره
+         </button>
+      </div>
+      }
+   </div>
+</div>

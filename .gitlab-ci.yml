@@ -1,0 +1,243 @@
+spec:
+   inputs:
+      project:
+         type: string
+         default: auto
+         options:
+            - auto
+            - all
+            - metabase-control
+            - portal-shell
+            - metabase-control-portal
+         description: Select an application for a manual release, or use auto for main-branch changes.
+---
+workflow:
+   rules:
+      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      - when: never
+
+stages:
+   - image
+   - gitops
+
+default:
+   tags:
+      - meta-apps-builder-second
+   interruptible: true
+
+variables:
+   NEXUS_HOST: 'repo.fam724.ir'
+   NEXUS_IP: '10.17.60.1'
+   NEXUS_IMAGE_PREFIX: 'repo.fam724.ir/container-registry/meta'
+   NODE_IMAGE: 'repo.fam724.ir/container-group/node:24-bookworm-slim'
+   DOCKER_BUILDKIT: '1'
+   BUILDKIT_PROGRESS: plain
+   DOCKER_CONFIG: '$CI_PROJECT_DIR/.docker'
+   GIT_DEPTH: '0'
+   PIPELINE_PROJECT: '$[[ inputs.project ]]'
+   # Cache directory that operations assigned on the shell runners.
+   RUNNER_CACHE_DIR: '/home/gitlab-runner/.cache'
+
+.image:
+   stage: image
+   before_script:
+      - |
+         set -euo pipefail
+         test -n "${NEXUS_USER:-}" || { echo 'NEXUS_USER is required'; exit 1; }
+         test -n "${NEXUS_PASSWORD:-}" || { echo 'NEXUS_PASSWORD is required'; exit 1; }
+         test -n "${RELEASE_TOKEN:-}" || { echo 'RELEASE_TOKEN is required'; exit 1; }
+         mkdir -p "$DOCKER_CONFIG"
+         printf '%s' "$NEXUS_PASSWORD" | docker login "$NEXUS_HOST" --username "$NEXUS_USER" --password-stdin
+         git fetch --force --tags origin
+   script:
+      - |
+         set -euo pipefail
+         export RELEASE_INPUT_DIR="$CI_PROJECT_DIR/.release-input"
+         mkdir -p "$RELEASE_INPUT_DIR"
+         git tag --list "$TAG_PREFIX*" --sort=-v:refname > "$RELEASE_INPUT_DIR/tags.txt"
+
+         if printf '%s' "$CI_COMMIT_BEFORE_SHA" | grep -Eq '^0+$'; then
+           export RELEASE_RANGE='HEAD^..HEAD'
+         else
+           export RELEASE_RANGE="$CI_COMMIT_BEFORE_SHA..HEAD"
+         fi
+         git log --no-merges --format='%B%x00' "$RELEASE_RANGE" > "$RELEASE_INPUT_DIR/messages.txt"
+
+         RELEASE_VERSION="$(docker run --rm \
+           -v "$CI_PROJECT_DIR:/workspace:ro" \
+           -w /workspace \
+           "$NODE_IMAGE" \
+           node tools/release/next-release-version.mjs \
+           --app "$RELEASE_APP" \
+           --tags-file .release-input/tags.txt \
+           --messages-file .release-input/messages.txt)"
+         export RELEASE_VERSION
+
+         if [ -z "$RELEASE_VERSION" ]; then
+           echo 'No commit was found in the release range; image publication skipped.'
+           exit 0
+         fi
+
+         export IMAGE="$NEXUS_IMAGE_PREFIX/$IMAGE_NAME"
+         export VERSION_TAG="$IMAGE:$RELEASE_VERSION"
+         export SHA_TAG="$IMAGE:sha-$CI_COMMIT_SHA"
+         export CACHE_TAG="$IMAGE:buildcache"
+
+         # Install and build on the runner, where the pnpm store and npm cache
+         # stay in the runner cache directory between jobs. The image build
+         # then only copies the result (the Dockerfile `artifacts` stage).
+         export BUILD_CACHE_DIR="$RUNNER_CACHE_DIR/metabase-workspace"
+         mkdir -p "$BUILD_CACHE_DIR/pnpm-store" "$BUILD_CACHE_DIR/npm"
+         docker run --rm --user "$(id -u):$(id -g)" \
+           --add-host "$NEXUS_HOST:$NEXUS_IP" \
+           -v "$CI_PROJECT_DIR:/workspace" -v "$BUILD_CACHE_DIR:/cache" -w /workspace \
+           -e HOME=/tmp -e CI=true -e HUSKY=0 -e NX_DAEMON=false -e NX_ISOLATE_PLUGINS=false \
+           -e NODE_EXTRA_CA_CERTS=/workspace/certificates/fam-root-ca.crt \
+           -e NPM_CONFIG_CAFILE=/workspace/certificates/fam-root-ca.crt \
+           -e NPM_CONFIG_REGISTRY=https://repo.fam724.ir/repository/npm-group/ \
+           -e NPM_CONFIG_CACHE=/cache/npm -e PNPM_STORE_DIR=/cache/pnpm-store \
+           "$NODE_IMAGE" \
+           bash tools/release/build-image-artifacts.sh ci "$NX_PROJECT" .ci-artifacts
+
+         docker pull "$CACHE_TAG" || true
+         docker build \
+           --file "$DOCKERFILE" \
+           --add-host "$NEXUS_HOST:$NEXUS_IP" \
+           --build-context artifacts=.ci-artifacts \
+           --build-arg BUILDKIT_INLINE_CACHE=1 \
+           --cache-from "$CACHE_TAG" \
+           --tag "$VERSION_TAG" \
+           --tag "$SHA_TAG" \
+           --tag "$CACHE_TAG" \
+           .
+
+         docker push "$VERSION_TAG"
+         docker push "$SHA_TAG"
+         docker push "$CACHE_TAG"
+
+         git config user.name 'metabase-release-bot'
+         git config user.email 'metabase-release-bot@fam724.ir'
+         git tag -a "$TAG_PREFIX$RELEASE_VERSION" -m "$RELEASE_APP $RELEASE_VERSION"
+         git remote set-url origin "https://oauth2:${RELEASE_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+         git push origin "$TAG_PREFIX$RELEASE_VERSION"
+         mkdir -p .release-output
+         printf '{"image":"%s","version":"%s"}\n' "$IMAGE" "$RELEASE_VERSION" > ".release-output/$IMAGE_NAME.json"
+   artifacts:
+      paths:
+         - .release-output/
+      expire_in: 7 days
+   after_script:
+      - rm -rf "$CI_PROJECT_DIR/.docker" "$CI_PROJECT_DIR/.release-input" "$CI_PROJECT_DIR/.ci-artifacts"
+
+gitops:update:
+   stage: gitops
+   interruptible: false
+   resource_group: metabase-production-release
+   variables:
+      GITOPS_PROJECT: devops/applications
+      GITOPS_BRANCH: main
+   script:
+      - |
+         set -euo pipefail
+         GITLAB_IP="$(getent ahostsv4 "$CI_SERVER_HOST" | awk 'NR == 1 { ip = $1 } END { print ip }')"
+         test -n "$GITLAB_IP" || { echo 'Runner cannot resolve the GitLab host'; exit 1; }
+         docker run --rm \
+           --network host \
+           --add-host "$CI_SERVER_HOST:$GITLAB_IP" \
+           -v "$CI_PROJECT_DIR:/workspace:ro" \
+           -w /workspace \
+           -e GITOPS_TOKEN -e GITOPS_PROJECT -e GITOPS_BRANCH \
+           -e CI_API_V4_URL -e CI_PIPELINE_URL -e NEXUS_IMAGE_PREFIX \
+           -e NODE_EXTRA_CA_CERTS=/workspace/tools/release/gitlab-ca.crt \
+           "$NODE_IMAGE" node tools/release/update-gitops.mjs
+
+image:metabase-control:
+   extends: .image
+   resource_group: metabase-production-release
+   variables:
+      RELEASE_APP: metabase-control
+      IMAGE_NAME: metabase-control
+      NX_PROJECT: metabase-control
+      TAG_PREFIX: metabase-control-v
+      DOCKERFILE: apps/metabase-control/Dockerfile
+   rules:
+      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && ($PIPELINE_PROJECT == "metabase-control" || $PIPELINE_PROJECT == "all")'
+      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $PIPELINE_PROJECT == "auto"'
+        changes:
+           - apps/metabase-control/**/*
+           - libs/control/contracts/**/*
+           - libs/control/validators/**/*
+           - tools/workspace-tools/**/*
+           - tools/release/build-image-artifacts.sh
+           - package.json
+           - pnpm-lock.yaml
+           - pnpm-workspace.yaml
+           - nx.json
+           - tsconfig*.json
+           - .npmrc
+           - .dockerignore
+           - certificates/**/*
+
+image:portal-shell:
+   extends: .image
+   resource_group: metabase-production-release
+   variables:
+      RELEASE_APP: metabase-portal
+      IMAGE_NAME: metabase-portal
+      NX_PROJECT: portal-shell
+      TAG_PREFIX: metabase-portal-v
+      DOCKERFILE: apps/portal-shell/Dockerfile
+   rules:
+      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && ($PIPELINE_PROJECT == "portal-shell" || $PIPELINE_PROJECT == "all")'
+      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $PIPELINE_PROJECT == "auto"'
+        changes:
+           - apps/portal-shell/**/*
+           - libs/control/client/**/*
+           - libs/control/contracts/**/*
+           - libs/meta/core/**/*
+           - libs/meta/features/dashboard/**/*
+           - libs/meta/features/transfers/**/*
+           - libs/meta/portal-runtime/**/*
+           - libs/meta/shell/**/*
+           - libs/meta/ui/**/*
+           - tools/workspace-tools/**/*
+           - tools/release/build-image-artifacts.sh
+           - package.json
+           - pnpm-lock.yaml
+           - pnpm-workspace.yaml
+           - nx.json
+           - tsconfig*.json
+           - .npmrc
+           - .dockerignore
+           - certificates/**/*
+
+image:metabase-control-portal:
+   extends: .image
+   resource_group: metabase-production-release
+   variables:
+      RELEASE_APP: metabase-control-portal
+      IMAGE_NAME: metabase-control-portal
+      NX_PROJECT: metabase-control-portal
+      TAG_PREFIX: metabase-control-portal-v
+      DOCKERFILE: apps/metabase-control-portal/Dockerfile
+   rules:
+      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && ($PIPELINE_PROJECT == "metabase-control-portal" || $PIPELINE_PROJECT == "all")'
+      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $PIPELINE_PROJECT == "auto"'
+        changes:
+           - apps/metabase-control-portal/**/*
+           - libs/control/client/**/*
+           - libs/control/contracts/**/*
+           - libs/meta/core/**/*
+           - libs/meta/portal-runtime/**/*
+           - libs/meta/ui/**/*
+           - libs/meta/widget-runtime/**/*
+           - tools/workspace-tools/**/*
+           - tools/release/build-image-artifacts.sh
+           - package.json
+           - pnpm-lock.yaml
+           - pnpm-workspace.yaml
+           - nx.json
+           - tsconfig*.json
+           - .npmrc
+           - .dockerignore
+           - certificates/**/*

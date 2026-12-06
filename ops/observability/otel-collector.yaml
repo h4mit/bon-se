@@ -1,0 +1,53 @@
+receivers:
+   otlp:
+      protocols:
+         grpc:
+            endpoint: 0.0.0.0:4317
+         http:
+            endpoint: 0.0.0.0:4318
+
+processors:
+   memory_limiter:
+      check_interval: 1s
+      limit_mib: 512
+   batch:
+      send_batch_size: 1024
+      timeout: 5s
+   resource:
+      attributes:
+         - key: deployment.environment.name
+           value: ${env:OTEL_DEPLOYMENT_ENVIRONMENT}
+           action: upsert
+
+exporters:
+   otlphttp/elastic:
+      endpoint: ${env:ELASTIC_OTLP_ENDPOINT}
+      headers:
+         Authorization: ApiKey ${env:ELASTIC_OTLP_API_KEY}
+      compression: gzip
+      sending_queue:
+         enabled: true
+         num_consumers: 4
+         queue_size: 4096
+      retry_on_failure:
+         enabled: true
+
+extensions:
+   health_check:
+      endpoint: 0.0.0.0:13133
+
+service:
+   extensions: [health_check]
+   pipelines:
+      traces:
+         receivers: [otlp]
+         processors: [memory_limiter, resource, batch]
+         exporters: [otlphttp/elastic]
+      metrics:
+         receivers: [otlp]
+         processors: [memory_limiter, resource, batch]
+         exporters: [otlphttp/elastic]
+      logs:
+         receivers: [otlp]
+         processors: [memory_limiter, resource, batch]
+         exporters: [otlphttp/elastic]

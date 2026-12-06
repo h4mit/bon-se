@@ -1,0 +1,73 @@
+h3 {
+   margin: 0;
+}
+
+.settings-drawer-backdrop {
+   position: fixed;
+   inset: 0;
+   z-index: 1000;
+   background: rgb(0 0 0 / 38%);
+   animation: drawer-backdrop-in 140ms ease-out;
+}
+
+.settings-drawer {
+   position: fixed;
+   top: 0;
+   bottom: 0;
+   left: 0;
+   width: min(460px, calc(100vw - 24px));
+   display: grid;
+   grid-template-rows: auto minmax(0, 1fr);
+   color: var(--color-text);
+   background: var(--color-surface);
+   box-shadow: 0 20px 60px rgb(0 0 0 / 24%);
+   animation: drawer-left-in 180ms ease-out;
+}
+
+.settings-drawer__head {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 12px;
+   padding: 18px 20px;
+   border-bottom: 1px solid var(--color-border);
+}
+
+.settings-panel {
+   display: grid;
+   gap: 16px;
+   min-height: 0;
+   padding: 20px;
+   overflow: auto;
+}
+
+.settings-drawer__actions {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 10px;
+   position: sticky;
+   bottom: -20px;
+   padding: 14px 0;
+   background: var(--color-surface);
+   border-top: 1px solid var(--color-border);
+}
+
+@keyframes drawer-backdrop-in {
+   from {
+      opacity: 0;
+   }
+
+   to {
+      opacity: 1;
+   }
+}
+
+@keyframes drawer-left-in {
+   from {
+      transform: translateX(-100%);
+   }
+
+   to {
+      transform: translateX(0);
+   }
+}

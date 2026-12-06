@@ -1,0 +1,36 @@
+<fieldset class="settings-group">
+   <legend>
+      {{ store.text('control.layouts.action_bar') || 'عملیات بالای صفحه (Action
+      Bar)' }}
+   </legend>
+   <label class="toggle">
+      <input type="checkbox" formControlName="hasActionBar" />
+      <span
+         >{{ store.text('control.layouts.show_action_bar') || 'نمایش Action Bar'
+         }}</span
+      >
+   </label>
+   @if (store.form.controls.hasActionBar.value) {
+   <label class="toggle" style="margin-top: 12px">
+      <input type="checkbox" formControlName="actionBarFixed" />
+      <span
+         >{{ store.text('control.layouts.action_bar_fixed') || 'چسبیده به بالا
+         (Fixed/Scrollable)' }}</span
+      >
+   </label>
+   <label style="margin-top: 12px">
+      <span
+         >{{ store.text('control.layouts.background_color') || 'رنگ پس‌زمینه'
+         }}</span
+      >
+      <div class="color-input-wrapper">
+         <input type="color" formControlName="actionBarBackgroundColor" />
+         <input
+            type="text"
+            formControlName="actionBarBackgroundColor"
+            placeholder="#FFFFFF"
+         />
+      </div>
+   </label>
+   }
+</fieldset>

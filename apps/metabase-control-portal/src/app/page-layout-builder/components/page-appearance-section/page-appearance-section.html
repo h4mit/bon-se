@@ -1,0 +1,41 @@
+<fieldset class="settings-group">
+   <legend>{{ store.text('control.layouts.page_background') }}</legend>
+   <label class="toggle">
+      <input type="checkbox" formControlName="fullBleed" />
+      <span>Full Bleed</span>
+   </label>
+   <label>
+      <span>{{ store.text('control.layouts.padding') }}</span>
+      <input
+         type="text"
+         formControlName="padding"
+         placeholder="e.g. 16px 24px"
+      />
+   </label>
+   <label>
+      <span>{{ store.text('control.layouts.background_color') }}</span>
+      <div class="color-input-wrapper">
+         <input
+            type="color"
+            [value]="store.form.controls.backgroundColor.value || '#ffffff'"
+            (input)="store.form.controls.backgroundColor.setValue($any($event.target).value)"
+         />
+         <input
+            type="text"
+            formControlName="backgroundColor"
+            placeholder="e.g. #f4f4f4"
+         />
+      </div>
+   </label>
+   <mcp-image-upload-box
+      [label]="store.text('control.layouts.background_image')"
+      [uploadText]="store.text('control.layouts.background_image_upload')"
+      [previewAlt]="store.text('control.layouts.background_preview_alt')"
+      [hint]="store.text('control.layouts.background_hint')"
+      [previewUrl]="store.backgroundPreviewUrl()"
+      [uploading]="store.uploadingBackground()"
+      [removeText]="store.text('control.layouts.delete')"
+      (fileSelected)="store.uploadBackground($event)"
+      (removed)="store.removeBackground()"
+   />
+</fieldset>

@@ -1,0 +1,170 @@
+{
+   "info": {
+      "_postman_id": "87d5a615-8135-4fa9-9a9b-85b2e52ae025",
+      "name": "Bon3 - Portal Username Recovery (BFF)",
+      "description": "Username recovery (forgot username) for metabank and metati through metabase-control (BFF), as the frontend calls it.\n\nFlow: forgot (phone) → OTP by SMS → verify (otp + new username) → user is signed out everywhere → frontend MUST navigate to the login page and sign in with the new username and the unchanged password.\n\nThe challenge id travels only in the HttpOnly cookie mb_username_forgot; keep Postman's cookie jar on for {{base_url}}. Resend = call 'Forgot username' again after resendAfter seconds. Unknown phones get the same success response (anti-enumeration). Field rules and business errors come from Metapod unchanged (e.g. code 7135, HTTP 400); the BFF adds no errors of its own for this flow.\n\nFrontend guide: docs/auth/portal-username-recovery-frontend.md",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+   },
+   "item": [
+      {
+         "name": "1 - Forgot username (send OTP)",
+         "event": [
+            {
+               "listen": "test",
+               "script": {
+                  "type": "text/javascript",
+                  "exec": [
+                     "pm.test('success envelope', function () {",
+                     "  pm.expect(pm.response.code).to.equal(200);",
+                     "  pm.expect(pm.response.json().success).to.equal(true);",
+                     "});",
+                     "pm.test('not cached', function () {",
+                     "  pm.expect(pm.response.headers.get('Cache-Control')).to.equal('no-store');",
+                     "});",
+                     "const data = pm.response.json().data;",
+                     "pm.test('OTP timers, no challenge in body', function () {",
+                     "  pm.expect(data.expiresIn).to.be.a('number');",
+                     "  pm.expect(data.otpLength).to.be.a('number');",
+                     "  pm.expect(data.resendAfter).to.be.a('number');",
+                     "  pm.expect(JSON.stringify(data)).to.not.include('challenge');",
+                     "});"
+                  ]
+               }
+            }
+         ],
+         "request": {
+            "method": "POST",
+            "header": [
+               {
+                  "key": "Accept",
+                  "value": "application/json"
+               },
+               {
+                  "key": "Content-Type",
+                  "value": "application/json"
+               },
+               {
+                  "key": "Accept-Language",
+                  "value": "{{accept_language}}"
+               },
+               {
+                  "key": "X-Request-ID",
+                  "value": "{{$guid}}"
+               },
+               {
+                  "key": "X-Metabase-Portal",
+                  "value": "{{portal}}"
+               }
+            ],
+            "url": {
+               "raw": "{{base_url}}/api/auth/portal/username/forgot",
+               "host": ["{{base_url}}"],
+               "path": ["api", "auth", "portal", "username", "forgot"]
+            },
+            "body": {
+               "mode": "raw",
+               "raw": "{\n  \"phone\": \"{{phone}}\"\n}",
+               "options": {
+                  "raw": {
+                     "language": "json"
+                  }
+               }
+            },
+            "description": "Sends an OTP to the phone. Body returns only timers; the challenge stays in the HttpOnly cookie mb_username_forgot. Call again after resendAfter to resend (the previous code becomes invalid)."
+         },
+         "response": []
+      },
+      {
+         "name": "2 - Verify OTP and set new username → go to login",
+         "event": [
+            {
+               "listen": "test",
+               "script": {
+                  "type": "text/javascript",
+                  "exec": [
+                     "pm.test('success envelope', function () {",
+                     "  pm.expect(pm.response.code).to.equal(200);",
+                     "  pm.expect(pm.response.json().success).to.equal(true);",
+                     "});",
+                     "pm.test('not cached', function () {",
+                     "  pm.expect(pm.response.headers.get('Cache-Control')).to.equal('no-store');",
+                     "});",
+                     "pm.test('username changed', function () {",
+                     "  pm.expect(pm.response.json().data).to.eql({ ok: true });",
+                     "});",
+                     "pm.test('session cookies cleared (sign in again)', function () {",
+                     "  const cleared = pm.response.headers.all()",
+                     "    .filter(h => h.key.toLowerCase() === 'set-cookie')",
+                     "    .map(h => h.value);",
+                     "  pm.expect(cleared.some(v => v.startsWith('mb_session=;'))).to.equal(true);",
+                     "});"
+                  ]
+               }
+            }
+         ],
+         "request": {
+            "method": "POST",
+            "header": [
+               {
+                  "key": "Accept",
+                  "value": "application/json"
+               },
+               {
+                  "key": "Content-Type",
+                  "value": "application/json"
+               },
+               {
+                  "key": "Accept-Language",
+                  "value": "{{accept_language}}"
+               },
+               {
+                  "key": "X-Request-ID",
+                  "value": "{{$guid}}"
+               }
+            ],
+            "url": {
+               "raw": "{{base_url}}/api/auth/portal/username/forgot/verify",
+               "host": ["{{base_url}}"],
+               "path": ["api", "auth", "portal", "username", "forgot", "verify"]
+            },
+            "body": {
+               "mode": "raw",
+               "raw": "{\n  \"otp\": \"{{otp}}\",\n  \"username\": \"{{new_username}}\"\n}",
+               "options": {
+                  "raw": {
+                     "language": "json"
+                  }
+               }
+            },
+            "description": "Consumes the challenge, changes the username and revokes every session; the BFF clears the session cookies. The frontend must show a success message, clear local user state and navigate to the login page. Do not call /me afterwards. Metapod's error (generic code 7135, HTTP 400) is returned unchanged and the session is kept. No X-Metabase-Portal header: the challenge already remembers the project."
+         },
+         "response": []
+      }
+   ],
+   "variable": [
+      {
+         "key": "base_url",
+         "value": "http://localhost:3000"
+      },
+      {
+         "key": "portal",
+         "value": "metabank"
+      },
+      {
+         "key": "accept_language",
+         "value": "fa"
+      },
+      {
+         "key": "phone",
+         "value": "09121234567"
+      },
+      {
+         "key": "otp",
+         "value": "00000"
+      },
+      {
+         "key": "new_username",
+         "value": "new.username"
+      }
+   ]
+}

@@ -1,0 +1,163 @@
+<section
+   class="global-settings-widget"
+   [attr.aria-label]="'settings.title' | translate"
+>
+   <header>
+      <h2>{{ 'settings.title' | translate }}</h2>
+      <small>{{ 'settings.subtitle' | translate }}</small>
+   </header>
+   <section class="settings-base grid">
+      <label
+         ><span>{{ 'settings.theme.label' | translate }}</span
+         ><select
+            [value]="state().theme"
+            (change)="setTheme($any($event.target).value)"
+         >
+            @for (item of themeOptions(); track item) {
+            <option [value]="item">{{ item }}</option>
+            }
+         </select></label
+      >
+      <label
+         ><span>{{ 'settings.currency.label' | translate }}</span
+         ><select
+            [value]="state().currencyBase"
+            (change)="setCurrencyBase($any($event.target).value)"
+         >
+            @for (item of currencyOptions; track item) {
+            <option [value]="item">
+               {{ optionKey('currency', item) | translate }}
+            </option>
+            }
+         </select></label
+      >
+      <label
+         ><span>{{ 'settings.font_family.label' | translate }}</span
+         ><select
+            [value]="state().fontFamily"
+            (change)="setFontFamily($any($event.target).value)"
+         >
+            @for (item of fontFamilyOptions; track item) {
+            <option [value]="item">
+               {{ optionKey('font_family', item) | translate }}
+            </option>
+            }
+         </select></label
+      >
+      <label
+         ><span>{{ 'settings.font_scale.label' | translate }}</span
+         ><select
+            [value]="state().fontScale"
+            (change)="setFontScale($any($event.target).value)"
+         >
+            @for (item of fontScaleOptions; track item) {
+            <option [value]="item">
+               {{ optionKey('font_scale', item) | translate }}
+            </option>
+            }
+         </select></label
+      >
+      <label
+         ><span>{{ 'settings.locale.label' | translate }}</span
+         ><select
+            [value]="state().locale"
+            (change)="setLocale($any($event.target).value)"
+         >
+            @for (item of localeOptions; track item) {
+            <option [value]="item">
+               {{ optionKey('locale', item) | translate }}
+            </option>
+            }
+         </select></label
+      >
+   </section>
+
+   <section class="panel">
+      <h3>{{ 'settings.widget_version.title' | translate }}</h3>
+      <div class="row">
+         <label
+            ><span>{{ 'settings.widget_version.widget_id' | translate }}</span
+            ><input
+               [value]="versionForm().widgetId"
+               (input)="updateVersionField('widgetId', $any($event.target).value)"
+         /></label>
+         <label
+            ><span>{{ 'settings.widget_version.version' | translate }}</span
+            ><input
+               [value]="versionForm().version"
+               (input)="updateVersionField('version', $any($event.target).value)"
+         /></label>
+         <button
+            type="button"
+            (click)="saveWidgetVersion()"
+            [disabled]="savingVersion()"
+         >
+            {{ 'settings.action.save' | translate }}
+         </button>
+      </div>
+      <ul>
+         @for (item of widgetVersions(); track item.widgetId) {
+         <li>{{ item.widgetId }} : {{ item.version }}</li>
+         }
+      </ul>
+   </section>
+
+   <section class="panel">
+      <h3>{{ 'settings.widget_binding.title' | translate }}</h3>
+      <div class="grid">
+         <label
+            ><span>{{ 'settings.widget_binding.portal_name' | translate }}</span
+            ><input
+               [value]="bindingForm().portalName"
+               (input)="updateBindingField('portalName', $any($event.target).value)"
+         /></label>
+         <label
+            ><span>{{ 'settings.widget_binding.widget_id' | translate }}</span
+            ><input
+               [value]="bindingForm().widgetId"
+               (input)="updateBindingField('widgetId', $any($event.target).value)"
+         /></label>
+         <label
+            ><span>{{ 'settings.widget_binding.service_id' | translate }}</span
+            ><input
+               [value]="bindingForm().serviceId"
+               (input)="updateBindingField('serviceId', $any($event.target).value)"
+         /></label>
+         <label
+            ><span>{{ 'settings.widget_binding.methods' | translate }}</span
+            ><input
+               [value]="bindingForm().methods"
+               (input)="updateBindingField('methods', $any($event.target).value)"
+         /></label>
+         <label
+            ><span
+               >{{ 'settings.widget_binding.query_params' | translate }}</span
+            ><input
+               [value]="bindingForm().queryParams"
+               (input)="updateBindingField('queryParams', $any($event.target).value)"
+         /></label>
+         <label
+            ><span
+               >{{ 'settings.widget_binding.intent_actions' | translate }}</span
+            ><input
+               [value]="bindingForm().intentActions"
+               (input)="updateBindingField('intentActions', $any($event.target).value)"
+         /></label>
+      </div>
+      <button
+         type="button"
+         (click)="saveWidgetBinding()"
+         [disabled]="savingBinding()"
+      >
+         {{ 'settings.action.save' | translate }}
+      </button>
+      <ul>
+         @for (item of widgetBindings(); track item.portalName + item.widgetId)
+         {
+         <li>
+            {{ item.portalName }} / {{ item.widgetId }} : {{ item.serviceId }}
+         </li>
+         }
+      </ul>
+   </section>
+</section>

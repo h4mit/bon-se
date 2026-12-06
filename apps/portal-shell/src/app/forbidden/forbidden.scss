@@ -1,0 +1,104 @@
+:host {
+   display: block;
+   min-height: 100dvh;
+}
+
+.forbidden {
+   display: grid;
+   min-height: 100dvh;
+   place-items: center;
+   padding: 1.5rem;
+   background:
+      radial-gradient(circle at 20% 15%, #fee2e2 0, transparent 32%),
+      radial-gradient(circle at 85% 80%, #ffedd5 0, transparent 30%), #fffaf9;
+}
+
+.forbidden__card {
+   position: relative;
+   width: min(100%, 30rem);
+   padding: 3.5rem 2rem 2rem;
+   overflow: hidden;
+   text-align: center;
+   background: rgb(255 255 255 / 94%);
+   border: 1px solid #fed7aa;
+   border-radius: 1.75rem;
+   box-shadow: 0 1.5rem 4rem rgb(124 45 18 / 12%);
+}
+
+.forbidden__code {
+   position: absolute;
+   inset: -2.5rem auto auto -0.5rem;
+   color: rgb(194 65 12 / 7%);
+   font-size: 10rem;
+   font-weight: 900;
+   line-height: 1;
+}
+
+.forbidden__mark {
+   display: grid;
+   width: 5rem;
+   height: 5rem;
+   margin: 0 auto 1.5rem;
+   place-items: center;
+   color: #fff;
+   font-size: 2.5rem;
+   font-weight: 800;
+   background: linear-gradient(145deg, #ea580c, #dc2626);
+   border-radius: 1.5rem;
+   box-shadow: 0 1rem 2rem rgb(234 88 12 / 22%);
+}
+
+h1 {
+   margin: 0;
+   color: #7c2d12;
+   font-size: clamp(1.5rem, 5vw, 2rem);
+}
+
+p {
+   max-width: 25rem;
+   margin: 1rem auto 0;
+   color: #7c5a45;
+   line-height: 1.9;
+}
+
+.forbidden__reason {
+   display: inline-block;
+   margin-top: 1.25rem;
+   padding: 0.35rem 0.65rem;
+   color: #9a3412;
+   font-size: 0.75rem;
+   background: #fff7ed;
+   border: 1px solid #fed7aa;
+   border-radius: 0.5rem;
+}
+
+button {
+   display: block;
+   min-width: 9rem;
+   margin: 2rem auto 0;
+   padding: 0.75rem 1.5rem;
+   color: #fff;
+   cursor: pointer;
+   background: #c2410c;
+   border: 0;
+   border-radius: 0.875rem;
+   transition:
+      transform 160ms ease,
+      background-color 160ms ease;
+}
+
+button:hover {
+   background: #9a3412;
+   transform: translateY(-1px);
+}
+
+button:focus-visible {
+   outline: 3px solid rgb(234 88 12 / 35%);
+   outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+   button {
+      transition: none;
+   }
+}

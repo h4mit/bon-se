@@ -1,0 +1,89 @@
+<div class="multi-select">
+   <span [id]="id + '-label'">{{ label() }}</span>
+   <div
+      #trigger
+      class="multi-select__trigger"
+      role="combobox"
+      tabindex="0"
+      aria-haspopup="listbox"
+      [attr.aria-labelledby]="id + '-label'"
+      [attr.aria-expanded]="open()"
+      [attr.aria-controls]="id + '-listbox'"
+      [attr.aria-disabled]="disabled()"
+      [class.multi-select__trigger--disabled]="disabled()"
+      cdkOverlayOrigin
+      #origin="cdkOverlayOrigin"
+      (click)="toggleOpen(trigger)"
+      (keydown.enter)="toggleOpen(trigger)"
+      (keydown.space)="$event.preventDefault(); toggleOpen(trigger)"
+      (keydown.escape)="close()"
+   >
+      @for (chip of chips(); track chip.value) {
+      <span
+         class="multi-select__chip"
+         [class.multi-select__chip--unknown]="chip.unknown"
+         [attr.title]="chip.unknown ? unknownHint() : chip.value"
+      >
+         {{ chip.label }}
+         <button
+            type="button"
+            class="multi-select__chip-remove"
+            [attr.aria-label]="chip.label"
+            [disabled]="disabled()"
+            (click)="remove(chip.value, $event)"
+            (keydown.enter)="$event.stopPropagation()"
+         >
+            ×
+         </button>
+      </span>
+      } @empty {
+      <span class="multi-select__placeholder">{{ placeholder() }}</span>
+      }
+   </div>
+   <ng-template
+      cdkConnectedOverlay
+      [cdkConnectedOverlayOrigin]="origin"
+      [cdkConnectedOverlayOpen]="open()"
+      [cdkConnectedOverlayWidth]="panelWidth() ?? 'auto'"
+      [cdkConnectedOverlayPositions]="positions"
+      (overlayOutsideClick)="close()"
+      (detach)="close()"
+   >
+      <div class="multi-select__panel">
+         <input
+            type="search"
+            class="multi-select__search"
+            [attr.aria-label]="searchPlaceholder()"
+            [attr.placeholder]="searchPlaceholder()"
+            [value]="query()"
+            (input)="query.set($any($event.target).value ?? '')"
+            (keydown.escape)="close()"
+         />
+         <div
+            [id]="id + '-listbox'"
+            role="listbox"
+            aria-multiselectable="true"
+            [attr.aria-labelledby]="id + '-label'"
+            [attr.aria-busy]="loading()"
+         >
+            @for (option of visibleOptions(); track option.value) {
+            <label class="multi-select__option">
+               <input
+                  type="checkbox"
+                  [checked]="isSelected(option.value)"
+                  (change)="toggle(option.value, $any($event.target).checked)"
+               />
+               <span class="multi-select__option-text">
+                  <strong>{{ option.label }}</strong>
+                  @if (option.hint) {
+                  <small dir="ltr">{{ option.hint }}</small>
+                  }
+               </span>
+            </label>
+            } @empty {
+            <p class="multi-select__empty">{{ emptyText() }}</p>
+            }
+         </div>
+      </div>
+   </ng-template>
+</div>

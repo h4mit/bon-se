@@ -1,0 +1,32 @@
+{
+   "compilerOptions": {
+      "target": "ES2022",
+      "useDefineForClassFields": false,
+      "experimentalDecorators": true,
+      "emitDecoratorMetadata": false,
+      "module": "ESNext",
+      "moduleResolution": "Bundler",
+      "paths": {
+         "@widget-template/library": [
+            "./projects/widget/src/public-api.ts"
+         ],
+         "@widget-template/manifest": [
+            "./widget.manifest.json"
+         ]
+      },
+      "resolveJsonModule": true,
+      "strict": true,
+      "noUncheckedIndexedAccess": true,
+      "lib": [
+         "ES2022",
+         "DOM",
+         "DOM.Iterable"
+      ],
+      "skipLibCheck": true
+   },
+   "angularCompilerOptions": {
+      "strictInjectionParameters": true,
+      "strictInputAccessModifiers": true,
+      "strictTemplates": true
+   }
+}

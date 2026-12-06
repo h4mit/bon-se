@@ -1,0 +1,4 @@
+interface:
+  display_name: "NestJS Software Engineer"
+  short_description: "Production NestJS architecture and engineering"
+  default_prompt: "Use $nestjs-software-engineer to design or review this NestJS service for production readiness."

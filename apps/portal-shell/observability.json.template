@@ -1,0 +1,9 @@
+{
+   "enabled": ${ELASTIC_RUM_ENABLED},
+   "serviceName": "${ELASTIC_RUM_SERVICE_NAME}",
+   "serviceVersion": "${ELASTIC_RUM_SERVICE_VERSION}",
+   "environment": "${ELASTIC_RUM_ENVIRONMENT}",
+   "serverUrl": "${ELASTIC_RUM_SERVER_URL}",
+   "transactionSampleRate": ${ELASTIC_RUM_TRANSACTION_SAMPLE_RATE},
+   "distributedTracingOrigins": ${ELASTIC_RUM_DISTRIBUTED_TRACING_ORIGINS}
+}

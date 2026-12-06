@@ -1,0 +1,72 @@
+{
+   "name": "core",
+   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+   "sourceRoot": "libs/meta/core/src",
+   "prefix": "lib",
+   "projectType": "library",
+   "release": {
+      "version": {
+         "manifestRootsToUpdate": ["dist/{projectRoot}"],
+         "currentVersionResolver": "git-tag",
+         "fallbackCurrentVersionResolver": "disk"
+      }
+   },
+   "tags": [
+      "scope:meta",
+      "type:core",
+      "platform:web",
+      "distribution:publishable"
+   ],
+   "targets": {
+      "build": {
+         "executor": "@nx/angular:package",
+         "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+         "defaultConfiguration": "production",
+         "options": {
+            "project": "libs/meta/core/ng-package.json",
+            "tsConfig": "libs/meta/core/tsconfig.lib.json"
+         },
+         "configurations": {
+            "production": {
+               "tsConfig": "libs/meta/core/tsconfig.lib.prod.json"
+            },
+            "development": {}
+         }
+      },
+      "nx-release-publish": {
+         "options": {
+            "packageRoot": "dist/{projectRoot}"
+         }
+      },
+      "test": {
+         "executor": "@nx/angular:unit-test",
+         "options": {
+            "watch": false,
+            "buildTarget": "core:build-test",
+            "tsConfig": "libs/meta/core/tsconfig.spec.json"
+         }
+      },
+      "lint": {
+         "inputs": [
+            "default",
+            "^default",
+            "{workspaceRoot}/.eslintrc.json",
+            "{workspaceRoot}/.eslintignore",
+            "{workspaceRoot}/eslint.config.mjs",
+            "{workspaceRoot}/tools/eslint-rules/**/*",
+            {
+               "externalDependencies": ["eslint"]
+            }
+         ]
+      },
+      "build-test": {
+         "executor": "@angular/build:application",
+         "options": {
+            "outputPath": "dist/out-tsc/libs/meta/core/build-test",
+            "browser": "libs/meta/core/src/index.ts",
+            "tsConfig": "libs/meta/core/tsconfig.spec.json",
+            "polyfills": ["@angular/localize/init"]
+         }
+      }
+   }
+}

@@ -1,0 +1,17 @@
+<fieldset class="settings-group settings-group--advanced">
+   <legend>
+      <button
+         type="button"
+         class="advanced-toggle"
+         (click)="toggleAdvancedSchema()"
+      >
+         {{ showAdvancedSchema() ? '▼' : '▶' }} {{
+         store.text('control.layouts.schema') }}
+      </button>
+   </legend>
+   @if (showAdvancedSchema()) {
+   <label class="schema-field">
+      <textarea formControlName="schema" rows="9"></textarea>
+   </label>
+   }
+</fieldset>

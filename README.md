@@ -1,0 +1,505 @@
+# بن سه | Bon3
+
+> سرعت، پایداری، یکپارچگی
+
+بن سه یک platform workspace مبتنی بر Nx برای ساخت و اجرای پورتال‌های چندمستاجری، صفحه‌سازی پویا و انتشار widgetهای مستقل است. این workspace شامل control plane، portal runtime، قراردادها و ابزارهای موردنیاز برای پورتال‌هایی مانند MetaBank است.
+
+این سند نقطه شروع توسعه‌دهنده است. جزئیات معماری، عملیات، امنیت و roadmap در [`docs/README.md`](docs/README.md) فهرست شده‌اند.
+
+## وضعیت فعلی
+
+قابلیت‌های اصلی زیر در workspace وجود دارند:
+
+- Control API مبتنی بر NestJS برای پورتال، صفحه، layout، channel، service registry (`/admin/services`) و widget release؛
+- primitive مشترک expected-revision و audit تراکنشی برای عملیات مدیریتی؛
+- Control Portal داخلی با احراز هویت دیتابیسی و نقش‌های `super-admin`، `admin`، `editor` و `viewer`؛
+- Portal Shell داینامیک با route عمومی `/:portalName/:lang` و صفحه `not-found` برای پورتال نامعتبر؛
+- احراز هویت اختیاری و مختص هر پورتال از طریق authentication widget؛
+- اتصال server-to-server به Metapod برای login، OTP، register، password reset، refresh و `/me`؛
+- widget runtime با custom element، localized bundle، SRI و shared Angular/Teyf runtime؛
+- حذف reference-safe صفحه و widget release با کد خطای پایدار و پاک‌سازی metadata یتیم؛
+- ایزولاسیون CSS سراسری ویجت‌ها (فعال فقط هنگام mount و محدودشده به المان ویجت) و lazy load ویجت‌های صفحه با spinner؛
+- loading با نوار بالای صفحه و مدیریت درخواست‌ها (اشتراک GETهای هم‌زمان، سقف هم‌زمانی، لغو با unsubscribe)؛
+- ذخیره artifact از طریق Metadoc، بدون اتصال مستقیم به MinIO/S3؛
+- MongoDB برای داده‌های control plane و Redis برای cache و state توزیع‌شده؛
+- buildهای جداگانه `development`، `stage` و `production` برای هر سه application اصلی؛
+- Swagger داخلی، health/readiness، structured logs و error envelope دو‌زبانه.
+
+این موارد به معنی production acceptance نهایی نیستند. کارهای باقی‌مانده و معیار خروج هر نسخه در [`docs/roadmap.md`](docs/roadmap.md) ثبت شده‌اند.
+
+## مدل سامانه
+
+```text
+                         شبکه داخلی
+┌──────────────────────────────┐
+│ metabase-control-portal      │
+│ authoring + administration   │
+└──────────────┬───────────────┘
+               │ /api، cookie، CSRF
+               v
+┌──────────────────────────────┐       ┌──────────────┐
+│ metabase-control             │──────>│ MongoDB      │
+│ control plane + BFF + proxy  │──────>│ Redis │
+└───────┬──────────┬───────────┘       └──────────────┘
+        │          │
+        │          └──────────────> Metadoc ──> MinIO/S3
+        └─────────────────────────> Metapod ──> Identity provider
+               ^
+               │ /api، cookie، runtime schema
+┌──────────────┴───────────────┐
+│ portal-shell                 │
+│ web / PWA / Capacitor host   │
+└──────────────┬───────────────┘
+               │ versioned browser contract
+               v
+        Remote/installed widgets
+```
+
+سه اصل اصلی:
+
+```text
+Control Plane تعریف و منتشر می‌کند.
+Portal Runtime resolve و render می‌کند.
+Widgetها فقط از قرارداد عمومی host استفاده می‌کنند.
+```
+
+## مرزهای قطعی
+
+- `portal-shell` و `metabase-control-portal` فقط `metabase-control` را فراخوانی می‌کنند.
+- Browser مستقیماً Metapod، Metadoc، MongoDB، Redis، Keycloak یا object storage را صدا نمی‌زند.
+- `metabase-control` مستقیماً به Keycloak، PostgreSQL، MinIO/S3، Kafka یا Elastic متصل نیست.
+- Control Portal احراز هویت داخلی دارد و به Metapod یا Keycloak وابسته نیست.
+- احراز هویت Portal Shell اختیاری است؛ نبود authentication widget نباید مانع ورود به پورتال public شود.
+- احراز هویت در سطح پورتال assign می‌شود و مستقل از channel است؛ انتخاب authentication widget آن را برای تمام channelهای همان پورتال فعال می‌کند.
+- تم انتخابی هر کاربر احرازشده با کلید مرکب کاربر و پورتال در MongoDB نگهداری می‌شود؛ پورتال دیگر preference مستقلی دارد و حذف یک تم، کاربر را به تم پیش‌فرض جاری همان پورتال برمی‌گرداند.
+- `challenge_id`، access token و refresh token متعلق به BFF هستند و در body یا storage مرورگر قرار نمی‌گیرند.
+- نام پورتال هرگز hard-code نمی‌شود؛ `metabank` فقط یک مقدار داده است.
+- فایل‌های تصویری authentication widget داخل bundle همان widget قرار می‌گیرند و release مستقل object-storage ندارند.
+- startup هیچ portal، user، page یا widget پیش‌فرضی seed نمی‌کند.
+
+## پروژه‌های workspace
+
+فهرست زیر از graph فعلی Nx استخراج شده است.
+
+### Applicationها
+
+| Project                        | تکنولوژی                     | مسئولیت                                                                                     |
+| ------------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------- |
+| `apps/metabase-control`        | NestJS 11                    | BFF، auth، authorization، portal catalog، page/layout، widget release، proxy، observability |
+| `apps/metabase-control-portal` | Angular 22                   | پنل داخلی، کاربران، portal manager، page builder، service registry و release registry       |
+| `apps/portal-shell`            | Angular 22 / PWA / Capacitor | host عمومی پورتال‌ها، route context، auth widget و runtime صفحات                            |
+
+### Libraryها
+
+| Project                        | مسئولیت و boundary                                                                |
+| ------------------------------ | --------------------------------------------------------------------------------- |
+| `libs/control/contracts`       | contractهای framework-free؛ بدون Angular، NestJS، Mongoose و HTTP                 |
+| `libs/control/validators`      | validatorهای pure و قابل استفاده در چند محیط؛ فعلاً backend نیز مصرف‌کننده آن است |
+| `libs/control/client`          | clientهای typed برای public/admin API؛ بدون state صفحه یا business rule           |
+| `libs/meta/core`               | i18n، settings، HTTP، loading، errors، theme، intent و زیرساخت frontend           |
+| `libs/meta/ui`                 | UI مشترک workspace روی primitives موجود                                           |
+| `libs/meta/shell`              | shell، menu، portal auth host و feature composition                               |
+| `libs/meta/portal-runtime`     | render صفحه/layout، slot، KYC filtering و bridge به widget runtime                |
+| `libs/meta/widget-contracts`   | قرارداد browser-level بین host و widget مستقل                                     |
+| `libs/meta/widget-runtime`     | script loading، SRI، custom-element lifecycle، context/config و event bridge      |
+| `libs/meta/features/dashboard` | feature نصب‌شده dashboard برای reference shell                                    |
+| `libs/meta/features/transfers` | feature نصب‌شده transfers برای reference shell                                    |
+
+ذخیره/اشتراک رسید در اپ از پلاگین native `TeyfReceipt` عبور می‌کند: PNG در
+Photos/گالری ذخیره می‌شود و متن/تصویر با برگهٔ سیستم به اشتراک می‌روند.
+اتصال وب به پلاگین به نسخهٔ جدید Teyf نیاز دارد؛ نسخهٔ نصب‌شدهٔ `1.5.6` هنوز
+این مسیر را صدا نمی‌زند. ترتیب rollout و پذیرش دستگاه در
+[راهنمای عملیات](docs/operations/README.md#ذخیره-و-اشتراک-رسید-در-native) آمده است.
+
+### Tooling
+
+| Path                    | مسئولیت                                                                     |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `tools/widget-kit`      | template، validation، build و publish contract برای repository مستقل widget |
+| `tools/widget-runtime`  | shared Angular/Teyf browser runtime برای remote widgetها                    |
+| `tools/workspace-tools` | plugin و generatorهای داخلی Nx                                              |
+| `tools/mobile`          | sync/build مربوط به Capacitor، Android و iOS                                |
+| `tools/i18n`            | استخراج و merge ترجمه‌های Angular                                           |
+| `tools/dev`             | ابزارهای local development                                                  |
+
+برای مشاهده وضعیت واقعی به‌جای حدس از Nx استفاده کنید:
+
+```bash
+pnpm exec nx show projects --json
+pnpm exec nx show project portal-shell --json
+pnpm exec nx graph --print
+```
+
+## جریان Portal Shell
+
+### ۱. resolve پورتال
+
+```text
+request on a configured portal domain
+  -> GET /api/portal/domain-context (resolved from Host)
+  -> /:portalName/:lang
+
+/:portalName/:lang
+  -> GET /api/:lang/:portalName/context
+  -> portal not found: /not-found
+  -> portal found: evaluate channel/domain/auth capability
+```
+
+درخواست ریشه‌ی هر دامنه از روی `domains` همان portal در MongoDB resolve می‌شود؛
+فایل static runtime config فقط fallback محیط local/native است و هویت production
+portal را تعیین نمی‌کند. دامنه‌ی ثبت‌نشده fail-closed به `not-found` می‌رود.
+
+`context` اولین قرارداد bootstrap است. `runtime-config`، page config و rendered layout زمانی لازم‌اند که کاربر وارد بخش اصلی پورتال شود؛ صفحه‌های intro/login/register/OTP/reset نباید برای render اولیه dashboard config را فراخوانی کنند.
+
+### ۲. احراز هویت اختیاری
+
+```text
+portal has no active authentication release
+  -> public portal; continue to requested page
+
+portal has active authentication release
+  -> host localized auth bundle
+  -> login/register/reset routes are owned by that widget
+  -> after successful OTP, open portal page
+  -> first portal page calls /api/auth/portal/me
+```
+
+routeهای auth فعلی:
+
+```text
+/:portalName/:lang/intro
+/:portalName/:lang/login
+/:portalName/:lang/register
+/:portalName/:lang/otp
+/:portalName/:lang/forgot-password
+```
+
+فعال‌بودن هر route از auth configuration همان پورتال می‌آید. flow MetaBank نباید به‌صورت component ثابت داخل Portal Shell توسعه داده شود؛ آن flow یک release با `kind: authentication` است که در Control Portal به MetaBank assign می‌شود.
+
+### ۳. runtime صفحه
+
+پس از resolve context و authorization:
+
+```text
+page route
+  -> rendered page schema
+  -> permission/KYC filtering
+  -> layout sections and slots
+  -> resolve widget release
+  -> load localized bundle with SRI
+  -> inject widgetContext/widgetConfig
+```
+
+در تعریف هر پورتال، `kycChecks` مشخص می‌کند KYC در کدام مرزها اعمال شود:
+`route` برای guard پوسته، `layout` برای page/menu/layout و `proxy` برای
+سرویس‌های ویجت. مقدار `/me.data.kyc_level` منبع تصمیم است. هر page و هر item
+در Page Builder یک `kycVisibility` صریح دارد:
+
+- `all`: در هر دو سطح `registered` و `verified` نمایش داده می‌شود؛
+- `registered`: فقط تا پیش از تکمیل احراز هویت نمایش داده می‌شود؛
+- `verified`: فقط پس از تکمیل احراز هویت نمایش داده می‌شود.
+
+layoutهای قدیمی بدون migration اجباری پشتیبانی می‌شوند:
+`allowWithoutKyc: true` معادل `all` و مقدار `false` یا غایب معادل
+`verified` است. policy صفحه هم در منو و هم در دسترسی مستقیم به route اعمال
+می‌شود؛ policy آیتم در rendered layout و proxy سرویس enforce می‌شود.
+
+مجوز نمایش widget مجوز اجرای عملیات بانکی نیست؛ backend مقصد باید عملیات حساس را دوباره authorize کند.
+
+## جریان احراز هویت Portal
+
+Browser فقط endpointهای BFF را صدا می‌زند:
+
+```text
+username + password
+  -> POST /api/auth/portal/start
+  -> metabase-control calls Metapod
+  -> challenge_id sealed in HttpOnly cookie
+
+OTP (5 digits)
+  -> POST /api/auth/portal/verify-otp
+  -> BFF reads challenge cookie
+  -> access/refresh tokens encrypted server-side
+  -> authenticated session cookie returned
+
+first protected portal page
+  -> GET /api/auth/portal/me
+  -> roles, permissions, resources and kyc_level
+```
+
+Login verify از `/api/metapod/v1/auth/verify` و registration verify از `/api/metapod/v1/auth/register/verify` استفاده می‌کند. `/me` یک call مستقل بعد از login است و داخل verify اجرا نمی‌شود.
+
+جزئیات request/response، cookieها، refresh/logout و شکاف‌های قرارداد Metapod در [مستند auth](docs/auth/authentication-authorization.md) قرار دارد.
+
+## احراز هویت Control Portal
+
+Control Portal فقط login داخلی `phone/password` دارد:
+
+```text
+GET  /api/auth/control/setup
+POST /api/auth/control/setup
+POST /api/auth/control/login
+GET  /api/auth/control/me
+PUT  /api/auth/control/password
+POST /api/auth/logout
+```
+
+- اولین `super-admin` فقط وقتی collection `control_users` خالی است از صفحه `/setup` ساخته می‌شود.
+- credential اولیه در env یا source code قرار نمی‌گیرد.
+- password با salt تصادفی و scrypt hash می‌شود.
+- access داخل cookie `HttpOnly` است و mutationها CSRF می‌خواهند.
+- کاربران بعدی از صفحه کاربران ساخته و در MongoDB ذخیره می‌شوند.
+- admin منوی کاربران را می‌بیند؛ فقط super-admin mutation کاربر انجام می‌دهد.
+
+| Role          | Permissions اصلی                                               |
+| ------------- | -------------------------------------------------------------- |
+| `super-admin` | همه دسترسی‌ها، شامل `users.manage`                             |
+| `admin`       | مدیریت پورتال و مشاهده کاربران، بدون mutation کاربران          |
+| `editor`      | `pages.read`, `pages.write`, `widgets.write`, `intent.publish` |
+| `viewer`      | `pages.read`                                                   |
+
+مخفی‌کردن route یا button در Angular فقط UX است؛ backend همان permission را enforce می‌کند.
+
+## مدل Widget
+
+Remote widget در production در repository مستقل ساخته می‌شود و نقطه اتصال آن custom element است. import مستقیم از application یا internal workspace ممنوع است.
+
+برای ساخت repository جدید:
+
+```bash
+pnpm run widget-kit:create
+```
+
+برای authentication widget production خروجی نهایی دقیقاً سه artifact پلتفرمی است:
+
+```text
+<widget-id>.fa.js
+<widget-id>.en.js
+<widget-id>.release.json
+```
+
+- هر bundle احراز هویت باید حداکثر `100 KiB` باشد.
+- PNGها و سایر presentation assetها در bundle جاسازی می‌شوند.
+- SRI باید با bytes فایل منتشرشده یکسان باشد.
+- Angular، RxJS و Teyf از shared runtime استفاده می‌شوند و نباید در هر widget تکرار شوند.
+- widget APIها را relative از `/api` و با host interceptor صدا می‌زند.
+
+جریان release:
+
+```text
+build independent widget
+  -> import release metadata in Control Portal
+  -> upload localized artifacts through metabase-control
+  -> metabase-control stores via Metadoc
+  -> activate release
+  -> assign content widget to page slot
+     or assign authentication widget to portal
+```
+
+راهنمای کامل: [Widget Kit](docs/widget/widget-kit.md).
+
+## داده و integrationها
+
+| سیستم   | مالکیت                                                                                             |
+| ------- | -------------------------------------------------------------------------------------------------- |
+| MongoDB | portal catalog، pages/layout، releases، control users، session metadata، user portal theme و audit |
+| Redis   | runtime cache، invalidation، rate limit و state موقت توزیع‌شده                                     |
+| Metapod | هویت کاربران پورتال، OTP، token، role/group/resource/scope و `/me`                                 |
+| Metadoc | facade ذخیره object و policy/credential مربوط به MinIO/S3                                          |
+| APISIX  | TLS، routing، trusted channel headers، network policy و edge rate limit                            |
+
+`uploads/widgets` فقط development convenience است. production volume یا credential ذخیره‌سازی مستقیم ندارد.
+
+## اجرای محلی
+
+پیش‌نیازها:
+
+- Node.js سازگار با toolchain repository؛
+- pnpm (نسخه `packageManager`) و lockfile همین repository؛
+- MongoDB و Redis محلی یا endpoint قابل دسترس؛
+- در صورت تست flow واقعی، Metapod و Metadoc قابل دسترس.
+
+نصب و اجرا:
+
+```bash
+pnpm install --frozen-lockfile
+docker compose up -d --build
+pnpm run start:all
+```
+
+ابتدا MongoDB و Redis را با Docker Compose اجرا کنید؛ MongoDB محلی با replica set
+تک‌عضوی `rs0` شروع می‌شود. پس از پایان موفق `mongo-init` و healthy شدن MongoDB،
+`start:all` API و دو frontend را بالا می‌آورد. برای
+مدیریت مستقل زیرساخت development:
+
+```bash
+docker compose up -d --build
+docker compose ps
+docker compose down
+```
+
+volumeهای MongoDB و Redis با `docker compose down` حفظ می‌شوند. reset کامل و غیرقابل
+بازیابی فقط با دستور صریح مستندشده در راهنمای عملیات انجام می‌شود.
+
+| Application    | URL پیش‌فرض                                                     |
+| -------------- | --------------------------------------------------------------- |
+| Portal Shell   | `http://127.0.0.1:4200`                                         |
+| Control API    | `http://127.0.0.1:4301`                                         |
+| Control Portal | `http://127.0.0.1:4303`                                         |
+| Swagger داخلی  | `http://127.0.0.1:4301/api/docs` در صورت `SWAGGER_ENABLED=true` |
+
+اجرای مستقل:
+
+```bash
+pnpm run start:shell
+pnpm run start:control-api
+pnpm run start:control-portal
+```
+
+در محیط‌هایی که Nx plugin worker محدود است:
+
+```bash
+NX_DAEMON=false NX_ISOLATE_PLUGINS=false pnpm exec nx test metabase-control
+```
+
+## محیط‌ها و build
+
+سه configuration رسمی داریم:
+
+```bash
+pnpm run build:environment:development
+pnpm run build:environment:stage
+pnpm run build:environment:production
+```
+
+| Environment   | رفتار                                                        |
+| ------------- | ------------------------------------------------------------ |
+| `development` | debug، source map کامل و defaultهای local                    |
+| `stage`       | optimization و الزام‌های امنیتی production، source map خصوصی |
+| `production`  | optimization کامل، بدون public source map و Swagger خاموش    |
+
+Frontendها از URL نسبی `/api` استفاده می‌کنند؛ hostname و secret محیط نباید داخل bundle باشد. Backend در stage/production configuration را fail-fast validate می‌کند.
+
+نمونه envها و promotion policy در [`docs/operations/environments.md`](docs/operations/environments.md) است. آخرین اندازه bundleها در [`docs/operations/build-size-report.md`](docs/operations/build-size-report.md) ثبت شده است.
+
+## Quality gate
+
+قبل از push کل workspace را با یک دستور بررسی کنید (Prettier، ESLint بدون هیچ warning و type-check):
+
+```bash
+pnpm run verify
+```
+
+ESLint در production gate سخت‌گیر است:
+
+- هر target lint (چه `lint` و چه `eslint:lint` در Nx) با `--max-warnings=0` اجرا می‌شود؛ warning هم مثل error build را fail می‌کند.
+- `any`، non-null assertion (`!`)، `console.log`، `alert`، `debugger`، reassign پارامتر و فایل بیش از ۵۰۰ خط ممنوع است (در `*.spec.ts` و `*.test-helpers.ts` فقط `any`/`!`/طول فایل آزاد است).
+- در backend (`metabase-control`) قواعد type-aware (`no-unsafe-*`، `require-await`، `no-floating-promises`) و قواعد NestJS (DI، DTO validation، ترتیب metadata) error هستند و `console` کاملاً ممنوع است؛ از `Logger` استفاده کنید.
+- templateهای Angular قواعد recommended و accessibility را دارند.
+- formatting فقط کار Prettier است (`pnpm run prettier:check`).
+- `tools/widget-kit/angular-routing-template` subtree مخزن widget-kit است و با config خودش در همان مخزن lint می‌شود.
+
+hook `pre-commit` (lint-staged) فقط فایل‌های staged را با ESLint (`--fix --max-warnings=0`) و Prettier اصلاح می‌کند و type-check کامل می‌گیرد؛ به فایل‌های unstaged دست نمی‌زند.
+
+`postinstall` یک patch کوچک (`tools/patches/tinyexec-utf8.mjs`) روی `tinyexec` اعمال می‌کند: بدون آن، lint-staged متن فارسی را هنگام مقایسه diff خراب decode می‌کند و تغییرات unstaged فایل‌های فارسی (مثل `docs/roadmap.md`) را به commit اضافه می‌کند.
+
+همه taskها از Nx اجرا می‌شوند:
+
+```bash
+pnpm exec nx lint <project>
+pnpm exec nx test <project>
+pnpm exec nx build <project> --configuration=production --skip-nx-cache
+```
+
+برای تغییر چند پروژه:
+
+```bash
+pnpm exec nx affected -t lint eslint:lint
+pnpm exec nx affected --target=test
+pnpm exec nx affected --target=build --configuration=production
+```
+
+Gate متناسب با ریسک باید شامل موارد زیر باشد:
+
+1. format/diff check؛
+2. lint پروژه‌های affected؛
+3. unit/contract test؛
+4. production build؛
+5. auth/authorization failure paths؛
+6. widget lifecycle، cleanup، SRI و bundle-size؛
+7. migration و acceptance در تغییرات production.
+
+GitHub workflow جزو این repository نیست. سیستم CI تیم عملیات می‌تواند همین commandهای مستقل از provider را اجرا کند.
+
+## Production و عملیات
+
+Backend image:
+
+```bash
+docker build -f apps/metabase-control/Dockerfile -t metabase-control:<version> .
+docker compose --env-file /secure/path/metabase-control.production.env \
+  -f docker-compose.production.yml up -d
+```
+
+Health:
+
+```text
+GET /api/healthz
+GET /api/readyz
+```
+
+قبل از اولین rollout production:
+
+ایندکس‌های MongoDB را تیم دیتابیس طبق
+[`docs/operations/mongodb-indexes.md`](docs/operations/mongodb-indexes.md) می‌سازد. سپس:
+
+```bash
+pnpm run acceptance:production
+```
+
+KYC پورتالی که KYC مستقل دارد (مثلاً متاتی) از فرم مدیریت پورتال در Control
+Portal خاموش می‌شود.
+
+جزئیات backup/restore، secret rotation، APISIX، monitoring، rollback و incident response در [`docs/operations/README.md`](docs/operations/README.md) است.
+
+## مستندات
+
+| موضوع                  | سند                                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------ |
+| فهرست کل مستندات       | [`docs/README.md`](docs/README.md)                                                         |
+| معماری و تصمیم‌ها      | [`docs/architecture/README.md`](docs/architecture/README.md)                               |
+| auth و authorization   | [Authentication and authorization](docs/auth/authentication-authorization.md)              |
+| Control Portal         | [Control Portal](docs/apps/metabase-control-portal.md)                                     |
+| Metapod password reset | [`docs/metapod/password-reset-contract.md`](docs/metapod/password-reset-contract.md)       |
+| Metadoc object storage | [`docs/metadoc/README.md`](docs/metadoc/README.md)                                         |
+| Native widget storage  | [`docs/architecture/widget-secure-storage.md`](docs/architecture/widget-secure-storage.md) |
+| environment و عملیات   | [`docs/operations/README.md`](docs/operations/README.md)                                   |
+| roadmap و sprintها     | [`docs/roadmap.md`](docs/roadmap.md)                                                       |
+| قواعد مهندسی و agent   | [`docs/engineering/agent-guidelines.md`](docs/engineering/agent-guidelines.md)             |
+
+## Roadmap خلاصه
+
+- `v0.9 / Sprint 1`: تثبیت قرارداد Metapod/Metadoc، E2E کامل auth و stage acceptance؛
+- `v0.9 / Sprint 2`: تکمیل authoring/publish، audit و rollback عملیاتی؛
+- `v0.10 / Sprint 3`: سخت‌سازی widget release، cleanup، canary و contract compatibility؛
+- `v0.10 / Sprint 4`: PWA/Android/iOS، secure native bridge و آماده‌سازی biometric؛
+- `v1.0`: production acceptance، restore drill، SLO/alerts و rollout کنترل‌شده؛
+- `v1.x`: observability پیشرفته، release automation و multi-portal scale؛
+- `v2`: قابلیت‌های multi-region/event-driven فقط در صورت نیاز اثبات‌شده.
+
+نسخه دقیق، owner، dependency و Definition of Done هر sprint در [`docs/roadmap.md`](docs/roadmap.md) نگهداری می‌شود.
+
+## قواعد مشارکت
+
+- قبل از تغییر معماری، [`AGENTS.md`](AGENTS.md) و [`docs/engineering/agent-guidelines.md`](docs/engineering/agent-guidelines.md) را بخوانید.
+- برای کارهای این repository از skill پروژه‌ای [`metabase-workspace-engineer`](.agents/skills/metabase-workspace-engineer/SKILL.md) استفاده کنید.
+- قرارداد public را بدون migration/versioning تغییر ندهید.
+- secret، token، password، OTP، PII و internal stack trace را commit یا log نکنید.
+- تغییر business data با seed startup ممنوع است؛ داده از API/migration کنترل‌شده ساخته می‌شود.
+- تغییرات را کوچک، task-based و همراه verification متناسب commit کنید.
+
+## Portal communications
+
+اعلان و پیام گفتگو از طریق mailbox پایدار MongoDB و اتصال مشترک SSE در Shell دریافت می‌شوند. طرف گفتگو عمومی است و می‌تواند بات، اپراتور یا سرویس داخلی باشد. فعال‌سازی میزبان با feature flag `communications` است؛ نوشتن پیام به MongoDB replica set و ایندکس‌های بررسی‌شده نیاز دارد. [معماری و قرارداد](docs/architecture/communications.md) و [راه‌اندازی](docs/operations/communications.md).
+
+دسترسی ارتباطات در host بر اساس release نصب‌شده کنترل می‌شود: `widget-chat-*` نسخه‌دار فقط عملیات/رویداد چت و `widget-notifications-*` نسخه‌دار فقط عملیات/رویداد اعلان را دریافت می‌کند. هویت payload پذیرفته نمی‌شود و دسترسی نمونهٔ قدیمی با unmount یا تعویض ویجت باطل می‌شود.

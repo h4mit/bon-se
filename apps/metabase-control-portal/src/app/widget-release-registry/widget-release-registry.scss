@@ -1,0 +1,250 @@
+.release-registry {
+   display: grid;
+   gap: 18px;
+}
+.page-head,
+.list article {
+   border: 1px solid #d8e1ee;
+   border-radius: 8px;
+   background: #fff;
+}
+.page-head {
+   display: grid;
+   gap: 6px;
+   padding: 18px;
+}
+.page-head span,
+label span,
+output {
+   color: #58708f;
+   font-size: 0.82rem;
+   font-weight: 800;
+}
+h2,
+p {
+   margin: 0;
+}
+.toolbar {
+   display: grid;
+   grid-template-columns: 260px 1fr auto;
+   gap: 12px;
+   align-items: end;
+}
+label {
+   display: grid;
+   gap: 6px;
+}
+input {
+   min-height: 42px;
+   border-radius: 8px;
+   font: inherit;
+}
+input {
+   width: 100%;
+   border: 1px solid #cbd6e6;
+   padding: 0 10px;
+   background: #fff;
+}
+.list {
+   display: grid;
+   grid-template-columns: repeat(2, minmax(0, 1fr));
+   gap: 10px;
+}
+.list article {
+   display: flex;
+   flex-direction: column;
+   gap: 10px;
+   padding: 14px;
+}
+.archived-section {
+   margin-top: 30px;
+   border-top: 1px solid #ebf1fa;
+   padding-top: 20px;
+}
+.archived-title {
+   font-size: 0.95rem;
+   color: #8fa3be;
+   margin: 0 0 16px 0;
+   font-weight: 800;
+}
+
+/* --- card-header --- */
+.card-header {
+   display: flex;
+   align-items: flex-start;
+   justify-content: space-between;
+   gap: 10px;
+}
+.card-title {
+   display: flex;
+   flex-direction: column;
+   gap: 3px;
+}
+.widget-id {
+   color: #8fa3be;
+   font-size: 0.78rem;
+}
+
+/* --- badge --- */
+.badge {
+   flex-shrink: 0;
+   border-radius: 999px;
+   padding: 4px 10px;
+   background: #eaf1f8;
+   color: #263a58;
+   font-size: 0.78rem;
+   font-weight: 800;
+   white-space: nowrap;
+   width: max-content;
+}
+.badge--active {
+   background: #d1fae5;
+   color: #065f46;
+}
+.badge--paused {
+   background: #fef3c7;
+   color: #92400e;
+}
+.badge--archived {
+   background: #f1f5f9;
+   color: #64748b;
+}
+
+/* --- card-meta --- */
+.card-meta {
+   display: flex;
+   flex-direction: column;
+   gap: 4px;
+}
+.meta-item {
+   display: flex;
+   align-items: center;
+   gap: 5px;
+   font-size: 0.82rem;
+}
+.meta-label {
+   color: #58708f;
+   font-weight: 800;
+   font-size: 0.75rem;
+   text-transform: uppercase;
+   letter-spacing: 0.03em;
+}
+.meta-item code {
+   background: #f0f4fa;
+   border-radius: 4px;
+   padding: 1px 6px;
+   color: #3a5275;
+   font-size: 0.8rem;
+}
+
+/* --- card-url --- */
+.card-url {
+   border-top: 1px solid #edf1f8;
+   padding-top: 8px;
+}
+.card-url code {
+   display: block;
+   overflow-wrap: anywhere;
+   font-size: 0.78rem;
+   color: #4d607a;
+   direction: rtl;
+   unicode-bidi: plaintext;
+}
+
+/* --- actions --- */
+.actions {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 8px;
+   margin-top: 2px;
+}
+.error {
+   margin: 0;
+   color: #b42318;
+}
+
+.dialog-footer {
+   padding-top: 18px;
+}
+
+/* --- preview dialog body padding --- */
+.preview-dialog .dialog-content {
+   padding: 16px 20px 20px;
+}
+
+.detail-dialog {
+   border: none;
+   border-radius: 12px;
+   padding: 0;
+   width: min(560px, 96vw);
+   max-height: 80vh;
+   overflow: hidden;
+   display: flex;
+   flex-direction: column;
+   box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
+}
+.detail-dialog::backdrop {
+   background: rgba(20, 35, 55, 0.45);
+   backdrop-filter: blur(2px);
+}
+.detail-dialog .dialog-header {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 12px;
+   padding: 18px 20px 14px;
+   border-bottom: 1px solid #e8eef7;
+}
+.detail-dialog .dialog-header h3 {
+   margin: 0;
+   font-size: 1rem;
+}
+.detail-dialog .dialog-header small {
+   color: #8fa3be;
+   font-size: 0.82rem;
+}
+
+.detail-grid {
+   display: grid;
+   grid-template-columns: max-content 1fr;
+   gap: 10px 16px;
+   align-items: baseline;
+   padding: 16px 20px;
+   overflow-y: auto;
+}
+.detail-label {
+   color: #58708f;
+   font-size: 0.75rem;
+   font-weight: 800;
+   text-transform: uppercase;
+   letter-spacing: 0.04em;
+   white-space: nowrap;
+}
+.detail-grid code {
+   background: #f0f4fa;
+   border-radius: 4px;
+   padding: 2px 7px;
+   color: #3a5275;
+   font-size: 0.8rem;
+}
+.detail-url {
+   direction: rtl;
+   unicode-bidi: plaintext;
+   overflow-wrap: anywhere;
+}
+.detail-grid pre {
+   margin: 0;
+   font-size: 0.78rem;
+   background: #f5f8fd;
+   border-radius: 6px;
+   padding: 8px 10px;
+   overflow-x: auto;
+   color: #2d4264;
+}
+
+@media (max-width: 920px) {
+   .toolbar,
+   .list article {
+      grid-template-columns: 1fr;
+   }
+}

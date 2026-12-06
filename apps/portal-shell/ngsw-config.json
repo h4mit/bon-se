@@ -1,0 +1,80 @@
+{
+   "$schema": "../../node_modules/@angular/service-worker/config/schema.json",
+   "index": "/index.html",
+   "assetGroups": [
+      {
+         "name": "app-shell",
+         "installMode": "prefetch",
+         "resources": {
+            "files": [
+               "/favicon.ico",
+               "/index.html",
+               "/main-*.js",
+               "/polyfills-*.js",
+               "/styles-*.css"
+            ]
+         }
+      },
+      {
+         "name": "lazy-bundles",
+         "installMode": "lazy",
+         "updateMode": "prefetch",
+         "resources": {
+            "files": ["/*.js", "/*.css", "!/sw.js"]
+         }
+      },
+      {
+         "name": "pwa-assets",
+         "installMode": "lazy",
+         "updateMode": "prefetch",
+         "resources": {
+            "files": [
+               "/assets/**",
+               "/icons/**",
+               "/widget-runtime/*.wasm",
+               "/manifest.webmanifest"
+            ]
+         }
+      },
+      {
+         "name": "widget-runtime",
+         "installMode": "lazy",
+         "updateMode": "prefetch",
+         "resources": {
+            "files": ["/widget-runtime/*.js", "/widget-runtime/chunks/*.js"]
+         }
+      }
+   ],
+   "dataGroups": [
+      {
+         "name": "runtime-config",
+         "urls": ["/config/runtime-config.json", "/config/observability.json"],
+         "cacheConfig": {
+            "strategy": "freshness",
+            "maxSize": 2,
+            "maxAge": "5m",
+            "timeout": "2s"
+         }
+      },
+      {
+         "name": "safe-public-api",
+         "urls": ["/api/profile/summary", "/api/accounts/overview"],
+         "cacheConfig": {
+            "strategy": "freshness",
+            "maxSize": 12,
+            "maxAge": "2m",
+            "timeout": "1s"
+         }
+      },
+      {
+         "name": "reference-data",
+         "urls": ["/api/reference/**"],
+         "cacheConfig": {
+            "strategy": "performance",
+            "maxSize": 40,
+            "maxAge": "1d",
+            "timeout": "2s"
+         }
+      }
+   ]
+}

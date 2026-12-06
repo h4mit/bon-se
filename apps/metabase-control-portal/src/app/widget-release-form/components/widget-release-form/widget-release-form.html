@@ -1,0 +1,227 @@
+<section
+   class="release-registry"
+   [attr.aria-label]="text('control.release.aria')"
+>
+   <header class="page-head">
+      <span>{{ text('control.release.eyebrow') }}</span>
+      <h2>{{ text('control.release.title') }}</h2>
+      <p>{{ text('control.release.subtitle') }}</p>
+   </header>
+
+   <form [formGroup]="form" (ngSubmit)="submit()" class="release-form">
+      <div class="form-actions">
+         <button type="button" class="btn-cancel" (click)="cancel()">
+            {{ text('control.menu.back') }}
+         </button>
+      </div>
+
+      @if (!isEditMode()) {
+      <label
+         ><span>{{ text('control.release.metadata') }}</span
+         ><input
+            type="file"
+            accept=".json,application/json"
+            (change)="importReleaseMetadata($event)"
+      /></label>
+
+      <div aria-hidden="true"></div>
+      <div aria-hidden="true"></div>
+      }
+
+      <label
+         ><span>{{ text('control.release.widget_id') }}</span
+         ><input type="text" formControlName="widgetId" readonly
+      /></label>
+      <label
+         ><span>{{ text('control.release.version') }}</span
+         ><input type="text" formControlName="version" readonly
+      /></label>
+      <label
+         ><span>{{ text('control.release.kind') || 'نوع ویجت' }}</span
+         ><select formControlName="kind">
+            <option value="content">Content</option>
+            <option value="authentication">Authentication</option>
+         </select></label
+      >
+      <label
+         ><span>{{ text('control.release.display_name') }}</span
+         ><input type="text" formControlName="displayName"
+      /></label>
+      <!-- <label class="wide"
+         ><span>{{ text('control.release.logo_url') }}</span
+         ><input type="url" formControlName="logoUrl"
+      /></label> -->
+      <label
+         ><span>{{ text('control.release.element_tag') }}</span
+         ><input type="text" formControlName="elementTag" readonly
+      /></label>
+      <label
+         ><span>{{ text('control.release.status') }}</span
+         ><select formControlName="status">
+            <option value="active">
+               {{ text('control.release.status.active') }}
+            </option>
+            <option value="paused">
+               {{ text('control.release.status.paused') }}
+            </option>
+            <option value="archived">
+               {{ text('control.release.status.archived') }}
+            </option>
+         </select>
+      </label>
+
+      <div aria-hidden="true"></div>
+
+      <label class="wide"
+         ><span
+            >{{ text('control.release.metadata_url') || 'Metadata URL' }}</span
+         ><input type="url" formControlName="metadataUrl" readonly
+      /></label>
+
+      <label class="wide"
+         ><span
+            >{{ text('control.release.metadata_integrity') || 'Metadata
+            Integrity' }}</span
+         ><input type="text" formControlName="metadataIntegrity" readonly
+      /></label>
+
+      <label class="wide"
+         ><span
+            >{{ text('control.release.metadata_artifact_key') || 'Metadata
+            Artifact Key' }}</span
+         ><input type="text" formControlName="metadataArtifactKey" readonly
+      /></label>
+
+      <div aria-hidden="true"></div>
+
+      @if (!isEditMode()) {
+      <label
+         ><span
+            >{{ text('control.release.artifact_fa') || 'Farsi Artifact' }}</span
+         ><input
+            type="file"
+            accept=".js,.mjs,.cjs,.zip"
+            (change)="uploadFarsiArtifact($event)"
+         />
+      </label>
+
+      <div aria-hidden="true"></div>
+      }
+
+      <label class="wide"
+         ><span
+            >{{ text('control.release.build_url_fa') || 'Farsi Build URL'
+            }}</span
+         ><input type="url" formControlName="buildUrlFa" readonly
+      /></label>
+      <label class="wide"
+         ><span
+            >{{ text('control.release.integrity_fa') || 'Farsi Integrity'
+            }}</span
+         ><input type="text" formControlName="integrityFa" readonly
+      /></label>
+      <label class="wide"
+         ><span
+            >{{ text('control.release.artifact_key_fa') || 'Farsi Artifact Key'
+            }}</span
+         ><input type="text" formControlName="artifactKeyFa" readonly
+      /></label>
+
+      <div aria-hidden="true"></div>
+
+      @if (!isEditMode()) {
+      <label
+         ><span>{{ text('control.release.artifact') }}</span
+         ><input
+            type="file"
+            accept=".js,.mjs,.cjs,.zip"
+            (change)="uploadArtifact($event)"
+         />
+      </label>
+
+      <div aria-hidden="true"></div>
+      }
+
+      <label class="wide"
+         ><span>{{ text('control.release.build_url') }}</span
+         ><input type="url" formControlName="buildUrl" readonly
+      /></label>
+
+      <label class="wide"
+         ><span>{{ text('control.release.integrity') }}</span
+         ><input type="text" formControlName="integrity" readonly
+      /></label>
+
+      <label class="wide"
+         ><span>{{ text('control.release.artifact_key') }}</span
+         ><input type="text" formControlName="artifactKey" readonly
+      /></label>
+
+      <div aria-hidden="true"></div>
+      <!-- <label
+         ><span>{{ text('control.release.channel') }}</span
+         ><select formControlName="channel">
+            <option value="stable">
+               {{ text('control.release.channel.stable') }}
+            </option>
+            <option value="canary">
+               {{ text('control.release.channel.canary') }}
+            </option>
+            <option value="blue">
+               {{ text('control.release.channel.blue') }}
+            </option>
+            <option value="green">
+               {{ text('control.release.channel.green') }}
+            </option>
+         </select></label
+      >
+        -->
+
+      <!--
+      <label
+         ><span>{{ text('control.release.rollout') }}</span
+         ><input
+            type="number"
+            formControlName="rolloutPercent"
+            min="0"
+            max="100"
+      /></label>
+      -->
+
+      <mcp-multi-select
+         class="wide"
+         formControlName="serviceKeys"
+         [label]="text('control.release.service_keys')"
+         [options]="serviceOptions()"
+         [loading]="servicesLoading()"
+         [placeholder]="text('control.release.service_keys_placeholder')"
+         [searchPlaceholder]="text('control.release.service_keys_search')"
+         [emptyText]="text(services.error() ? 'control.api.load_error' : 'control.release.service_keys_empty')"
+         [unknownHint]="text('control.release.service_keys_unknown')"
+      />
+      <label class="wide"
+         ><span>{{ text('control.release.config') }}</span
+         ><textarea formControlName="config" rows="4"></textarea>
+      </label>
+      <div class="form-actions">
+         <button type="submit" [disabled]="saving() || form.invalid">
+            {{ text(saving() ? 'admin.action.loading' : 'control.release.save')
+            }}
+         </button>
+      </div>
+   </form>
+
+   <dialog #alertDialog class="alert-dialog" (close)="closeAlert()">
+      <div class="alert-header">
+         <h3>خطا</h3>
+      </div>
+      <div class="alert-content">
+         <p>{{ errorMessage() }}</p>
+      </div>
+      <div class="alert-footer">
+         <button type="button" class="btn-primary" (click)="closeAlert()">
+            متوجه شدم
+         </button>
+      </div>
+   </dialog>
+</section>

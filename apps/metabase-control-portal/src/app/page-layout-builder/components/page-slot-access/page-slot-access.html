@@ -1,0 +1,30 @@
+<div class="slot-access" role="presentation" (click)="$event.stopPropagation()">
+   <label class="slot-access__kyc">
+      <span>{{ store.text('control.layouts.kyc_visibility') }}</span>
+      <select [value]="kycVisibility()" (change)="setKycVisibility($event)">
+         <option value="all">
+            {{ store.text('control.layouts.kyc_visibility_all') }}
+         </option>
+         <option value="registered">
+            {{ store.text('control.layouts.kyc_visibility_registered') }}
+         </option>
+         <option value="verified">
+            {{ store.text('control.layouts.kyc_visibility_verified') }}
+         </option>
+      </select>
+   </label>
+   @if (slotPermissions(); as selected) {
+   <mcp-multi-select
+      class="slot-access__permissions"
+      [ngModel]="selected"
+      (ngModelChange)="permissionsChange.emit($event)"
+      [label]="store.text('control.layouts.slot_permissions')"
+      [options]="permissions.widgetOptions()"
+      [loading]="permissions.loading()"
+      [placeholder]="store.text('control.layouts.permissions_placeholder')"
+      [searchPlaceholder]="store.text('control.layouts.permissions_search')"
+      [emptyText]="store.text(permissions.failed() ? 'control.layouts.permissions_load_error' : 'control.layouts.permissions_empty')"
+      [unknownHint]="store.text('control.layouts.permissions_unknown')"
+   />
+   }
+</div>

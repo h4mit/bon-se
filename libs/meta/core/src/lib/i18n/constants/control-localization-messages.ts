@@ -1,0 +1,14 @@
+import { PORTAL_LOCALIZATION_MESSAGES } from '../utils/localization-messages';
+import type { LocalizationMessages } from '../types/localization-messages.types';
+import { CONTROL_MESSAGES } from './messages-control';
+import { CONTROL_PAGE_MESSAGES } from './messages-control-pages';
+import { CONTROL_PORTAL_MESSAGES } from './messages-control-portals';
+import { CONTROL_WIDGET_MESSAGES } from './messages-control-widgets';
+
+export const CONTROL_LOCALIZATION_MESSAGES: LocalizationMessages = {
+   ...PORTAL_LOCALIZATION_MESSAGES,
+   ...CONTROL_MESSAGES,
+   ...CONTROL_PAGE_MESSAGES,
+   ...CONTROL_PORTAL_MESSAGES,
+   ...CONTROL_WIDGET_MESSAGES
+};

@@ -1,0 +1,21 @@
+@if (presentation().widget; as widget) {
+<lib-layout-slot
+   appearance="bare"
+   [widgetId]="widget.widgetId"
+   [widgetBuildUrl]="widget.buildUrl"
+   [widgetElementTag]="widget.elementTag"
+   [widgetIntegrity]="widget.integrity"
+   [widgetConfig]="widgetConfig()"
+   [replaceHostNavigation]="true"
+   (widgetRouteChange)="onWidgetRouteChange($event)"
+/>
+} @else {
+<main class="unavailable" role="alert">
+   <h1>{{ presentation().displayName }}</h1>
+   <p>
+      {{ presentation().locale === 'en' ? 'The authentication widget is not
+      configured for this portal.' : 'ویجت احراز هویت برای این پورتال تنظیم نشده
+      است.' }}
+   </p>
+</main>
+}

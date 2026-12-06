@@ -1,0 +1,9 @@
+{
+   "sourceLocale": "fa",
+   "locales": {
+      "en": {
+         "translation": "apps/portal-shell/src/locale/messages.en.xlf",
+         "subPath": "en"
+      }
+   }
+}

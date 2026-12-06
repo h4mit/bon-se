@@ -1,0 +1,341 @@
+<section
+   class="release-registry"
+   [attr.aria-label]="text('control.release.aria')"
+>
+   <header class="page-head">
+      <span>{{ text('control.release.eyebrow') }}</span>
+      <h2>{{ text('control.release.title') }}</h2>
+      <p>{{ text('control.release.subtitle') }}</p>
+   </header>
+
+   <div class="toolbar">
+      <label>
+         <span>{{ text('control.release.search') }}</span>
+         <input
+            type="search"
+            [value]="query()"
+            (input)="setQuery(($any($event.target).value ?? '').toString())"
+         />
+      </label>
+      <output
+         >{{ filtered().length }} {{ text('control.release.count') }}</output
+      >
+      <button type="button" routerLink="/services/releases/new">
+         {{ text('control.release.create') || 'Create New Release' }}
+      </button>
+   </div>
+
+   <dialog
+      #previewDialog
+      class="preview-dialog detail-dialog"
+      (close)="closePreview(previewDialog)"
+   >
+      @if (previewItem(); as previewData) {
+
+      <div class="dialog-header">
+         <h3>
+            {{ previewData.displayName || previewData.widgetId }}
+            <small>({{ previewData.version }})</small>
+         </h3>
+         <button
+            type="button"
+            class="btn-icon-close"
+            (click)="closePreview(previewDialog)"
+            aria-label="Close"
+         >
+            ✕
+         </button>
+      </div>
+
+      <div class="dialog-content">
+         <lib-widget-host [widgetId]="previewData.widgetId" />
+      </div>
+
+      }
+   </dialog>
+
+   <dialog
+      #detailDialog
+      class="detail-dialog"
+      (close)="closeDetail(detailDialog)"
+   >
+      @if (detailItem(); as d) {
+      <div class="dialog-header">
+         <span class="badge badge--{{ d.status.toLowerCase() }}"
+            >{{ text('control.release.status.' + d.status) || d.status }}</span
+         >
+         <h3>
+            {{ d.displayName || d.widgetId }} <small>({{ d.version }})</small>
+         </h3>
+
+         <button
+            type="button"
+            class="btn-icon-close"
+            (click)="closeDetail(detailDialog)"
+            aria-label="Close"
+         >
+            ✕
+         </button>
+      </div>
+
+      <div class="detail-grid">
+         <span class="detail-label"
+            >{{ text('control.release.widget_id') }}</span
+         >
+         <code>{{ d.widgetId }}</code>
+
+         <span class="detail-label">{{ text('control.release.version') }}</span>
+         <code>{{ d.version }}</code>
+
+         @if (d.displayName) {
+         <span class="detail-label"
+            >{{ text('control.release.display_name') }}</span
+         >
+         <code>{{ d.displayName }}</code>
+         }
+
+         <span class="detail-label"
+            >{{ text('control.release.element_tag') }}</span
+         >
+         <code>{{ d.elementTag }}</code>
+
+         @if (d.metadataUrl) {
+         <span class="detail-label"
+            >{{ text('control.release.metadata_url') }}</span
+         >
+         <code class="detail-url">{{ d.metadataUrl }}</code>
+         } @if (d.metadataIntegrity) {
+         <span class="detail-label"
+            >{{ text('control.release.metadata_integrity') }}</span
+         >
+         <code class="detail-url">{{ d.metadataIntegrity }}</code>
+         } @if (d.metadataArtifactKey) {
+         <span class="detail-label"
+            >{{ text('control.release.metadata_artifact_key') }}</span
+         >
+         <code>{{ d.metadataArtifactKey }}</code>
+         } @if (d.buildUrlFa) {
+         <span class="detail-label"
+            >{{ text('control.release.build_url_fa') }}</span
+         >
+         <code class="detail-url">{{ d.buildUrlFa }}</code>
+         } @if (d.integrityFa) {
+         <span class="detail-label"
+            >{{ text('control.release.integrity_fa') }}</span
+         >
+         <code class="detail-url">{{ d.integrityFa }}</code>
+         } @if (d.artifactKeyFa) {
+         <span class="detail-label"
+            >{{ text('control.release.artifact_key_fa') }}</span
+         >
+         <code>{{ d.artifactKeyFa }}</code>
+         } @if (d.buildUrl) {
+         <span class="detail-label"
+            >{{ text('control.release.build_url') }}</span
+         >
+         <code class="detail-url">{{ d.buildUrl }}</code>
+         } @if (d.integrity) {
+         <span class="detail-label"
+            >{{ text('control.release.integrity') }}</span
+         >
+         <code class="detail-url">{{ d.integrity }}</code>
+         } @if (d.artifactKey) {
+         <span class="detail-label"
+            >{{ text('control.release.artifact_key') }}</span
+         >
+         <code>{{ d.artifactKey }}</code>
+         }
+
+         <!-- <span class="detail-label">{{ text('control.release.channel') }}</span>
+         <code>{{ text('control.release.channel.' + d.channel) || d.channel }}</code>
+
+         <span class="detail-label">{{ text('control.release.rollout') }}</span>
+         <code>{{ d.rolloutPercent }}%</code> -->
+
+         @if (d.serviceKeys?.length) {
+         <span class="detail-label"
+            >{{ text('control.services.service_key') }}</span
+         >
+         <code>{{ d.serviceKeys.join(', ') }}</code>
+         } @if (d.serviceRoutes) {
+         <span class="detail-label"
+            >{{ text('control.release.service_routes') }}</span
+         >
+         <pre>{{ d.serviceRoutes | json }}</pre>
+         } @if (d.config) {
+         <span class="detail-label">{{ text('control.release.config') }}</span>
+         <pre>{{ d.config | json }}</pre>
+         }
+      </div>
+
+      }
+   </dialog>
+
+   <dialog
+      #confirmDialog
+      class="detail-dialog"
+      (close)="cancelDelete(confirmDialog)"
+   >
+      @if (itemToDelete(); as item) {
+      <div class="dialog-header">
+         <h3>
+            {{ text('admin.action.confirm_delete') || 'Are you sure you want to
+            delete this release?' }}
+         </h3>
+         <button
+            type="button"
+            class="btn-icon-close"
+            (click)="cancelDelete(confirmDialog)"
+            aria-label="Close"
+         >
+            ✕
+         </button>
+      </div>
+
+      <div class="dialog-content" style="padding: 20px">
+         <p
+            style="
+               margin-top: 0;
+               margin-bottom: 20px;
+               font-size: 0.95rem;
+               line-height: 1.5;
+               color: #475569;
+            "
+         >
+            {{ text('admin.action.confirm_delete_message') || 'This action
+            cannot be undone. You are about to delete:' }}<br />
+            <strong style="color: #0f172a; display: block; margin-top: 8px"
+               >{{ item.displayName || item.widgetId }} ({{ item.version
+               }})</strong
+            >
+         </p>
+         @if (errorKey(); as key) {
+         <p
+            class="error"
+            role="alert"
+            style="
+               margin-bottom: 16px;
+               padding: 12px;
+               background: #fef2f2;
+               border: 1px solid #fecaca;
+               border-radius: 8px;
+            "
+         >
+            {{ text(key) }}
+         </p>
+         }
+         <div class="actions" style="justify-content: flex-end; margin-top: 0">
+            <button
+               type="button"
+               class="btn-cancel"
+               (click)="cancelDelete(confirmDialog)"
+               [disabled]="loading()"
+            >
+               {{ text('control.menu.cancel') || 'Cancel' }}
+            </button>
+            <button
+               type="button"
+               class="btn-danger"
+               (click)="confirmDelete(confirmDialog)"
+               [disabled]="loading()"
+            >
+               {{ text('control.menu.delete') || 'Delete' }}
+            </button>
+         </div>
+      </div>
+      }
+   </dialog>
+
+   <ng-template #cardTemplate let-item>
+      <article>
+         <div class="card-header">
+            <div class="card-title">
+               <strong>{{ item.displayName || item.widgetId }}</strong>
+            </div>
+            <span class="badge badge--{{ item.status?.toLowerCase() }}"
+               ><!-- {{ item.channel }} · -->{{ text('control.release.status.' +
+               item.status) || item.status }}<!-- · {{ item.rolloutPercent }}% --></span
+            >
+         </div>
+         <div class="card-meta">
+            <span class="meta-item">
+               <span class="meta-label"
+                  >{{ text('control.release.widget_id') }}</span
+               >
+               <code>{{ item.widgetId }}</code>
+            </span>
+            <span class="meta-item">
+               <span class="meta-label"
+                  >{{ text('control.release.version') }}</span
+               >
+               <code>{{ item.version }}</code>
+            </span>
+            <!--
+            @if (item.serviceKeys?.length) {
+            <span class="meta-item">
+               <span class="meta-label">Services</span>
+               <span>{{ item.serviceKeys?.join(', ') }}</span>
+            </span>
+            }
+         --></div>
+         <div class="actions">
+            <button type="button" (click)="showPreview(item, previewDialog)">
+               {{ text('control.release.preview') || 'Preview' }}
+            </button>
+            <button
+               type="button"
+               (click)="downloadRelease(item)"
+               [disabled]="downloading()"
+            >
+               {{ downloading() ? '...' : (text('control.release.download') ||
+               'Download') }}
+            </button>
+            <button type="button" (click)="showDetail(item, detailDialog)">
+               {{ text('control.release.details') }}
+            </button>
+            <button
+               type="button"
+               routerLink="/services/releases/new"
+               [state]="{ item: item }"
+            >
+               {{ text('control.menu.edit') }}
+            </button>
+            <button
+               type="button"
+               class="btn-danger"
+               (click)="requestDelete(item, confirmDialog)"
+               [disabled]="loading()"
+            >
+               {{ text('control.menu.delete') || 'Delete' }}
+            </button>
+         </div>
+      </article>
+   </ng-template>
+
+   <div class="list" [attr.aria-label]="text('control.release.list_aria')">
+      @for (item of filteredActive(); track item.widgetId + ':' + item.version)
+      {
+      <ng-container
+         *ngTemplateOutlet="cardTemplate; context: { $implicit: item }"
+      />
+      }
+   </div>
+
+   @if (filteredArchived().length > 0) {
+   <div class="archived-section">
+      <h3 class="archived-title">
+         {{ text('control.release.status.archived') || 'بایگانی‌شده' }}
+      </h3>
+      <div class="list archived-list">
+         @for (item of filteredArchived(); track item.widgetId + ':' +
+         item.version) {
+         <ng-container
+            *ngTemplateOutlet="cardTemplate; context: { $implicit: item }"
+         />
+         }
+      </div>
+   </div>
+   } @if (errorKey(); as key) {
+   <p class="error" role="alert">{{ text(key) }}</p>
+   }
+</section>

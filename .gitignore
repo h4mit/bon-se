@@ -1,0 +1,69 @@
+# See https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+
+# compiled output
+dist
+tmp
+# Image build output of tools/release/build-image-artifacts.sh in CI
+.ci-artifacts
+out-tsc
+apps/portal-shell/public/widget-runtime/
+
+# dependencies
+node_modules
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.codex
+.history
+
+# misc
+
+/.sass-cache
+/connect.lock
+/coverage
+/libpeerconnection.log
+npm-debug.log
+yarn-error.log
+testem.log
+/typings
+
+# System Files
+.DS_Store
+.env
+.env/
+.env.production.example
+Thumbs.db
+
+.nx/cache
+.nx/workspace-data
+.claude/worktrees
+.claude/settings.local.json
+# Playwright MCP snapshots, console logs and screenshots
+.playwright-mcp/
+
+.angular
+docs/metabase-control.postman_collection.json
+
+.nx/polygraph
+.npmrc
+graphify-out/
+RTK.md
+
+.nx/migrate-runs
+# Lighthouse CI local results
+.lighthouseci
+
+/env/*.env

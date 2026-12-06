@@ -1,0 +1,85 @@
+@if (open() && item(); as serviceItem) {
+<div
+   class="modal-backdrop"
+   role="presentation"
+   (libBackdropClick)="onClose()"
+   (keydown.escape)="onClose()"
+>
+   <div
+      class="service-modal assign-widgets-modal"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="text('control.services.assign_modal_title')"
+   >
+      <header class="modal-header">
+         <div>
+            <h3>{{ text('control.services.assign_modal_title') }}</h3>
+            <p class="modal-subtitle">
+               {{ text('control.services.assign_modal_subtitle') }}
+               <strong
+                  >{{ serviceItem.labelFa || serviceItem.key ||
+                  serviceItem.microserviceKey }}</strong
+               >
+            </p>
+         </div>
+         <button type="button" class="btn-close" (click)="onClose()">
+            {{ text('control.services.close_modal') }}
+         </button>
+      </header>
+
+      <div class="widgets-selection-body">
+         @if (loadingWidgets()) {
+         <p class="loading-text">{{ text('admin.action.loading') }}</p>
+         } @else if (availableWidgets().length === 0) {
+         <p class="empty">{{ text('control.services.no_widgets_found') }}</p>
+         } @else {
+         <div class="widgets-search-bar">
+            <input
+               type="search"
+               class="widgets-search-input"
+               [value]="searchQuery()"
+               (input)="setSearchQuery($any($event.target).value)"
+               [attr.placeholder]="text('control.services.search_widgets')"
+            />
+         </div>
+         @if (filteredWidgets().length === 0) {
+         <p class="empty">{{ text('control.services.no_widgets_found') }}</p>
+         } @else {
+         <div class="widgets-list">
+            @for (w of filteredWidgets(); track w.widgetId) {
+            <label class="widget-select-row">
+               <input
+                  type="checkbox"
+                  [checked]="selectedWidgetIds().includes(w.widgetId)"
+                  (change)="toggleWidgetSelection(w.widgetId, $any($event.target).checked)"
+               />
+               <div class="widget-info">
+                  <strong>{{ w.displayName }}</strong>
+                  <small
+                     >({{ w.widgetId }} @if (w.version) { · {{ w.version }}
+                     })</small
+                  >
+               </div>
+            </label>
+            }
+         </div>
+         } }
+      </div>
+
+      <div class="actions">
+         <button
+            type="button"
+            class="btn-primary"
+            [disabled]="saving()"
+            (click)="onSave()"
+         >
+            {{ text(saving() ? 'admin.action.loading' :
+            'control.services.save_widgets_btn') }}
+         </button>
+         <button type="button" class="btn-cancel" (click)="onClose()">
+            {{ text('control.services.cancel') }}
+         </button>
+      </div>
+   </div>
+</div>
+}

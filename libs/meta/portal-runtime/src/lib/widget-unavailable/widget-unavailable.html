@@ -1,0 +1,15 @@
+<section
+   class="widget-unavailable"
+   [class.widget-unavailable--borderless]="!bordered()"
+   role="alert"
+>
+   <img
+      class="widget-unavailable__icon"
+      src="/assets/roadwork.webp"
+      width="160"
+      height="140"
+      alt=""
+      aria-hidden="true"
+   />
+   <p>{{ text() }}</p>
+</section>

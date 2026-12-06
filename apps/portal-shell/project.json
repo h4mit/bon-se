@@ -1,0 +1,283 @@
+{
+   "name": "portal-shell",
+   "$schema": "../../node_modules/nx/schemas/project-schema.json",
+   "projectType": "application",
+   "prefix": "mb",
+   "sourceRoot": "apps/portal-shell/src",
+   "i18n": {
+      "sourceLocale": "fa",
+      "locales": {
+         "en": {
+            "translation": "apps/portal-shell/src/locale/messages.en.xlf",
+            "subPath": "en"
+         }
+      }
+   },
+   "tags": [
+      "scope:consumer",
+      "type:app",
+      "platform:web",
+      "distribution:workspace"
+   ],
+   "targets": {
+      "build": {
+         "executor": "@angular/build:application",
+         "dependsOn": ["widget-runtime:build-widget-runtime"],
+         "outputs": ["{options.outputPath}"],
+         "defaultConfiguration": "production",
+         "options": {
+            "outputPath": "dist/apps/portal-shell",
+            "browser": "apps/portal-shell/src/main.ts",
+            "polyfills": ["@angular/localize/init"],
+            "tsConfig": "apps/portal-shell/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+               {
+                  "glob": "**/*",
+                  "input": "apps/portal-shell/public"
+               },
+               {
+                  "glob": "**/*",
+                  "input": "dist/widget-runtime",
+                  "output": "widget-runtime"
+               }
+            ],
+            "styles": [
+               "apps/portal-shell/src/styles.scss",
+               {
+                  "input": "node_modules/@teyf/design-system/styles/theme.css",
+                  "bundleName": "teyf-theme",
+                  "inject": false
+               }
+            ],
+            "serviceWorker": "apps/portal-shell/ngsw-config.json",
+            "allowedCommonJsDependencies": [
+               "error-stack-parser",
+               "opentracing"
+            ],
+            "i18nMissingTranslation": "error",
+            "loader": {
+               ".svg": "file",
+               ".woff2": "file",
+               ".woff": "file",
+               ".png": "file"
+            }
+         },
+         "configurations": {
+            "production": {
+               "optimization": {
+                  "scripts": true,
+                  "styles": {
+                     "minify": true,
+                     "inlineCritical": false
+                  },
+                  "fonts": true
+               },
+               "sourceMap": false,
+               "extractLicenses": true,
+               "namedChunks": false,
+               "budgets": [
+                  {
+                     "type": "initial",
+                     "maximumWarning": "450kb",
+                     "maximumError": "500kb"
+                  },
+                  {
+                     "type": "anyComponentStyle",
+                     "maximumWarning": "8kb",
+                     "maximumError": "12kb"
+                  }
+               ],
+               "outputHashing": "all"
+            },
+            "observability": {
+               "optimization": {
+                  "scripts": true,
+                  "styles": {
+                     "minify": true,
+                     "inlineCritical": false
+                  },
+                  "fonts": true
+               },
+               "sourceMap": {
+                  "scripts": true,
+                  "styles": false,
+                  "hidden": true,
+                  "vendor": false
+               },
+               "extractLicenses": true,
+               "namedChunks": false,
+               "budgets": [
+                  {
+                     "type": "initial",
+                     "maximumWarning": "450kb",
+                     "maximumError": "500kb"
+                  },
+                  {
+                     "type": "anyComponentStyle",
+                     "maximumWarning": "8kb",
+                     "maximumError": "12kb"
+                  }
+               ],
+               "outputHashing": "all"
+            },
+            "stage": {
+               "optimization": {
+                  "scripts": true,
+                  "styles": {
+                     "minify": true,
+                     "inlineCritical": false
+                  },
+                  "fonts": true
+               },
+               "sourceMap": {
+                  "scripts": true,
+                  "styles": true,
+                  "hidden": true,
+                  "vendor": false
+               },
+               "extractLicenses": true,
+               "namedChunks": false,
+               "budgets": [
+                  {
+                     "type": "initial",
+                     "maximumWarning": "450kb",
+                     "maximumError": "500kb"
+                  },
+                  {
+                     "type": "anyComponentStyle",
+                     "maximumWarning": "8kb",
+                     "maximumError": "12kb"
+                  }
+               ],
+               "outputHashing": "all"
+            },
+            "en": {
+               "localize": ["en"]
+            },
+            "development": {
+               "optimization": false,
+               "extractLicenses": false,
+               "sourceMap": true,
+               "namedChunks": true,
+               "outputHashing": "none",
+               "serviceWorker": false
+            }
+         }
+      },
+      "serve": {
+         "continuous": true,
+         "executor": "@angular/build:dev-server",
+         "dependsOn": ["widget-runtime:build-widget-runtime"],
+         "defaultConfiguration": "development",
+         "options": {
+            "host": "127.0.0.1",
+            "proxyConfig": "apps/portal-shell/proxy.conf.json",
+            "allowedHosts": ["localhost", "127.0.0.1", "192.168.10.33"]
+         },
+         "configurations": {
+            "production": {
+               "buildTarget": "portal-shell:build:production"
+            },
+            "stage": {
+               "buildTarget": "portal-shell:build:stage"
+            },
+            "development": {
+               "buildTarget": "portal-shell:build:development"
+            }
+         }
+      },
+      "serve-admin": {
+         "continuous": true,
+         "executor": "@angular/build:dev-server",
+         "dependsOn": ["widget-runtime:build-widget-runtime"],
+         "options": {
+            "buildTarget": "portal-shell:build:development",
+            "host": "127.0.0.1",
+            "port": 4302,
+            "proxyConfig": "apps/portal-shell/proxy.conf.json",
+            "allowedHosts": ["127.0.0.1", "localhost"]
+         }
+      },
+      "lint": {
+         "inputs": [
+            "default",
+            "^default",
+            "{workspaceRoot}/.eslintrc.json",
+            "{workspaceRoot}/.eslintignore",
+            "{workspaceRoot}/eslint.config.mjs",
+            "{workspaceRoot}/tools/eslint-rules/**/*",
+            {
+               "externalDependencies": ["eslint"]
+            }
+         ]
+      },
+      "test": {
+         "executor": "@angular/build:unit-test",
+         "options": {
+            "watch": false
+         }
+      },
+      "extract-i18n": {
+         "executor": "@angular/build:extract-i18n",
+         "options": {
+            "buildTarget": "portal-shell:build",
+            "format": "xlf",
+            "outputPath": "apps/portal-shell/src/locale",
+            "outFile": "messages.xlf"
+         }
+      },
+      "serve-static": {
+         "continuous": true,
+         "executor": "@nx/web:file-server",
+         "options": {
+            "buildTarget": "portal-shell:build",
+            "port": 4200,
+            "staticFilePath": "dist/apps/portal-shell/browser",
+            "spa": true
+         }
+      },
+      "test-mobile-config": {
+         "executor": "nx:run-commands",
+         "options": {
+            "command": "node --test tools/mobile/native-security.test.mjs"
+         }
+      },
+      "sync-android": {
+         "executor": "nx:run-commands",
+         "options": {
+            "commands": ["node tools/mobile/sync-android.mjs"]
+         }
+      },
+      "sync-ios": {
+         "executor": "nx:run-commands",
+         "options": {
+            "commands": ["node tools/mobile/sync-ios.mjs"]
+         }
+      },
+      "sync-mobile": {
+         "executor": "nx:run-commands",
+         "options": {
+            "commands": ["node tools/mobile/sync-mobile.mjs"]
+         }
+      },
+      "build-android": {
+         "executor": "nx:run-commands",
+         "options": {
+            "commands": ["node tools/mobile/build-android.mjs"]
+         }
+      },
+      "build-ios": {
+         "executor": "nx:run-commands",
+         "options": {
+            "commands": ["node tools/mobile/build-ios.mjs"]
+         }
+      },
+      "build-mobile": {
+         "executor": "nx:run-commands",
+         "options": {
+            "commands": ["node tools/mobile/build-mobile.mjs"]
+         }
+      }
+   }
+}

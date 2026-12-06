@@ -1,0 +1,293 @@
+<section class="users-page" [attr.aria-label]="text('control.users.aria')">
+   <header class="page-header">
+      <div>
+         <span class="eyebrow">{{ text('control.nav.security') }}</span>
+         <h1>{{ text('control.users.title') }}</h1>
+         <p>{{ text('control.users.subtitle') }}</p>
+      </div>
+      <button
+         type="button"
+         class="secondary"
+         (click)="load()"
+         [disabled]="loading()"
+      >
+         {{ text(loading() ? 'admin.action.loading' : 'control.users.refresh')
+         }}
+      </button>
+   </header>
+
+   <section class="summary" [attr.aria-label]="text('control.users.summary')">
+      <article>
+         <span>{{ text('control.users.total') }}</span>
+         <strong>{{ users().length }}</strong>
+      </article>
+      <article>
+         <span>{{ text('control.users.active') }}</span>
+         <strong>{{ activeCount() }}</strong>
+      </article>
+      <article>
+         <span>{{ text('control.users.pending_password') }}</span>
+         <strong>{{ pendingPasswordCount() }}</strong>
+      </article>
+   </section>
+
+   @if (canManage()) {
+   <form class="create-card" (submit)="$event.preventDefault(); create()">
+      <div class="card-heading">
+         <div>
+            <h2>{{ text('control.users.create') }}</h2>
+            <p>{{ text('control.users.create_hint') }}</p>
+         </div>
+      </div>
+      <label>
+         <span>{{ text('control.user.phone') }}</span>
+         <input
+            type="tel"
+            inputmode="numeric"
+            autocomplete="tel"
+            placeholder="09xxxxxxxxx"
+            [formField]="createForm.phone"
+         />
+         @if (createForm.phone().touched() && createForm.phone().invalid()) {
+         <small>{{ text('control.users.phone_invalid') }}</small>
+         }
+      </label>
+      <label>
+         <span>{{ text('control.login.password') }}</span>
+         <input
+            type="password"
+            autocomplete="new-password"
+            [formField]="createForm.password"
+         />
+         @if (createForm.password().touched() &&
+         createForm.password().invalid()) {
+         <small>{{ text('control.users.password_invalid') }}</small>
+         }
+      </label>
+      <label>
+         <span>{{ text('control.password.confirmation') }}</span>
+         <input
+            type="password"
+            autocomplete="new-password"
+            [formField]="createForm.confirmation"
+         />
+      </label>
+      <label>
+         <span>{{ text('control.user.role') }}</span>
+         <select [formField]="createForm.role">
+            <option value="admin">{{ text('admin.login.role.admin') }}</option>
+            <option value="editor">
+               {{ text('admin.login.role.editor') }}
+            </option>
+            <option value="viewer">
+               {{ text('admin.login.role.viewer') }}
+            </option>
+         </select>
+      </label>
+      <button type="submit" [disabled]="saving() || createForm().invalid()">
+         {{ text(saving() ? 'admin.action.loading' : 'control.users.create') }}
+      </button>
+   </form>
+   } @else {
+   <p class="notice">{{ text('control.users.read_only') }}</p>
+   } @if (errorKey(); as key) {
+   <p class="feedback error" role="alert">{{ text(key) }}</p>
+   } @if (successKey(); as key) {
+   <p class="feedback success" role="status">{{ text(key) }}</p>
+   }
+
+   <form
+      class="filters"
+      [attr.aria-label]="text('control.users.filters')"
+      (submit)="$event.preventDefault()"
+   >
+      <label class="search">
+         <span>{{ text('control.users.search') }}</span>
+         <input
+            type="search"
+            autocomplete="off"
+            [placeholder]="text('control.users.search_placeholder')"
+            [formField]="filterForm.query"
+         />
+      </label>
+      <label>
+         <span>{{ text('control.user.role') }}</span>
+         <select [formField]="filterForm.role">
+            <option value="all">{{ text('control.users.all_roles') }}</option>
+            <option value="super-admin">
+               {{ text('admin.login.role.super-admin') }}
+            </option>
+            <option value="admin">{{ text('admin.login.role.admin') }}</option>
+            <option value="editor">
+               {{ text('admin.login.role.editor') }}
+            </option>
+            <option value="viewer">
+               {{ text('admin.login.role.viewer') }}
+            </option>
+         </select>
+      </label>
+      <label>
+         <span>{{ text('control.users.status') }}</span>
+         <select [formField]="filterForm.status">
+            <option value="all">
+               {{ text('control.users.all_statuses') }}
+            </option>
+            <option value="active">{{ text('control.users.active') }}</option>
+            <option value="inactive">
+               {{ text('control.users.inactive') }}
+            </option>
+         </select>
+      </label>
+   </form>
+
+   <div class="users-list">
+      @if (loading()) {
+      <p class="empty-state">{{ text('admin.action.loading') }}</p>
+      } @else {
+      <div class="table-wrap">
+         <table>
+            <thead>
+               <tr>
+                  <th>{{ text('control.user.phone') }}</th>
+                  <th>{{ text('control.user.role') }}</th>
+                  <th>{{ text('control.users.status') }}</th>
+                  <th>{{ text('control.users.last_login') }}</th>
+                  <th>{{ text('control.users.created_at') }}</th>
+                  <th>{{ text('control.users.actions') }}</th>
+               </tr>
+            </thead>
+            <tbody>
+               @for (user of filteredUsers(); track user.id) {
+               <tr [class.row-inactive]="!user.active">
+                  <td>
+                     <strong dir="ltr">{{ user.phone }}</strong>
+                     @if (user.mustChangePassword) {
+                     <small class="pending"
+                        >{{ text('control.users.password_change_pending')
+                        }}</small
+                     >
+                     }
+                  </td>
+                  <td>
+                     @if (canManage() && user.role !== 'super-admin') {
+                     <select
+                        [value]="user.role"
+                        [disabled]="busyUserId() === user.id"
+                        (change)="setRole(user, $any($event.target).value)"
+                        [attr.aria-label]="text('control.users.change_role')"
+                     >
+                        <option value="admin">
+                           {{ text('admin.login.role.admin') }}
+                        </option>
+                        <option value="editor">
+                           {{ text('admin.login.role.editor') }}
+                        </option>
+                        <option value="viewer">
+                           {{ text('admin.login.role.viewer') }}
+                        </option>
+                     </select>
+                     } @else {
+                     <span class="role-badge">{{ roleLabel(user.role) }}</span>
+                     }
+                  </td>
+                  <td>
+                     <span
+                        class="status"
+                        [class.status-inactive]="!user.active"
+                     >
+                        {{ text(user.active ? 'control.users.active' :
+                        'control.users.inactive') }}
+                     </span>
+                  </td>
+                  <td>{{ formatDate(user.lastLoginAt) }}</td>
+                  <td>{{ formatDate(user.createdAt) }}</td>
+                  <td>
+                     @if (canManage() && user.role !== 'super-admin') {
+                     <div class="actions">
+                        <button
+                           type="button"
+                           class="secondary compact"
+                           [disabled]="busyUserId() === user.id"
+                           (click)="openReset(user)"
+                        >
+                           {{ text('control.users.reset_password') }}
+                        </button>
+                        <button
+                           type="button"
+                           class="compact"
+                           [class.danger]="user.active"
+                           [disabled]="busyUserId() === user.id"
+                           (click)="toggleActive(user)"
+                        >
+                           {{ text(user.active ? 'control.users.deactivate' :
+                           'control.users.activate') }}
+                        </button>
+                     </div>
+                     } @else {
+                     <span class="protected"
+                        >{{ text(user.role === 'super-admin' ?
+                        'control.users.protected' :
+                        'control.users.read_only_short') }}</span
+                     >
+                     }
+                  </td>
+               </tr>
+               }
+            </tbody>
+         </table>
+      </div>
+      @if (filteredUsers().length === 0) {
+      <p class="empty-state">
+         {{ text(users().length ? 'control.users.no_results' :
+         'control.users.empty') }}
+      </p>
+      } }
+   </div>
+
+   @if (resetTarget(); as user) {
+   <div
+      class="modal-backdrop"
+      role="presentation"
+      (libBackdropClick)="closeReset()"
+      (keydown.escape)="closeReset()"
+   >
+      <form
+         class="reset-modal"
+         role="dialog"
+         aria-modal="true"
+         [attr.aria-label]="text('control.users.reset_password')"
+         (submit)="$event.preventDefault(); resetPassword()"
+      >
+         <header>
+            <h2>{{ text('control.users.reset_password') }}</h2>
+            <p dir="ltr">{{ user.phone }}</p>
+         </header>
+         <p>{{ text('control.users.reset_hint') }}</p>
+         <label>
+            <span>{{ text('control.password.new') }}</span>
+            <input
+               type="password"
+               autocomplete="new-password"
+               [formField]="resetForm.password"
+            />
+            @if (resetForm.password().touched() &&
+            resetForm.password().invalid()) {
+            <small>{{ text('control.users.password_invalid') }}</small>
+            }
+         </label>
+         <div class="actions end">
+            <button type="button" class="secondary" (click)="closeReset()">
+               {{ text('control.services.cancel') }}
+            </button>
+            <button
+               type="submit"
+               [disabled]="saving() || resetForm().invalid()"
+            >
+               {{ text(saving() ? 'admin.action.loading' :
+               'control.password.save') }}
+            </button>
+         </div>
+      </form>
+   </div>
+   }
+</section>

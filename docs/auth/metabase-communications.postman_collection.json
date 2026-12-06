@@ -1,0 +1,155 @@
+{
+   "info": {
+      "name": "Bon3 Communications",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+      "description": "Portal requests use existing BFF cookies. Internal requests must be sent on the internal network with a control session and admin.manage. Never provide a portal owner ID from a browser. See docs/architecture/communications.md."
+   },
+   "variable": [
+      {
+         "key": "baseUrl",
+         "value": "http://localhost:4301/api"
+      },
+      {
+         "key": "portalName",
+         "value": "partner"
+      },
+      {
+         "key": "lang",
+         "value": "fa"
+      },
+      {
+         "key": "conversationId",
+         "value": "assistant-01"
+      },
+      {
+         "key": "after",
+         "value": "0"
+      },
+      {
+         "key": "notificationId",
+         "value": ""
+      },
+      {
+         "key": "internalUserId",
+         "value": ""
+      },
+      {
+         "key": "idempotencyKey",
+         "value": "message-01"
+      },
+      {
+         "key": "csrfToken",
+         "value": ""
+      }
+   ],
+   "item": [
+      {
+         "name": "Stream (raw SSE)",
+         "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/portal/{{portalName}}/{{lang}}/communications/stream?after={{after}}",
+            "header": []
+         }
+      },
+      {
+         "name": "Notification history",
+         "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/portal/{{portalName}}/{{lang}}/communications/notifications?after={{after}}",
+            "header": []
+         }
+      },
+      {
+         "name": "Read notification",
+         "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/portal/{{portalName}}/{{lang}}/communications/notifications/{{notificationId}}/read",
+            "header": [
+               {
+                  "key": "Content-Type",
+                  "value": "application/json"
+               },
+               {
+                  "key": "X-CSRF-Token",
+                  "value": "{{csrfToken}}"
+               }
+            ],
+            "body": {
+               "mode": "raw",
+               "raw": "{}"
+            }
+         }
+      },
+      {
+         "name": "Message history",
+         "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/portal/{{portalName}}/{{lang}}/communications/conversations/{{conversationId}}/messages?after={{after}}",
+            "header": []
+         }
+      },
+      {
+         "name": "Send user message",
+         "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/portal/{{portalName}}/{{lang}}/communications/conversations/{{conversationId}}/messages",
+            "header": [
+               {
+                  "key": "Content-Type",
+                  "value": "application/json"
+               },
+               {
+                  "key": "X-CSRF-Token",
+                  "value": "{{csrfToken}}"
+               }
+            ],
+            "body": {
+               "mode": "raw",
+               "raw": "{\n   \"text\": \"Hello\",\n   \"idempotencyKey\": \"{{idempotencyKey}}\"\n}"
+            }
+         }
+      },
+      {
+         "name": "Internal notification",
+         "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/communications/{{portalName}}/{{internalUserId}}/notifications",
+            "header": [
+               {
+                  "key": "Content-Type",
+                  "value": "application/json"
+               },
+               {
+                  "key": "X-CSRF-Token",
+                  "value": "{{csrfToken}}"
+               }
+            ],
+            "body": {
+               "mode": "raw",
+               "raw": "{\n   \"title\": \"Update\",\n   \"text\": \"A new update is available\",\n   \"idempotencyKey\": \"{{idempotencyKey}}\"\n}"
+            }
+         }
+      },
+      {
+         "name": "Internal agent reply",
+         "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/communications/{{portalName}}/{{internalUserId}}/messages",
+            "header": [
+               {
+                  "key": "Content-Type",
+                  "value": "application/json"
+               },
+               {
+                  "key": "X-CSRF-Token",
+                  "value": "{{csrfToken}}"
+               }
+            ],
+            "body": {
+               "mode": "raw",
+               "raw": "{\n   \"conversationId\": \"{{conversationId}}\",\n   \"text\": \"Reply from agent\",\n   \"idempotencyKey\": \"{{idempotencyKey}}\"\n}"
+            }
+         }
+      }
+   ]
+}

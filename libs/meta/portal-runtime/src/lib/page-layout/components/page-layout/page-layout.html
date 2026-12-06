@@ -1,0 +1,197 @@
+@if (hasMetabasePage()) {
+<section
+   class="metabase-page"
+   [class.metabase-page--full-bleed]="isFullBleed()"
+   [attr.data-page]="pageId()"
+   [attr.data-layout]="schema()?.layout"
+   [attr.lang]="locale()"
+   [attr.dir]="direction()"
+   [style.padding]="pagePadding() || (isFullBleed() ? '0' : null)"
+   [style.background-color]="backgroundColor()"
+   [style.background-image]="schema()?.backgroundImage ? 'url(' + (schema()?.backgroundImage | assetUrl) + ')' : null"
+>
+   @if (!sections().length && !schema()?.actionBar) {
+   <lib-page-unavailable [loading]="loading()" (retry)="retryUnavailable()" />
+   } @if (!isFullBleed() && schema()?.actionBar; as actionBar) {
+   <lib-page-action-bar [actionBar]="actionBar" />
+   } @for (section of sections(); track renderKey() + ':' + $index) { @switch
+   (section.type) { @case ('hero') {
+   <header class="page-hero">
+      <p>{{ text(section.eyebrowKey) }}</p>
+      <h1>{{ text(section.titleKey) }}</h1>
+      <span>{{ text(section.descriptionKey) }}</span>
+      <strong>{{ text(section.metricKey) }}</strong>
+   </header>
+   } @case ('actions') {
+   <nav
+      class="action-rail"
+      [attr.data-direction]="section.direction ?? 'horizontal'"
+      [attr.aria-label]="text(section.titleKey)"
+   >
+      <h2>{{ text(section.titleKey) }}</h2>
+      <div>
+         @for (item of section.items ?? []; track item.serviceKey ?? $index) {
+         @if (serviceFor(item); as service) {
+         <a [routerLink]="service.route">
+            <span class="action-rail__icon-wrapper">
+               @if (service.iconType !== 'lottie' && isImageAsset(service.icon))
+               {
+               <img
+                  class="action-rail__icon-img"
+                  [src]="service.icon | assetUrl"
+                  alt=""
+                  aria-hidden="true"
+               />
+               } @else {
+               <span class="action-rail__icon" aria-hidden="true"
+                  >{{ service.iconType === 'lottie' ? 'PAGE' : service.icon ||
+                  'PAGE' }}</span
+               >
+               }
+            </span>
+            <strong>{{ service.label }}</strong>
+         </a>
+         } }
+      </div>
+   </nav>
+   } @case ('widgets') {
+   <section
+      class="widget-board"
+      [class.widget-board--full-bleed]="isFullBleed()"
+      [class.widget-board--no-widgets]="hasNoWidgets()"
+      [attr.data-direction]="section.direction ?? 'vertical'"
+      [attr.aria-label]="text(section.titleKey)"
+   >
+      @if (!isFullBleed() && section.titleKey) {
+      <h2>{{ text(section.titleKey) }}</h2>
+      }
+      <div>
+         @for (item of section.items ?? []; track renderKey() + ':' +
+         (item.slotId ?? item.categoryKey ?? $index)) { @if (item.type ===
+         'category') { @if (serviceCategoryFor(item); as group) {
+         <article class="service-hub__group">
+            <header class="service-hub__header">
+               <h3>{{ group.label }}</h3>
+            </header>
+            <div
+               class="service-hub__grid"
+               #grid
+               libDetectScroll
+               #detector="scrollDetector"
+            >
+               @for (service of group.services; track service.key) { @if
+               (hasNoWidgets()) {
+               <a
+                  [routerLink]="service.route"
+                  class="service-hub__item service-hub__item--compact"
+               >
+                  <teyf-menu-item
+                     class="service-hub__item-teyf--compact"
+                     [title]="service.label"
+                     iconBgColor="color-mix(in srgb, var(--color-primary, #0ea5e9) 12%, transparent)"
+                     borderColor="transparent"
+                     titlePosition="left"
+                     full-width
+                  >
+                     @if (service.iconType !== 'lottie' &&
+                     isImageAsset(service.icon)) {
+                     <img
+                        slot="icon"
+                        class="service-hub__icon-img"
+                        [src]="service.icon | assetUrl"
+                        alt=""
+                        aria-hidden="true"
+                     />
+                     } @else {
+                     <teyf-icon
+                        slot="icon"
+                        class="service-hub__icon--compact"
+                        [name]="
+                           service.iconType === 'lottie'
+                              ? 'famicons_grid'
+                              : service.icon || 'famicons_grid'
+                        "
+                        aria-hidden="true"
+                     />
+                     }
+                  </teyf-menu-item>
+               </a>
+               } @else {
+               <a [routerLink]="service.route" class="service-hub__item">
+                  <teyf-menu-item
+                     [title]="service.label"
+                     iconBgColor="var(--teyf-color-info-50)"
+                     borderColor="transparent"
+                  >
+                     <div slot="icon" class="service-hub__icon-container">
+                        @if (service.iconType !== 'lottie' &&
+                        isImageAsset(service.icon)) {
+                        <img
+                           class="service-hub__icon-img"
+                           [src]="service.icon | assetUrl"
+                           alt=""
+                           aria-hidden="true"
+                        />
+                        } @else {
+                        <teyf-icon
+                           class="service-hub__icon"
+                           [name]="
+                              service.iconType === 'lottie'
+                                 ? 'famicons_grid'
+                                 : service.icon || 'famicons_grid'
+                           "
+                           aria-hidden="true"
+                        />
+                        }
+                     </div>
+                  </teyf-menu-item>
+               </a>
+               } }
+            </div>
+         </article>
+         } } @else if (item.access === 'forbidden') {
+         <lib-widget-forbidden [bordered]="!isFullBleed()" />
+         } @else { @defer (on viewport; prefetch on idle) {
+         <lib-layout-slot
+            [appearance]="isFullBleed() ? 'bare' : 'transparent'"
+            [widgetId]="item.widgetId ?? null"
+            [plugin]="pluginFor(item)"
+            [widgetBuildUrl]="widgetBuildUrlFor(item)"
+            [widgetElementTag]="widgetElementTagFor(item)"
+            [widgetIntegrity]="widgetIntegrityFor(item)"
+            [widgetConfig]="widgetConfigFor(item)"
+            [resolutionPending]="widgetResolutionPendingFor(item)"
+            [fillViewportState]="isSingleWidgetPage()"
+         />
+         } @placeholder {
+         <div
+            class="lazy-placeholder"
+            [class.lazy-placeholder--fill]="isSingleWidgetPage()"
+            role="status"
+            [attr.aria-label]="i18n.t('loading.default')"
+         >
+            <span class="lazy-spinner" aria-hidden="true"></span>
+         </div>
+         } @loading {
+         <div
+            class="lazy-placeholder"
+            [class.lazy-placeholder--fill]="isSingleWidgetPage()"
+            role="status"
+            [attr.aria-label]="i18n.t('loading.default')"
+         >
+            <span class="lazy-spinner" aria-hidden="true"></span>
+         </div>
+         } } }
+      </div>
+   </section>
+   } } }
+</section>
+} @else {
+<div class="page-layout" [attr.data-page]="pageId()">
+   @if (loading()) {
+   <p class="page-loading" role="status">{{ i18n.t('loading.default') }}</p>
+   } @else {
+   <lib-page-unavailable [loading]="loading()" (retry)="retryUnavailable()" />
+   }
+</div>
+}

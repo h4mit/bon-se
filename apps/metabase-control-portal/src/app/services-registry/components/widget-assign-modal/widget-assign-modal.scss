@@ -1,0 +1,130 @@
+.modal-backdrop {
+   position: fixed;
+   inset: 0;
+   background: rgba(15, 23, 42, 0.45);
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   padding: 16px;
+   z-index: 50;
+}
+
+.service-modal {
+   width: min(560px, 100%);
+   background: #fff;
+   border-radius: 16px;
+   padding: 20px;
+   display: grid;
+   gap: 16px;
+   box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+}
+
+.assign-widgets-modal {
+   width: min(640px, 100%);
+}
+
+.modal-header {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 12px;
+}
+
+.modal-header h3 {
+   margin: 0;
+}
+
+.modal-subtitle {
+   margin: 4px 0 0;
+   font-size: 0.9rem;
+   color: #64748b;
+}
+
+.modal-subtitle strong {
+   color: #0f172a;
+}
+
+.widgets-selection-body {
+   display: grid;
+   gap: 12px;
+   max-height: 380px;
+   overflow-y: auto;
+   padding: 4px 2px;
+}
+
+.widgets-list {
+   display: grid;
+   gap: 8px;
+}
+
+.widget-select-row {
+   display: flex;
+   align-items: center;
+   gap: 12px;
+   padding: 12px 16px;
+   border: 1px solid #e2e8f0;
+   border-radius: 12px;
+   background: #f8fafc;
+   cursor: pointer;
+   transition: all 0.15s ease;
+}
+
+.widget-select-row:hover {
+   background: #f1f5f9;
+   border-color: #cbd5e1;
+}
+
+.widget-select-row input[type='checkbox'] {
+   width: 18px;
+   height: 18px;
+   cursor: pointer;
+}
+
+.widget-info {
+   display: flex;
+   flex-direction: column;
+   gap: 2px;
+}
+
+.widget-info strong {
+   color: #1e293b;
+   font-size: 0.95rem;
+}
+
+.widget-info small {
+   color: #64748b;
+}
+
+.widgets-search-bar {
+   position: sticky;
+   top: 0;
+   background: #fff;
+   z-index: 5;
+   padding-bottom: 4px;
+}
+
+.widgets-search-input {
+   width: 100%;
+   height: 40px;
+   border: 1px solid #cbd5e1;
+   border-radius: 10px;
+   padding: 0 14px;
+   font-size: 0.92rem;
+   color: #0f172a;
+   background: #f8fafc;
+   transition:
+      border-color 0.15s ease,
+      background 0.15s ease;
+}
+
+.widgets-search-input:focus {
+   outline: none;
+   border-color: #2563eb;
+   background: #fff;
+}
+
+.actions {
+   display: flex;
+   gap: 10px;
+   justify-content: flex-start;
+}

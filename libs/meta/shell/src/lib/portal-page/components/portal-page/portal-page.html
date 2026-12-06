@@ -1,0 +1,8 @@
+@if (menuStateResolved()) {
+<lib-page-layout
+   [pageId]="pageId()"
+   [fullBleed]="!isMenuPage()"
+   [exitOnUnavailable]="exitOnUnavailable()"
+   (unavailableRetry)="exitExpiredSession()"
+/>
+}

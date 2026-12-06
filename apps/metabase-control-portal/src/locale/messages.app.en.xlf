@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="fa" target-language="en" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="app.nav.dashboard" datatype="html">
+        <source>داشبورد</source>
+        <target state="translated">Dashboard</target>
+      </trans-unit>
+      <trans-unit id="app.nav.transfers" datatype="html">
+        <source>کارت به کارت</source>
+        <target state="translated">Card to Card</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

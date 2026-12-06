@@ -1,0 +1,78 @@
+<div
+   class="modal-backdrop"
+   role="presentation"
+   (libBackdropClick)="closed.emit()"
+   (keydown.escape)="closed.emit()"
+>
+   <section
+      class="widget-modal"
+      role="dialog"
+      aria-modal="true"
+      tabindex="0"
+      [attr.aria-label]="store.text('control.layouts.widget_modal')"
+      (keydown.enter)="$event.stopPropagation()"
+   >
+      <header class="widget-modal__head">
+         <h3>{{ store.text('control.layouts.widget_modal') }}</h3>
+         <button
+            type="button"
+            class="widget-modal__close"
+            (click)="closed.emit()"
+         >
+            ×
+         </button>
+      </header>
+      <div class="widget-modal__search">
+         <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+         >
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+         </svg>
+         <input
+            type="search"
+            [value]="searchQuery()"
+            (input)="setQuery($event)"
+            [placeholder]="store.text('control.layouts.search_placeholder')"
+         />
+      </div>
+      <div class="modal-list">
+         @for (widget of filteredWidgets(); track widget.widgetId +
+         widget.version) {
+         <article class="modal-widget-card">
+            <button type="button" (click)="selected.emit(widget.widgetId)">
+               <span class="widget-tile__head">
+                  <strong>{{ widget.displayName || widget.widgetId }}</strong>
+                  <span class="widget-tile__channel"
+                     >{{ store.text(widgetStatusKey(widget)) }}</span
+                  >
+               </span>
+               <small>{{ widgetReleaseSummary(widget) }}</small>
+               <code>{{ widget.widgetId }}</code>
+            </button>
+            @if (widget.buildUrl) {
+            <a
+               class="modal-widget-preview"
+               [href]="widget.buildUrl"
+               target="_blank"
+               rel="noreferrer"
+            >
+               {{ store.text('control.layouts.preview_widget') }}
+            </a>
+            }
+         </article>
+         } @empty {
+         <div class="modal-empty">
+            <p>{{ store.text('control.layouts.widgets_empty') }}</p>
+         </div>
+         }
+      </div>
+   </section>
+</div>

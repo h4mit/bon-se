@@ -1,0 +1,20 @@
+.<%= fileName %>-widget {
+   display: grid;
+   gap: 8px;
+   padding: 16px;
+   border: 1px solid var(--color-border, #cbd5e1);
+   border-radius: 8px;
+   background: var(--color-surface, #ffffff);
+   color: var(--color-text, #0f172a);
+}
+
+.<%= fileName %>-widget__title {
+   margin: 0;
+   font-size: 18px;
+   font-weight: 700;
+}
+
+.<%= fileName %>-widget__description {
+   margin: 0;
+   color: var(--color-muted, #64748b);
+}

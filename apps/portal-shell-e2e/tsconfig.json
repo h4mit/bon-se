@@ -1,0 +1,19 @@
+{
+   "extends": "../../tsconfig.base.json",
+   "compilerOptions": {
+      "module": "esnext",
+      "moduleResolution": "bundler",
+      "target": "es2022",
+      "lib": ["es2022", "dom"],
+      "strict": true,
+      "noEmit": true,
+      "types": ["node"],
+      "ignoreDeprecations": "6.0"
+   },
+   "include": [
+      "playwright.config.ts",
+      "playwright.teyf.config.ts",
+      "src/**/*.ts",
+      "teyf/**/*.ts"
+   ]
+}

@@ -1,0 +1,53 @@
+<article
+   class="layout-slot"
+   [class.layout-slot--bare]="appearance() === 'bare'"
+   [class.layout-slot--transparent]="appearance() === 'transparent'"
+   [class.layout-slot--occupied]="!!plugin() || !!remoteWidgetId()"
+   [class.layout-slot--pending-resolution]="
+      !!widgetId() && !remoteWidgetId() && resolutionPending()
+   "
+   [class.layout-slot--fill-viewport-state]="
+      fillViewportState() &&
+      (widgetLoading() ||
+         widgetUnavailable() ||
+         (!!widgetId() && !remoteWidgetId()))
+   "
+>
+   @if (remoteWidgetId(); as widgetId) {
+   <section
+      #host
+      class="remote-widget-host"
+      [attr.data-widget-id]="widgetId"
+      [style.display]="widgetUnavailable() ? 'none' : 'block'"
+      style="min-height: 120px"
+   ></section>
+   @if (widgetLoading()) {
+   <div
+      class="layout-slot__loading"
+      role="status"
+      [attr.aria-label]="i18n.t('loading.default')"
+   >
+      <span class="layout-slot__spinner" aria-hidden="true"></span>
+   </div>
+   } @else if (widgetUnavailable()) {
+   <lib-widget-unavailable [bordered]="!fillViewportState()" />
+   } } @else if (widgetId()) { @if (resolutionPending()) {
+   <div
+      class="layout-slot__loading"
+      role="status"
+      [attr.aria-label]="i18n.t('loading.default')"
+   >
+      <span class="layout-slot__spinner" aria-hidden="true"></span>
+   </div>
+   } @else {
+   <lib-widget-unavailable [bordered]="!fillViewportState()" />
+   } } @else if (plugin(); as activePlugin) {
+   <ng-container [ngComponentOutlet]="activePlugin.component" />
+   } @else {
+   <div class="layout-slot__placeholder">
+      <span class="layout-slot__empty-label"
+         >{{ i18n.t('layout.slot.empty') }}</span
+      >
+   </div>
+   }
+</article>

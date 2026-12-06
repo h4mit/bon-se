@@ -1,0 +1,29 @@
+<fieldset class="settings-group">
+   <legend>{{ store.text('control.layouts.page_info') }}</legend>
+   <label>
+      <span>{{ store.text('control.layouts.path') }}</span>
+      <input type="text" formControlName="path" />
+   </label>
+   <label>
+      <span>{{ store.text('control.layouts.category') }}</span>
+      <input type="text" formControlName="category" />
+   </label>
+   <mcp-page-icon-upload-box
+      [label]="store.text('control.layouts.icon')"
+      [uploadText]="store.text('control.layouts.icon_upload')"
+      [previewAlt]="store.text('control.layouts.icon_preview_alt')"
+      [hint]="store.text('control.layouts.icon_hint')"
+      [previewUrl]="store.iconPreviewUrl()"
+      [previewType]="store.iconPreviewType()"
+      [previewErrorText]="store.text('control.layouts.icon_preview_failed')"
+      [uploading]="store.uploadingIcon()"
+      [removeText]="store.text('control.layouts.delete')"
+      (fileSelected)="store.uploadIcon($event)"
+      (removed)="store.removeIcon()"
+      (previewFailed)="store.markIconPreviewFailed()"
+   />
+   <label>
+      <span>{{ store.text('control.layouts.order') }}</span>
+      <input type="number" formControlName="order" />
+   </label>
+</fieldset>

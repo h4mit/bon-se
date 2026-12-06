@@ -1,0 +1,47 @@
+:host {
+   display: block;
+   min-height: 100vh;
+}
+
+.app-shell {
+   min-height: 100vh;
+}
+
+.mobile-lock {
+   display: grid;
+   justify-items: center;
+   align-content: center;
+   gap: 12px;
+   min-height: 100vh;
+   padding: 24px;
+   text-align: center;
+   background:
+      radial-gradient(820px 360px at 50% -20%, #4f6a8c2b 0%, transparent 62%),
+      linear-gradient(180deg, #f7f9fd 0%, #edf2fa 100%);
+   color: #1c2f4f;
+}
+
+.mobile-lock img {
+   width: 88px;
+   height: 88px;
+}
+
+.mobile-lock h1,
+.mobile-lock p,
+.mobile-lock small {
+   margin: 0;
+}
+
+.mobile-lock h1 {
+   font-size: clamp(1.35rem, 5vw, 2rem);
+}
+
+.mobile-lock p {
+   max-width: 560px;
+   color: #4b5f7c;
+   line-height: 1.8;
+}
+
+.mobile-lock small {
+   color: #6d7d98;
+}

@@ -1,0 +1,113 @@
+<div
+   class="modal-backdrop"
+   role="presentation"
+   (libBackdropClick)="closed.emit()"
+   (keydown.escape)="closed.emit()"
+>
+   <div
+      class="ab-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="ab-logo-title"
+   >
+      <header class="ab-dialog__head">
+         <div>
+            <h3 id="ab-logo-title">لوگوی بالای صفحه</h3>
+            <p>سمت راست نوار بالا، کنار عنوان صفحه نمایش داده می‌شود.</p>
+         </div>
+         <button
+            type="button"
+            class="ab-dialog__close"
+            aria-label="بستن"
+            (click)="closed.emit()"
+         >
+            ×
+         </button>
+      </header>
+
+      <mcp-page-icon-upload-box
+         label="فایل لوگو"
+         uploadText="انتخاب فایل"
+         previewAlt="لوگو"
+         hint="تصویر (SVG، PNG، WEBP، JPG) یا انیمیشن ‎.lottie"
+         previewErrorText="این انیمیشن نمایش داده نمی‌شود. فایل دیگری انتخاب کنید."
+         removeText="حذف"
+         [previewUrl]="url() ? (url() | assetUrl) : null"
+         [previewType]="type()"
+         [uploading]="uploading()"
+         (fileSelected)="upload($event)"
+         (removed)="url.set('')"
+      />
+
+      <label class="ab-field">
+         <span>با زدن لوگو به این صفحه برود</span>
+         <select (change)="selectPage($event)">
+            <option value="">بدون انتقال به صفحه</option>
+            @for (page of store.pages(); track page.pageName) {
+            <option
+               [value]="page.pageName"
+               [selected]="selectedPage() === page.pageName"
+            >
+               {{ page.labelFa || page.pageName }}
+            </option>
+            }
+         </select>
+      </label>
+
+      @if (type() === 'lottie' && url()) {
+      <label class="ab-field">
+         <span>سرعت پخش</span>
+         <select (change)="setSpeed($event)">
+            @for (option of speeds; track option.value) {
+            <option
+               [value]="option.value"
+               [selected]="speed() === option.value"
+            >
+               {{ option.label }}
+            </option>
+            }
+         </select>
+      </label>
+      <div class="ab-field">
+         <label class="repeat-toggle">
+            <input
+               type="checkbox"
+               [checked]="repeats()"
+               (change)="setRepeats($event)"
+            />
+            <span>هر چند ثانیه یک‌بار دوباره پخش شود</span>
+         </label>
+         @if (repeats()) {
+         <div class="interval">
+            <input
+               type="range"
+               min="3"
+               max="60"
+               step="1"
+               [value]="interval()"
+               (input)="setReplayInterval($event)"
+               aria-label="فاصلهٔ پخش دوباره"
+            />
+            <output>هر {{ interval() }} ثانیه</output>
+         </div>
+         } @else {
+         <small>انیمیشن فقط یک‌بار، هنگام باز شدن صفحه، پخش می‌شود.</small>
+         }
+      </div>
+      }
+
+      <div class="ab-dialog__actions">
+         <button type="button" class="action-ghost" (click)="closed.emit()">
+            انصراف
+         </button>
+         <button
+            type="button"
+            class="action-primary"
+            [disabled]="!url() || uploading()"
+            (click)="save()"
+         >
+            ذخیره
+         </button>
+      </div>
+   </div>
+</div>

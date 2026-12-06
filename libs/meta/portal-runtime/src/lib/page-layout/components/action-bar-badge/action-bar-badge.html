@@ -1,0 +1,5 @@
+@if (visible()) { @if (badge().style === 'count') {
+<span class="badge badge--count" aria-hidden="true">{{ text() }}</span>
+} @else {
+<span class="badge badge--dot" aria-hidden="true"></span>
+} }

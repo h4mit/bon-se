@@ -1,0 +1,15 @@
+<main
+   class="forbidden"
+   [attr.dir]="runtime.config().locale === 'en' ? 'ltr' : 'rtl'"
+>
+   <section class="forbidden__card" aria-labelledby="forbidden-title">
+      <span class="forbidden__code" aria-hidden="true">403</span>
+      <div class="forbidden__mark" aria-hidden="true">!</div>
+      <h1 id="forbidden-title">{{ message() }}</h1>
+      <p>{{ detail() }}</p>
+      @if (code()) {
+      <code class="forbidden__reason">{{ code() }}</code>
+      }
+      <button type="button" (click)="goBack()">{{ backLabel() }}</button>
+   </section>
+</main>

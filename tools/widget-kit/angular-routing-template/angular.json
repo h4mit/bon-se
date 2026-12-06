@@ -1,0 +1,57 @@
+{
+   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+   "version": 1,
+   "newProjectRoot": "projects",
+   "projects": {
+      "widget": {
+         "projectType": "library",
+         "root": "projects/widget",
+         "sourceRoot": "projects/widget/src",
+         "prefix": "mbw",
+         "architect": {
+            "build": {
+               "builder": "@angular/build:ng-packagr",
+               "options": {
+                  "project": "projects/widget/ng-package.json",
+                  "tsConfig": "projects/widget/tsconfig.lib.json"
+               }
+            }
+         }
+      },
+      "widget-artifact": {
+         "projectType": "application",
+         "root": "",
+         "sourceRoot": "src",
+         "prefix": "mbw",
+         "i18n": {
+            "sourceLocale": "fa",
+            "locales": {
+               "en": "src/locale/messages.en.xlf"
+            }
+         },
+         "architect": {
+            "build": {
+               "builder": "@angular/build:application",
+               "options": {
+                  "browser": "projects/widget/src/public-api.ts",
+                  "polyfills": ["@angular/localize/init"],
+                  "tsConfig": "tsconfig.app.json",
+                  "outputPath": "dist-cli/widget-artifact"
+               }
+            },
+            "extract-i18n": {
+               "builder": "@angular/build:extract-i18n",
+               "options": {
+                  "buildTarget": "widget-artifact:build",
+                  "format": "xlf",
+                  "outputPath": "src/locale",
+                  "outFile": "messages.xlf"
+               }
+            }
+         }
+      }
+   },
+   "cli": {
+      "analytics": false
+   }
+}

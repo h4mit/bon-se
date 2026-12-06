@@ -1,0 +1,61 @@
+{
+   "name": "client",
+   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+   "sourceRoot": "libs/control/client/src",
+   "prefix": "lib",
+   "projectType": "library",
+   "release": {
+      "version": {
+         "manifestRootsToUpdate": ["dist/{projectRoot}"],
+         "currentVersionResolver": "git-tag",
+         "fallbackCurrentVersionResolver": "disk"
+      }
+   },
+   "tags": [
+      "scope:control",
+      "type:client",
+      "platform:web",
+      "distribution:publishable"
+   ],
+   "targets": {
+      "build": {
+         "executor": "@nx/angular:package",
+         "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+         "defaultConfiguration": "production",
+         "options": {
+            "project": "libs/control/client/ng-package.json",
+            "tsConfig": "libs/control/client/tsconfig.lib.json"
+         },
+         "configurations": {
+            "production": {
+               "tsConfig": "libs/control/client/tsconfig.lib.prod.json"
+            },
+            "development": {}
+         }
+      },
+      "nx-release-publish": {
+         "options": {
+            "packageRoot": "dist/{projectRoot}"
+         }
+      },
+      "test": {
+         "executor": "@nx/angular:unit-test",
+         "options": {
+            "watch": false
+         }
+      },
+      "lint": {
+         "inputs": [
+            "default",
+            "^default",
+            "{workspaceRoot}/.eslintrc.json",
+            "{workspaceRoot}/.eslintignore",
+            "{workspaceRoot}/eslint.config.mjs",
+            "{workspaceRoot}/tools/eslint-rules/**/*",
+            {
+               "externalDependencies": ["eslint"]
+            }
+         ]
+      }
+   }
+}

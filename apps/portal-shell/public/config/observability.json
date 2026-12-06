@@ -1,0 +1,9 @@
+{
+   "enabled": false,
+   "serviceName": "portal-shell",
+   "serviceVersion": "local",
+   "environment": "development",
+   "serverUrl": "/observability/apm",
+   "transactionSampleRate": 0.1,
+   "distributedTracingOrigins": []
+}

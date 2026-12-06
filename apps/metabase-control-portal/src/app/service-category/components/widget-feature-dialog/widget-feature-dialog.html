@@ -1,0 +1,97 @@
+<button type="button" class="btn-primary" (click)="openForAdd()">
+   + {{ text('control.services.category.add_widget_feature') }}
+</button>
+@if (open()) {
+<div
+   class="backdrop"
+   role="presentation"
+   (libBackdropClick)="close()"
+   (keydown.escape)="close()"
+>
+   <section
+      class="dialog"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="text(isEditing() ? 'control.services.category.edit_widget_feature' : 'control.services.category.add_widget_feature')"
+   >
+      <header>
+         <div>
+            <h3>
+               {{ text(isEditing() ?
+               'control.services.category.edit_widget_feature' :
+               'control.services.category.add_widget_feature') }}
+            </h3>
+            <p>{{ text('control.services.category.widget_feature_hint') }}</p>
+         </div>
+         <button
+            type="button"
+            class="close"
+            (click)="close()"
+            [attr.aria-label]="text('control.services.category.close')"
+         >
+            ×
+         </button>
+      </header>
+
+      <form [formGroup]="form" (ngSubmit)="save()">
+         <label>
+            <span>{{ text('control.services.category.label_fa') }}</span>
+            <input type="text" formControlName="labelFa" />
+         </label>
+         <label>
+            <span>{{ text('control.services.category.label_en') }}</span>
+            <input type="text" formControlName="labelEn" dir="ltr" />
+         </label>
+         <label>
+            <span>{{ text('control.services.category.feature_route') }}</span>
+            <input
+               type="text"
+               formControlName="route"
+               dir="ltr"
+               placeholder="profile/contacts"
+            />
+            @if (form.controls.route.touched && form.controls.route.invalid) {
+            <small class="error"
+               >{{ text('control.services.category.feature_route_error')
+               }}</small
+            >
+            }
+         </label>
+         <label>
+            <span>{{ text('control.services.category.feature_widget') }}</span>
+            <select formControlName="releaseIndex">
+               <option [ngValue]="-1" disabled>
+                  {{ text('control.services.category.select_widget') }}
+               </option>
+               @for (release of releases.value(); track release.widgetId +
+               release.version; let index = $index) {
+               <option [ngValue]="index">{{ releaseLabel(release) }}</option>
+               }
+            </select>
+         </label>
+         <mcp-image-upload-box
+            [label]="text('control.services.category.feature_icon')"
+            [uploadText]="text('control.layouts.icon_upload')"
+            [previewAlt]="text('control.layouts.icon_preview_alt')"
+            [hint]="text('control.services.category.feature_icon_hint')"
+            [previewUrl]="iconPreviewUrl()"
+            [uploading]="uploadingIcon()"
+            [removeText]="text('control.layouts.delete')"
+            (fileSelected)="uploadIcon($event)"
+            (removed)="removeIcon()"
+         />
+
+         <footer>
+            <button type="button" class="btn-cancel" (click)="close()">
+               {{ text('control.services.category.cancel') }}
+            </button>
+            <button type="submit" class="btn-primary" [disabled]="!canSave()">
+               {{ text(isEditing() ?
+               'control.services.category.save_widget_feature' :
+               'control.services.category.add_widget_feature') }}
+            </button>
+         </footer>
+      </form>
+   </section>
+</div>
+}

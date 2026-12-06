@@ -1,0 +1,51 @@
+{
+   "name": "portal-shell-e2e",
+   "$schema": "../../node_modules/nx/schemas/project-schema.json",
+   "projectType": "application",
+   "sourceRoot": "apps/portal-shell-e2e/src",
+   "implicitDependencies": ["portal-shell", "metabase-control"],
+   "tags": ["type:e2e"],
+   "targets": {
+      "lint": {
+         "executor": "nx:run-commands",
+         "options": {
+            "command": "eslint .",
+            "cwd": "apps/portal-shell-e2e"
+         }
+      },
+      "typecheck": {
+         "executor": "nx:run-commands",
+         "options": {
+            "command": "tsc -p tsconfig.json --noEmit",
+            "cwd": "apps/portal-shell-e2e"
+         }
+      },
+      "e2e": {
+         "executor": "nx:run-commands",
+         "dependsOn": [{ "projects": ["portal-shell"], "target": "build" }],
+         "options": {
+            "command": "playwright test --config apps/portal-shell-e2e/playwright.config.ts",
+            "cwd": "{workspaceRoot}"
+         }
+      },
+      "teyf-navigation": {
+         "executor": "nx:run-commands",
+         "options": {
+            "command": "playwright test --config apps/portal-shell-e2e/playwright.teyf.config.ts",
+            "cwd": "{workspaceRoot}"
+         }
+      },
+      "lighthouse": {
+         "executor": "nx:run-commands",
+         "dependsOn": [{ "projects": ["portal-shell"], "target": "build" }],
+         "options": {
+            "commands": [
+               "lhci autorun --config=apps/portal-shell-e2e/lighthouserc.cjs",
+               "LHCI_FORM_FACTOR=desktop lhci autorun --config=apps/portal-shell-e2e/lighthouserc.cjs"
+            ],
+            "parallel": false,
+            "cwd": "{workspaceRoot}"
+         }
+      }
+   }
+}

@@ -1,0 +1,199 @@
+<section class="registry" [attr.aria-label]="text('control.services.aria')">
+   <div class="registry-top-card">
+      <header class="registry-header">
+         <div>
+            <h2>{{ text('control.services.title') }}</h2>
+            <p>{{ text('control.services.subtitle') }}</p>
+         </div>
+      </header>
+   </div>
+
+   <div class="toolbar-row">
+      <div class="search-wrap">
+         <input
+            type="search"
+            [value]="search()"
+            (input)="setSearch(($any($event.target).value ?? '').toString())"
+            [attr.placeholder]="text('control.services.search')"
+         />
+      </div>
+      <button type="button" (click)="openCreateModal()">
+         + {{ text('control.services.create_btn') }}
+      </button>
+   </div>
+
+   <mcp-service-form-modal
+      [open]="modalOpen()"
+      [form]="form"
+      [saving]="saving()"
+      [errorText]="formErrorText()"
+      [isEditing]="editingItem() !== null"
+      (closed)="closeModal()"
+      (submitted)="submit()"
+      (resetClicked)="reset()"
+   />
+
+   @if (deleteModalOpen()) { @if (deletingItem(); as item) {
+   <div
+      class="modal-backdrop"
+      role="presentation"
+      (libBackdropClick)="closeDeleteModal()"
+      (keydown.escape)="closeDeleteModal()"
+   >
+      <div
+         class="service-modal delete-confirm-modal"
+         role="dialog"
+         aria-modal="true"
+         [attr.aria-label]="text('control.services.delete_modal_title')"
+      >
+         <header class="modal-header">
+            <h3>{{ text('control.services.delete_modal_title') }}</h3>
+            <button
+               type="button"
+               class="btn-close"
+               (click)="closeDeleteModal()"
+            >
+               {{ text('control.services.close_modal') }}
+            </button>
+         </header>
+
+         <div class="delete-body">
+            <p class="delete-confirm-text">
+               {{ text('control.services.delete_confirm_text') }}
+               <strong>{{ item.labelFa || item.key }}</strong>
+            </p>
+
+            @if (item.ownerWidgetIds.length > 0) {
+            <p class="error widget-error" role="alert">
+               {{ text('control.services.delete_error_has_widgets') }}
+               <br />
+               <small
+                  style="
+                     font-weight: 600;
+                     direction: ltr;
+                     display: inline-block;
+                     margin-top: 0.5rem;
+                  "
+               >
+                  {{ item.ownerWidgetIds.join(', ') }}
+               </small>
+            </p>
+            } @else if (deleteErrorText(); as message) {
+            <p class="error" role="alert">{{ message }}</p>
+            }
+         </div>
+
+         <div class="actions">
+            <button
+               type="button"
+               class="btn-primary btn-danger"
+               [disabled]="deleting() || item.ownerWidgetIds.length > 0"
+               (click)="remove(item)"
+            >
+               {{ text(deleting() ? 'admin.action.loading' :
+               'control.services.confirm_delete') }}
+            </button>
+            <button
+               type="button"
+               class="btn-cancel"
+               (click)="closeDeleteModal()"
+            >
+               {{ text('control.services.cancel') }}
+            </button>
+         </div>
+      </div>
+   </div>
+   } }
+
+   <mcp-widget-assign-modal
+      [open]="assignModalOpen()"
+      [item]="assigningItem()"
+      [availableWidgets]="availableWidgets()"
+      [loadingWidgets]="loadingWidgets()"
+      [saving]="savingAssignments()"
+      (closed)="closeWidgetAssignModal()"
+      (saved)="saveWidgetAssignments($event)"
+   />
+
+   @if (loadErrorText(); as message) {
+   <p class="error" role="alert">{{ message }}</p>
+   }
+
+   <div class="list" [attr.aria-label]="text('control.services.list_aria')">
+      @if (!loading() && filteredItems().length === 0) {
+      <p class="empty">{{ text('control.services.empty') }}</p>
+      } @for (item of filteredItems(); track item.key) {
+      <article>
+         <div class="card-header">
+            <strong>{{ item.labelFa || item.key }}</strong>
+            <span
+               class="status-badge"
+               [class.status-badge--active]="isActive(item)"
+               [class.status-badge--paused]="!isActive(item)"
+            >
+               {{ text(isActive(item) ? 'control.services.status_active' :
+               'control.services.status_paused') }}
+            </span>
+         </div>
+
+         <span
+            >{{ text('control.services.method_label') }}: {{
+            item.methods.join(', ') }}</span
+         >
+         <span>{{ text('control.services.key') }}: {{ item.key }}</span>
+         @if (item.url) {
+         <small dir="ltr"
+            >{{ item.url }}{{ item.port === undefined ? '' : ' (port ' +
+            item.port + ')' }}</small
+         >
+         } @else {
+         <small class="error" role="alert"
+            >{{ text('control.services.target_missing') }}</small
+         >
+         } @if (item.refreshesSession) {
+         <small class="session-badge"
+            >{{ text('control.services.refreshes_session') }}</small
+         >
+         } @if (item.ownerWidgetIds.length > 0) {
+         <div class="assigned-widgets-row">
+            <span class="assigned-label"
+               >{{ text('control.services.assigned_widgets_label') }}:</span
+            >
+            <div class="widget-chips">
+               @for (wId of item.ownerWidgetIds; track wId) {
+               <span class="widget-chip">{{ wId }}</span>
+               }
+            </div>
+         </div>
+         }
+
+         <div class="row-actions">
+            <button type="button" (click)="openWidgetAssignModal(item)">
+               {{ text('control.services.assign_widgets') }} @if
+               (item.ownerWidgetIds.length > 0) { ({{ item.ownerWidgetIds.length
+               }}) }
+            </button>
+            <button type="button" (click)="startEdit(item)">
+               {{ text('control.services.edit') }}
+            </button>
+            <button
+               type="button"
+               [disabled]="togglingKey() === item.key"
+               (click)="toggleActive(item)"
+            >
+               {{ text(isActive(item) ? 'control.services.deactivate' :
+               'control.services.activate') }}
+            </button>
+            <button
+               type="button"
+               class="btn-delete"
+               (click)="openDeleteModal(item)"
+            >
+               {{ text('control.services.delete') }}
+            </button>
+         </div>
+      </article>
+
+      }
+   </div>
+</section>

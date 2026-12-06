@@ -1,0 +1,10 @@
+<div
+   #container
+   class="lottie-preview"
+   role="img"
+   [attr.aria-label]="label()"
+   [hidden]="failed()"
+></div>
+@if (failed()) {
+<span class="preview-error" role="status">{{ errorText() }}</span>
+}

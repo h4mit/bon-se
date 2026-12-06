@@ -1,0 +1,28 @@
+import { TestBed } from '@angular/core/testing';
+import { LocalizationService } from '@metabase-workspace/meta/core';
+import { <%= className %>Widget } from './<%= fileName %>.widget';
+
+const i18nMock = { t: (key: string) => key } as unknown as LocalizationService;
+
+describe('<%= className %>Widget', () => {
+   beforeEach(async () => {
+      await TestBed.configureTestingModule({
+         imports: [<%= className %>Widget],
+         providers: [{ provide: LocalizationService, useValue: i18nMock }]
+      }).compileComponents();
+   });
+
+   it('should create', () => {
+      const fixture = TestBed.createComponent(<%= className %>Widget);
+      fixture.detectChanges();
+      expect(fixture.componentInstance).toBeTruthy();
+   });
+
+   it('should render the title key', () => {
+      const fixture = TestBed.createComponent(<%= className %>Widget);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).toContain(
+         'widget.<%= i18nName %>.title'
+      );
+   });
+});

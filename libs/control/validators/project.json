@@ -1,0 +1,56 @@
+{
+   "name": "validators",
+   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+   "sourceRoot": "libs/control/validators/src",
+   "projectType": "library",
+   "release": {
+      "version": {
+         "manifestRootsToUpdate": ["dist/{projectRoot}"],
+         "currentVersionResolver": "git-tag",
+         "fallbackCurrentVersionResolver": "disk"
+      }
+   },
+   "tags": [
+      "scope:control",
+      "type:validators",
+      "platform:shared",
+      "distribution:publishable"
+   ],
+   "targets": {
+      "lint": {
+         "inputs": [
+            "default",
+            "^default",
+            "{workspaceRoot}/.eslintrc.json",
+            "{workspaceRoot}/.eslintignore",
+            "{workspaceRoot}/eslint.config.mjs",
+            "{workspaceRoot}/tools/eslint-rules/**/*",
+            {
+               "externalDependencies": ["eslint"]
+            }
+         ],
+         "options": {
+            "args": ["**/*.{ts,js,json}", "--max-warnings=0"]
+         }
+      },
+      "test": {
+         "options": {
+            "passWithNoTests": false
+         }
+      },
+      "build": {
+         "executor": "@nx/js:tsc",
+         "outputs": ["{options.outputPath}"],
+         "options": {
+            "outputPath": "dist/libs/control/validators",
+            "main": "libs/control/validators/src/index.ts",
+            "tsConfig": "libs/control/validators/tsconfig.lib.json"
+         }
+      },
+      "nx-release-publish": {
+         "options": {
+            "packageRoot": "dist/{projectRoot}"
+         }
+      }
+   }
+}

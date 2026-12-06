@@ -1,0 +1,59 @@
+# راهنمای مستندات بن سه
+
+`README.md` اصلی repository در root نقطه شروع پروژه است. بقیه مستندات و همه READMEهای تخصصی باید زیر `docs/` نگهداری شوند؛ در `apps/`، `libs/` یا `tools/` README جداگانه نسازید.
+
+## شروع سریع
+
+1. معرفی، ساختار و commandها: [`README.md`](../README.md)
+2. معماری و مرزهای اعتماد: [`architecture/README.md`](architecture/README.md)
+3. محیط‌ها و عملیات: [`operations/README.md`](operations/README.md)
+4. کارهای باقی‌مانده: [`roadmap.md`](roadmap.md)
+5. قواعد توسعه و review: [`engineering/agent-guidelines.md`](engineering/agent-guidelines.md)
+
+## Applicationها
+
+| موضوع                      | سند                                                                              |
+| -------------------------- | -------------------------------------------------------------------------------- |
+| Control API architecture   | [`apps/metabase-control-architecture.md`](apps/metabase-control-architecture.md) |
+| Control API implementation | [`apps/metabase-control-backend.md`](apps/metabase-control-backend.md)           |
+| Control Portal             | [`apps/metabase-control-portal.md`](apps/metabase-control-portal.md)             |
+
+## قراردادهای دامنه
+
+| دامنه                         | سند canonical                                                                    | artifact تست                                 |
+| ----------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------- |
+| Portal/Control authentication | [`auth/authentication-authorization.md`](auth/authentication-authorization.md)   | Postman داخلی در [`auth/`](auth/)            |
+| آیکن صفحه و نوار پایین        | [`apps/page-icons.md`](apps/page-icons.md)                                       | Swagger داخلی Control؛ Postman اختصاصی ندارد |
+| Metapod password reset        | [`metapod/password-reset-contract.md`](metapod/password-reset-contract.md)       | collection/environment همان پوشه             |
+| Metadoc object storage        | [`metadoc/README.md`](metadoc/README.md)                                         | collection/environment همان پوشه             |
+| Widget build/release          | [`widget/widget-kit.md`](widget/widget-kit.md)                                   | validatorهای template                        |
+| Angular widget template       | [`widget/angular-routing-template.md`](widget/angular-routing-template.md)       | test/build template                          |
+| Native widget secure storage  | [`architecture/widget-secure-storage.md`](architecture/widget-secure-storage.md) | Android/iOS + Host intent tests              |
+
+## Packageها و tooling
+
+| موضوع                        | سند                                                            |
+| ---------------------------- | -------------------------------------------------------------- |
+| Catalog پروژه‌ها و commandها | [`packages/README.md`](packages/README.md)                     |
+| Widget contracts             | [`packages/widget-contracts.md`](packages/widget-contracts.md) |
+| Widget runtime               | [`packages/widget-runtime.md`](packages/widget-runtime.md)     |
+| Capacitor SPM package        | [`mobile/capapp-spm.md`](mobile/capapp-spm.md)                 |
+
+## عملیات
+
+| سند                                                                  | کاربرد                                                       |
+| -------------------------------------------------------------------- | ------------------------------------------------------------ |
+| [`operations/README.md`](operations/README.md)                       | production handbook، security، backup، monitoring و rollback |
+| [`operations/image-handoff.md`](operations/image-handoff.md)         | build/push imageها و نیازهای MongoDB، Redis و gateway        |
+| [`operations/environments.md`](operations/environments.md)           | تفاوت development/stage/production و promotion               |
+| [`operations/build-size-report.md`](operations/build-size-report.md) | baseline اندازه artifact و budgetها                          |
+| `operations/*.env.example`                                           | نام و شکل configuration؛ بدون secret واقعی                   |
+
+## مالکیت و به‌روزرسانی
+
+- تغییر endpoint یا auth flow باید سند auth و Postman مرتبط را در همان PR تغییر دهد.
+- تغییر object-storage adapter باید contract Metadoc و failure mapping را به‌روزرسانی کند.
+- تغییر widget artifact contract باید widget-kit، validator و release example را هم‌زمان تغییر دهد.
+- تغییر architecture/boundary باید این index، `AGENTS.md` و skill پروژه را بررسی کند.
+- roadmap تنها محل وضعیت آینده است؛ `README.md` ریشه باید وضعیت موجود را توصیف کند.
+- generated locale یا Swagger snapshot جای contract human-readable را نمی‌گیرد.

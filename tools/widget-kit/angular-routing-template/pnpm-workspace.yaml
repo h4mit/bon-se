@@ -1,0 +1,27 @@
+# pnpm settings (pnpm reads only registry and auth from .npmrc).
+engineStrict: true
+strictPeerDependencies: true
+autoInstallPeers: true
+# Prevent hook commands from automatically installing dependencies.
+verifyDepsBeforeRun: false
+# Dependency install scripts run only when reviewed here; unknown ones fail
+# the install (strictDepBuilds). Approve new ones with `pnpm approve-builds`.
+allowBuilds:
+   '@parcel/watcher': true
+   esbuild: true
+   fsevents: true
+   lmdb: true
+   msgpackr-extract: true
+
+# The Nexus registry drops large metadata responses under load: fewer parallel
+# requests, longer timeouts and more retries.
+networkConcurrency: 8
+fetchRetries: 5
+fetchRetryMintimeout: 10000
+fetchRetryMaxtimeout: 120000
+fetchTimeout: 300000
+
+# Teyf releases are internal and pinned exactly in package.json; allow every
+# Teyf release before pnpm's default minimum release age has passed.
+minimumReleaseAgeExclude:
+   - '@teyf/*'

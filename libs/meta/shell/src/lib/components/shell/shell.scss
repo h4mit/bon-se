@@ -1,0 +1,456 @@
+body,
+html {
+   display: block;
+   min-height: 100vh;
+   margin: 0;
+}
+
+.app-shell {
+   display: grid;
+   grid-template-columns: 292px minmax(0, 1fr);
+   grid-template-rows: 1fr;
+   height: 100vh;
+   overflow: hidden;
+   background:
+      radial-gradient(
+         circle at 82% 8%,
+         color-mix(in srgb, var(--color-primary) 16%, transparent),
+         transparent 30%
+      ),
+      linear-gradient(180deg, var(--color-neutral-50), var(--color-bg));
+   color: var(--color-text);
+   transition: background 0.4s ease;
+
+   &.preview-mode {
+      grid-template-columns: 1fr;
+
+      .sidebar,
+      .mobile-bottom-nav,
+      .topbar {
+         display: none !important;
+      }
+
+      .content {
+         height: 100vh;
+         padding: 0;
+      }
+   }
+}
+
+:host-context([dir='ltr']) .app-shell {
+   direction: ltr;
+}
+
+:host-context([dir='rtl']) .app-shell {
+   direction: rtl;
+}
+
+.sidebar {
+   display: flex;
+   flex-direction: column;
+   gap: 22px;
+   padding: 24px;
+   height: 100vh;
+   min-height: 0;
+   overflow-y: auto;
+   overflow-x: hidden;
+   border-inline-end: 1px solid
+      color-mix(in srgb, var(--color-border) 72%, transparent);
+   background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+   backdrop-filter: blur(18px);
+   transition:
+      background 0.4s ease,
+      border-color 0.4s ease;
+}
+
+.brand,
+.service-menu a {
+   display: flex;
+   align-items: center;
+   gap: 12px;
+   color: var(--color-text);
+   text-decoration: none;
+}
+
+.brand {
+   min-height: 52px;
+}
+
+.brand-logo {
+   width: 44px;
+   height: 44px;
+   object-fit: contain;
+}
+
+.brand-mark {
+   display: grid;
+   width: 44px;
+   height: 44px;
+   place-items: center;
+   border-radius: 16px;
+   background: var(--brand-gradient);
+   color: #fff;
+   font-weight: 900;
+}
+
+small,
+p,
+.service-menu h2,
+.service-group h3,
+.topbar span {
+   color: var(--color-muted);
+}
+
+.service-empty,
+.topbar h1,
+.topbar p {
+   margin: 0;
+}
+
+.service-menu {
+   display: flex;
+   flex-direction: column;
+   gap: 8px;
+}
+
+.service-menu h2 {
+   margin: 0 0 12px 12px;
+   font-size: 0.85rem;
+   font-weight: 700;
+   letter-spacing: 0.05em;
+}
+
+.service-group h3 {
+   font-size: 0.78rem;
+   margin-bottom: 8px;
+   padding: 0 12px;
+}
+
+.service-group ul {
+   padding: 0;
+   list-style: none;
+}
+
+.service-menu a {
+   min-height: 46px;
+   padding: 0 12px;
+   border: 1px solid transparent;
+   border-radius: 16px;
+   transition:
+      background 0.2s ease,
+      border-color 0.2s ease;
+}
+
+.service-menu a span {
+   display: grid;
+   min-width: 34px;
+   height: 34px;
+   place-items: center;
+   border-radius: 12px;
+   background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+
+.service-menu a .item-icon-img {
+   width: 34px;
+   height: 34px;
+   min-width: 34px;
+   border-radius: 12px;
+   object-fit: contain;
+   background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+
+.service-menu a strong {
+   display: grid;
+   gap: 2px;
+}
+
+.service-menu a small {
+   font-size: 0.68rem;
+}
+
+a.active,
+a:hover {
+   border-color: color-mix(
+      in srgb,
+      var(--color-primary) 20%,
+      var(--color-border)
+   );
+   background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+
+.content {
+   min-width: 0;
+   height: 100vh;
+   overflow-y: auto;
+}
+
+.topbar {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 16px;
+   padding: 24px 28px 0;
+}
+
+.topbar h1 {
+   font-size: clamp(1.7rem, 4vw, 2.8rem);
+   letter-spacing: -0.04em;
+}
+
+.topbar p {
+   margin-top: 6px;
+}
+
+.settings-menu-container {
+   position: relative;
+   display: inline-flex;
+}
+
+.settings-btn {
+   display: grid;
+   place-items: center;
+   width: 44px;
+   height: 44px;
+   border-radius: 50%;
+   border: 1px solid color-mix(in srgb, var(--color-border) 40%, transparent);
+   background: transparent;
+   color: var(--color-text);
+   cursor: pointer;
+   transition:
+      background 0.2s ease,
+      box-shadow 0.2s ease,
+      transform 0.2s ease;
+
+   &:hover,
+   &[aria-expanded='true'] {
+      background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+   }
+
+   &:active {
+      transform: scale(0.96);
+   }
+}
+
+.settings-dropdown {
+   min-width: 240px;
+   background: var(--color-surface, #ffffff);
+   color: var(--color-text, #0f172a);
+   border: 1px solid
+      color-mix(in srgb, var(--color-border, #e2e8f0) 40%, transparent);
+   border-radius: 16px;
+   box-shadow:
+      0 10px 30px rgba(0, 0, 0, 0.1),
+      0 0 0 1px rgba(0, 0, 0, 0.05);
+   padding: 12px;
+   display: flex;
+   flex-direction: column;
+   gap: 8px;
+   animation: dropdown-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes dropdown-in {
+   from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.96);
+   }
+   to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+   }
+}
+
+.settings-group {
+   display: flex;
+   flex-direction: column;
+
+   h4 {
+      margin: 0;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      color: var(--color-muted, #64748b);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+   }
+}
+
+.settings-divider {
+   height: 1px;
+   background: color-mix(
+      in srgb,
+      var(--color-border, #e2e8f0) 50%,
+      transparent
+   );
+   margin: 4px 0;
+}
+
+.menu-list {
+   display: flex;
+   flex-direction: column;
+   gap: 2px;
+}
+
+.menu-item {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   width: 100%;
+   background: transparent;
+   border: none;
+   color: var(--color-text, #0f172a);
+   padding: 10px 12px;
+   border-radius: 8px;
+   cursor: pointer;
+   font-size: 0.95rem;
+   transition: all 0.15s ease;
+
+   &:hover {
+      background: color-mix(
+         in srgb,
+         var(--color-text, #0f172a) 6%,
+         transparent
+      );
+   }
+
+   &.active {
+      color: var(--color-primary);
+      font-weight: 500;
+      background: color-mix(in srgb, var(--color-primary-100), transparent);
+   }
+
+   .check-icon {
+      width: 18px;
+      height: 18px;
+      opacity: 0.9;
+   }
+}
+
+.mobile-bottom-nav {
+   display: none;
+}
+
+// @media (max-width: 1024px) {
+.app-shell {
+   // Clear the Teyf bar and the bottom safe area.
+   --shell-bottom-nav-height: 72px;
+   --shell-bottom-nav-inset: calc(1rem + env(safe-area-inset-bottom, 0px));
+   display: block;
+   height: 100vh;
+   height: 100dvh;
+   min-height: 0;
+   padding-bottom: 0;
+   overflow: hidden;
+   background: var(--page-bg, var(--color-surface));
+
+   max-width: 500px;
+   margin: 0 auto;
+   position: relative;
+   transform: translateX(0);
+   box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+   border-inline: 1px solid
+      color-mix(in srgb, var(--color-border) 40%, transparent);
+}
+
+.sidebar {
+   display: none;
+}
+
+.mobile-bottom-nav {
+   display: flex;
+   justify-content: center;
+   position: fixed;
+   bottom: var(--shell-bottom-nav-inset);
+   left: 0;
+   right: 0;
+   width: 100%;
+   z-index: 1000;
+}
+
+.content {
+   --shell-bottom-clearance: calc(
+      var(--shell-bottom-nav-height) + var(--shell-bottom-nav-inset)
+   );
+   height: 100%;
+   min-height: 0;
+   padding-bottom: var(--shell-bottom-clearance);
+   overflow-y: auto;
+   overflow-x: hidden;
+   overscroll-behavior-y: contain;
+   touch-action: pan-y;
+   // Native momentum scrolling is supported without the legacy WebKit opt-in.
+   // That opt-in traps widget drawers below the fixed navigation on iOS.
+}
+
+.app-shell--standalone-page {
+   padding-bottom: 0;
+
+   .content {
+      --shell-bottom-clearance: 0px;
+      padding-bottom: 0;
+   }
+}
+
+.topbar {
+   padding: max(18px, env(safe-area-inset-top)) 16px 0;
+}
+
+.topbar > span {
+   display: none;
+}
+
+a.active,
+a:hover {
+   border-color: unset;
+   background: unset;
+}
+// }
+
+:host-context([data-theme='dark']) {
+   .app-shell {
+      background:
+         radial-gradient(
+            circle at 82% 8%,
+            color-mix(in srgb, var(--color-primary) 12%, transparent),
+            transparent 35%
+         ),
+         linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--color-surface) 40%, var(--color-bg)),
+            var(--color-bg)
+         );
+   }
+
+   .sidebar {
+      background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+      border-inline-end: 1px solid
+         color-mix(in srgb, var(--color-border) 40%, transparent);
+   }
+
+   .service-menu a.active,
+   .service-menu a:hover {
+      background: color-mix(in srgb, var(--color-primary) 15%, transparent);
+      border-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
+   }
+
+   teyf-bottom-navigation {
+      --teyf-color-text-secondary: var(--color-muted, #cbd5e1);
+      --teyf-color-text-disabled: var(--color-border, #475467);
+   }
+}
+
+.mobile-nav-img {
+   width: 24px;
+   height: 24px;
+   border-radius: 4px;
+   object-fit: contain;
+}
+
+.mobile-nav-img.active-filter,
+.mobile-nav-svg-active-filter {
+   filter: brightness(0) invert(1);
+}
+
+.mobile-nav-icon {
+   font-size: 1.4rem;
+}

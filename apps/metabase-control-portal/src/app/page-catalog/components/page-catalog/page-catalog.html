@@ -1,0 +1,615 @@
+<section class="page-catalog" [attr.aria-label]="text('control.pages.aria')">
+   <header class="catalog-header">
+      <div class="catalog-header__info">
+         <h2>{{ text('control.pages.title') }}</h2>
+         <p>{{ text('control.pages.subtitle') }}</p>
+      </div>
+      <div class="portal-chip">
+         <span>{{ text('control.pages.portal') }}</span>
+         <strong
+            >{{ portal()?.displayName || portalName() ||
+            text('control.portals.select_placeholder') }}</strong
+         >
+         @if (auth.hasPermission('admin.manage')) {
+         <a routerLink="/services/portals" class="btn-primary"
+            >{{ text('control.portals.manage') }}</a
+         >
+         }
+      </div>
+   </header>
+
+   @if (portalName()) {
+   <section
+      class="summary-cards"
+      [attr.aria-label]="text('control.pages.summary')"
+   >
+      <div class="summary-card summary-card--total">
+         <span class="summary-card__icon">
+            <svg
+               width="20"
+               height="20"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+            >
+               <path
+                  d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+               />
+               <polyline points="14 2 14 8 20 8" />
+            </svg>
+         </span>
+         <span class="summary-card__value">{{ pages().length }}</span>
+         <span class="summary-card__label"
+            >{{ text('control.pages.total') }}</span
+         >
+      </div>
+      <div class="summary-card summary-card--published">
+         <span class="summary-card__icon">
+            <svg
+               width="20"
+               height="20"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+            >
+               <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+               <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+         </span>
+         <span class="summary-card__value">{{ publishedCount() }}</span>
+         <span class="summary-card__label"
+            >{{ text('control.pages.published') }}</span
+         >
+      </div>
+      <div class="summary-card summary-card--menu">
+         <span class="summary-card__icon">
+            <svg
+               width="20"
+               height="20"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+            >
+               <line x1="3" y1="12" x2="21" y2="12" />
+               <line x1="3" y1="6" x2="21" y2="6" />
+               <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+         </span>
+         <span class="summary-card__value">{{ menuCount() }}</span>
+         <span class="summary-card__label"
+            >{{ text('control.pages.in_menu') }}</span
+         >
+      </div>
+   </section>
+
+   <div class="catalog-toolbar">
+      <label class="search-field">
+         <span>{{ text('control.pages.search') }}</span>
+         <div class="search-input-wrap">
+            <svg
+               class="search-icon"
+               width="16"
+               height="16"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+            >
+               <circle cx="11" cy="11" r="8" />
+               <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+               type="search"
+               [value]="query()"
+               (input)="query.set($any($event.target).value)"
+               [placeholder]="text('control.pages.search_placeholder')"
+            />
+         </div>
+      </label>
+      <div class="cdk-multi-select filter-field">
+         <span id="status-label">{{ text('control.pages.status') }}</span>
+         <div
+            class="dropdown-trigger"
+            role="combobox"
+            tabindex="0"
+            aria-labelledby="status-label"
+            [attr.aria-expanded]="statusDropdownOpen()"
+            aria-controls="status-listbox"
+            cdkOverlayOrigin
+            #statusTrigger="cdkOverlayOrigin"
+            (click)="toggleDropdown(statusDropdownOpen, statusTrigger)"
+            (keydown.enter)="toggleDropdown(statusDropdownOpen, statusTrigger)"
+         >
+            {{ statusFilter() === 'all' ? text('control.pages.all') :
+            text('control.pages.status.' + statusFilter()) }}
+         </div>
+         <ng-template
+            cdkConnectedOverlay
+            [cdkConnectedOverlayOrigin]="statusTrigger"
+            [cdkConnectedOverlayOpen]="statusDropdownOpen()"
+            [cdkConnectedOverlayWidth]="triggerWidth()"
+            (overlayOutsideClick)="statusDropdownOpen.set(false)"
+         >
+            <div id="status-listbox" role="listbox" class="cdk-dropdown-panel">
+               <label class="checkbox-item radio-item" for="status-all">
+                  <input
+                     id="status-all"
+                     type="radio"
+                     name="status"
+                     value="all"
+                     [checked]="statusFilter() === 'all'"
+                     (change)="statusFilter.set('all'); statusDropdownOpen.set(false)"
+                  />
+                  <span>{{ text('control.pages.all') }}</span>
+               </label>
+               <label class="checkbox-item radio-item" for="status-published">
+                  <input
+                     id="status-published"
+                     type="radio"
+                     name="status"
+                     value="published"
+                     [checked]="statusFilter() === 'published'"
+                     (change)="statusFilter.set('published'); statusDropdownOpen.set(false)"
+                  />
+                  <span>{{ text('control.pages.status.published') }}</span>
+               </label>
+               <label class="checkbox-item radio-item" for="status-draft">
+                  <input
+                     id="status-draft"
+                     type="radio"
+                     name="status"
+                     value="draft"
+                     [checked]="statusFilter() === 'draft'"
+                     (change)="statusFilter.set('draft'); statusDropdownOpen.set(false)"
+                  />
+                  <span>{{ text('control.pages.status.draft') }}</span>
+               </label>
+               <label class="checkbox-item radio-item" for="status-inactive">
+                  <input
+                     id="status-inactive"
+                     type="radio"
+                     name="status"
+                     value="inactive"
+                     [checked]="statusFilter() === 'inactive'"
+                     (change)="statusFilter.set('inactive'); statusDropdownOpen.set(false)"
+                  />
+                  <span>{{ text('control.pages.status.inactive') }}</span>
+               </label>
+            </div>
+         </ng-template>
+      </div>
+      <button type="button" (click)="load()" [disabled]="loading()">
+         <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+         >
+            <polyline points="23 4 23 10 17 10" />
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+         </svg>
+         {{ text(loading() ? 'admin.action.loading' : 'admin.action.refresh') }}
+      </button>
+      @if (auth.hasPermission('pages.write')) {
+      <button
+         type="button"
+         routerLink="/services/layouts"
+         [queryParams]="{ action: 'create' }"
+      >
+         <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+         >
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+         </svg>
+         {{ text('control.pages.builder') }}
+      </button>
+      }
+   </div>
+   } @if (errorKey(); as key) {
+   <p class="error" role="alert">{{ text(key) }}</p>
+   } @if (!portalName()) {
+   <div class="empty-state">
+      <svg
+         width="48"
+         height="48"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.5"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+      >
+         <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+         <line x1="8" y1="21" x2="16" y2="21" />
+         <line x1="12" y1="17" x2="12" y2="21" />
+      </svg>
+      <p>{{ text('control.portals.select_placeholder') }}</p>
+   </div>
+   } @if (!loading() && portalName() && !pages().length) {
+   <div class="empty-state">
+      <svg
+         width="48"
+         height="48"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.5"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+      >
+         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+         <polyline points="14 2 14 8 20 8" />
+         <line x1="12" y1="18" x2="12" y2="12" />
+         <line x1="9" y1="15" x2="15" y2="15" />
+      </svg>
+      <p>{{ text('control.pages.empty') }}</p>
+   </div>
+   }
+
+   <div class="page-grid" [attr.aria-busy]="loading()">
+      @for (page of filteredPages(); track page.pageName) {
+      <article class="page-card">
+         <header class="page-card__head">
+            @if (page.iconType === 'lottie') {
+            <span class="page-icon" aria-hidden="true">
+               @if (page.icon | assetUrl; as iconUrl) { @defer (on viewport) {
+               <mcp-page-icon-lottie-preview
+                  [src]="iconUrl"
+                  [label]="text('control.layouts.icon_preview_alt')"
+                  [errorText]="text('control.layouts.icon_preview_failed')"
+               />
+               } @placeholder {
+               <span>{{ page.labelFa || page.pageName }}</span>
+               } } @else {
+               <span>{{ page.labelFa || page.pageName }}</span>
+               }
+            </span>
+            } @else if (isImageAsset(page.icon)) {
+            <img
+               class="page-icon page-icon-img"
+               aria-hidden="true"
+               [src]="page.icon | assetUrl"
+               alt=""
+            />
+            } @else {
+            <span class="page-icon" aria-hidden="true"
+               >{{ page.icon || 'PAGE' }}</span
+            >
+            }
+            <span class="page-card__titles">
+               <strong>{{ page.labelFa || page.pageName }}</strong>
+               <small>{{ page.labelEn || page.pageName }}</small>
+            </span>
+            <span class="status-badge" [attr.data-status]="page.status">
+               @switch (page.status) { @case ('published') {
+               <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+               >
+                  <polyline points="20 6 9 17 4 12" />
+               </svg>
+               } @case ('draft') {
+               <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+               >
+                  <path
+                     d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"
+                  />
+                  <path
+                     d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"
+                  />
+               </svg>
+               } @case ('inactive') {
+               <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+               >
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+               </svg>
+               } } {{ text('control.pages.status.' + page.status) }}
+            </span>
+         </header>
+
+         <code class="page-card__path">/{{ page.path || page.pageName }}</code>
+
+         <div class="page-card__meta">
+            <span class="meta-item">
+               <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+               >
+                  <circle cx="12" cy="12" r="3" />
+                  <path
+                     d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+                  />
+               </svg>
+               v{{ page.version }}
+            </span>
+            <span class="meta-item" [class.meta-item--active]="page.showInMenu">
+               <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+               >
+                  <line x1="3" y1="12" x2="21" y2="12" />
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <line x1="3" y1="18" x2="21" y2="18" />
+               </svg>
+               {{ text(page.showInMenu ? 'control.pages.in_menu' :
+               'control.pages.out_of_menu') }}
+            </span>
+            <span class="meta-item">
+               <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+               >
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+               </svg>
+               {{ accessSummary(page) }}
+            </span>
+            <span class="meta-item">
+               <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+               >
+                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                  <line x1="8" y1="21" x2="16" y2="21" />
+                  <line x1="12" y1="17" x2="12" y2="21" />
+               </svg>
+               {{ page.widgets.length }} {{ text('control.pages.widgets') }}
+            </span>
+         </div>
+
+         @if (page.widgets.length) {
+         <div class="page-card__widgets">
+            @for (widget of page.widgets; track widget) {
+            <code>{{ widgetLabel(widget) }}</code>
+            }
+         </div>
+         }
+
+         <nav class="page-card__actions">
+            <button type="button" (click)="openPreview(page)">
+               <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+               >
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+               </svg>
+               {{ text('control.pages.preview') }}
+            </button>
+            @if (auth.hasPermission('pages.write')) {
+            <button type="button" [routerLink]="editRoute(page)">
+               <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+               >
+                  <path
+                     d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"
+                  />
+                  <path
+                     d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"
+                  />
+               </svg>
+               {{ text('control.pages.edit') }}
+            </button>
+            <button
+               type="button"
+               (click)="toggle(page)"
+               [disabled]="busyPage() === page.pageName || page.status === 'draft'"
+            >
+               {{ text(page.status === 'published' ? 'control.pages.deactivate'
+               : 'control.pages.activate') }}
+            </button>
+            <button
+               type="button"
+               (click)="toggleMenu(page)"
+               [disabled]="busyPage() === page.pageName"
+            >
+               {{ text(page.showInMenu ? 'control.pages.remove_from_menu' :
+               'control.pages.add_to_menu') }}
+            </button>
+            <button
+               type="button"
+               class="btn-delete"
+               (click)="confirmDelete(page)"
+               [disabled]="busyPage() === page.pageName || page.pageName === 'dashboard'"
+            >
+               <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+               >
+                  <polyline points="3 6 5 6 21 6" />
+                  <path
+                     d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                  />
+               </svg>
+               {{ text('control.pages.delete') }}
+            </button>
+            }
+         </nav>
+      </article>
+      } @empty { @if (!loading() && portalName() && pages().length) {
+      <div class="empty-state empty-state--inline">
+         <p>{{ text('control.pages.no_results') }}</p>
+      </div>
+      } }
+   </div>
+</section>
+
+@if (previewPage(); as page) {
+<div
+   class="preview-backdrop"
+   role="presentation"
+   (libBackdropClick)="closePreview()"
+   (keydown.escape)="closePreview()"
+>
+   <section
+      class="preview-modal"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="text('control.pages.preview_dialog')"
+   >
+      <header>
+         <div>
+            <strong>{{ page.labelFa || page.pageName }}</strong>
+            <small>/{{ page.path || page.pageName }}</small>
+         </div>
+         <nav>
+            @if (previewHref(); as href) {
+            <a
+               [href]="href"
+               target="_blank"
+               rel="noreferrer"
+               class="btn-primary"
+            >
+               {{ text('control.pages.open_new_tab') }}
+            </a>
+            }
+            <button
+               type="button"
+               class="btn-primary close-preview"
+               [attr.aria-label]="text('control.pages.close_preview')"
+               (click)="closePreview()"
+            >
+               &times;
+            </button>
+         </nav>
+      </header>
+      @if (previewUrl(); as url) {
+      <iframe
+         [src]="url"
+         [title]="text('control.pages.preview_dialog')"
+      ></iframe>
+      }
+   </section>
+</div>
+} @if (pageToDelete(); as page) {
+<div
+   class="confirm-backdrop"
+   role="presentation"
+   (libBackdropClick)="cancelDelete()"
+   (keydown.escape)="cancelDelete()"
+>
+   <section
+      class="confirm-modal"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="text('control.pages.delete_confirm')"
+   >
+      <header>
+         <div>
+            <strong>{{ text('control.pages.delete_confirm') }}</strong>
+            <small>/{{ page.path || page.pageName }}</small>
+         </div>
+         <nav>
+            <button
+               type="button"
+               class="btn-primary close-confirm"
+               [attr.aria-label]="text('control.pages.cancel')"
+               (click)="cancelDelete()"
+            >
+               &times;
+            </button>
+         </nav>
+      </header>
+      <div class="confirm-body">
+         <p>{{ text('control.pages.delete_desc') }}</p>
+      </div>
+      <footer>
+         <button type="button" class="btn-primary" (click)="cancelDelete()">
+            {{ text('control.pages.cancel') }}
+         </button>
+         <button type="button" class="btn-delete" (click)="executeDelete()">
+            {{ text('control.pages.delete') }}
+         </button>
+      </footer>
+   </section>
+</div>
+}

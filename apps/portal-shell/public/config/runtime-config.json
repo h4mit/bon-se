@@ -1,0 +1,24 @@
+{
+   "tenantId": "metabank",
+   "locale": "fa",
+   "theme": "light",
+   "settings": {
+      "currencyBase": "irr",
+      "fontScale": "md",
+      "fontFamily": "yekan-bakh"
+   },
+   "features": {
+      "dashboard": {
+         "enabled": true
+      },
+      "transfers": {
+         "enabled": false
+      },
+      "pwa-config": {
+         "enabled": false
+      },
+      "settings": {
+         "enabled": false
+      }
+   }
+}

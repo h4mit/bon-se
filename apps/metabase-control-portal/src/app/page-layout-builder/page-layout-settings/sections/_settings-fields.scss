@@ -1,0 +1,181 @@
+// Field styles shared by the settings drawer sections.
+:host {
+   display: block;
+}
+
+label {
+   display: flex;
+   flex-direction: column;
+   gap: 6px;
+}
+
+.required-asterisk {
+   color: var(--color-error);
+}
+
+label span {
+   color: var(--color-muted);
+   font-size: 0.75rem;
+   font-weight: 700;
+}
+
+input,
+select,
+textarea {
+   box-sizing: border-box;
+   min-height: 40px;
+   padding: 0 16px;
+   border: 1px solid var(--color-border);
+   border-radius: 8px;
+   color: inherit;
+   background: var(--color-surface);
+   font: inherit;
+   font-size: 0.875rem;
+   transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+   outline: none;
+   border-color: var(--color-primary);
+   box-shadow: 0 0 0 3px
+      color-mix(in srgb, var(--color-primary) 15%, transparent);
+}
+
+textarea {
+   direction: ltr;
+   resize: vertical;
+}
+
+.settings-group {
+   display: grid;
+   gap: 12px;
+   margin: 0;
+   padding: 16px;
+   border: 1px solid var(--color-border);
+   border-radius: 10px;
+}
+
+.settings-group legend {
+   padding: 0 6px;
+   color: var(--color-text);
+   font-size: 0.85rem;
+   font-weight: 700;
+}
+
+.settings-group--advanced {
+   border-style: dashed;
+}
+
+.advanced-toggle {
+   min-height: auto;
+   padding: 4px 8px;
+   border: 0;
+   background: transparent;
+   color: var(--color-muted);
+   font-size: 0.82rem;
+   font-weight: 600;
+}
+
+.advanced-toggle:hover {
+   min-height: auto;
+   padding: 4px 8px;
+   border: 0;
+   background: transparent;
+   color: var(--color-muted);
+   font-size: 0.82rem;
+   font-weight: 600;
+}
+
+.toggle {
+   display: flex;
+   flex-direction: row;
+   align-items: center;
+   gap: 12px;
+   cursor: pointer;
+}
+
+.toggle input[type='checkbox'] {
+   appearance: none;
+   -webkit-appearance: none;
+   flex-shrink: 0;
+   width: 44px;
+   height: 24px;
+   min-height: 24px;
+   padding: 0;
+   margin: 0;
+   background: color-mix(in srgb, var(--color-border) 60%, transparent);
+   border-radius: 999px;
+   border: none;
+   position: relative;
+   transition: background-color 0.2s ease;
+   cursor: pointer;
+   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.toggle input[type='checkbox']::after {
+   content: '';
+   position: absolute;
+   top: 3px;
+   inset-inline-start: 3px;
+   width: 18px;
+   height: 18px;
+   background: #fff;
+   border-radius: 50%;
+   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+   transition: inset-inline-start 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.toggle input[type='checkbox']:checked {
+   background: var(--color-primary);
+}
+
+.toggle input[type='checkbox']:checked::after {
+   inset-inline-start: 23px;
+}
+
+.toggle span {
+   font-size: 0.85rem;
+   font-weight: 600;
+   color: var(--color-text);
+}
+
+.schema-field textarea {
+   font-family: monospace;
+   font-size: 0.82rem;
+}
+
+.color-input-wrapper {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   background: var(--color-surface);
+   border-radius: 8px;
+
+   input[type='color'] {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border: none;
+      border-radius: 8px;
+      background: none;
+      cursor: pointer;
+      flex-shrink: 0;
+
+      &::-webkit-color-swatch-wrapper {
+         padding: 0;
+      }
+      &::-webkit-color-swatch {
+         border: 1px solid var(--color-border);
+         border-radius: 6px;
+      }
+   }
+
+   input[type='text'] {
+      flex: 1;
+      width: 100%;
+   }
+}

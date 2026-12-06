@@ -1,0 +1,65 @@
+{
+   "compileOnSave": false,
+   "compilerOptions": {
+      "rootDir": ".",
+      "sourceMap": true,
+      "declaration": false,
+      "moduleResolution": "bundler",
+      "esModuleInterop": true,
+      "emitDecoratorMetadata": true,
+      "experimentalDecorators": true,
+      "importHelpers": true,
+      "target": "es2015",
+      "module": "esnext",
+      "lib": ["es2022", "dom"],
+      "skipLibCheck": true,
+      "skipDefaultLibCheck": true,
+      "paths": {
+         "@metabase-workspace/meta/core": ["./libs/meta/core/src/index.ts"],
+         "@metabase-workspace/meta/widget-contracts": [
+            "./libs/meta/widget-contracts/src/index.ts"
+         ],
+         "@metabase-workspace/meta/portal-runtime": [
+            "./libs/meta/portal-runtime/src/index.ts"
+         ],
+         "@metabase-workspace/meta/widget-runtime": [
+            "./libs/meta/widget-runtime/src/index.ts"
+         ],
+         "@metabase-workspace/workspace-tools": [
+            "./tools/workspace-tools/src/index.ts"
+         ],
+         "@metabase-workspace/control/client": [
+            "./libs/control/client/src/index.ts"
+         ],
+         "@metabase-workspace/control/contracts": [
+            "./libs/control/contracts/src/index.ts"
+         ],
+         "@metabase-workspace/control/validators": [
+            "./libs/control/validators/src/index.ts"
+         ],
+         "@metabase-workspace/meta/ui": ["./libs/meta/ui/src/index.ts"],
+         "@metabase-workspace/meta/ui/*": ["./libs/meta/ui/src/*"],
+         "@metabase-workspace/dashboard": [
+            "./libs/meta/features/dashboard/src/index.ts"
+         ],
+         "@metabase-workspace/transfers": [
+            "./libs/meta/features/transfers/src/index.ts"
+         ],
+         "@metabase-workspace/shell": ["./libs/meta/shell/src/index.ts"],
+         "@metabase-workspace/meta/features/dashboard": [
+            "./libs/meta/features/dashboard/src/index.ts"
+         ],
+         "@metabase-workspace/meta/features/transfers": [
+            "./libs/meta/features/transfers/src/index.ts"
+         ],
+         "@metabase-workspace/meta/shell": ["./libs/meta/shell/src/index.ts"]
+      }
+   },
+   "exclude": [
+      "node_modules",
+      "tmp",
+      "tools/widget-kit/template",
+      "tools/widget-kit/angular-template",
+      "tools/widget-kit/angular-routing-template"
+   ]
+}

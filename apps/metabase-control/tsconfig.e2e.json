@@ -1,0 +1,9 @@
+{
+   "extends": "./tsconfig.json",
+   "compilerOptions": {
+      "outDir": "../../dist/out-tsc",
+      "module": "commonjs",
+      "types": ["jest", "node", "supertest"]
+   },
+   "include": ["e2e/**/*.ts", "src/**/*.d.ts"]
+}

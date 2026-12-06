@@ -1,0 +1,111 @@
+<main class="control-shell">
+   <aside class="sidebar" [attr.aria-label]="text('control.sidebar.aria')">
+      <a class="brand" routerLink="/dashboard">
+         <img
+            class="brand-logo"
+            src="/bon3-logo.svg"
+            width="62"
+            height="62"
+            alt=""
+         />
+         <span>
+            <strong>{{ text('control.brand.name') }}</strong>
+            @if (hasPortal()) {
+            <small>{{ activePortalLabel() }}</small>
+            }
+         </span>
+      </a>
+
+      <section
+         class="portal-switcher"
+         [attr.aria-label]="text('control.portals.selector_aria')"
+      >
+         <label for="control-portal-picker"
+            >{{ text('control.portals.selector') }}</label
+         >
+         <select
+            id="control-portal-picker"
+            [ngModel]="selectedPortalName()"
+            [disabled]="portalLoading() || !activePortals().length"
+            (ngModelChange)="selectPortal($event)"
+         >
+            @if (!hasPortal()) {
+            <option value="">
+               {{ text('control.portals.select_placeholder') }}
+            </option>
+            } @if (!activePortals().length) {
+            <option value="" disabled>
+               {{ text(portalLoading() ? 'admin.action.loading' :
+               'control.portals.empty') }}
+            </option>
+            } @for (portal of activePortals(); track portal.portalName) {
+            <option [value]="portal.portalName">
+               {{ portal.branding?.displayName || portal.displayName ||
+               portal.portalName }}
+            </option>
+            }
+         </select>
+         @if (auth.hasPermission('admin.manage')) {
+         <a [routerLink]="selectedPortalRoute()"
+            >{{ text('control.portals.manage') }}</a
+         >
+         }
+      </section>
+
+      <nav>
+         @for (item of visibleNavItems(); track item.route) { @if
+         (!item.requiresPortal || hasPortal()) {
+         <a
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            [attr.aria-label]="text(item.hintKey)"
+         >
+            <span class="icon" aria-hidden="true">{{ item.icon }}</span>
+            <span>{{ text(item.key) }}</span>
+         </a>
+         } @else {
+         <a
+            class="nav-disabled"
+            [attr.aria-label]="text(item.hintKey)"
+            [attr.aria-disabled]="true"
+         >
+            <span class="icon" aria-hidden="true">{{ item.icon }}</span>
+            <span>{{ text(item.key) }}</span>
+         </a>
+         } }
+      </nav>
+
+      <section
+         class="profile-card"
+         [attr.aria-label]="text('control.user.aria')"
+      >
+         <div class="avatar" aria-hidden="true">{{ initials() }}</div>
+         <div class="profile-main">
+            <small>{{ text('control.user.phone') }}</small>
+            <strong>{{ displayName() }}</strong>
+         </div>
+         <div class="profile-meta">
+            <span>{{ text(roleLabelKey()) }}</span>
+            <small
+               >{{ permissionCount() }} {{ text('control.user.permissions')
+               }}</small
+            >
+         </div>
+      </section>
+
+      <button type="button" (click)="logout()" [disabled]="logoutBusy()">
+         {{ text(logoutBusy() ? 'admin.action.loading' :
+         'control.dashboard.logout') }}
+      </button>
+   </aside>
+
+   <section
+      class="workspace"
+      [attr.aria-label]="text('control.dashboard.aria')"
+   >
+      <router-outlet />
+   </section>
+
+   <lib-toast />
+</main>

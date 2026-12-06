@@ -1,0 +1,16 @@
+# The repository uses LF everywhere; Git converts on checkout for Windows
+# editors that want CRLF, and back on commit.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.lottie binary
+*.wasm binary
+*.tgz binary

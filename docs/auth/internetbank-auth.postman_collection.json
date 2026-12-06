@@ -1,0 +1,1254 @@
+{
+   "info": {
+      "_postman_id": "b2c71d42-ab8d-4329-97d2-1a3b0138e0ea",
+      "name": "Bon3 - Internet Bank Auth (BFF)",
+      "description": "Internet Bank login through metabase-control (BFF), as the frontend calls it. No registration or password reset: the branch creates the user (see the Metapod collection \"Internet Bank - Register & Login\") and prints a temporary password.\n\nFlow: start (temporary password) → verify-otp returns passwordChangeRequired → first-password → start (new password) → verify-otp opens the session → me.\n\nEverything secret travels in HttpOnly cookies; keep Postman's cookie jar on for {{base_url}}. Fill username, temp_password and new_password in the environment. Locally the mock OTP is 00000.\n\nFrontend guide: docs/auth/internetbank-auth-frontend.md",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+   },
+   "variable": [
+      {
+         "key": "base_url",
+         "value": "http://localhost:3000"
+      },
+      {
+         "key": "portal",
+         "value": "internetbank"
+      },
+      {
+         "key": "accept_language",
+         "value": "fa"
+      },
+      {
+         "key": "username",
+         "value": "0099000016"
+      },
+      {
+         "key": "temp_password",
+         "value": ""
+      },
+      {
+         "key": "new_password",
+         "value": ""
+      },
+      {
+         "key": "otp",
+         "value": "00000"
+      },
+      {
+         "key": "csrf",
+         "value": ""
+      }
+   ],
+   "item": [
+      {
+         "name": "1 - First login (temporary password)",
+         "description": "verify-otp opens no session; it asks for the first password.",
+         "item": [
+            {
+               "name": "Start login (temp_password)",
+               "event": [
+                  {
+                     "listen": "test",
+                     "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                           "pm.test('success envelope', function () {",
+                           "  pm.expect(pm.response.json().success).to.equal(true);",
+                           "});",
+                           "pm.test('not cached', function () {",
+                           "  pm.expect(pm.response.headers.get('Cache-Control')).to.equal('no-store');",
+                           "});",
+                           "const data = pm.response.json().data;",
+                           "pm.test('OTP sent', function () {",
+                           "  pm.expect(data.otpLength).to.equal(5);",
+                           "  pm.expect(JSON.stringify(data)).to.not.include('challenge');",
+                           "});"
+                        ]
+                     }
+                  }
+               ],
+               "request": {
+                  "method": "POST",
+                  "header": [
+                     {
+                        "key": "Accept",
+                        "value": "application/json"
+                     },
+                     {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                     },
+                     {
+                        "key": "Accept-Language",
+                        "value": "{{accept_language}}"
+                     },
+                     {
+                        "key": "X-Request-ID",
+                        "value": "{{$guid}}"
+                     },
+                     {
+                        "key": "X-Metabase-Portal",
+                        "value": "{{portal}}"
+                     }
+                  ],
+                  "url": {
+                     "raw": "{{base_url}}/api/auth/portal/start",
+                     "host": ["{{base_url}}"],
+                     "path": ["api", "auth", "portal", "start"]
+                  },
+                  "body": {
+                     "mode": "raw",
+                     "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{temp_password}}\"\n}",
+                     "options": {
+                        "raw": {
+                           "language": "json"
+                        }
+                     }
+                  },
+                  "description": "Sends the OTP. The challenge stays in the HttpOnly cookie mb_login_challenge."
+               },
+               "response": [
+                  {
+                     "name": "201 OTP sent",
+                     "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                           {
+                              "key": "Accept",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Content-Type",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Accept-Language",
+                              "value": "{{accept_language}}"
+                           },
+                           {
+                              "key": "X-Request-ID",
+                              "value": "{{$guid}}"
+                           },
+                           {
+                              "key": "X-Metabase-Portal",
+                              "value": "{{portal}}"
+                           }
+                        ],
+                        "url": {
+                           "raw": "{{base_url}}/api/auth/portal/start",
+                           "host": ["{{base_url}}"],
+                           "path": ["api", "auth", "portal", "start"]
+                        },
+                        "body": {
+                           "mode": "raw",
+                           "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{temp_password}}\"\n}",
+                           "options": {
+                              "raw": {
+                                 "language": "json"
+                              }
+                           }
+                        },
+                        "description": "Sends the OTP. The challenge stays in the HttpOnly cookie mb_login_challenge."
+                     },
+                     "status": "Created",
+                     "code": 201,
+                     "_postman_previewlanguage": "json",
+                     "header": [
+                        {
+                           "key": "Content-Type",
+                           "value": "application/json; charset=utf-8"
+                        },
+                        {
+                           "key": "Cache-Control",
+                           "value": "no-store"
+                        }
+                     ],
+                     "cookie": [],
+                     "body": "{\n  \"success\": true,\n  \"statusCode\": 201,\n  \"message\": {\n    \"fa\": \"عملیات با موفقیت انجام شد.\",\n    \"en\": \"Operation completed successfully.\"\n  },\n  \"data\": {\n    \"expiresIn\": 120,\n    \"otpLength\": 5\n  },\n  \"meta\": {\n    \"timestamp\": \"2026-10-31T10:30:00.000Z\",\n    \"path\": \"...\",\n    \"method\": \"POST\",\n    \"requestId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\"\n  }\n}"
+                  }
+               ]
+            },
+            {
+               "name": "Resend OTP (optional)",
+               "event": [
+                  {
+                     "listen": "test",
+                     "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                           "pm.test('success envelope', function () {",
+                           "  pm.expect(pm.response.json().success).to.equal(true);",
+                           "});",
+                           "pm.test('not cached', function () {",
+                           "  pm.expect(pm.response.headers.get('Cache-Control')).to.equal('no-store');",
+                           "});",
+                           "const data = pm.response.json().data;"
+                        ]
+                     }
+                  }
+               ],
+               "request": {
+                  "method": "POST",
+                  "header": [
+                     {
+                        "key": "Accept",
+                        "value": "application/json"
+                     },
+                     {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                     },
+                     {
+                        "key": "Accept-Language",
+                        "value": "{{accept_language}}"
+                     },
+                     {
+                        "key": "X-Request-ID",
+                        "value": "{{$guid}}"
+                     }
+                  ],
+                  "url": {
+                     "raw": "{{base_url}}/api/auth/portal/resend-otp",
+                     "host": ["{{base_url}}"],
+                     "path": ["api", "auth", "portal", "resend-otp"]
+                  },
+                  "body": {
+                     "mode": "raw",
+                     "raw": "{}",
+                     "options": {
+                        "raw": {
+                           "language": "json"
+                        }
+                     }
+                  },
+                  "description": "Only after the OTP timer ends."
+               },
+               "response": [
+                  {
+                     "name": "201 resent",
+                     "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                           {
+                              "key": "Accept",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Content-Type",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Accept-Language",
+                              "value": "{{accept_language}}"
+                           },
+                           {
+                              "key": "X-Request-ID",
+                              "value": "{{$guid}}"
+                           }
+                        ],
+                        "url": {
+                           "raw": "{{base_url}}/api/auth/portal/resend-otp",
+                           "host": ["{{base_url}}"],
+                           "path": ["api", "auth", "portal", "resend-otp"]
+                        },
+                        "body": {
+                           "mode": "raw",
+                           "raw": "{}",
+                           "options": {
+                              "raw": {
+                                 "language": "json"
+                              }
+                           }
+                        },
+                        "description": "Only after the OTP timer ends."
+                     },
+                     "status": "Created",
+                     "code": 201,
+                     "_postman_previewlanguage": "json",
+                     "header": [
+                        {
+                           "key": "Content-Type",
+                           "value": "application/json; charset=utf-8"
+                        },
+                        {
+                           "key": "Cache-Control",
+                           "value": "no-store"
+                        }
+                     ],
+                     "cookie": [],
+                     "body": "{\n  \"success\": true,\n  \"statusCode\": 201,\n  \"message\": {\n    \"fa\": \"عملیات با موفقیت انجام شد.\",\n    \"en\": \"Operation completed successfully.\"\n  },\n  \"data\": {\n    \"ok\": true\n  },\n  \"meta\": {\n    \"timestamp\": \"2026-10-31T10:30:00.000Z\",\n    \"path\": \"...\",\n    \"method\": \"POST\",\n    \"requestId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\"\n  }\n}"
+                  }
+               ]
+            },
+            {
+               "name": "Verify OTP → passwordChangeRequired",
+               "event": [
+                  {
+                     "listen": "test",
+                     "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                           "pm.test('success envelope', function () {",
+                           "  pm.expect(pm.response.json().success).to.equal(true);",
+                           "});",
+                           "pm.test('not cached', function () {",
+                           "  pm.expect(pm.response.headers.get('Cache-Control')).to.equal('no-store');",
+                           "});",
+                           "const data = pm.response.json().data;",
+                           "pm.test('password change required, no session', function () {",
+                           "  pm.expect(data.passwordChangeRequired).to.equal(true);",
+                           "  pm.expect(pm.cookies.has('mb_session')).to.equal(false);",
+                           "});"
+                        ]
+                     }
+                  }
+               ],
+               "request": {
+                  "method": "POST",
+                  "header": [
+                     {
+                        "key": "Accept",
+                        "value": "application/json"
+                     },
+                     {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                     },
+                     {
+                        "key": "Accept-Language",
+                        "value": "{{accept_language}}"
+                     },
+                     {
+                        "key": "X-Request-ID",
+                        "value": "{{$guid}}"
+                     }
+                  ],
+                  "url": {
+                     "raw": "{{base_url}}/api/auth/portal/verify-otp",
+                     "host": ["{{base_url}}"],
+                     "path": ["api", "auth", "portal", "verify-otp"]
+                  },
+                  "body": {
+                     "mode": "raw",
+                     "raw": "{\n  \"otp\": \"{{otp}}\"\n}",
+                     "options": {
+                        "raw": {
+                           "language": "json"
+                        }
+                     }
+                  },
+                  "description": "The one-time password_change_token is kept by the BFF in the HttpOnly cookie mb_password_change (path /api/auth/portal/first-password, 300 s)."
+               },
+               "response": [
+                  {
+                     "name": "201 password change required",
+                     "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                           {
+                              "key": "Accept",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Content-Type",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Accept-Language",
+                              "value": "{{accept_language}}"
+                           },
+                           {
+                              "key": "X-Request-ID",
+                              "value": "{{$guid}}"
+                           }
+                        ],
+                        "url": {
+                           "raw": "{{base_url}}/api/auth/portal/verify-otp",
+                           "host": ["{{base_url}}"],
+                           "path": ["api", "auth", "portal", "verify-otp"]
+                        },
+                        "body": {
+                           "mode": "raw",
+                           "raw": "{\n  \"otp\": \"{{otp}}\"\n}",
+                           "options": {
+                              "raw": {
+                                 "language": "json"
+                              }
+                           }
+                        },
+                        "description": "The one-time password_change_token is kept by the BFF in the HttpOnly cookie mb_password_change (path /api/auth/portal/first-password, 300 s)."
+                     },
+                     "status": "Created",
+                     "code": 201,
+                     "_postman_previewlanguage": "json",
+                     "header": [
+                        {
+                           "key": "Content-Type",
+                           "value": "application/json; charset=utf-8"
+                        },
+                        {
+                           "key": "Cache-Control",
+                           "value": "no-store"
+                        }
+                     ],
+                     "cookie": [],
+                     "body": "{\n  \"success\": true,\n  \"statusCode\": 201,\n  \"message\": {\n    \"fa\": \"عملیات با موفقیت انجام شد.\",\n    \"en\": \"Operation completed successfully.\"\n  },\n  \"data\": {\n    \"ok\": true,\n    \"passwordChangeRequired\": true,\n    \"expiresIn\": 300\n  },\n  \"meta\": {\n    \"timestamp\": \"2026-10-31T10:30:00.000Z\",\n    \"path\": \"...\",\n    \"method\": \"POST\",\n    \"requestId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\"\n  }\n}"
+                  },
+                  {
+                     "name": "401 login challenge missing",
+                     "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                           {
+                              "key": "Accept",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Content-Type",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Accept-Language",
+                              "value": "{{accept_language}}"
+                           },
+                           {
+                              "key": "X-Request-ID",
+                              "value": "{{$guid}}"
+                           }
+                        ],
+                        "url": {
+                           "raw": "{{base_url}}/api/auth/portal/verify-otp",
+                           "host": ["{{base_url}}"],
+                           "path": ["api", "auth", "portal", "verify-otp"]
+                        },
+                        "body": {
+                           "mode": "raw",
+                           "raw": "{\n  \"otp\": \"{{otp}}\"\n}",
+                           "options": {
+                              "raw": {
+                                 "language": "json"
+                              }
+                           }
+                        },
+                        "description": "The one-time password_change_token is kept by the BFF in the HttpOnly cookie mb_password_change (path /api/auth/portal/first-password, 300 s)."
+                     },
+                     "status": "Unauthorized",
+                     "code": 401,
+                     "_postman_previewlanguage": "json",
+                     "header": [
+                        {
+                           "key": "Content-Type",
+                           "value": "application/json; charset=utf-8"
+                        },
+                        {
+                           "key": "Cache-Control",
+                           "value": "no-store"
+                        }
+                     ],
+                     "cookie": [],
+                     "body": "{\n  \"success\": false,\n  \"statusCode\": 401,\n  \"code\": \"missing_login_challenge\",\n  \"message\": {\n    \"fa\": \"مرحله ورود منقضی شده است.\",\n    \"en\": \"مرحله ورود منقضی شده است.\"\n  },\n  \"meta\": {\n    \"timestamp\": \"2026-10-31T10:30:00.000Z\",\n    \"path\": \"...\",\n    \"method\": \"POST\"\n  }\n}"
+                  }
+               ]
+            },
+            {
+               "name": "Set first password",
+               "event": [
+                  {
+                     "listen": "test",
+                     "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                           "pm.test('success envelope', function () {",
+                           "  pm.expect(pm.response.json().success).to.equal(true);",
+                           "});",
+                           "pm.test('not cached', function () {",
+                           "  pm.expect(pm.response.headers.get('Cache-Control')).to.equal('no-store');",
+                           "});",
+                           "const data = pm.response.json().data;"
+                        ]
+                     }
+                  }
+               ],
+               "request": {
+                  "method": "POST",
+                  "header": [
+                     {
+                        "key": "Accept",
+                        "value": "application/json"
+                     },
+                     {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                     },
+                     {
+                        "key": "Accept-Language",
+                        "value": "{{accept_language}}"
+                     },
+                     {
+                        "key": "X-Request-ID",
+                        "value": "{{$guid}}"
+                     },
+                     {
+                        "key": "X-Metabase-Portal",
+                        "value": "{{portal}}"
+                     }
+                  ],
+                  "url": {
+                     "raw": "{{base_url}}/api/auth/portal/first-password",
+                     "host": ["{{base_url}}"],
+                     "path": ["api", "auth", "portal", "first-password"]
+                  },
+                  "body": {
+                     "mode": "raw",
+                     "raw": "{\n  \"password\": \"{{new_password}}\",\n  \"passwordConfirmation\": \"{{new_password}}\"\n}",
+                     "options": {
+                        "raw": {
+                           "language": "json"
+                        }
+                     }
+                  },
+                  "description": "Policy: 8-128 characters with lower case, upper case, a digit and a special character, no spaces. Opens no session: Metapod revokes every session, log in again in folder 2."
+               },
+               "response": [
+                  {
+                     "name": "201 password set",
+                     "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                           {
+                              "key": "Accept",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Content-Type",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Accept-Language",
+                              "value": "{{accept_language}}"
+                           },
+                           {
+                              "key": "X-Request-ID",
+                              "value": "{{$guid}}"
+                           },
+                           {
+                              "key": "X-Metabase-Portal",
+                              "value": "{{portal}}"
+                           }
+                        ],
+                        "url": {
+                           "raw": "{{base_url}}/api/auth/portal/first-password",
+                           "host": ["{{base_url}}"],
+                           "path": ["api", "auth", "portal", "first-password"]
+                        },
+                        "body": {
+                           "mode": "raw",
+                           "raw": "{\n  \"password\": \"{{new_password}}\",\n  \"passwordConfirmation\": \"{{new_password}}\"\n}",
+                           "options": {
+                              "raw": {
+                                 "language": "json"
+                              }
+                           }
+                        },
+                        "description": "Policy: 8-128 characters with lower case, upper case, a digit and a special character, no spaces. Opens no session: Metapod revokes every session, log in again in folder 2."
+                     },
+                     "status": "Created",
+                     "code": 201,
+                     "_postman_previewlanguage": "json",
+                     "header": [
+                        {
+                           "key": "Content-Type",
+                           "value": "application/json; charset=utf-8"
+                        },
+                        {
+                           "key": "Cache-Control",
+                           "value": "no-store"
+                        }
+                     ],
+                     "cookie": [],
+                     "body": "{\n  \"success\": true,\n  \"statusCode\": 201,\n  \"message\": {\n    \"fa\": \"عملیات با موفقیت انجام شد.\",\n    \"en\": \"Operation completed successfully.\"\n  },\n  \"data\": {\n    \"ok\": true\n  },\n  \"meta\": {\n    \"timestamp\": \"2026-10-31T10:30:00.000Z\",\n    \"path\": \"...\",\n    \"method\": \"POST\",\n    \"requestId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\"\n  }\n}"
+                  },
+                  {
+                     "name": "400 confirmation mismatch",
+                     "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                           {
+                              "key": "Accept",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Content-Type",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Accept-Language",
+                              "value": "{{accept_language}}"
+                           },
+                           {
+                              "key": "X-Request-ID",
+                              "value": "{{$guid}}"
+                           },
+                           {
+                              "key": "X-Metabase-Portal",
+                              "value": "{{portal}}"
+                           }
+                        ],
+                        "url": {
+                           "raw": "{{base_url}}/api/auth/portal/first-password",
+                           "host": ["{{base_url}}"],
+                           "path": ["api", "auth", "portal", "first-password"]
+                        },
+                        "body": {
+                           "mode": "raw",
+                           "raw": "{\n  \"password\": \"{{new_password}}\",\n  \"passwordConfirmation\": \"{{new_password}}\"\n}",
+                           "options": {
+                              "raw": {
+                                 "language": "json"
+                              }
+                           }
+                        },
+                        "description": "Policy: 8-128 characters with lower case, upper case, a digit and a special character, no spaces. Opens no session: Metapod revokes every session, log in again in folder 2."
+                     },
+                     "status": "Bad Request",
+                     "code": 400,
+                     "_postman_previewlanguage": "json",
+                     "header": [
+                        {
+                           "key": "Content-Type",
+                           "value": "application/json; charset=utf-8"
+                        },
+                        {
+                           "key": "Cache-Control",
+                           "value": "no-store"
+                        }
+                     ],
+                     "cookie": [],
+                     "body": "{\n  \"success\": false,\n  \"statusCode\": 400,\n  \"code\": \"password_confirmation_mismatch\",\n  \"message\": {\n    \"fa\": \"تکرار رمز عبور یکسان نیست.\",\n    \"en\": \"تکرار رمز عبور یکسان نیست.\"\n  },\n  \"meta\": {\n    \"timestamp\": \"2026-10-31T10:30:00.000Z\",\n    \"path\": \"...\",\n    \"method\": \"POST\"\n  }\n}"
+                  },
+                  {
+                     "name": "401 token expired or missing",
+                     "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                           {
+                              "key": "Accept",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Content-Type",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Accept-Language",
+                              "value": "{{accept_language}}"
+                           },
+                           {
+                              "key": "X-Request-ID",
+                              "value": "{{$guid}}"
+                           },
+                           {
+                              "key": "X-Metabase-Portal",
+                              "value": "{{portal}}"
+                           }
+                        ],
+                        "url": {
+                           "raw": "{{base_url}}/api/auth/portal/first-password",
+                           "host": ["{{base_url}}"],
+                           "path": ["api", "auth", "portal", "first-password"]
+                        },
+                        "body": {
+                           "mode": "raw",
+                           "raw": "{\n  \"password\": \"{{new_password}}\",\n  \"passwordConfirmation\": \"{{new_password}}\"\n}",
+                           "options": {
+                              "raw": {
+                                 "language": "json"
+                              }
+                           }
+                        },
+                        "description": "Policy: 8-128 characters with lower case, upper case, a digit and a special character, no spaces. Opens no session: Metapod revokes every session, log in again in folder 2."
+                     },
+                     "status": "Unauthorized",
+                     "code": 401,
+                     "_postman_previewlanguage": "json",
+                     "header": [
+                        {
+                           "key": "Content-Type",
+                           "value": "application/json; charset=utf-8"
+                        },
+                        {
+                           "key": "Cache-Control",
+                           "value": "no-store"
+                        }
+                     ],
+                     "cookie": [],
+                     "body": "{\n  \"success\": false,\n  \"statusCode\": 401,\n  \"code\": \"missing_password_change\",\n  \"message\": {\n    \"fa\": \"زمان تعیین رمز تمام شده است.\",\n    \"en\": \"زمان تعیین رمز تمام شده است.\"\n  },\n  \"meta\": {\n    \"timestamp\": \"2026-10-31T10:30:00.000Z\",\n    \"path\": \"...\",\n    \"method\": \"POST\"\n  }\n}"
+                  }
+               ]
+            }
+         ]
+      },
+      {
+         "name": "2 - Login with the new password",
+         "description": "Normal login: verify-otp opens the session.",
+         "item": [
+            {
+               "name": "Start login (new_password)",
+               "event": [
+                  {
+                     "listen": "test",
+                     "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                           "pm.test('success envelope', function () {",
+                           "  pm.expect(pm.response.json().success).to.equal(true);",
+                           "});",
+                           "pm.test('not cached', function () {",
+                           "  pm.expect(pm.response.headers.get('Cache-Control')).to.equal('no-store');",
+                           "});",
+                           "const data = pm.response.json().data;",
+                           "pm.test('OTP sent', function () {",
+                           "  pm.expect(data.otpLength).to.equal(5);",
+                           "  pm.expect(JSON.stringify(data)).to.not.include('challenge');",
+                           "});"
+                        ]
+                     }
+                  }
+               ],
+               "request": {
+                  "method": "POST",
+                  "header": [
+                     {
+                        "key": "Accept",
+                        "value": "application/json"
+                     },
+                     {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                     },
+                     {
+                        "key": "Accept-Language",
+                        "value": "{{accept_language}}"
+                     },
+                     {
+                        "key": "X-Request-ID",
+                        "value": "{{$guid}}"
+                     },
+                     {
+                        "key": "X-Metabase-Portal",
+                        "value": "{{portal}}"
+                     }
+                  ],
+                  "url": {
+                     "raw": "{{base_url}}/api/auth/portal/start",
+                     "host": ["{{base_url}}"],
+                     "path": ["api", "auth", "portal", "start"]
+                  },
+                  "body": {
+                     "mode": "raw",
+                     "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{new_password}}\"\n}",
+                     "options": {
+                        "raw": {
+                           "language": "json"
+                        }
+                     }
+                  },
+                  "description": "Sends the OTP. The challenge stays in the HttpOnly cookie mb_login_challenge."
+               },
+               "response": [
+                  {
+                     "name": "201 OTP sent",
+                     "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                           {
+                              "key": "Accept",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Content-Type",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Accept-Language",
+                              "value": "{{accept_language}}"
+                           },
+                           {
+                              "key": "X-Request-ID",
+                              "value": "{{$guid}}"
+                           },
+                           {
+                              "key": "X-Metabase-Portal",
+                              "value": "{{portal}}"
+                           }
+                        ],
+                        "url": {
+                           "raw": "{{base_url}}/api/auth/portal/start",
+                           "host": ["{{base_url}}"],
+                           "path": ["api", "auth", "portal", "start"]
+                        },
+                        "body": {
+                           "mode": "raw",
+                           "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{new_password}}\"\n}",
+                           "options": {
+                              "raw": {
+                                 "language": "json"
+                              }
+                           }
+                        },
+                        "description": "Sends the OTP. The challenge stays in the HttpOnly cookie mb_login_challenge."
+                     },
+                     "status": "Created",
+                     "code": 201,
+                     "_postman_previewlanguage": "json",
+                     "header": [
+                        {
+                           "key": "Content-Type",
+                           "value": "application/json; charset=utf-8"
+                        },
+                        {
+                           "key": "Cache-Control",
+                           "value": "no-store"
+                        }
+                     ],
+                     "cookie": [],
+                     "body": "{\n  \"success\": true,\n  \"statusCode\": 201,\n  \"message\": {\n    \"fa\": \"عملیات با موفقیت انجام شد.\",\n    \"en\": \"Operation completed successfully.\"\n  },\n  \"data\": {\n    \"expiresIn\": 120,\n    \"otpLength\": 5\n  },\n  \"meta\": {\n    \"timestamp\": \"2026-10-31T10:30:00.000Z\",\n    \"path\": \"...\",\n    \"method\": \"POST\",\n    \"requestId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\"\n  }\n}"
+                  }
+               ]
+            },
+            {
+               "name": "Verify OTP → session",
+               "event": [
+                  {
+                     "listen": "test",
+                     "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                           "pm.test('success envelope', function () {",
+                           "  pm.expect(pm.response.json().success).to.equal(true);",
+                           "});",
+                           "pm.test('not cached', function () {",
+                           "  pm.expect(pm.response.headers.get('Cache-Control')).to.equal('no-store');",
+                           "});",
+                           "const data = pm.response.json().data;",
+                           "pm.test('session opened', function () {",
+                           "  pm.expect(data.passwordChangeRequired).to.be.undefined;",
+                           "  pm.expect(pm.cookies.has('mb_session')).to.equal(true);",
+                           "});",
+                           "pm.collectionVariables.set('csrf', pm.cookies.get('mb_csrf'));"
+                        ]
+                     }
+                  }
+               ],
+               "request": {
+                  "method": "POST",
+                  "header": [
+                     {
+                        "key": "Accept",
+                        "value": "application/json"
+                     },
+                     {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                     },
+                     {
+                        "key": "Accept-Language",
+                        "value": "{{accept_language}}"
+                     },
+                     {
+                        "key": "X-Request-ID",
+                        "value": "{{$guid}}"
+                     }
+                  ],
+                  "url": {
+                     "raw": "{{base_url}}/api/auth/portal/verify-otp",
+                     "host": ["{{base_url}}"],
+                     "path": ["api", "auth", "portal", "verify-otp"]
+                  },
+                  "body": {
+                     "mode": "raw",
+                     "raw": "{\n  \"otp\": \"{{otp}}\"\n}",
+                     "options": {
+                        "raw": {
+                           "language": "json"
+                        }
+                     }
+                  },
+                  "description": "Sets mb_session, mb_access, mb_csrf and mb_viewer cookies."
+               },
+               "response": [
+                  {
+                     "name": "201 session",
+                     "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                           {
+                              "key": "Accept",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Content-Type",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Accept-Language",
+                              "value": "{{accept_language}}"
+                           },
+                           {
+                              "key": "X-Request-ID",
+                              "value": "{{$guid}}"
+                           }
+                        ],
+                        "url": {
+                           "raw": "{{base_url}}/api/auth/portal/verify-otp",
+                           "host": ["{{base_url}}"],
+                           "path": ["api", "auth", "portal", "verify-otp"]
+                        },
+                        "body": {
+                           "mode": "raw",
+                           "raw": "{\n  \"otp\": \"{{otp}}\"\n}",
+                           "options": {
+                              "raw": {
+                                 "language": "json"
+                              }
+                           }
+                        },
+                        "description": "Sets mb_session, mb_access, mb_csrf and mb_viewer cookies."
+                     },
+                     "status": "Created",
+                     "code": 201,
+                     "_postman_previewlanguage": "json",
+                     "header": [
+                        {
+                           "key": "Content-Type",
+                           "value": "application/json; charset=utf-8"
+                        },
+                        {
+                           "key": "Cache-Control",
+                           "value": "no-store"
+                        }
+                     ],
+                     "cookie": [],
+                     "body": "{\n  \"success\": true,\n  \"statusCode\": 201,\n  \"message\": {\n    \"fa\": \"عملیات با موفقیت انجام شد.\",\n    \"en\": \"Operation completed successfully.\"\n  },\n  \"data\": {\n    \"ok\": true\n  },\n  \"meta\": {\n    \"timestamp\": \"2026-10-31T10:30:00.000Z\",\n    \"path\": \"...\",\n    \"method\": \"POST\",\n    \"requestId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\"\n  }\n}"
+                  }
+               ]
+            },
+            {
+               "name": "Me",
+               "event": [
+                  {
+                     "listen": "test",
+                     "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                           "pm.test('success envelope', function () {",
+                           "  pm.expect(pm.response.json().success).to.equal(true);",
+                           "});",
+                           "pm.test('not cached', function () {",
+                           "  pm.expect(pm.response.headers.get('Cache-Control')).to.equal('no-store');",
+                           "});",
+                           "const data = pm.response.json().data;",
+                           "pm.test('profile', function () {",
+                           "  pm.expect(data.id).to.be.a('string');",
+                           "});"
+                        ]
+                     }
+                  }
+               ],
+               "request": {
+                  "method": "GET",
+                  "header": [
+                     {
+                        "key": "Accept",
+                        "value": "application/json"
+                     },
+                     {
+                        "key": "Accept-Language",
+                        "value": "{{accept_language}}"
+                     },
+                     {
+                        "key": "X-Request-ID",
+                        "value": "{{$guid}}"
+                     }
+                  ],
+                  "url": {
+                     "raw": "{{base_url}}/api/auth/portal/me",
+                     "host": ["{{base_url}}"],
+                     "path": ["api", "auth", "portal", "me"]
+                  }
+               },
+               "response": [
+                  {
+                     "name": "200 profile",
+                     "originalRequest": {
+                        "method": "GET",
+                        "header": [
+                           {
+                              "key": "Accept",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Accept-Language",
+                              "value": "{{accept_language}}"
+                           },
+                           {
+                              "key": "X-Request-ID",
+                              "value": "{{$guid}}"
+                           }
+                        ],
+                        "url": {
+                           "raw": "{{base_url}}/api/auth/portal/me",
+                           "host": ["{{base_url}}"],
+                           "path": ["api", "auth", "portal", "me"]
+                        }
+                     },
+                     "status": "OK",
+                     "code": 200,
+                     "_postman_previewlanguage": "json",
+                     "header": [
+                        {
+                           "key": "Content-Type",
+                           "value": "application/json; charset=utf-8"
+                        },
+                        {
+                           "key": "Cache-Control",
+                           "value": "no-store"
+                        }
+                     ],
+                     "cookie": [],
+                     "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": {\n    \"fa\": \"عملیات با موفقیت انجام شد.\",\n    \"en\": \"Operation completed successfully.\"\n  },\n  \"data\": {\n    \"id\": \"8f14e45f-ceea-4d4b-9c8b-9b8f5b6e6f1a\",\n    \"username\": \"0099000016\",\n    \"attributes\": {\n      \"mobile\": \"09121234567\",\n      \"national_code\": \"0099000016\",\n      \"customer_id\": \"900000001\",\n      \"registered_branch\": \"0113\"\n    },\n    \"firstName\": \"علی\",\n    \"lastName\": \"احمدی\",\n    \"phone\": \"09121234567\",\n    \"roles\": [\n      \"customer\"\n    ],\n    \"capabilities\": [],\n    \"kyc_level\": null\n  },\n  \"meta\": {\n    \"timestamp\": \"2026-10-31T10:30:00.000Z\",\n    \"path\": \"...\",\n    \"method\": \"POST\",\n    \"requestId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\"\n  }\n}"
+                  }
+               ]
+            },
+            {
+               "name": "Refresh",
+               "event": [
+                  {
+                     "listen": "test",
+                     "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                           "pm.test('success envelope', function () {",
+                           "  pm.expect(pm.response.json().success).to.equal(true);",
+                           "});",
+                           "pm.test('not cached', function () {",
+                           "  pm.expect(pm.response.headers.get('Cache-Control')).to.equal('no-store');",
+                           "});",
+                           "const data = pm.response.json().data;"
+                        ]
+                     }
+                  }
+               ],
+               "request": {
+                  "method": "POST",
+                  "header": [
+                     {
+                        "key": "Accept",
+                        "value": "application/json"
+                     },
+                     {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                     },
+                     {
+                        "key": "Accept-Language",
+                        "value": "{{accept_language}}"
+                     },
+                     {
+                        "key": "X-Request-ID",
+                        "value": "{{$guid}}"
+                     },
+                     {
+                        "key": "X-CSRF-Token",
+                        "value": "{{csrf}}"
+                     }
+                  ],
+                  "url": {
+                     "raw": "{{base_url}}/api/auth/portal/refresh",
+                     "host": ["{{base_url}}"],
+                     "path": ["api", "auth", "portal", "refresh"]
+                  },
+                  "body": {
+                     "mode": "raw",
+                     "raw": "{}",
+                     "options": {
+                        "raw": {
+                           "language": "json"
+                        }
+                     }
+                  }
+               },
+               "response": [
+                  {
+                     "name": "201 refreshed",
+                     "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                           {
+                              "key": "Accept",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Content-Type",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Accept-Language",
+                              "value": "{{accept_language}}"
+                           },
+                           {
+                              "key": "X-Request-ID",
+                              "value": "{{$guid}}"
+                           },
+                           {
+                              "key": "X-CSRF-Token",
+                              "value": "{{csrf}}"
+                           }
+                        ],
+                        "url": {
+                           "raw": "{{base_url}}/api/auth/portal/refresh",
+                           "host": ["{{base_url}}"],
+                           "path": ["api", "auth", "portal", "refresh"]
+                        },
+                        "body": {
+                           "mode": "raw",
+                           "raw": "{}",
+                           "options": {
+                              "raw": {
+                                 "language": "json"
+                              }
+                           }
+                        }
+                     },
+                     "status": "Created",
+                     "code": 201,
+                     "_postman_previewlanguage": "json",
+                     "header": [
+                        {
+                           "key": "Content-Type",
+                           "value": "application/json; charset=utf-8"
+                        },
+                        {
+                           "key": "Cache-Control",
+                           "value": "no-store"
+                        }
+                     ],
+                     "cookie": [],
+                     "body": "{\n  \"success\": true,\n  \"statusCode\": 201,\n  \"message\": {\n    \"fa\": \"عملیات با موفقیت انجام شد.\",\n    \"en\": \"Operation completed successfully.\"\n  },\n  \"data\": {\n    \"ok\": true\n  },\n  \"meta\": {\n    \"timestamp\": \"2026-10-31T10:30:00.000Z\",\n    \"path\": \"...\",\n    \"method\": \"POST\",\n    \"requestId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\"\n  }\n}"
+                  }
+               ]
+            },
+            {
+               "name": "Logout",
+               "event": [
+                  {
+                     "listen": "test",
+                     "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                           "pm.test('success envelope', function () {",
+                           "  pm.expect(pm.response.json().success).to.equal(true);",
+                           "});",
+                           "pm.test('not cached', function () {",
+                           "  pm.expect(pm.response.headers.get('Cache-Control')).to.equal('no-store');",
+                           "});",
+                           "const data = pm.response.json().data;"
+                        ]
+                     }
+                  }
+               ],
+               "request": {
+                  "method": "POST",
+                  "header": [
+                     {
+                        "key": "Accept",
+                        "value": "application/json"
+                     },
+                     {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                     },
+                     {
+                        "key": "Accept-Language",
+                        "value": "{{accept_language}}"
+                     },
+                     {
+                        "key": "X-Request-ID",
+                        "value": "{{$guid}}"
+                     }
+                  ],
+                  "url": {
+                     "raw": "{{base_url}}/api/auth/logout",
+                     "host": ["{{base_url}}"],
+                     "path": ["api", "auth", "logout"]
+                  },
+                  "body": {
+                     "mode": "raw",
+                     "raw": "{}",
+                     "options": {
+                        "raw": {
+                           "language": "json"
+                        }
+                     }
+                  }
+               },
+               "response": [
+                  {
+                     "name": "201 logged out",
+                     "originalRequest": {
+                        "method": "POST",
+                        "header": [
+                           {
+                              "key": "Accept",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Content-Type",
+                              "value": "application/json"
+                           },
+                           {
+                              "key": "Accept-Language",
+                              "value": "{{accept_language}}"
+                           },
+                           {
+                              "key": "X-Request-ID",
+                              "value": "{{$guid}}"
+                           }
+                        ],
+                        "url": {
+                           "raw": "{{base_url}}/api/auth/logout",
+                           "host": ["{{base_url}}"],
+                           "path": ["api", "auth", "logout"]
+                        },
+                        "body": {
+                           "mode": "raw",
+                           "raw": "{}",
+                           "options": {
+                              "raw": {
+                                 "language": "json"
+                              }
+                           }
+                        }
+                     },
+                     "status": "Created",
+                     "code": 201,
+                     "_postman_previewlanguage": "json",
+                     "header": [
+                        {
+                           "key": "Content-Type",
+                           "value": "application/json; charset=utf-8"
+                        },
+                        {
+                           "key": "Cache-Control",
+                           "value": "no-store"
+                        }
+                     ],
+                     "cookie": [],
+                     "body": "{\n  \"success\": true,\n  \"statusCode\": 201,\n  \"message\": {\n    \"fa\": \"عملیات با موفقیت انجام شد.\",\n    \"en\": \"Operation completed successfully.\"\n  },\n  \"data\": {\n    \"ok\": true\n  },\n  \"meta\": {\n    \"timestamp\": \"2026-10-31T10:30:00.000Z\",\n    \"path\": \"...\",\n    \"method\": \"POST\",\n    \"requestId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\"\n  }\n}"
+                  }
+               ]
+            }
+         ]
+      }
+   ]
+}

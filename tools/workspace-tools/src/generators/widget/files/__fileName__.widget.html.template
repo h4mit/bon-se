@@ -1,0 +1,6 @@
+<section class="<%= fileName %>-widget">
+   <h2 class="<%= fileName %>-widget__title">{{ i18n.t(titleKey) }}</h2>
+   <p class="<%= fileName %>-widget__description">
+      {{ i18n.t(descriptionKey) }}
+   </p>
+</section>

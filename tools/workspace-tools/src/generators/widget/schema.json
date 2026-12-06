@@ -1,0 +1,62 @@
+{
+   "$schema": "http://json-schema.org/schema",
+   "cli": "nx",
+   "id": "widget",
+   "title": "Widget Generator",
+   "description": "Creates a new widget in a feature library with component, template, styles, and spec.",
+   "type": "object",
+   "properties": {
+      "name": {
+         "type": "string",
+         "description": "Widget name in kebab-case (e.g. account-balance)",
+         "x-prompt": "What is the widget name? (kebab-case, e.g. account-balance)",
+         "$default": {
+            "$source": "argv",
+            "index": 0
+         }
+      },
+      "feature": {
+         "type": "string",
+         "description": "Target feature library (e.g. dashboard, transfers)",
+         "x-prompt": {
+            "message": "Which feature library should this widget belong to?",
+            "type": "list",
+            "items": [
+               {
+                  "value": "dashboard",
+                  "label": "dashboard  - libs/meta/features/dashboard"
+               },
+               {
+                  "value": "transfers",
+                  "label": "transfers  - libs/meta/features/transfers"
+               }
+            ]
+         }
+      },
+      "sectionId": {
+         "type": "string",
+         "description": "Optional page-builder section id where this widget may be assigned later (e.g. main-widgets)."
+      },
+      "slotId": {
+         "type": "string",
+         "description": "Optional page-builder slot id where this widget may be assigned later (e.g. balance-card)."
+      },
+      "layoutDirection": {
+         "type": "string",
+         "description": "Optional layout direction hint for the target section.",
+         "enum": ["vertical", "horizontal"],
+         "default": "vertical"
+      },
+      "skipExport": {
+         "type": "boolean",
+         "description": "Skip adding the widget export to the feature's index.ts",
+         "default": false
+      },
+      "skipRegister": {
+         "type": "boolean",
+         "description": "Deprecated. Layout binding is managed by metabase-control page schemas.",
+         "default": false
+      }
+   },
+   "required": ["name", "feature"]
+}

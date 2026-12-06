@@ -1,0 +1,59 @@
+// Global stylesheet of the widget.
+//
+// The build injects this file into the portal <head>, so it is visible to the
+// whole page. Every rule therefore starts with the widget root, which is the
+// widget's own custom element: `#{$mbw-widget-tag}` is injected by Vite from
+// `elementTag` in widget.manifest.json. Never style html, body, :root or an
+// unscoped `*` (scripts/check-metabase-rules.mjs fails the build). The host
+// disables this sheet while no instance is mounted.
+
+@use 'sass:meta';
+
+#{$mbw-widget-tag} {
+   display: block;
+
+   // Teyf utility classes (`d-flex`, `gap-2`, `ms-3`, `text-center`, ...),
+   // scoped to this widget so they never style the portal page. Production
+   // builds keep only the classes that appear literally in widget sources.
+   @include meta.load-css('@teyf/design-system/scss/utilities');
+
+   // Space the shell leaves for the widget. On phones the shell reserves room
+   // for its fixed bottom navigation and exposes it as --shell-bottom-clearance
+   // (0px on desktop and standalone pages). Size full-screen widgets to this
+   // value, never to a raw 100dvh.
+   --mbw-available-height: calc(100dvh - var(--shell-bottom-clearance, 0px));
+
+   font-family: var(--app-font-family, inherit);
+   scrollbar-color: var(--color-border, #cbd5e1) transparent;
+   scrollbar-width: thin;
+
+   &,
+   *,
+   *::before,
+   *::after {
+      box-sizing: border-box;
+   }
+
+   // Use on a page component that should fill the screen (e.g. a full page).
+   .mbw-fill-screen {
+      min-height: var(--mbw-available-height);
+   }
+
+   *::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+   }
+
+   *::-webkit-scrollbar-track {
+      background: transparent;
+   }
+
+   *::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: var(--color-border, #cbd5e1);
+
+      &:hover {
+         background: var(--color-muted, #94a3b8);
+      }
+   }
+}

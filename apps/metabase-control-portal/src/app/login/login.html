@@ -1,0 +1,73 @@
+<main class="login-page">
+   <section
+      class="brand-panel"
+      [attr.aria-label]="text('control.login.brand_aria')"
+   >
+      <img
+         class="brand-mark"
+         src="/bon3-logo.svg"
+         width="156"
+         height="156"
+         alt=""
+      />
+      <h1>{{ text('control.login.title') }}</h1>
+      <p class="brand-tagline">{{ text('control.brand.tagline') }}</p>
+      <p>{{ text('control.login.subtitle') }}</p>
+      <dl>
+         <div>
+            <dt>{{ text('control.login.surface') }}</dt>
+            <dd>{{ text('control.login.surface_value') }}</dd>
+         </div>
+         <div>
+            <dt>{{ text('control.login.access') }}</dt>
+            <dd>{{ text('control.login.access_value') }}</dd>
+         </div>
+      </dl>
+   </section>
+
+   <section
+      class="form-panel"
+      [attr.aria-label]="text('control.login.form_aria')"
+   >
+      <form (submit)="$event.preventDefault(); submit()">
+         <header>
+            <span>{{ text('control.login.eyebrow') }}</span>
+            <h2>{{ text('control.login.form_title') }}</h2>
+         </header>
+
+         <label>
+            <span>{{ text('control.login.phone') }}</span>
+            <input
+               type="tel"
+               inputmode="numeric"
+               autocomplete="tel"
+               [formField]="loginForm.phone"
+               [attr.aria-invalid]="fieldInvalid('phone')"
+            />
+         </label>
+         @if (fieldInvalid('phone')) {
+         <small>{{ text('validation.required') }}</small>
+         }
+
+         <label>
+            <span>{{ text('control.login.password') }}</span>
+            <input
+               type="password"
+               autocomplete="current-password"
+               [formField]="loginForm.password"
+               [attr.aria-invalid]="fieldInvalid('password')"
+            />
+         </label>
+         @if (fieldInvalid('password')) {
+         <small>{{ text('control.login.password_error') }}</small>
+         } @if (errorKey(); as messageKey) {
+         <p class="error">{{ text(messageKey) }}</p>
+         }
+
+         <button type="submit" [disabled]="blocked()">
+            {{ text(loading() ? 'admin.action.loading' : 'control.login.submit')
+            }}
+         </button>
+      </form>
+   </section>
+</main>

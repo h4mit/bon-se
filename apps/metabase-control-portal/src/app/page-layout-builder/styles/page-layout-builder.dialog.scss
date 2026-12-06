@@ -1,0 +1,108 @@
+@use 'page-layout-builder.backdrop';
+
+.ab-dialog {
+   display: grid;
+   gap: 18px;
+   width: min(520px, 100%);
+   max-height: min(820px, 90vh);
+   padding: 24px;
+   overflow-y: auto;
+   border: 1px solid var(--color-border);
+   border-radius: 20px;
+   background: var(--color-surface);
+   box-shadow: 0 24px 80px rgb(15 23 42 / 28%);
+   animation: ab-dialog-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ab-dialog__head {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 12px;
+
+   h3 {
+      margin: 0;
+      font-size: 1.1rem;
+      color: var(--color-text);
+   }
+
+   p {
+      margin: 4px 0 0;
+      font-size: 0.82rem;
+      color: var(--color-muted);
+   }
+}
+
+.ab-dialog__close {
+   display: grid;
+   place-items: center;
+   width: 36px;
+   min-width: 0;
+   height: 36px;
+   min-height: 0;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   font-size: 1.2rem;
+   color: var(--color-muted);
+   background: color-mix(in srgb, var(--color-border) 45%, transparent);
+   cursor: pointer;
+}
+
+.ab-field {
+   display: grid;
+   gap: 8px;
+
+   > span {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--color-text);
+   }
+
+   small {
+      color: var(--color-muted);
+      font-size: 0.78rem;
+   }
+
+   :is(input[type='text'], input[type='number'], select) {
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      font: inherit;
+      color: var(--color-text);
+      background: var(--color-surface);
+
+      &:focus {
+         outline: none;
+         border-color: var(--color-primary);
+         box-shadow: 0 0 0 3px
+            color-mix(in srgb, var(--color-primary) 15%, transparent);
+      }
+   }
+}
+
+.ab-dialog__actions {
+   display: flex;
+   justify-content: flex-end;
+   gap: 10px;
+}
+
+@keyframes ab-dialog-in {
+   from {
+      transform: translateY(16px) scale(0.98);
+      opacity: 0;
+   }
+   to {
+      transform: none;
+      opacity: 1;
+   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .ab-dialog {
+      animation: none;
+   }
+}

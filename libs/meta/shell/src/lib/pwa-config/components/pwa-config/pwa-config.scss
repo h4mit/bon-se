@@ -1,0 +1,142 @@
+:host {
+   display: block;
+}
+
+.pwa-config {
+   color: var(--color-foreground, #172026);
+   display: grid;
+   gap: 1rem;
+   padding: 1rem;
+}
+.pwa-config__header {
+   align-items: end;
+   background: linear-gradient(135deg, #083c5a, #136f63 58%, #b58900);
+   border-radius: 8px;
+   color: #fff;
+   display: flex;
+   gap: 1rem;
+   justify-content: space-between;
+   padding: 1.25rem;
+}
+.pwa-config__eyebrow {
+   color: #b7f8e8;
+   display: inline-block;
+   font-size: 0.78rem;
+   font-weight: 800;
+   margin-bottom: 0.4rem;
+}
+h2,
+h3,
+p {
+   margin: 0;
+}
+h2 {
+   font-size: clamp(1.35rem, 2vw, 2rem);
+   line-height: 1.7;
+}
+h3 {
+   font-size: 1.05rem;
+}
+p {
+   line-height: 1.9;
+   margin-top: 0.35rem;
+}
+.pwa-config__actions {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.5rem;
+   justify-content: flex-end;
+}
+button {
+   background: #fff;
+   border: 0;
+   border-radius: 8px;
+   color: #083c5a;
+   cursor: pointer;
+   font-weight: 800;
+   min-height: 2.5rem;
+   padding: 0 1rem;
+}
+button:disabled {
+   cursor: not-allowed;
+   opacity: 0.55;
+}
+.pwa-config__metrics,
+.pwa-config__grid {
+   display: grid;
+   gap: 0.75rem;
+   grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.pwa-config__grid {
+   grid-template-columns: 1.5fr 1fr;
+}
+.pwa-config__metric,
+.pwa-config__panel {
+   background: var(--color-surface, #fff);
+   border: 1px solid rgba(15, 23, 42, 0.1);
+   border-radius: 8px;
+   box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+}
+.pwa-config__metric {
+   display: grid;
+   gap: 0.35rem;
+   min-height: 5.5rem;
+   padding: 1rem;
+}
+.pwa-config__metric span,
+.pwa-config__policies span {
+   color: #64748b;
+   font-size: 0.82rem;
+}
+.pwa-config__metric strong {
+   font-size: 1rem;
+}
+.pwa-config__metric[data-tone='good'] {
+   border-top: 4px solid #0f766e;
+}
+.pwa-config__metric[data-tone='warn'] {
+   border-top: 4px solid #b58900;
+}
+.pwa-config__metric[data-tone='info'] {
+   border-top: 4px solid #0f5d8f;
+}
+.pwa-config__panel {
+   padding: 1rem;
+}
+.pwa-config__policies {
+   display: grid;
+   gap: 0.75rem;
+   margin-top: 1rem;
+}
+.pwa-config__policies article {
+   align-items: center;
+   border-top: 1px solid rgba(15, 23, 42, 0.08);
+   display: flex;
+   gap: 1rem;
+   justify-content: space-between;
+   padding-top: 0.75rem;
+}
+.pwa-config__panel--accent {
+   background: #f7fbfa;
+}
+ul {
+   display: grid;
+   gap: 0.7rem;
+   margin: 1rem 0 0;
+   padding-inline-start: 1.2rem;
+}
+li {
+   line-height: 1.8;
+}
+@media (max-width: 900px) {
+   .pwa-config__header,
+   .pwa-config__policies article {
+      align-items: stretch;
+      flex-direction: column;
+   }
+
+   .pwa-config__metrics,
+   .pwa-config__grid {
+      grid-template-columns: 1fr;
+   }
+}

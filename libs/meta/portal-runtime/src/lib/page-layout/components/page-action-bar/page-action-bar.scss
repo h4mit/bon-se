@@ -1,0 +1,46 @@
+:host {
+   display: block;
+   // The bar spans the page edge to edge, over the page padding.
+   margin-top: calc(-1 * clamp(12px, 3vw, 24px));
+   margin-inline: calc(-1 * clamp(12px, 3vw, 24px));
+   margin-bottom: 4px;
+   position: sticky;
+   top: 0;
+   z-index: 10;
+}
+
+.action-link {
+   position: relative;
+   display: grid;
+   place-items: center;
+   width: 40px;
+   height: 40px;
+   border-radius: 50%;
+
+   &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+   }
+}
+
+.logo-link {
+   display: block;
+
+   &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+   }
+}
+
+.brand-logo {
+   display: block;
+   height: 24px;
+   max-width: 96px;
+   object-fit: contain;
+}
+
+.actions {
+   display: flex;
+   align-items: center;
+   gap: 4px;
+}

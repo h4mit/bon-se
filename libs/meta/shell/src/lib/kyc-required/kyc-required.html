@@ -1,0 +1,17 @@
+<main
+   class="kyc-required"
+   [attr.dir]="runtime.config().locale === 'en' ? 'ltr' : 'rtl'"
+>
+   <section class="kyc-required__card" aria-labelledby="kyc-required-title">
+      <div class="kyc-required__mark" aria-hidden="true">✓</div>
+      <h1 id="kyc-required-title">{{ title() }}</h1>
+      <p class="kyc-required__description">{{ description() }}</p>
+
+      <div class="kyc-required__stage" aria-live="polite">
+         <span>{{ currentStageLabel() }}</span>
+         <strong>{{ currentStage() }}</strong>
+      </div>
+
+      <button type="button" (click)="goToDashboard()">{{ backLabel() }}</button>
+   </section>
+</main>

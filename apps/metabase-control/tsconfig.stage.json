@@ -1,0 +1,7 @@
+{
+   "extends": "./tsconfig.app.json",
+   "compilerOptions": {
+      "sourceMap": true,
+      "inlineSources": true
+   }
+}

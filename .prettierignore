@@ -1,0 +1,58 @@
+# Build outputs
+dist/
+tmp/
+node_modules/
+coverage/
+
+# Nx cache
+.nx/
+
+# Angular build folders
+**/assets/**
+**/environments/**
+
+# Auto-generated files
+*.lock
+pnpm-lock.yaml
+pnpm-lock.yaml
+yarn.lock
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+.agents
+
+# Do NOT format these config files
+.lintstagedrc.ts
+commitlint.config.ts
+jest.config.ts
+*.config.ts
+
+# Anything binary or large
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+*.webp
+*.ico
+*.mp4
+*.zip
+*.pdf
+*.docx
+
+.angular
+
+uploads
+tools
+*-widget/*
+
+# Generated widget runtime bundle (rebuilt by the widget-runtime build)
+libs/meta/widget-runtime/public/widget-runtime/
+.lighthouseci
+# Generated as JSON by tools/i18n/sync-portal-en.mjs, which reads it back.
+libs/meta/core/src/lib/i18n/constants/messages-en.generated.ts

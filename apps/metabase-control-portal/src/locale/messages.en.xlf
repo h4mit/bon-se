@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="fa" target-language="en" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="core.toast.close-aria-label" datatype="html">
+      <source>بستن</source>
+      <target state="translated">Close</target>
+      </trans-unit>
+
+      <trans-unit id="dashboard.summary.total-balance-label" datatype="html">
+      <source>مانده کل</source>
+      <target state="translated">Total Balance</target>
+      </trans-unit>
+
+      <trans-unit id="dashboard.summary.today-transactions-label" datatype="html">
+      <source>تراکنش امروز</source>
+      <target state="translated">Today's Transactions</target>
+      </trans-unit>
+
+      <trans-unit id="dashboard.summary.risk-status-label" datatype="html">
+      <source>وضعیت ریسک</source>
+      <target state="translated">Risk Status</target>
+      </trans-unit>
+
+      <trans-unit id="dashboard.summary.risk-status-value" datatype="html">
+      <source>عادی</source>
+      <target state="translated">Normal</target>
+      </trans-unit>
+
+      <trans-unit id="dashboard.accounts.heading" datatype="html">
+      <source>حساب‌ها</source>
+      <target state="translated">Accounts</target>
+      </trans-unit>
+
+      <trans-unit id="dashboard.accounts.currency-type" datatype="html">
+      <source>ریالی</source>
+      <target state="translated">IRR</target>
+      </trans-unit>
+
+      <trans-unit id="dashboard.account.current-title" datatype="html">
+      <source>حساب جاری</source>
+      <target state="translated">Current Account</target>
+      </trans-unit>
+
+      <trans-unit id="dashboard.account.short-deposit-title" datatype="html">
+      <source>سپرده کوتاه مدت</source>
+      <target state="translated">Short-term Deposit</target>
+      </trans-unit>
+
+      <trans-unit id="shell.brand.name" datatype="html">
+      <source>بن سه</source>
+      <target state="translated">Bon3</target>
+      </trans-unit>
+
+      <trans-unit id="shell.sidebar.aria-label" datatype="html">
+      <source>ناوبری اصلی</source>
+      <target state="translated">Main Navigation</target>
+      </trans-unit>
+
+      <trans-unit id="shell.theme-switcher.aria-label" datatype="html">
+      <source>انتخاب تم</source>
+      <target state="translated">Select Theme</target>
+      </trans-unit>
+
+      <trans-unit id="shell.theme.light-label" datatype="html">
+      <source>روشن</source>
+      <target state="translated">Light</target>
+      </trans-unit>
+
+      <trans-unit id="shell.theme.dark-label" datatype="html">
+      <source>تیره</source>
+      <target state="translated">Dark</target>
+      </trans-unit>
+
+      <trans-unit id="shell.theme.private-label" datatype="html">
+      <source>اختصاصی</source>
+      <target state="translated">Private</target>
+      </trans-unit>
+
+      <trans-unit id="shell.topbar.heading" datatype="html">
+      <source>بانکداری دیجیتال</source>
+      <target state="translated">Digital Banking</target>
+      </trans-unit>
+
+      <trans-unit id="shell.topbar.subtitle" datatype="html">
+      <source>سرعت، پایداری، یکپارچگی</source>
+      <target state="translated">Speed, Stability, Integration</target>
+      </trans-unit>
+
+      <trans-unit id="shell.dev-panel.service-plugins" datatype="html">
+      <source>Service Plugins</source>
+      <target state="translated">Service Plugins</target>
+      </trans-unit>
+
+      <trans-unit id="shell.dev-panel.intent-actions" datatype="html">
+      <source>Intent Actions</source>
+      <target state="translated">Intent Actions</target>
+      </trans-unit>
+
+      <trans-unit id="app.nav.dashboard" datatype="html">
+      <source>داشبورد</source>
+      <target state="translated">Dashboard</target>
+      </trans-unit>
+
+      <trans-unit id="app.nav.transfers" datatype="html">
+      <source>کارت به کارت</source>
+      <target state="translated">Card to Card</target>
+      </trans-unit>
+
+      <trans-unit id="control.pages.preview_dialog" datatype="html">
+      <source>پیش‌نمایش صفحه پورتال</source>
+      <target state="translated">Portal page preview</target>
+      </trans-unit>
+
+      <trans-unit id="control.pages.open_new_tab" datatype="html">
+      <source>بازکردن در تب جدید</source>
+      <target state="translated">Open in a new tab</target>
+      </trans-unit>
+
+      <trans-unit id="control.pages.close_preview" datatype="html">
+      <source>بستن پیش‌نمایش</source>
+      <target state="translated">Close preview</target>
+      </trans-unit>
+
+      <trans-unit id="control.layouts.icon" datatype="html">
+      <source>آیکون خدمت</source>
+      <target state="translated">Page icon</target>
+      </trans-unit>
+
+      <trans-unit id="control.layouts.icon_upload" datatype="html">
+      <source>آپلود آیکون صفحه</source>
+      <target state="translated">Upload page icon</target>
+      </trans-unit>
+
+      <trans-unit id="control.layouts.page_icon_file_error" datatype="html">
+      <source>فرمت آیکون صفحه مجاز نیست. فایل تصویری یا .lottie معتبر انتخاب کنید.</source>
+      <target state="translated">Unsupported page icon format. Choose a valid image or .lottie file.</target>
+      </trans-unit>
+
+      <trans-unit id="control.layouts.icon_success" datatype="html">
+      <source>آیکون با موفقیت آپلود شد.</source>
+      <target state="translated">Icon uploaded successfully.</target>
+      </trans-unit>
+
+      <trans-unit id="control.layouts.icon_failed" datatype="html">
+      <source>آپلود آیکون با خطا مواجه شد.</source>
+      <target state="translated">Could not upload the icon.</target>
+      </trans-unit>
+
+      <trans-unit id="control.layouts.icon_preview_failed" datatype="html">
+      <source>پیش‌نمایش آیکون در دسترس نیست. می‌توانید فایل دیگری انتخاب کنید.</source>
+      <target state="translated">Icon preview is unavailable. You can choose another file.</target>
+      </trans-unit>
+
+      <trans-unit id="control.layouts.icon_hint" datatype="html">
+      <source>فرمت‌های معتبر آیکون صفحه: SVG، PNG، WebP و .lottie</source>
+      <target state="translated">Supported page icon formats: SVG, PNG, WebP, and .lottie</target>
+      </trans-unit>
+
+      <trans-unit id="control.layouts.icon_preview_alt" datatype="html">
+      <source>پیش‌نمایش آیکون</source>
+      <target state="translated">Icon preview</target>
+      </trans-unit>
+
+      <trans-unit id="control.layouts.delete" datatype="html">
+      <source>حذف</source>
+      <target state="translated">Remove</target>
+      </trans-unit>
+
+      <trans-unit id="shell.service-menu.empty" datatype="html">
+        <source>فعلاً خدمتی در دسترس نیست</source>
+        <target state="translated">No services are currently available.</target>
+      </trans-unit>
+
+      <trans-unit id="pwa.eyebrow" datatype="html">
+        <source>بن سه</source>
+        <target state="translated">Bon3</target>
+      </trans-unit>
+
+      <trans-unit id="pwa.heading" datatype="html">
+        <source>تنظیمات اپلیکیشن نصب‌شونده بن سه</source>
+        <target state="translated">Bon3 app installation settings</target>
+      </trans-unit>
+
+      <trans-unit id="pwa.capability.standalone" datatype="html">
+        <source>اجرای مستقل با هویت پورتال</source>
+        <target state="translated">Standalone startup with portal branding</target>
+      </trans-unit>
+
+      <trans-unit id="admin.title" datatype="html">
+        <source>داشبورد مدیریتی بن سه</source>
+        <target state="translated">Bon3 administration dashboard</target>
+      </trans-unit>
+
+      <trans-unit id="portal.intro.logo-alt" datatype="html">
+        <source>بن سه</source>
+        <target state="translated">Bon3</target>
+      </trans-unit>
+
+      <trans-unit id="dashboard.hero.description" datatype="html">
+        <source>این صفحه در بن سه منتشر شده و ویجت‌ها، سرویس‌ها و دسترسی‌ها در پنل کنترل مدیریت می‌شوند.</source>
+        <target state="translated">Bon3 publishes this page while widgets, services, and access are managed in the control portal.</target>
+      </trans-unit>
+
+      <trans-unit id="control.brand.logo_alt" datatype="html">
+        <source>لوگوی بن سه</source>
+        <target state="translated">Bon3 logo</target>
+      </trans-unit>
+
+      <trans-unit id="control.brand.name" datatype="html">
+        <source>کنترل بن سه</source>
+        <target state="translated">Bon3 Control</target>
+      </trans-unit>
+
+      <trans-unit id="control.brand.tagline" datatype="html">
+        <source>سرعت، پایداری، یکپارچگی</source>
+        <target state="translated">Speed, Stability, Integration</target>
+      </trans-unit>
+
+      <trans-unit id="control.sidebar.aria" datatype="html">
+        <source>نوار کناری پنل کنترل بن سه</source>
+        <target state="translated">Bon3 Control sidebar</target>
+      </trans-unit>
+
+      <trans-unit id="control.desktop_lock.title" datatype="html">
+        <source>پنل کنترل بن سه فقط در دسکتاپ فعال است</source>
+        <target state="translated">Bon3 Control is available on desktop only</target>
+      </trans-unit>
+
+      <trans-unit id="control.nav.services_hint" datatype="html">
+        <source>بخش مدیریت سرویس‌های بن سه</source>
+        <target state="translated">Manage Bon3 services</target>
+      </trans-unit>
+
+      <trans-unit id="control.nav.service_registry_hint" datatype="html">
+        <source>مدیریت سرویس‌های بن سه</source>
+        <target state="translated">Manage Bon3 services</target>
+      </trans-unit>
+
+      <trans-unit id="control.nav.service_menu_hint" datatype="html">
+        <source>مدیریت خدمات قابل نمایش در پورتال</source>
+        <target state="translated">Manage the portal service menu</target>
+      </trans-unit>
+
+      <trans-unit id="control.login.brand_aria" datatype="html">
+        <source>هویت کنترل بن سه</source>
+        <target state="translated">Bon3 Control branding</target>
+      </trans-unit>
+
+      <trans-unit id="control.login.brand_mark" datatype="html">
+        <source>B3</source>
+        <target state="translated">B3</target>
+      </trans-unit>
+
+      <trans-unit id="control.login.title" datatype="html">
+        <source>کنترل بن سه</source>
+        <target state="translated">Bon3 Control</target>
+      </trans-unit>
+
+      <trans-unit id="control.login.subtitle" datatype="html">
+        <source>ورود امن به پنل کنترل بن سه.</source>
+        <target state="translated">Sign in securely to Bon3 Control.</target>
+      </trans-unit>
+
+      <trans-unit id="control.login.eyebrow" datatype="html">
+        <source>کنترل بن سه</source>
+        <target state="translated">Bon3 Control</target>
+      </trans-unit>
+
+      <trans-unit id="control.dashboard.aria" datatype="html">
+        <source>داشبورد کنترل بن سه</source>
+        <target state="translated">Bon3 Control dashboard</target>
+      </trans-unit>
+
+      <trans-unit id="control.dashboard.eyebrow" datatype="html">
+        <source>کنترل بن سه</source>
+        <target state="translated">Bon3 Control</target>
+      </trans-unit>
+
+      <trans-unit id="control.dashboard.title" datatype="html">
+        <source>داشبورد عملیات بن سه</source>
+        <target state="translated">Bon3 operations dashboard</target>
+      </trans-unit>
+
+      <trans-unit id="control.dashboard.subtitle" datatype="html">
+        <source>پایش لحظه‌ای امنیت، نشست‌ها و عملکرد سرویس‌های کنترل بن سه.</source>
+        <target state="translated">Monitor security, sessions, and service performance in Bon3 Control.</target>
+      </trans-unit>
+
+      <trans-unit id="control.services.title" datatype="html">
+        <source>رجیستری سرویس‌های بن سه</source>
+        <target state="translated">Bon3 service registry</target>
+      </trans-unit>
+
+      <trans-unit id="control.services.subtitle" datatype="html">
+        <source>ثبت، ویرایش و کنترل فعال‌بودن سرویس‌های قابل استفاده در پورتال‌ها.</source>
+        <target state="translated">Register, edit, and manage the availability of portal services.</target>
+      </trans-unit>
+
+      <trans-unit id="control.layouts.aria" datatype="html">
+        <source>صفحه‌ساز بن سه</source>
+        <target state="translated">Bon3 page builder</target>
+      </trans-unit>
+
+      <trans-unit id="control.docs.title" datatype="html">
+        <source>ساخت ویجت برای بن سه</source>
+        <target state="translated">Build a widget for Bon3</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

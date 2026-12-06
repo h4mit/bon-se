@@ -1,0 +1,722 @@
+<section
+   class="layout-builder"
+   [attr.aria-label]="text('control.layouts.aria')"
+>
+   <header class="builder-head">
+      <div class="builder-head__info">
+         <span class="builder-eyebrow"
+            >{{ text('control.layouts.portal_builder') }}</span
+         >
+         <h2>
+            {{ text('control.layouts.title') }} @if
+            (form.controls.pageName.value) {
+            <span class="builder-head__page-name">
+               — {{ form.controls.labelFa.value || form.controls.pageName.value
+               }}
+            </span>
+            }
+         </h2>
+         <p>{{ text('control.layouts.subtitle') }}</p>
+      </div>
+
+      @if (hasActivePortal()) {
+      <div class="builder-primary-actions">
+         <button
+            type="button"
+            (click)="openSettingsDrawer()"
+            [disabled]="loading() || !form.controls.pageName.value"
+         >
+            <svg
+               width="14"
+               height="14"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+            >
+               <circle cx="12" cy="12" r="3" />
+               <path
+                  d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+               />
+            </svg>
+            {{ text('control.layouts.page_settings') }}
+         </button>
+
+         @if (form.controls.pageName.value) {
+         <button
+            type="button"
+            (click)="save(false)"
+            [disabled]="saving() || form.invalid || hasEmptySection()"
+         >
+            @if (saving()) {
+            <span class="btn-spinner"></span>
+            } {{ text('control.layouts.save') }}
+         </button>
+         <button
+            type="button"
+            (click)="publish()"
+            [disabled]="saving() || form.invalid || hasEmptySection()"
+         >
+            @if (saving()) {
+            <span class="btn-spinner"></span>
+            } @else {
+            <svg
+               width="14"
+               height="14"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+            >
+               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+               <polyline points="17 8 12 3 7 8" />
+               <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            } {{ text('control.layouts.publish') }}
+         </button>
+         <a
+            class="action-icon"
+            [href]="previewRoute()"
+            target="_blank"
+            rel="noreferrer"
+            [title]="text('control.layouts.preview_page')"
+         >
+            <svg
+               width="18"
+               height="18"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+            >
+               <path
+                  d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+               />
+               <polyline points="15 3 21 3 21 9" />
+               <line x1="10" y1="14" x2="21" y2="3" />
+            </svg>
+         </a>
+         }
+      </div>
+      }
+
+      <div class="portal-picker">
+         <div class="portal-badge">
+            <span class="portal-badge__label"
+               >{{ text('control.layouts.portal') }}</span
+            >
+            <strong class="portal-badge__value"
+               >{{ activePortalLabel() ||
+               text('control.portals.select_placeholder') }}</strong
+            >
+         </div>
+
+         @if (form.controls.pageName.value) {
+         <div class="active-page-badge">
+            <span class="portal-badge__label"
+               >{{ text('control.layouts.page') }}</span
+            >
+            <div class="active-page-badge__value">
+               <strong
+                  >{{ form.controls.labelFa.value ||
+                  form.controls.pageName.value }}</strong
+               >
+               <span class="page-id-tag"
+                  >{{ form.controls.pageName.value }}</span
+               >
+            </div>
+         </div>
+         } @if (hasActivePortal()) {
+         <a
+            class="manage-link"
+            [href]="'/services/portals/' + form.controls.portalName.value"
+            >{{ text('control.portals.manage') }}</a
+         >
+         }
+      </div>
+   </header>
+
+   @if (!hasActivePortal()) {
+   <div class="empty-state" role="status">
+      <svg
+         width="48"
+         height="48"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.5"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+      >
+         <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+         <line x1="8" y1="21" x2="16" y2="21" />
+         <line x1="12" y1="17" x2="12" y2="21" />
+      </svg>
+      <p>{{ text('control.portals.select_placeholder') }}</p>
+   </div>
+   } @if (hasActivePortal()) {
+   <section class="current-pages" aria-label="Current portal pages">
+      <header class="current-pages__head">
+         <div>
+            <h3>{{ text('control.layouts.current_pages') }}</h3>
+            <small>{{ activePortalLabel() }}</small>
+         </div>
+         <div class="current-pages__actions">
+            <span class="page-count-badge">{{ pages().length }}</span>
+            <button
+               type="button"
+               class="btn-primary"
+               (click)="showCreatePageModal.set(true)"
+            >
+               + {{ text('control.layouts.create_new_page') }}
+            </button>
+         </div>
+      </header>
+      <div class="page-strip">
+         @for (page of pages(); track page.pageName) {
+         <article
+            class="page-strip__card"
+            [class.page-strip__card--selected]="page.pageName === form.controls.pageName.value"
+            role="button"
+            tabindex="0"
+            (keydown.enter)="$event.target === $event.currentTarget ? editPage(page) : null"
+            (keydown.space)="$event.preventDefault(); $event.target === $event.currentTarget ? editPage(page) : null"
+            (click)="editPage(page)"
+         >
+            <div class="page-strip__head">
+               <div class="page-strip__icon" aria-hidden="true">
+                  @if (page.iconType === 'lottie') { @if (page.icon | assetUrl;
+                  as iconUrl) { @defer (on viewport) {
+                  <mcp-page-icon-lottie-preview
+                     [src]="iconUrl"
+                     [label]="text('control.layouts.icon_preview_alt')"
+                     [errorText]="text('control.layouts.icon_preview_failed')"
+                  />
+                  } @placeholder {
+                  <span>{{ page.labelFa || page.pageName }}</span>
+                  } } @else {
+                  <span>{{ page.labelFa || page.pageName }}</span>
+                  } } @else if (isImageAsset(page.icon)) {
+                  <img
+                     class="page-strip__icon-img"
+                     [src]="page.icon | assetUrl"
+                     alt=""
+                  />
+                  } @else {
+                  <span>{{ page.icon || 'PAGE' }}</span>
+                  }
+               </div>
+               <div class="page-strip__titles">
+                  <strong>{{ page.labelFa || page.pageName }}</strong>
+                  <small>/{{ page.path || page.pageName }}</small>
+               </div>
+            </div>
+
+            <div class="page-strip__meta">
+               <span class="status-badge" [attr.data-status]="page.status">
+                  {{ text('control.pages.status.' + page.status) || page.status
+                  }} · v{{ page.version }}
+               </span>
+               <span class="page-strip__info">
+                  <svg
+                     width="12"
+                     height="12"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                  >
+                     <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                     <polyline points="2 17 12 22 22 17" />
+                     <polyline points="2 12 12 17 22 12" />
+                  </svg>
+                  {{ page.widgets.length }} {{ text('control.layouts.widgets')
+                  }}
+               </span>
+               <span class="page-strip__info">
+                  {{ page.showInMenu ? text('control.layouts.in_menu') :
+                  text('control.layouts.not_in_menu') }}
+               </span>
+               <span class="page-strip__info">
+                  {{ text('control.layouts.kyc_visibility') }}: {{
+                  text(pageKycVisibilityKey(page)) }}
+               </span>
+            </div>
+
+            <div class="page-strip__actions">
+               <a
+                  class="btn-primary action-ghost"
+                  [href]="pagePreviewRoute(page)"
+                  target="_blank"
+                  rel="noreferrer"
+                  (click)="$event.stopPropagation()"
+               >
+                  <svg
+                     width="14"
+                     height="14"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                  >
+                     <path
+                        d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                     />
+                     <polyline points="15 3 21 3 21 9" />
+                     <line x1="10" y1="14" x2="21" y2="3" />
+                  </svg>
+                  {{ text('control.layouts.preview_page') }}
+               </a>
+            </div>
+         </article>
+         } @empty {
+         <p class="page-strip__empty">
+            {{ text('control.layouts.pages_empty') }}
+         </p>
+         }
+      </div>
+   </section>
+   }
+
+   <div class="builder-shell">
+      <aside class="widget-rail">
+         <div class="sidebar-tabs">
+            <button
+               type="button"
+               class="sidebar-tab"
+               [class.active]="sidebarTab() === 'widgets'"
+               (click)="sidebarTab.set('widgets')"
+            >
+               {{ text('control.layouts.tab_widgets') }}
+               <span class="widget-count-badge"
+                  >{{ selectableWidgets().length }}</span
+               >
+            </button>
+            <button
+               type="button"
+               class="sidebar-tab"
+               [class.active]="sidebarTab() === 'categories'"
+               (click)="sidebarTab.set('categories')"
+            >
+               {{ text('control.layouts.tab_categories') }}
+               <span class="widget-count-badge">{{ categories().length }}</span>
+            </button>
+         </div>
+
+         <div class="widget-rail__search">
+            <svg
+               width="14"
+               height="14"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="2"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+            >
+               <circle cx="11" cy="11" r="8" />
+               <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+               type="search"
+               [value]="sidebarSearchQuery()"
+               (input)="sidebarSearchQuery.set($any($event.target).value)"
+               [placeholder]="text('control.layouts.search_placeholder')"
+            />
+         </div>
+
+         <div class="widget-rail__list">
+            @if (sidebarTab() === 'widgets') { @if
+            (filteredSelectableWidgets().length) { @for (widget of
+            filteredSelectableWidgets(); track widget.widgetId + widget.version)
+            {
+            <div
+               class="widget-tile"
+               type="button"
+               draggable="true"
+               (dragstart)="dragWidget($event, widget.widgetId)"
+            >
+               <span class="widget-tile__head">
+                  <strong>{{ widget.displayName || widget.widgetId }}</strong>
+                  <span class="widget-tile__channel"
+                     >{{ text(widgetChannelKey(widget)) }}</span
+                  >
+               </span>
+               <small>{{ widgetReleaseSummary(widget) }}</small>
+               <code>{{ widget.widgetId }}</code>
+            </div>
+            } } @else {
+            <div class="widget-rail__empty">
+               <svg
+                  width="32"
+                  height="32"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+               >
+                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                  <line x1="8" y1="21" x2="16" y2="21" />
+                  <line x1="12" y1="17" x2="12" y2="21" />
+               </svg>
+               <p>{{ text('control.layouts.widgets_empty') }}</p>
+            </div>
+            } } @else { @if (filteredCategories().length) { @for (category of
+            filteredCategories(); track category.key) {
+            <div
+               class="widget-tile category-tile"
+               type="button"
+               draggable="true"
+               (dragstart)="dragCategory($event, category.key)"
+            >
+               <span class="widget-tile__head">
+                  <strong>{{ category.labelFa }}</strong>
+                  <tey-icon [name]="category.icon || 'FOLDER'" />
+               </span>
+               <small
+                  >{{ category.services.length || 0 }} {{
+                  text('control.services.category.service_count') }}</small
+               >
+            </div>
+            } } @else {
+            <div class="widget-rail__empty">
+               <svg
+                  width="32"
+                  height="32"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+               >
+                  <path
+                     d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"
+                  />
+               </svg>
+               <p>{{ text('control.services.category.empty') }}</p>
+            </div>
+            } }
+         </div>
+      </aside>
+
+      <main class="paint-board">
+         <div class="board-toolbar">
+            <span class="layout-legend">
+               <span data-direction="horizontal">
+                  <strong>{{ text('control.layouts.horizontal') }}</strong>
+                  {{ text('control.layouts.horizontal_hint') }}
+               </span>
+               <span data-direction="vertical">
+                  <strong>{{ text('control.layouts.vertical') }}</strong>
+                  {{ text('control.layouts.vertical_hint') }}
+               </span>
+            </span>
+            <button
+               type="button"
+               (click)="addSection()"
+               [disabled]="!hasActivePortal()"
+            >
+               <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+               >
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+               </svg>
+               {{ text('control.layouts.add_section') }}
+            </button>
+         </div>
+
+         <section class="canvas-inventory">
+            <span class="canvas-inventory__label">
+               {{ text('control.layouts.canvas_widgets') }}
+               <strong>{{ assignedWidgets().length }}</strong>
+            </span>
+            <div class="canvas-inventory__list">
+               @for (widget of assignedWidgets(); track widget.sectionId +
+               widget.slotId) {
+               <button
+                  class="inventory-chip"
+                  type="button"
+                  (click)="selectSection(widget.sectionId)"
+                  [title]="widget.sectionId + ' / ' + widget.slotId"
+               >
+                  {{ widget.label }}
+               </button>
+               } @empty {
+               <small>{{ text('control.layouts.canvas_widgets_empty') }}</small>
+               }
+            </div>
+         </section>
+
+         <div class="canvas" [attr.aria-label]="text('control.layouts.canvas')">
+            @if (form.controls.hasActionBar.value) {
+            <mcp-page-action-bar-preview />
+            } @for (section of layout().sections; track section.sectionId; let i
+            = $index) {
+            <section
+               class="canvas-section"
+               role="button"
+               tabindex="0"
+               draggable="true"
+               [class.active]="activeSection() === section.sectionId"
+               [class.dragging]="draggedSectionIndex() === i"
+               [attr.data-direction]="section.direction"
+               [attr.data-type]="section.type"
+               (click)="selectSection(section.sectionId)"
+               (keydown.enter)="selectSection(section.sectionId)"
+               (keydown.space)="selectSection(section.sectionId); $event.preventDefault()"
+               (dragstart)="onSectionDragStart($event, i)"
+               (dragover)="onSectionDragOver($event)"
+               (drop)="onSectionDrop($event, i, section.sectionId)"
+               (dragend)="onSectionDragEnd()"
+            >
+               <header class="canvas-section__head">
+                  <span class="section-identity">
+                     <strong>{{ section.sectionId }}</strong>
+                     <small> {{ section.type }} </small>
+                  </span>
+                  <span class="section-actions">
+                     @if (isWidgetSection(section)) {
+                     <span
+                        class="direction-control"
+                        [attr.aria-label]="text('control.layouts.direction')"
+                     >
+                        <button
+                           type="button"
+                           [class.selected]="section.direction === 'horizontal'"
+                           (click)="setSectionDirection(section.sectionId, 'horizontal'); $event.stopPropagation()"
+                           [title]="text('control.layouts.horizontal_hint')"
+                        >
+                           ↔ {{ text('control.layouts.horizontal') }}
+                        </button>
+                        <button
+                           type="button"
+                           [class.selected]="section.direction === 'vertical'"
+                           (click)="setSectionDirection(section.sectionId, 'vertical'); $event.stopPropagation()"
+                           [title]="text('control.layouts.vertical_hint')"
+                        >
+                           ↕ {{ text('control.layouts.vertical') }}
+                        </button>
+                     </span>
+                     }
+
+                     <button
+                        type="button"
+                        class="btn-delete"
+                        (click)="removeSection(section.sectionId); $event.stopPropagation()"
+                     >
+                        <svg
+                           width="14"
+                           height="14"
+                           viewBox="0 0 24 24"
+                           fill="none"
+                           stroke="currentColor"
+                           stroke-width="2"
+                           stroke-linecap="round"
+                           stroke-linejoin="round"
+                        >
+                           <polyline points="3 6 5 6 21 6" />
+                           <path
+                              d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                           />
+                        </svg>
+                        {{ text('control.layouts.delete_section') }}
+                     </button>
+                  </span>
+               </header>
+               @if (isWidgetSection(section)) {
+               <div class="slot-grid" [attr.data-direction]="section.direction">
+                  @for (item of section.items ?? []; track item.type === 'slot'
+                  ? item.slotId : item.categoryKey) { @if (item.type === 'slot')
+                  {
+                  <div
+                     class="slot"
+                     [class.slot--empty]="!item.widgetId"
+                     [class.slot--filled]="!!item.widgetId"
+                     role="button"
+                     tabindex="0"
+                     (click)="openWidgetModal(section.sectionId, item.slotId); $event.stopPropagation()"
+                     (keydown.enter)="$event.target === $event.currentTarget ? openWidgetModal(section.sectionId, item.slotId) : null"
+                     (keydown.space)="$event.preventDefault(); $event.target === $event.currentTarget ? openWidgetModal(section.sectionId, item.slotId) : null"
+                     (dragover)="$event.preventDefault()"
+                     (drop)="dropWidget($event, section.sectionId, item.slotId); $event.stopPropagation()"
+                  >
+                     <span class="slot-head">
+                        <span>{{ item.slotId }}</span>
+                        <button
+                           type="button"
+                           class="slot-delete-btn"
+                           (click)="removeSlot(section.sectionId, item.slotId); $event.stopPropagation()"
+                        >
+                           ×
+                        </button>
+                     </span>
+                     @if (item.widgetId) {
+                     <strong class="slot__widget-name"
+                        >{{ widgetLabel(item.widgetId) }}</strong
+                     >
+                     <small class="slot__widget-id">{{ item.widgetId }}</small>
+                     <mcp-page-slot-access
+                        [item]="item"
+                        (kycVisibilityChange)="setKycVisibility(section.sectionId, item, $event)"
+                        (permissionsChange)="setSlotPermissions(section.sectionId, item.slotId, $event)"
+                     />
+                     <button
+                        type="button"
+                        class="clear-widget-btn"
+                        (click)="removeWidget(section.sectionId, item.slotId); $event.stopPropagation()"
+                     >
+                        {{ text('control.layouts.clear_widget') }}
+                     </button>
+                     } @else {
+                     <div class="slot__empty-placeholder">
+                        <svg
+                           width="24"
+                           height="24"
+                           viewBox="0 0 24 24"
+                           fill="none"
+                           stroke="currentColor"
+                           stroke-width="2"
+                           stroke-linecap="round"
+                           stroke-linejoin="round"
+                        >
+                           <line x1="12" y1="5" x2="12" y2="19" />
+                           <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        <span>{{ text('layout.slot.empty') }}</span>
+                     </div>
+                     }
+                  </div>
+                  } @else if (item.type === 'category') {
+                  <div class="slot slot--filled category-slot">
+                     <span class="slot-head">
+                        <span
+                           >{{ text('control.services.category.title') }}</span
+                        >
+                        <button
+                           type="button"
+                           class="slot-delete-btn"
+                           (click)="removeCategory(section.sectionId, item.categoryKey); $event.stopPropagation()"
+                        >
+                           ×
+                        </button>
+                     </span>
+                     <strong class="slot__widget-name"
+                        >{{ categoryLabel(item.categoryKey) }}</strong
+                     >
+                     <small class="slot__widget-id"
+                        >{{ item.categoryKey }}</small
+                     >
+                     <mcp-page-slot-access
+                        [item]="item"
+                        (kycVisibilityChange)="setKycVisibility(section.sectionId, item, $event)"
+                     />
+                     <button
+                        type="button"
+                        class="clear-widget-btn"
+                        (click)="removeCategory(section.sectionId, item.categoryKey); $event.stopPropagation()"
+                     >
+                        {{ text('control.layouts.clear_category') }}
+                     </button>
+                  </div>
+                  } }
+               </div>
+               } @else {
+               <div class="section-placeholder">
+                  <strong>{{ section.titleKey || section.sectionId }}</strong>
+                  <small>{{ section.type }}</small>
+               </div>
+               }
+            </section>
+            }
+         </div>
+      </main>
+   </div>
+
+   @if (settingsDrawerOpen()) {
+   <mcp-page-layout-settings />
+   } @if (modalTarget()) {
+   <mcp-page-layout-widget-picker
+      [widgets]="selectableWidgets()"
+      (selected)="selectWidget($event)"
+      (closed)="closeWidgetModal()"
+   />
+   } @if (showCreatePageModal()) {
+   <div
+      class="modal-backdrop"
+      role="presentation"
+      (libBackdropClick)="showCreatePageModal.set(false)"
+      (keydown.escape)="showCreatePageModal.set(false)"
+   >
+      <div class="create-page-modal" role="dialog" aria-modal="true">
+         <h3>{{ text('control.layouts.create_new_page') }}</h3>
+
+         <div class="form-field">
+            <span
+               >{{ text('control.layouts.page') }}
+               <span class="required-asterisk">*</span></span
+            >
+            <input
+               type="text"
+               #createPageName
+               [placeholder]="text('control.layouts.placeholder.page_id')"
+            />
+         </div>
+         <div class="form-field">
+            <span>{{ text('control.layouts.label_fa') }}</span>
+            <input
+               type="text"
+               #createPageLabel
+               [placeholder]="text('control.layouts.placeholder.label_fa')"
+            />
+         </div>
+         <div class="form-field">
+            <span>{{ text('control.layouts.path') }}</span>
+            <input
+               type="text"
+               #createPagePath
+               [placeholder]="text('control.layouts.placeholder.path')"
+            />
+         </div>
+
+         <div class="modal-actions">
+            <button
+               type="button"
+               class="action-primary"
+               (click)="showCreatePageModal.set(false)"
+            >
+               {{ text('control.layouts.cancel') }}
+            </button>
+            <button
+               type="button"
+               class="action-primary"
+               [disabled]="loading() || !createPageName.value.trim()"
+               (click)="createPage(createPageName.value, createPageLabel.value, createPagePath.value)"
+            >
+               {{ text('control.layouts.create_new_page') }}
+            </button>
+         </div>
+      </div>
+   </div>
+   }
+</section>

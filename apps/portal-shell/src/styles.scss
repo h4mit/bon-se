@@ -1,0 +1,74 @@
+@import '@metabase-workspace/meta/ui/lib/fonts/yekan-bakh-fa-num/yekan-bakh-fa-num.css';
+
+:root {
+   color-scheme: light;
+   direction: rtl;
+   --app-font-family:
+      'Yekan Bakh FaNum', Inter, system-ui, -apple-system, 'Segoe UI',
+      sans-serif;
+   --app-font-scale: 1;
+   font-family: var(--app-font-family);
+   font-size: calc(16px * var(--app-font-scale));
+}
+
+html {
+   scroll-behavior: smooth;
+   // Mobile browsers flash a translucent blue (#33b5e5 at 40%) over tapped
+   // elements. The property is inherited, so this also reaches the shadow
+   // roots of Teyf menu items and bottom navigation without touching Teyf.
+   -webkit-tap-highlight-color: transparent;
+}
+
+* {
+   box-sizing: border-box;
+   scrollbar-color: var(--color-border, #cbd5e1) transparent;
+   scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+   width: 6px;
+   height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+   background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+   border-radius: 999px;
+   background: var(--color-border, #cbd5e1);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+   background: var(--color-muted, #94a3b8);
+}
+
+body {
+   margin: 0;
+   background: var(--color-bg, #f8fafc);
+   color: var(--color-text, #0f172a);
+}
+
+button,
+input,
+select,
+textarea {
+   font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+   html {
+      scroll-behavior: auto;
+   }
+}
+
+// Teyf elements are defined by the shared widget runtime, which is loaded after
+// the first render (see WidgetRuntimePreloader). Until then they keep their
+// space but stay invisible, so the shell never flashes unstyled Teyf content.
+teyf-app-header:not(:defined),
+teyf-menu-item:not(:defined),
+teyf-icon:not(:defined),
+teyf-bottom-navigation:not(:defined),
+teyf-alert:not(:defined) {
+   visibility: hidden;
+}

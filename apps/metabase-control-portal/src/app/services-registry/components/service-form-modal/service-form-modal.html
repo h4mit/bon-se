@@ -1,0 +1,92 @@
+@if (open()) {
+<div
+   class="modal-backdrop"
+   role="presentation"
+   (libBackdropClick)="onClose()"
+   (keydown.escape)="onClose()"
+>
+   <div
+      class="service-modal"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="text('control.services.modal_title')"
+   >
+      <header class="modal-header">
+         <h3>
+            {{ text(isEditing() ? 'control.services.edit' :
+            'control.services.modal_title') }}
+         </h3>
+         <button type="button" class="btn-close" (click)="onClose()">
+            {{ text('control.services.close_modal') }}
+         </button>
+      </header>
+
+      <form [formGroup]="form()" (ngSubmit)="onSubmit()" class="service-form">
+         <input
+            type="text"
+            formControlName="key"
+            dir="ltr"
+            [attr.placeholder]="text('control.services.key')"
+         />
+         <input
+            type="text"
+            formControlName="labelFa"
+            [attr.placeholder]="text('control.services.label_fa')"
+         />
+         <input
+            type="text"
+            formControlName="labelEn"
+            [attr.placeholder]="text('control.services.label_en')"
+         />
+         <input
+            type="url"
+            formControlName="url"
+            dir="ltr"
+            [attr.placeholder]="text('control.services.target')"
+         />
+         <input
+            type="number"
+            formControlName="port"
+            min="1"
+            max="65535"
+            [attr.placeholder]="text('control.services.port')"
+         />
+         <input
+            type="text"
+            formControlName="methods"
+            dir="ltr"
+            [attr.placeholder]="text('control.services.methods')"
+         />
+         <textarea
+            formControlName="descriptionFa"
+            rows="2"
+            [attr.placeholder]="text('control.services.description_fa')"
+         ></textarea>
+         <textarea
+            formControlName="descriptionEn"
+            rows="2"
+            dir="ltr"
+            [attr.placeholder]="text('control.services.description_en')"
+         ></textarea>
+         <label class="session-option">
+            <input type="checkbox" formControlName="refreshesSession" />
+            <span>
+               <strong>{{ text('control.services.refreshes_session') }}</strong>
+               <small
+                  >{{ text('control.services.refreshes_session_hint') }}</small
+               >
+            </span>
+         </label>
+         @if (errorText(); as message) {
+         <p class="error" role="alert">{{ message }}</p>
+         }
+         <div class="actions">
+            <button type="submit" [disabled]="saving() || form().invalid">
+               {{ text(saving() ? 'admin.action.loading' :
+               'control.services.save') }}
+            </button>
+         </div>
+      </form>
+   </div>
+</div>
+}

@@ -1,0 +1,18 @@
+<main class="app-shell" mcpDesktopLock #desktopLock="mcpDesktopLock">
+   @if (!desktopLock.blocked()) {
+   <router-outlet />
+   <lib-global-progress-bar />
+   } @else {
+   <section
+      class="mobile-lock"
+      role="alertdialog"
+      aria-modal="true"
+      [attr.aria-label]="text('control.desktop_lock.aria')"
+   >
+      <img src="/bon3-logo.svg" width="88" height="88" alt="" />
+      <h1>{{ text('control.desktop_lock.title') }}</h1>
+      <p>{{ text('control.desktop_lock.subtitle') }}</p>
+      <small>{{ text('control.desktop_lock.hint') }}</small>
+   </section>
+   }
+</main>

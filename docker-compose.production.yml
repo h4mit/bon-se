@@ -1,0 +1,90 @@
+services:
+   portal-shell:
+      build:
+         context: .
+         dockerfile: apps/portal-shell/Dockerfile
+         extra_hosts:
+            - 'repo.fam724.ir:10.17.60.1'
+         args:
+            BUILD_CONFIGURATION: production
+
+      image: ${NEXUS_IMAGE_PREFIX:?NEXUS_IMAGE_PREFIX is required}/metabase-portal:${PORTAL_SHELL_IMAGE_TAG:?PORTAL_SHELL_IMAGE_TAG is required}
+
+      env_file:
+         - env/portal-shell.env
+
+      init: true
+
+      tmpfs:
+         - /tmp:size=16m,mode=1777
+         - /var/cache/nginx:size=16m,uid=101,gid=101
+         - /var/run:size=4m,uid=101,gid=101
+         - /etc/nginx/conf.d:size=1m,uid=101,gid=101
+
+      ports:
+         - '${PORTAL_SHELL_PORT:-4200}:8080'
+
+      security_opt:
+         - no-new-privileges:true
+
+      cap_drop:
+         - ALL
+
+   metabase-control-portal:
+      build:
+         context: .
+         dockerfile: apps/metabase-control-portal/Dockerfile
+         extra_hosts:
+            - 'repo.fam724.ir:10.17.60.1'
+         args:
+            BUILD_CONFIGURATION: production
+
+      image: ${NEXUS_IMAGE_PREFIX:?NEXUS_IMAGE_PREFIX is required}/metabase-control-portal:${METABASE_CONTROL_PORTAL_IMAGE_TAG:?METABASE_CONTROL_PORTAL_IMAGE_TAG is required}
+
+      env_file:
+         - env/metabase-control-portal.env
+
+      init: true
+      read_only: true
+
+      tmpfs:
+         - /tmp:size=16m,mode=1777
+         - /var/cache/nginx:size=16m,uid=101,gid=101
+         - /var/run:size=4m,uid=101,gid=101
+         - /etc/nginx/conf.d:size=1m,uid=101,gid=101
+
+      ports:
+         - '${METABASE_CONTROL_PORTAL_PORT:-4303}:8080'
+
+      security_opt:
+         - no-new-privileges:true
+
+      cap_drop:
+         - ALL
+
+   metabase-control:
+      build:
+         context: .
+         dockerfile: apps/metabase-control/Dockerfile
+         extra_hosts:
+            - 'repo.fam724.ir:10.17.60.1'
+
+      image: ${NEXUS_IMAGE_PREFIX:?NEXUS_IMAGE_PREFIX is required}/metabase-control:${METABASE_CONTROL_IMAGE_TAG:?METABASE_CONTROL_IMAGE_TAG is required}
+
+      env_file:
+         - env/metabase-control.env
+
+      init: true
+      read_only: true
+
+      tmpfs:
+         - /tmp:size=64m,mode=1777
+
+      ports:
+         - '${METABASE_ADMIN_PORT:-4301}:4301'
+
+      security_opt:
+         - no-new-privileges:true
+
+      cap_drop:
+         - ALL

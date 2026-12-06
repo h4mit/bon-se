@@ -1,0 +1,226 @@
+spec:
+   inputs:
+      release_type:
+         type: string
+         default: patch
+         options:
+            - patch
+            - minor
+            - major
+         description: Version bump for the release.
+---
+# One pipeline for widget-kit and every widget: widget projects load this file
+# from widget-kit (Settings > CI/CD > CI/CD configuration file:
+# `.gitlab-ci.yml@meta/widgets/widget-kit:main`), so a widget branch cannot
+# change its own gates.
+#
+# - Merge requests and pushes to dev/main run the quality gate; a merge
+#   request can only be merged when it passes.
+# - Other branches run it on push until they have a merge request.
+# - Releases stay manual: CI/CD > Pipelines > New pipeline on main.
+workflow:
+   rules:
+      - if: '$CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      - if: '$CI_COMMIT_TAG'
+        when: never
+      - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+        when: never
+      - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH'
+      - when: never
+
+stages:
+   - verify
+   - publish
+
+default:
+   tags:
+      - meta-apps-builder
+   interruptible: true
+
+variables:
+   GIT_DEPTH: '0'
+   WIDGET_BUMP: '$[[ inputs.release_type ]]'
+   NEXUS_HOST: 'repo.fam724.ir'
+   NEXUS_IP: '10.17.60.1'
+   # The full image ships git, which the kit checks need.
+   NODE_IMAGE: 'repo.fam724.ir/container-group/node:24-bookworm'
+   DOCKER_CONFIG: '$CI_PROJECT_DIR/.docker'
+   KIT_PROJECT: 'meta/widgets/widget-kit'
+   # Cache directory that operations assigned on the shell runners.
+   RUNNER_CACHE_DIR: '/home/gitlab-runner/.cache'
+   # Older runs left root-owned build dirs that the runner user cannot delete;
+   # skip them at checkout and let before_script remove them through Docker.
+   GIT_CLEAN_FLAGS: -ffdx -e node_modules -e dist -e dist-lib -e release -e .angular -e .pnpm-store
+
+# The runner is a shell executor without Node (`image:` is ignored), so every
+# node/pnpm command runs in the Nexus Node image through `node_run`.
+.docker_node:
+   before_script:
+      - |
+         set -euo pipefail
+         mkdir -p "$DOCKER_CONFIG"
+         # The image pull is anonymous; releases log in to push to Nexus.
+         if [ -n "${NEXUS_PASSWORD:-}" ]; then
+            printf '%s' "$NEXUS_PASSWORD" | docker login "$NEXUS_HOST" --username "${NEXUS_USER:-$NEXUS_USERNAME}" --password-stdin
+         fi
+         docker run --rm -v "$CI_PROJECT_DIR:/workspace" "$NODE_IMAGE" \
+            rm -rf /workspace/node_modules /workspace/dist /workspace/dist-lib /workspace/release /workspace/.angular
+         # Every widget resolves the same kit packages, so all projects share
+         # one pnpm store (and npm cache) on the runner: after the first job,
+         # installs come from it instead of the slow registry.
+         WIDGET_CACHE_DIR="$RUNNER_CACHE_DIR/metabase-widgets"
+         mkdir -p "$WIDGET_CACHE_DIR/pnpm-store" "$WIDGET_CACHE_DIR/npm"
+
+         # widget-kit main, to compare the kit-owned files with; widget-kit
+         # itself is compared with its own commit. The checks run from kit
+         # main, not from the branch under test.
+         rm -rf .ci-kit && mkdir -p .ci-kit
+         if [ "$CI_PROJECT_PATH" = "$KIT_PROJECT" ]; then
+            git update-ref refs/kit/main HEAD
+         else
+            git fetch --quiet --no-tags \
+               "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${KIT_PROJECT}.git" \
+               +refs/heads/main:refs/kit/main
+         fi
+         for script in verify-kit-files.mjs check-dependencies.mjs; do
+            git show "refs/kit/main:scripts/$script" > ".ci-kit/$script"
+         done
+
+         cat > .ci-node.sh <<'SH'
+         #!/usr/bin/env bash
+         set -euo pipefail
+         git config --global --add safe.directory /workspace
+         export NODE_EXTRA_CA_CERTS=/workspace/certificates/fam-root-ca.crt
+         export NPM_CONFIG_REGISTRY=https://repo.fam724.ir/repository/npm-group/
+         export WIDGET_KIT_REF=refs/kit/main
+         if [ "${CI_NEEDS_INSTALL:-1}" = 1 ]; then
+            # Reject stale registry URLs before installing any dependencies.
+            node .ci-kit/check-dependencies.mjs refs/kit/main
+            # Exactly the pnpm of package.json#packageManager: a different one
+            # switches to it and verifies the release against registry.npmjs.org,
+            # which the runner cannot reach.
+            PNPM_VERSION="$(node -p "require('./package.json').packageManager.split('@')[1]")"
+            npm install --prefix /tmp/pnpm --cache /cache/npm --prefer-offline \
+               --no-audit --no-fund "pnpm@${PNPM_VERSION}" >/dev/null
+            export PATH="/tmp/pnpm/node_modules/.bin:$PATH"
+            pnpm install --frozen-lockfile --prefer-offline --store-dir /cache/pnpm-store
+         fi
+         "$@"
+         SH
+         chmod +x .ci-node.sh
+         node_run() {
+            docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+               -e CI=true -e CI_NEEDS_INSTALL="${CI_NEEDS_INSTALL:-1}" \
+               --add-host "$NEXUS_HOST:$NEXUS_IP" \
+               -v "$CI_PROJECT_DIR:/workspace" -v "$WIDGET_CACHE_DIR:/cache" \
+               -w /workspace "$NODE_IMAGE" bash .ci-node.sh "$@"
+         }
+   after_script:
+      - rm -rf "$CI_PROJECT_DIR/.docker" "$CI_PROJECT_DIR/.ci-node.sh" "$CI_PROJECT_DIR/.ci-kit"
+
+# Kit-owned files, package manager, lockfile, kit dependency versions and
+# package scripts, manifest runtime, .gitignore and line endings. No install.
+policy:
+   stage: verify
+   extends: .docker_node
+   variables:
+      CI_NEEDS_INSTALL: '0'
+   script:
+      - node_run bash -c 'node .ci-kit/verify-kit-files.mjs refs/kit/main && node .ci-kit/check-dependencies.mjs refs/kit/main'
+
+# eslint.widget.mjs may not weaken kit rules; type check, ESLint with zero
+# warnings, Prettier, MetaBase rules and unit tests.
+quality:
+   stage: verify
+   extends: .docker_node
+   script:
+      - |
+         node_run bash -c '
+            set -euo pipefail
+            echo "--- kit rules in eslint.widget.mjs"; node .ci-kit/verify-kit-files.mjs refs/kit/main
+            echo "--- ts-check"; pnpm run ts-check
+            echo "--- lint"; pnpm run lint
+            echo "--- prettier"; pnpm run prettier:check
+            echo "--- Bon3 rules"; pnpm run check:rules
+            echo "--- unit tests"; pnpm run test'
+
+# Production build: rules, library and bundle build, localization, artifact
+# validation, template size and packing.
+build:
+   stage: verify
+   extends: .docker_node
+   script:
+      - node_run pnpm run build
+   artifacts:
+      paths:
+         - release/
+      expire_in: 7 days
+
+# Informational: the branch has not merged the newest widget-kit main yet.
+kit up to date:
+   stage: verify
+   extends: .docker_node
+   variables:
+      CI_NEEDS_INSTALL: '0'
+   allow_failure: true
+   script:
+      - node_run node .ci-kit/verify-kit-files.mjs refs/kit/main --require-latest
+
+publish:nexus:
+   stage: publish
+   resource_group: widget-nexus-release
+   extends: .docker_node
+   interruptible: false
+   rules:
+      - if: '$CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+   needs:
+      - policy
+      - quality
+      - build
+   script:
+      - |
+         set -euo pipefail
+         test -n "${NEXUS_WIDGETS_URL:-}" || { echo 'NEXUS_WIDGETS_URL is required'; exit 1; }
+         test -n "${NEXUS_USER:-}" || { echo 'NEXUS_USER is required'; exit 1; }
+         test -n "${NEXUS_PASSWORD:-}" || { echo 'NEXUS_PASSWORD is required'; exit 1; }
+         test -n "${RELEASE_TOKEN:-}" || { echo 'RELEASE_TOKEN is required'; exit 1; }
+
+         {
+            echo "NEXUS_WIDGETS_URL=${NEXUS_WIDGETS_URL}"
+            echo "NEXUS_USERNAME=${NEXUS_USER}"
+            echo "NEXUS_PASSWORD=${NEXUS_PASSWORD}"
+         } > .env.release
+         chmod 600 .env.release
+
+         docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            --add-host "$NEXUS_HOST:$NEXUS_IP" \
+            -v "$CI_PROJECT_DIR:/workspace" -v "$WIDGET_CACHE_DIR:/cache" -w /workspace \
+            -e WIDGET_BUMP="${WIDGET_BUMP:-patch}" -e PUBLISH_STEP=build "$NODE_IMAGE" \
+            bash .ci-node.sh bash -c 'pnpm run publish "$WIDGET_BUMP"'
+
+         # The Node image has no curl and no apt access; upload from the runner.
+         PUBLISH_STEP=upload bash scripts/publish-nexus.sh "${WIDGET_BUMP:-patch}"
+
+         VERSION="$(docker run --rm -v "$CI_PROJECT_DIR:/workspace:ro" -w /workspace "$NODE_IMAGE" node -p "require('./package.json').version")"
+         WIDGET_NAME="$(docker run --rm -v "$CI_PROJECT_DIR:/workspace:ro" -w /workspace "$NODE_IMAGE" node -p "require('./package.json').name")"
+         TAG="v${VERSION}"
+
+         if git rev-parse "$TAG" >/dev/null 2>&1; then
+            echo "Tag ${TAG} already exists; skipping commit/tag/push."
+         else
+            git config user.name 'metabase-release-bot'
+            git config user.email 'metabase-release-bot@fam724.ir'
+            git add package.json widget.manifest.json
+            # Quality gates already passed; the runner has no Node/pnpm for local hooks.
+            HUSKY=0 git commit -m "chore(release): ${WIDGET_NAME} ${VERSION} [skip ci]"
+            git tag -a "$TAG" -m "${WIDGET_NAME} ${VERSION}"
+            git remote set-url origin "https://oauth2:${RELEASE_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+            git push origin "HEAD:${CI_COMMIT_BRANCH}" "$TAG"
+         fi
+   after_script:
+      - rm -rf .env.release "$CI_PROJECT_DIR/.docker" "$CI_PROJECT_DIR/.ci-node.sh" "$CI_PROJECT_DIR/.ci-kit"
+   artifacts:
+      paths:
+         - release/
+      expire_in: 30 days

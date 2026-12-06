@@ -1,0 +1,1981 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="fa" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="transfers.form.heading" datatype="html">
+        <source>کارت به کارت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="transfers.form.source-card-label" datatype="html">
+        <source>کارت مبدا</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">3</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="transfers.form.dest-card-label" datatype="html">
+        <source>کارت مقصد</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">4</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="transfers.form.amount-label" datatype="html">
+        <source>مبلغ</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">5</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="transfers.form.submit-button" datatype="html">
+        <source>انتقال</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="transfers.result.success" datatype="html">
+        <source>انتقال موفق - مرجع: :ref: - شنوندگان: :count:</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="dashboard.account.current_title" datatype="html">
+        <source>حساب جاری</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="dashboard.account.short_deposit_title" datatype="html">
+        <source>سپرده کوتاه مدت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="dashboard.hero.eyebrow" datatype="html">
+        <source>بانکداری امروز</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">10</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="dashboard.hero.title" datatype="html">
+        <source>همه جریان مالی شما در یک اپ امن</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="dashboard.hero.description" datatype="html">
+        <source>این صفحه در بن سه منتشر شده و ویجت‌ها، سرویس‌ها و دسترسی‌ها در پنل کنترل مدیریت می‌شوند.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="dashboard.hero.metric" datatype="html">
+        <source>تجربه موبایل‌محور، آماده PWA</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="dashboard.actions.title" datatype="html">
+        <source>اقدام‌های سریع</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="dashboard.widgets.title" datatype="html">
+        <source>نمای کلی حساب‌ها</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">15</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="dashboard.kyc.title" datatype="html">
+        <source>تکمیل احراز هویت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">16</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="dashboard.kyc.description" datatype="html">
+        <source>برای استفاده از خدمات پورتال ابتدا احراز هویت خود را تکمیل کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="dashboard.kyc.action" datatype="html">
+        <source>احراز هویت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="kyc.required.title" datatype="html">
+        <source>تکمیل احراز هویت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">19</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="kyc.required.description" datatype="html">
+        <source>این خدمت تا تکمیل احراز هویت برای شما فعال نیست.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">20</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="kyc.required.current-stage" datatype="html">
+        <source>مرحله فعلی شما</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">21</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="kyc.required.stage.not-started" datatype="html">
+        <source>احراز هویت شروع نشده</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="kyc.required.stage.registered" datatype="html">
+        <source>ثبت‌نام انجام شده؛ در انتظار تکمیل احراز هویت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="kyc.required.stage.verified" datatype="html">
+        <source>احراز هویت تکمیل شده</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="kyc.required.back" datatype="html">
+        <source>بازگشت به داشبورد</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="kyc.forbidden.title" datatype="html">
+        <source>دسترسی محدود است</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">26</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="kyc.forbidden.description" datatype="html">
+        <source>این قابلیت برای سطح فعلی احراز هویت شما در دسترس نیست.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">27</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="page.forbidden.title" datatype="html">
+        <source>به این صفحه دسترسی ندارید</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">28</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="page.forbidden.description" datatype="html">
+        <source>دسترسی لازم برای این صفحه به حساب شما داده نشده است.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">29</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.account_balance.title" datatype="html">
+        <source>موجودی حساب‌ها</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">30</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.account_balance.total_label" datatype="html">
+        <source>مجموع موجودی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">31</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.account_balance.currency" datatype="html">
+        <source>ریال</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.quick_stats.title" datatype="html">
+        <source>آمار سریع</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">33</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.quick_stats.daily_tx" datatype="html">
+        <source>تراکنش امروز</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">34</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.quick_stats.monthly_income" datatype="html">
+        <source>واریز ماه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">35</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.quick_stats.monthly_expense" datatype="html">
+        <source>برداشت ماه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">36</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.quick_stats.risk_status" datatype="html">
+        <source>وضعیت ریسک</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">37</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.quick_stats.risk_normal" datatype="html">
+        <source>عادی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">38</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.recent_transactions.title" datatype="html">
+        <source>تراکنش‌های اخیر</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">39</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.recent_transactions.empty" datatype="html">
+        <source>هیچ تراکنشی یافت نشد</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">40</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.recent_transactions.col_date" datatype="html">
+        <source>تاریخ</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">41</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.recent_transactions.col_desc" datatype="html">
+        <source>شرح</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">42</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.recent_transactions.col_amount" datatype="html">
+        <source>مبلغ</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">43</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.recent_transactions.col_type" datatype="html">
+        <source>نوع</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">44</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.recent_transactions.credit" datatype="html">
+        <source>واریز</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">45</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.recent_transactions.debit" datatype="html">
+        <source>برداشت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">46</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.recent_transactions.desc_transfer_in" datatype="html">
+        <source>واریز کارت به کارت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">47</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.recent_transactions.desc_transfer_out" datatype="html">
+        <source>برداشت کارت به کارت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">48</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.recent_transactions.desc_payment" datatype="html">
+        <source>پرداخت قبض</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">49</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.recent_transactions.desc_fee" datatype="html">
+        <source>کارمزد خدمات</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">50</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.recent_transactions.desc_interest" datatype="html">
+        <source>سود سپرده</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">51</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.mobile_topup.title" datatype="html">
+        <source>خرید شارژ سیم‌کارت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">53</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.mobile_topup.phone_placeholder" datatype="html">
+        <source>شماره موبایل</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">54</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.mobile_topup.phone_aria" datatype="html">
+        <source>شماره موبایل</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">55</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.mobile_topup.submit" datatype="html">
+        <source>خرید شارژ :amount: ریالی :operator:</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">56</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.mobile_topup.meta" datatype="html">
+        <source>پشتیبانی از ایرانسل، همراه اول و رایتل</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-features.ts</context>
+          <context context-type="linenumber">57</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="loading.default" datatype="html">
+        <source>در حال پردازش...</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="loading.fetch_data" datatype="html">
+        <source>در حال دریافت اطلاعات...</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">3</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="validation.required" datatype="html">
+        <source>این فیلد اجباری است.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">4</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="validation.minlength" datatype="html">
+        <source>حداقل :requiredLength: کاراکتر لازم است.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">5</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="validation.maxlength" datatype="html">
+        <source>حداکثر :requiredLength: کاراکتر مجاز است.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="validation.min" datatype="html">
+        <source>حداقل مقدار مجاز :min: است.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="validation.max" datatype="html">
+        <source>حداکثر مقدار مجاز :max: است.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="validation.email" datatype="html">
+        <source>فرمت ایمیل معتبر نیست.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="validation.pattern" datatype="html">
+        <source>فرمت مقدار وارد شده معتبر نیست.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">10</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="validation.cardNumber" datatype="html">
+        <source>شماره کارت باید 16 رقم باشد.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="validation.invalid" datatype="html">
+        <source>این مقدار درست نیست. دوباره بررسی کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="error.unexpected" datatype="html">
+        <source>مشکلی پیش آمد. دوباره امتحان کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.widgets.error.used_for_authentication" datatype="html">
+        <source>این ویجت صفحهٔ ورود یک پورتال است و حذف نمی‌شود. اول ویجت ورود دیگری برای آن پورتال انتخاب کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.widgets.error.used_in_pages" datatype="html">
+        <source>این ویجت در یک صفحه استفاده شده است. اول آن را از صفحه بردارید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">15</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.widgets.error.used_in_service_menu" datatype="html">
+        <source>این ویجت در منوی خدمات است. اول آن را از منو بردارید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">16</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.widgets.error.used_in_services" datatype="html">
+        <source>این ویجت به یک سرویس وصل است. اول آن را از سرویس جدا کنید، بعد تغییرش دهید یا حذفش کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="error.http.0" datatype="html">
+        <source>به اینترنت وصل نیستید. اتصال را بررسی کنید و دوباره امتحان کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="error.http.400" datatype="html">
+        <source>درخواست درست ارسال نشد. صفحه را تازه کنید و دوباره امتحان کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">19</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="error.http.401" datatype="html">
+        <source>لطفاً دوباره وارد حساب کاربری خود شوید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">20</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="error.http.403" datatype="html">
+        <source>اجازهٔ انجام این کار را ندارید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">21</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="error.http.404" datatype="html">
+        <source>چیزی که دنبالش بودید پیدا نشد.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="error.http.408" datatype="html">
+        <source>جواب خیلی طول کشید. دوباره امتحان کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="error.http.409" datatype="html">
+        <source>این تغییر با اطلاعات فعلی جور درنمی‌آید. صفحه را تازه کنید و دوباره امتحان کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="error.http.422" datatype="html">
+        <source>بعضی از اطلاعات درست وارد نشده‌اند. فرم را بررسی کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="error.http.429" datatype="html">
+        <source>چند بار پشت سر هم تلاش کردید. کمی صبر کنید و دوباره امتحان کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">26</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="error.http.500" datatype="html">
+        <source>مشکلی پیش آمد. چند لحظه بعد دوباره امتحان کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">27</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="error.http.5xx" datatype="html">
+        <source>فعلاً نمی‌توانیم این کار را انجام دهیم. چند لحظه بعد دوباره امتحان کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">28</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="error.http.unknown" datatype="html">
+        <source>مشکلی پیش آمد. اگر دوباره تکرار شد، با پشتیبانی تماس بگیرید (کد :status:).</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ops.ts</context>
+          <context context-type="linenumber">29</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth.biometric.title" datatype="html">
+        <source>ورود بیومتریک</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth.biometric.reason" datatype="html">
+        <source>برای ادامه ورود، هویت خود را تأیید کنید</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">3</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth.biometric.cancel" datatype="html">
+        <source>انصراف</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">4</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.brand.name" datatype="html">
+        <source>بن سه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">5</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.sidebar.aria-label" datatype="html">
+        <source>ناوبری اصلی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.theme-switcher.aria-label" datatype="html">
+        <source>انتخاب تم</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.primary-nav.aria" datatype="html">
+        <source>صفحات اصلی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.topbar.kicker" datatype="html">
+        <source>کنترل مالی روزانه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.topbar.heading" datatype="html">
+        <source>بانکداری دیجیتال</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">10</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.topbar.subtitle" datatype="html">
+        <source>سرعت، پایداری، یکپارچگی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.theme.light" datatype="html">
+        <source>روشن</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.theme.dark" datatype="html">
+        <source>تیره</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.theme.private" datatype="html">
+        <source>اختصاصی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.lang.fa" datatype="html">
+        <source>فارسی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">15</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.lang.en" datatype="html">
+        <source>انگلیسی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">16</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.settings.themes" datatype="html">
+        <source>تم‌ها</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.settings.languages" datatype="html">
+        <source>زبان‌ها</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.dev-panel.service-plugins" datatype="html">
+        <source>پلاگین‌های سرویس</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">20</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.dev-panel.intent-actions" datatype="html">
+        <source>اقدامات Intent</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">21</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="core.toast.close-aria-label" datatype="html">
+        <source>بستن</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="feature.dashboard.nav" datatype="html">
+        <source>داشبورد</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="feature.transfers.nav" datatype="html">
+        <source>کارت به کارت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="feature.pwa_config.nav" datatype="html">
+        <source>تنظیمات PWA</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="feature.settings.nav" datatype="html">
+        <source>تنظیمات سراسری</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">26</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="feature.admin_dashboard.nav" datatype="html">
+        <source>داشبورد ادمین</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">27</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="currency.irr" datatype="html">
+        <source>ریال</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">28</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="currency.toman" datatype="html">
+        <source>تومان</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">29</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.title" datatype="html">
+        <source>تنظیمات زیرساخت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">30</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.subtitle" datatype="html">
+        <source>هماهنگ‌سازی تنظیمات پایه برای کل ماژول‌ها</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">31</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.theme.label" datatype="html">
+        <source>تم</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.theme.light" datatype="html">
+        <source>روشن</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">33</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.theme.dark" datatype="html">
+        <source>تیره</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">34</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.theme.private" datatype="html">
+        <source>اختصاصی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">35</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.currency.label" datatype="html">
+        <source>پایه پولی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">36</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.currency.irr" datatype="html">
+        <source>ریال</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">37</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.currency.toman" datatype="html">
+        <source>تومان</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">38</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.font_family.label" datatype="html">
+        <source>فونت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">39</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.font_family.yekan-bakh" datatype="html">
+        <source>یکان باخ</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">40</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.font_family.system" datatype="html">
+        <source>سیستمی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">41</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.font_scale.label" datatype="html">
+        <source>اندازه فونت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">42</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.font_scale.sm" datatype="html">
+        <source>کوچک</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">43</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.font_scale.md" datatype="html">
+        <source>متوسط</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">44</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.font_scale.lg" datatype="html">
+        <source>بزرگ</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">45</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.locale.label" datatype="html">
+        <source>زبان</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">46</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.locale.fa" datatype="html">
+        <source>فارسی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">47</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.locale.en" datatype="html">
+        <source>English</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">48</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.locale.active" datatype="html">
+        <source>زبان جاری با بیلد فعال همگام است</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">49</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.locale.reload_required" datatype="html">
+        <source>برای اعمال کامل زبان، build/route زبان را هم‌راستا کنید</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">50</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.action.save" datatype="html">
+        <source>ذخیره</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">51</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.widget_version.title" datatype="html">
+        <source>مدیریت نسخه ویجت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">52</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.widget_version.widget_id" datatype="html">
+        <source>شناسه ویجت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">53</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.widget_version.version" datatype="html">
+        <source>نسخه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">54</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.widget_binding.title" datatype="html">
+        <source>اتصال ویجت به میکروسرویس</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">55</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.widget_binding.portal_name" datatype="html">
+        <source>نام پورتال</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">56</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.widget_binding.widget_id" datatype="html">
+        <source>شناسه ویجت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">57</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.widget_binding.service_id" datatype="html">
+        <source>شناسه سرویس</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">58</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.widget_binding.methods" datatype="html">
+        <source>متدها</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">59</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.widget_binding.query_params" datatype="html">
+        <source>Query Params</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">60</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="settings.widget_binding.intent_actions" datatype="html">
+        <source>Intent Actions</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">61</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="service.dashboard.title" datatype="html">
+        <source>داشبورد</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">62</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="service.card_to_card.title" datatype="html">
+        <source>کارت به کارت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">63</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="service.platform_settings.title" datatype="html">
+        <source>تنظیمات پلتفرم</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">64</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.service-menu.aria" datatype="html">
+        <source>منوی خدمات قابل دسترسی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">65</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.service-menu.title" datatype="html">
+        <source>خدمات</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">66</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.service-menu.pages" datatype="html">
+        <source>صفحات اصلی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">67</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.service-menu.empty" datatype="html">
+        <source>فعلاً خدمتی در دسترس نیست</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">68</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.nav.home" datatype="html">
+        <source>خانه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">69</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.external_service.not_found" datatype="html">
+        <source>این بخش پیدا نشد</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">70</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="shell.external_service.back" datatype="html">
+        <source>بازگشت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">71</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="intent.transfer_completed.description" datatype="html">
+        <source>به‌روزرسانی داشبورد پس از انتقال</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">72</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="intent.transfer_execute.description" datatype="html">
+        <source>اجرای انتقال کارت به کارت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">73</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="intent.session_changed.description" datatype="html">
+        <source>اعلان تغییر نشست کاربر (ورود یا احراز هویت)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">74</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="intent.action_bar_badge.description" datatype="html">
+        <source>نمایش عدد یا نقطه روی دکمه‌های نوار بالای صفحه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">75</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="intent.settings_changed.description" datatype="html">
+        <source>اعلان تغییر تنظیمات سراسری</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">76</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="layout.slot.empty" datatype="html">
+        <source>این بخش تنظیم نشده است</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">77</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="layout.widget.unavailable" datatype="html">
+        <source>یه کوچولو صبر کنید! زودی برمی‌گردیم.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">78</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="layout.widget.forbidden" datatype="html">
+        <source>شما به این بخش دسترسی ندارید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">79</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="layout.page.unavailable.title" datatype="html">
+        <source>این صفحه بارگذاری نشده یا مشکلی دارد</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">80</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="layout.page.unavailable.description" datatype="html">
+        <source>ممکن است محتوا هنوز منتشر نشده باشد یا ارتباط موقتاً قطع شده باشد. کمی بعد دوباره تلاش کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">81</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="layout.page.unavailable.retry" datatype="html">
+        <source>تلاش دوباره</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">82</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.eyebrow" datatype="html">
+        <source>بن سه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">83</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.heading" datatype="html">
+        <source>تنظیمات اپلیکیشن نصب‌شونده بن سه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">84</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.subtitle" datatype="html">
+        <source>کنترل نصب، آفلاین‌بودن، نسخه سرویس‌ورکر و سیاست‌های کش برای تجربه بانکی پایدار.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">85</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.action.install" datatype="html">
+        <source>نصب</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">86</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.action.check" datatype="html">
+        <source>بررسی آپدیت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">87</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.action.checking" datatype="html">
+        <source>در حال بررسی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">88</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.action.activate" datatype="html">
+        <source>فعال‌سازی نسخه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">89</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.metrics.aria" datatype="html">
+        <source>وضعیت PWA</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">90</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.metric.install" datatype="html">
+        <source>وضعیت نصب</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">91</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.metric.connection" datatype="html">
+        <source>اتصال</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">92</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.metric.worker" datatype="html">
+        <source>سرویس‌ورکر</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">93</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.metric.last_check" datatype="html">
+        <source>آخرین بررسی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">94</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.install.installed" datatype="html">
+        <source>نصب شده</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">95</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.install.ready" datatype="html">
+        <source>آماده نصب</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">96</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.install.waiting" datatype="html">
+        <source>در انتظار مرورگر</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">97</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.connection.online" datatype="html">
+        <source>آنلاین</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">98</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.connection.offline" datatype="html">
+        <source>آفلاین</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">99</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.sw.enabled" datatype="html">
+        <source>فعال در تولید</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">100</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.sw.disabled" datatype="html">
+        <source>غیرفعال در محیط توسعه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">101</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.status.not_checked" datatype="html">
+        <source>هنوز بررسی نشده</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">102</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.status.production_only" datatype="html">
+        <source>فقط در build تولید فعال است</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">103</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.status.update_found" datatype="html">
+        <source>نسخه تازه پیدا شد</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">104</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.status.latest" datatype="html">
+        <source>آخرین نسخه فعال است</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">105</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.status.ready" datatype="html">
+        <source>نسخه تازه آماده فعال‌سازی است</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">106</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.cache.heading" datatype="html">
+        <source>سیاست‌های کش</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">107</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.cache.app_shell.title" datatype="html">
+        <source>App Shell</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">108</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.cache.app_shell.detail" datatype="html">
+        <source>هسته رابط، مسیرها، استایل‌ها و فایل‌های بوت با پیش‌بارگذاری امن</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">109</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.cache.app_shell.ttl" datatype="html">
+        <source>نسخه‌محور</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">110</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.cache.runtime.title" datatype="html">
+        <source>Runtime Config</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">111</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.cache.runtime.detail" datatype="html">
+        <source>تنظیمات tenant و feature flags با استراتژی freshness</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">112</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.cache.runtime.ttl" datatype="html">
+        <source>5 دقیقه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">113</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.cache.assets.title" datatype="html">
+        <source>Public Assets</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">114</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.cache.assets.detail" datatype="html">
+        <source>آیکن‌ها، manifest و دارایی‌های کم‌ریسک با بارگذاری lazy</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">115</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.cache.assets.ttl" datatype="html">
+        <source>30 روز</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">116</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.capability.heading" datatype="html">
+        <source>قابلیت‌های عملیاتی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">117</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.capability.standalone" datatype="html">
+        <source>اجرای مستقل با هویت پورتال</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">118</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.capability.install" datatype="html">
+        <source>آمادگی برای نصب روی موبایل و دسکتاپ</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">119</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.capability.update" datatype="html">
+        <source>به‌روزرسانی کنترل‌شده بدون شکستن نشست کاربر</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">120</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pwa.capability.cache" datatype="html">
+        <source>کش تفکیک‌شده برای داده‌های حساس و دارایی‌های عمومی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">121</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.title" datatype="html">
+        <source>داشبورد مدیریتی بن سه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">122</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.subtitle" datatype="html">
+        <source>پایش یکپارچه کنترل‌پلین، ویجت‌ها و سرویس‌های زیرساخت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">123</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.action.refresh" datatype="html">
+        <source>به‌روزرسانی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">124</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.action.loading" datatype="html">
+        <source>در حال بارگذاری</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">125</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.action.close" datatype="html">
+        <source>بستن</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">126</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.card.proxy" datatype="html">
+        <source>پروکسی سرویس</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">127</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.card.version" datatype="html">
+        <source>ورژن رجیستری</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">128</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.card.widget_version" datatype="html">
+        <source>ورژن ویجت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">129</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.card.widget_binding" datatype="html">
+        <source>اتصال ویجت/سرویس</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">130</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.card.cache" datatype="html">
+        <source>ورودی کش</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">131</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.card.analytics" datatype="html">
+        <source>رخداد آنالیتیکس</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">132</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.card.error" datatype="html">
+        <source>خطای سرویس</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">133</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.health.label" datatype="html">
+        <source>وضعیت سلامت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">134</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.health.good" datatype="html">
+        <source>پایدار</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">135</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.health.warn" datatype="html">
+        <source>نیازمند بررسی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">136</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.last_error.label" datatype="html">
+        <source>آخرین کد خطا</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">137</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.logs.title" datatype="html">
+        <source>لاگ رخدادها</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">138</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.errors.title" datatype="html">
+        <source>خطاهای سرویس</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">139</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.bindings.title" datatype="html">
+        <source>اتصال ویجت‌ها</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">140</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.login.title" datatype="html">
+        <source>ورود پنل مدیریتی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">141</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.login.subtitle" datatype="html">
+        <source>احراز هویت برای دسترسی به کنترل‌پلین</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">142</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.login.username" datatype="html">
+        <source>نام کاربری</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">143</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.login.role" datatype="html">
+        <source>نقش دسترسی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">144</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.login.role.owner" datatype="html">
+        <source>مالک</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">145</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.login.role.editor" datatype="html">
+        <source>ویرایشگر</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">146</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.login.role.viewer" datatype="html">
+        <source>مشاهده‌گر</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">147</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.login.role.admin" datatype="html">
+        <source>ادمین</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">148</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.login.role.super-admin" datatype="html">
+        <source>سوپر ادمین</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">149</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="admin.login.submit" datatype="html">
+        <source>ورود</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">150</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.intro.aria" datatype="html">
+        <source>معرفی امکانات پورتال</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">151</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.intro.logo-alt" datatype="html">
+        <source>بن سه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">152</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.intro.pagination" datatype="html">
+        <source>صفحه‌های معرفی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">153</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.intro.slide" datatype="html">
+        <source>صفحه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">154</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.intro.flow.title" datatype="html">
+        <source>جریان هوشمند مالی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">155</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.intro.flow.description" datatype="html">
+        <source>همه‌چیز در یک مسیر امن و هوشمند</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">156</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.intro.goals.title" datatype="html">
+        <source>برای هر هدف، یک فضا</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">157</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.intro.goals.description" datatype="html">
+        <source>پس‌انداز و برنامه‌ریزی به سبک شما</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">158</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.intro.wallet.title" datatype="html">
+        <source>همراه امن دارایی‌های شما</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">159</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.intro.wallet.description" datatype="html">
+        <source>مدیریت ساده و مطمئن امور مالی در یک جا</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">160</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.intro.register" datatype="html">
+        <source>ثبت‌نام</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">161</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.intro.login" datatype="html">
+        <source>ورود</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">162</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.login.title" datatype="html">
+        <source>ورود به حساب کاربری</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">163</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.login.unavailable" datatype="html">
+        <source>ورود برای این پورتال فعال نیست.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">164</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.register.title" datatype="html">
+        <source>ثبت نام</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">165</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.register.confirmation" datatype="html">
+        <source>تکرار رمز عبور</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">166</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.register.confirmation.placeholder" datatype="html">
+        <source>رمز عبور را مجدداً وارد کنید</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">167</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.login.subtitle" datatype="html">
+        <source>برای ادامه شماره موبایل و رمز عبور خود را وارد کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">168</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.phone" datatype="html">
+        <source>شماره موبایل</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">169</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.phone.placeholder" datatype="html">
+        <source>شماره موبایل خود را وارد کنید</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">170</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.phone.invalid" datatype="html">
+        <source>شماره موبایل باید با ۰۹ شروع شود و ۱۱ رقم باشد.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">171</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.password" datatype="html">
+        <source>رمز عبور</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">172</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.password.placeholder" datatype="html">
+        <source>رمز عبور خود را وارد کنید</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">173</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.password.forgot" datatype="html">
+        <source>فراموشی رمز عبور</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">174</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.reset.title" datatype="html">
+        <source>فراموشی رمز عبور</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">175</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.national-code" datatype="html">
+        <source>کد ملی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">176</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.national-code.placeholder" datatype="html">
+        <source>کد ملی خود را وارد کنید</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">177</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.national-code.invalid" datatype="html">
+        <source>کد ملی باید ۱۰ رقم باشد.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">178</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.reset.password" datatype="html">
+        <source>رمز عبور جدید</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">179</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.reset.password.placeholder" datatype="html">
+        <source>رمز عبور جدید را وارد کنید</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">180</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.reset.confirmation" datatype="html">
+        <source>تکرار رمز عبور جدید</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">181</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.reset.confirmation.placeholder" datatype="html">
+        <source>رمز عبور جدید را دوباره وارد کنید</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">182</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.reset.confirmation.invalid" datatype="html">
+        <source>تکرار رمز عبور با رمز عبور جدید یکسان نیست.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">183</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.password.invalid" datatype="html">
+        <source>رمز عبور باید حداقل ۸ کاراکتر باشد.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">184</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.continue" datatype="html">
+        <source>ادامه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">185</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.otp.title" datatype="html">
+        <source>تأیید شماره موبایل</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">186</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.otp.sent" datatype="html">
+        <source>کد تأیید ارسال شد به</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">187</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.login.submit" datatype="html">
+        <source>ورود</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">188</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.back" datatype="html">
+        <source>بازگشت و اصلاح شماره</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">189</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.page-back" datatype="html">
+        <source>بازگشت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">190</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="portal.auth.navigation" datatype="html">
+        <source>مسیرهای ورود و ثبت‌نام</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">191</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth.credentials_invalid" datatype="html">
+        <source>نام کاربری یا رمز عبور درست نیست.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">192</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth.too_many_attempts" datatype="html">
+        <source>تعداد تلاش‌ها بیش از حد مجاز است؛ کمی بعد دوباره تلاش کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">193</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth.session-unavailable.title" datatype="html">
+        <source>دریافت اطلاعات حساب انجام نشد</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">194</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth.session-unavailable.description" datatype="html">
+        <source>در حال حاضر نمی‌توانیم اطلاعات حساب شما را دریافت کنیم. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">195</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth.session-unavailable.retry" datatype="html">
+        <source>تلاش مجدد</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">196</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth.service_unavailable" datatype="html">
+        <source>ورود فعلاً ممکن نیست. چند لحظه بعد دوباره امتحان کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">197</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth.request_failed" datatype="html">
+        <source>کار انجام نشد. دوباره امتحان کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">198</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth.challenge_missing" datatype="html">
+        <source>زمان ورود تمام شد. دوباره وارد شوید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">199</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth.registration.exists" datatype="html">
+        <source>این شماره موبایل قبلاً ثبت‌نام شده است.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">200</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="auth.registration.identity-invalid" datatype="html">
+        <source>این شماره موبایل به نام این کد ملی نیست. شماره‌ای را وارد کنید که به نام خودتان است.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/meta/core/src/lib/i18n/constants/messages-ui.ts</context>
+          <context context-type="linenumber">201</context>
+        </context-group>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

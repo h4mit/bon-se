@@ -1,0 +1,248 @@
+<section
+   class="service-category-page"
+   [attr.aria-label]="text('control.menu.aria')"
+>
+   <header class="page-head">
+      <div>
+         <h2>{{ text('control.services.category.title') }}</h2>
+         <p>{{ text('control.services.category.subtitle') }}</p>
+      </div>
+      <div class="portal-badge">
+         <small>{{ text('control.pages.portal') }}</small>
+         <strong
+            >{{ activePortalName() || text('control.portals.select_placeholder')
+            }}</strong
+         >
+      </div>
+   </header>
+
+   @if (!activePortalName()) {
+   <p class="error" role="alert">
+      {{ text('control.portals.select_placeholder') }}
+   </p>
+   } @else {
+   <section class="workspace">
+      <aside class="category-list">
+         <div class="list-head">
+            <button
+               type="button"
+               class="btn-primary"
+               [disabled]="store.loading() || store.saving()"
+               (click)="createNewCategory()"
+            >
+               + {{ text('control.services.category.new_category') }}
+            </button>
+         </div>
+         @if (store.loading()) {
+         <div class="loading">
+            {{ text('control.services.category.loading') }}
+         </div>
+         } @else {
+         <ul class="categories">
+            @for (cat of store.categories(); track cat.key) {
+            <li
+               [class.active]="store.selectedKey() === cat.key"
+               role="button"
+               tabindex="0"
+               (keydown.enter)="$event.target === $event.currentTarget ? store.selectCategory(cat.key) : null"
+               (keydown.space)="$event.preventDefault(); $event.target === $event.currentTarget ? store.selectCategory(cat.key) : null"
+               (click)="store.selectCategory(cat.key)"
+            >
+               <tey-icon [name]="cat.icon || 'FOLDER'" />
+               <div class="details">
+                  <strong>{{ cat.labelFa }}</strong>
+                  <small
+                     >{{ cat.services.length }} {{
+                     text('control.services.category.service_count') }}</small
+                  >
+               </div>
+            </li>
+            } @empty {
+            <p class="empty-state">
+               {{ text('control.services.category.empty') }}
+            </p>
+            }
+         </ul>
+         }
+      </aside>
+
+      <main class="category-detail">
+         @if (store.selectedCategory() || isNewCategory()) {
+         <form [formGroup]="categoryForm" (ngSubmit)="saveCategory()">
+            <header class="detail-head">
+               <h3>
+                  {{ isNewCategory() ? text('control.services.category.create')
+                  : text('control.services.category.edit') }}
+               </h3>
+               <div class="actions">
+                  @if (!isNewCategory() && store.selectedCategory()) {
+                  <button
+                     type="button"
+                     class="btn-delete"
+                     (click)="deleteCategory(store.selectedCategory()!.key)"
+                     [disabled]="store.saving()"
+                  >
+                     {{ text('control.services.category.delete') }}
+                  </button>
+                  }
+                  <button
+                     type="submit"
+                     class="btn-primary save-btn"
+                     [disabled]="categoryForm.invalid || store.saving()"
+                  >
+                     {{ text('control.services.category.save_changes') }}
+                  </button>
+               </div>
+            </header>
+
+            <div class="form-grid">
+               <label>
+                  <span>{{ text('control.services.category.label_fa') }}</span>
+                  <input type="text" formControlName="labelFa" />
+               </label>
+               <label>
+                  <span>{{ text('control.services.category.label_en') }}</span>
+                  <input type="text" formControlName="labelEn" dir="ltr" />
+               </label>
+               <label>
+                  <span>{{ text('control.services.category.order') }}</span>
+                  <input type="number" formControlName="order" dir="ltr" />
+               </label>
+
+               <label class="toggle">
+                  <input type="checkbox" formControlName="isActive" />
+                  <span>{{ text('control.services.category.is_active') }}</span>
+               </label>
+            </div>
+
+            <hr />
+            <header class="services-head">
+               <h4>
+                  {{ text('control.services.category.category_services') }}
+               </h4>
+               <div class="actions">
+                  <mcp-widget-feature-dialog
+                     #featureDialog
+                     [portalName]="activePortalName()!"
+                     [nextOrder]="servicesFormArray.length * 10 + 10"
+                     (added)="addService($event); servicesFormArray.markAsDirty(); categoryForm.markAsDirty()"
+                     (updated)="updateService($event)"
+                  />
+                  <button
+                     type="button"
+                     class="btn-primary"
+                     (click)="openPageAssignModal()"
+                  >
+                     + {{ text('control.services.category.add_edit_pages') }}
+                  </button>
+               </div>
+            </header>
+
+            <div class="services-list">
+               @for (srv of servicesFormArray.controls; track srv; let i =
+               $index) {
+               <div
+                  class="service-item"
+                  [formGroup]="$any(srv)"
+                  draggable="true"
+                  (dragstart)="onServiceDragStart($event, i)"
+                  (dragover)="onServiceDragOver($event)"
+                  (drop)="onServiceDrop($event, i)"
+                  (dragend)="onServiceDragEnd($event)"
+               >
+                  <div class="service-item-info">
+                     <tey-icon name="MENU" class="drag-handle" />
+                     <tey-icon [name]="srv.value.icon || 'BOX'" />
+                     <div class="service-item-details">
+                        <strong>{{ srv.value.labelFa }}</strong>
+                        <span>{{ srv.value.route }}</span>
+                     </div>
+                  </div>
+                  <div class="service-item-actions">
+                     <label class="service-state-toggle">
+                        <input type="checkbox" formControlName="isDisabled" />
+                        <span
+                           >{{ text('control.services.category.disabled')
+                           }}</span
+                        >
+                     </label>
+                     <label class="service-state-toggle">
+                        <input type="checkbox" formControlName="isComingSoon" />
+                        <span
+                           >{{ text('control.services.category.coming_soon')
+                           }}</span
+                        >
+                     </label>
+                     <button
+                        type="button"
+                        class="action-edit btn-small"
+                        (click)="featureDialog.edit($any(srv.getRawValue()))"
+                     >
+                        {{ text('control.services.category.edit_service') }}
+                     </button>
+                     <button
+                        type="button"
+                        class="btn-delete btn-small"
+                        (click)="removeService(i)"
+                     >
+                        {{ text('control.services.category.remove') }}
+                     </button>
+                  </div>
+               </div>
+               }
+            </div>
+         </form>
+         } @else {
+         <div class="no-selection">
+            <tey-icon name="POINTER_UP" />
+            <p>{{ text('control.services.category.no_selection') }}</p>
+         </div>
+         }
+      </main>
+   </section>
+   }
+
+   <mcp-page-assign-modal
+      [open]="pageAssignModalOpen()"
+      [categoryName]="store.selectedCategory()?.labelFa || null"
+      [availablePages]="availablePages()"
+      [preSelectedPaths]="currentSelectedPagePaths()"
+      (closed)="closePageAssignModal()"
+      (saved)="savePageAssignments($event)"
+   />
+
+   <dialog
+      #deleteConfirmDialog
+      class="tey-dialog delete-dialog"
+      (close)="closeDeleteConfirm()"
+   >
+      <div class="dialog-header">
+         <h3>
+            {{ text('control.services.delete_modal_title') || 'حذف دسته' }}
+         </h3>
+         <button
+            type="button"
+            class="btn-icon-close"
+            (click)="closeDeleteConfirm()"
+            aria-label="Close"
+         >
+            <tey-icon name="CLOSE" />
+         </button>
+      </div>
+      <div class="dialog-content">
+         <p>{{ text('control.services.category.delete_confirm') }}</p>
+      </div>
+      <div class="dialog-footer">
+         <button
+            type="button"
+            class="btn-cancel"
+            (click)="closeDeleteConfirm()"
+         >
+            {{ text('control.services.category.cancel') || 'انصراف' }}
+         </button>
+         <button type="button" class="btn-primary" (click)="confirmDelete()">
+            {{ text('control.services.category.delete') || 'حذف' }}
+         </button>
+      </div>
+   </dialog>
+</section>

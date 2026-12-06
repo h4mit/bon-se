@@ -1,0 +1,17 @@
+import { Component, inject, input } from '@angular/core';
+import { LocalizationService } from '@metabase-workspace/meta/core';
+
+@Component({
+   selector: 'lib-<%= fileName %>-widget',
+   imports: [],
+   templateUrl: './<%= fileName %>.widget.html',
+   styleUrl: './<%= fileName %>.widget.scss'
+})
+export class <%= className %>Widget {
+   protected readonly i18n = inject(LocalizationService);
+
+   readonly config = input<Record<string, unknown> | null>(null);
+
+   protected readonly titleKey = 'widget.<%= i18nName %>.title';
+   protected readonly descriptionKey = 'widget.<%= i18nName %>.description';
+}

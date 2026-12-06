@@ -1,0 +1,102 @@
+{
+   "name": "metabase-control",
+   "$schema": "../../node_modules/nx/schemas/project-schema.json",
+   "projectType": "application",
+   "sourceRoot": "apps/metabase-control/src",
+   "tags": [
+      "scope:backend",
+      "type:app",
+      "platform:backend",
+      "distribution:workspace"
+   ],
+   "targets": {
+      "build": {
+         "executor": "@nx/js:tsc",
+         "outputs": ["{options.outputPath}"],
+         "defaultConfiguration": "production",
+         "options": {
+            "outputPath": "dist/apps/metabase-control",
+            "main": "apps/metabase-control/src/main.ts",
+            "tsConfig": "apps/metabase-control/tsconfig.app.json",
+            "assets": []
+         },
+         "configurations": {
+            "development": {
+               "tsConfig": "apps/metabase-control/tsconfig.app.json"
+            },
+            "stage": {
+               "tsConfig": "apps/metabase-control/tsconfig.stage.json"
+            },
+            "production": {
+               "tsConfig": "apps/metabase-control/tsconfig.prod.json"
+            }
+         }
+      },
+      "serve": {
+         "executor": "@nx/js:node",
+         "defaultConfiguration": "development",
+         "options": {
+            "buildTarget": "metabase-control:build"
+         },
+         "configurations": {
+            "development": {
+               "buildTarget": "metabase-control:build:development"
+            },
+            "stage": {
+               "buildTarget": "metabase-control:build:stage"
+            },
+            "production": {
+               "buildTarget": "metabase-control:build:production"
+            }
+         }
+      },
+      "lint": {
+         "inputs": [
+            "default",
+            "^default",
+            "{workspaceRoot}/.eslintrc.json",
+            "{workspaceRoot}/.eslintignore",
+            "{workspaceRoot}/eslint.config.mjs",
+            "{workspaceRoot}/tools/eslint-rules/**/*",
+            {
+               "externalDependencies": ["eslint"]
+            }
+         ]
+      },
+      "e2e": {
+         "executor": "nx:run-commands",
+         "options": {
+            "command": "jest --config apps/metabase-control/jest.e2e.config.cts --runInBand",
+            "cwd": "{workspaceRoot}"
+         }
+      },
+      "integration": {
+         "executor": "nx:run-commands",
+         "options": {
+            "command": "TS_NODE_PROJECT=apps/metabase-control/tsconfig.integration.json node -r ts-node/register apps/metabase-control/integration/administrative-operation.integration.ts",
+            "cwd": "{workspaceRoot}"
+         }
+      },
+      "acceptance": {
+         "executor": "nx:run-commands",
+         "options": {
+            "command": "node tools/acceptance/metabase-control-production.mjs"
+         }
+      },
+      "communications-integration": {
+         "executor": "nx:run-commands",
+         "options": {
+            "command": "TS_NODE_PROJECT=apps/metabase-control/tsconfig.integration.json node -r ts-node/register apps/metabase-control/integration/communications.integration.ts",
+            "cwd": ""
+         }
+      },
+      "pub05-integration": {
+         "executor": "nx:run-commands",
+         "dependsOn": ["build"],
+         "options": {
+            "command": "node tools/integration/pub05-reference-consistency.mjs",
+            "cwd": "{workspaceRoot}"
+         }
+      }
+   }
+}

@@ -1,0 +1,36 @@
+{
+   "extends": "./tsconfig.base.json",
+   "files": [],
+   "references": [
+      {
+         "path": "./apps/metabase-control/tsconfig.app.json"
+      },
+      {
+         "path": "./apps/metabase-control-portal/tsconfig.app.json"
+      },
+      {
+         "path": "./apps/portal-shell/tsconfig.app.json"
+      },
+      {
+         "path": "./libs/control/contracts/tsconfig.lib.json"
+      },
+      {
+         "path": "./libs/control/validators/tsconfig.lib.json"
+      },
+      {
+         "path": "./libs/control/client/tsconfig.lib.json"
+      },
+      {
+         "path": "./libs/meta/portal-runtime/tsconfig.lib.json"
+      },
+      {
+         "path": "./libs/meta/widget-contracts/tsconfig.lib.json"
+      },
+      {
+         "path": "./libs/meta/widget-runtime/tsconfig.lib.json"
+      },
+      {
+         "path": "./tools/workspace-tools/tsconfig.lib.json"
+      }
+   ]
+}

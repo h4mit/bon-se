@@ -1,0 +1,57 @@
+# pnpm settings (pnpm reads only registry and auth from .npmrc).
+packages:
+   - tools/workspace-tools
+
+# Flat node_modules like npm: Capacitor's native projects reference packages by
+# node_modules path, and the metabase-control runtime image copies a flat
+# production node_modules and resolves its externalized packages from it.
+nodeLinker: hoisted
+
+engineStrict: true
+strictPeerDependencies: true
+autoInstallPeers: true
+# Prevent hook commands from automatically installing dependencies.
+verifyDepsBeforeRun: false
+
+overrides:
+   # @capacitor/assets pins sharp 0.32, whose install script downloads libvips
+   # from GitHub (unreachable from CI) and uses deprecated Node APIs. 0.35 ships
+   # prebuilt @img/* binaries through the registry with the same image API.
+   '@capacitor/assets>sharp': ^0.35.5
+
+peerDependencyRules:
+   allowedVersions:
+      # @nestjs/schematics 11 (required by @nx/nest 23) uses devkit 19, whose
+      # optional chokidar peer only serves watch mode, never schematics.
+      '@angular-devkit/core@19>chokidar': '5'
+
+# Dependency install scripts run only when reviewed here; unknown ones fail
+# the install (strictDepBuilds). Approve new ones with `pnpm approve-builds`.
+allowBuilds:
+   '@parcel/watcher': true
+   '@swc/core': true
+   esbuild: true
+   fsevents: true
+   lmdb: true
+   msgpackr-extract: true
+   nx: true
+   unrs-resolver: true
+   # Telemetry, donation notices and optional CLI checks.
+   '@scarf/scarf': false
+   core-js: false
+   less: false
+   protobufjs: false
+
+# The Nexus registry drops large metadata responses under load: fewer parallel
+# requests, longer timeouts and more retries.
+networkConcurrency: 8
+fetchRetries: 5
+fetchRetryMintimeout: 10000
+fetchRetryMaxtimeout: 120000
+fetchTimeout: 300000
+
+# Teyf releases are internal and pinned exactly in package.json; allow every
+# Teyf version before pnpm's default minimum release age has passed, so a new
+# Teyf release does not need this list updated.
+minimumReleaseAgeExclude:
+   - '@teyf/*'

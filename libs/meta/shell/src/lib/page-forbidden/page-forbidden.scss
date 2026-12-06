@@ -1,0 +1,55 @@
+:host {
+   display: block;
+   min-height: calc(100dvh - var(--shell-bottom-clearance, 0px));
+}
+
+.page-forbidden {
+   display: grid;
+   min-height: inherit;
+   place-items: center;
+   padding: 1.5rem;
+}
+
+.page-forbidden__card {
+   width: min(100%, 32rem);
+   padding: 2.5rem 2rem;
+   text-align: center;
+   background: var(--color-surface, #fff);
+   border: 1px solid var(--color-border, #e2e8f0);
+   border-radius: var(--radius-xl, 1.5rem);
+}
+
+.page-forbidden__mark {
+   display: block;
+   margin: 0 auto 1.5rem;
+   color: var(--color-primary, #2563eb);
+}
+
+h1 {
+   margin: 0;
+   color: var(--color-text, #1e293b);
+   font-size: clamp(1.35rem, 5vw, 1.75rem);
+}
+
+p {
+   max-width: 26rem;
+   margin: 1rem auto 0;
+   color: var(--color-muted, #64748b);
+   line-height: 1.9;
+}
+
+button {
+   min-width: 10rem;
+   margin-top: 2rem;
+   padding: 0.75rem 1.5rem;
+   color: var(--color-on-primary, #fff);
+   cursor: pointer;
+   background: var(--color-primary, #2563eb);
+   border: 0;
+   border-radius: var(--radius-md, 0.875rem);
+}
+
+button:focus-visible {
+   outline: 3px solid var(--color-focus-ring, rgb(37 99 235 / 35%));
+   outline-offset: 3px;
+}

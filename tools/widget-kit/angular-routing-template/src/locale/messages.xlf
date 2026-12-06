@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="fa" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="widget.detail.title" datatype="html">
+        <source>جزئیات</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/widget/src/lib/pages/detail/detail.component.ts</context>
+          <context context-type="linenumber">60</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.detail.content" datatype="html">
+        <source>محتوای تفصیلی خود را اینجا قرار دهید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/widget/src/lib/pages/detail/detail.component.ts</context>
+          <context context-type="linenumber">61</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.detail.home" datatype="html">
+        <source>بازگشت به خانه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/widget/src/lib/pages/detail/detail.component.ts</context>
+          <context context-type="linenumber">62</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.home.detail" datatype="html">
+        <source>مشاهده جزئیات</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/widget/src/lib/pages/home/home.component.ts</context>
+          <context context-type="linenumber">122</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.home.dashboard" datatype="html">
+        <source>بازگشت به داشبورد</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/widget/src/lib/pages/home/home.component.ts</context>
+          <context context-type="linenumber">123</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.home.receivedIntents" datatype="html">
+        <source>Intent های دریافتی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/widget/src/lib/pages/home/home.component.ts</context>
+          <context context-type="linenumber">124</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.app.title" datatype="html">
+        <source>عنوان ویجت Angular</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/widget/src/lib/pages/home/home.component.ts</context>
+          <context context-type="linenumber">130</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="widget.app.content" datatype="html">
+        <source>محتوای ویجت Angular خود را اینجا بنویسید</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/widget/src/lib/pages/home/home.component.ts</context>
+          <context context-type="linenumber">132</context>
+        </context-group>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

@@ -1,0 +1,68 @@
+.layout-slot {
+   position: relative;
+   background: var(--surface-card, var(--color-surface, #ffffff));
+   border-radius: var(--radius-lg, 0.75rem);
+   box-shadow: var(--shadow-sm, 0 1px 4px rgba(0, 0, 0, 0.08));
+   overflow: visible;
+   display: flex;
+   flex-direction: column;
+
+   &__placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 8rem;
+      padding: 2rem;
+      border: 2px dashed var(--border-muted, var(--border-light, #e3e8ee));
+      border-radius: inherit;
+   }
+
+   &__empty-label {
+      color: var(--text-muted, var(--color-muted, #64748b));
+      font-size: 0.875rem;
+      text-align: center;
+   }
+}
+
+.layout-slot--bare {
+   min-height: calc(100dvh - var(--shell-bottom-clearance, 0px));
+   border-radius: 0;
+   box-shadow: none;
+   background: transparent;
+}
+
+.layout-slot--transparent {
+   border-radius: 0;
+   box-shadow: none;
+   background: transparent;
+}
+
+.layout-slot__loading {
+   position: absolute;
+   inset: 0;
+   display: grid;
+   place-items: center;
+   pointer-events: none;
+}
+.layout-slot__spinner {
+   width: 28px;
+   height: 28px;
+   border: 3px solid
+      color-mix(in srgb, var(--color-primary, #0ea5e9) 25%, transparent);
+   border-top-color: var(--color-primary, #0ea5e9);
+   border-radius: 50%;
+   animation: layout-slot-spin 0.7s linear infinite;
+}
+@keyframes layout-slot-spin {
+   to {
+      transform: rotate(360deg);
+   }
+}
+
+.layout-slot--fill-viewport-state {
+   min-height: calc(100dvh - var(--shell-bottom-clearance, 0px));
+}
+
+.layout-slot--pending-resolution {
+   min-height: 8rem;
+}

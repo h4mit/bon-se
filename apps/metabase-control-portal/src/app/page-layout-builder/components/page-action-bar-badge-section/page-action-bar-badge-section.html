@@ -1,0 +1,112 @@
+<div class="badge-section">
+   <label class="badge-toggle">
+      <input type="checkbox" [checked]="!!badge()" (change)="toggle($event)" />
+      <span>نشان (عدد یا نقطه) روی این دکمه</span>
+   </label>
+
+   @if (badge(); as badge) {
+   <div class="segmented" role="group" aria-label="شکل نشان">
+      <button
+         type="button"
+         [class.active]="badge.style === 'count'"
+         (click)="setStyle('count')"
+      >
+         <span class="sample sample--count">۳</span> عدد
+      </button>
+      <button
+         type="button"
+         [class.active]="badge.style === 'dot'"
+         (click)="setStyle('dot')"
+      >
+         <span class="sample sample--dot"></span> نقطه
+      </button>
+   </div>
+
+   <div class="segmented" role="group" aria-label="منبع مقدار">
+      <button
+         type="button"
+         [class.active]="badge.source === 'intent'"
+         (click)="setSource('intent')"
+      >
+         از ویجت
+      </button>
+      <button
+         type="button"
+         [class.active]="badge.source === 'service'"
+         (click)="setSource('service')"
+      >
+         از سرویس
+      </button>
+   </div>
+
+   @if (badge.source === 'intent') {
+   <label class="ab-field">
+      <span>کلید</span>
+      <input
+         type="text"
+         dir="ltr"
+         placeholder="notifications.unread"
+         [value]="badge.key"
+         (input)="setText('key', $event)"
+      />
+      <small>
+         ویجت مقدار را با intent <code>portal.action-bar.badge</code> و همین
+         کلید می‌فرستد. فقط حروف کوچک انگلیسی، عدد و <code>. _ -</code>
+      </small>
+   </label>
+   } @else {
+   <label class="ab-field">
+      <span>سرویس</span>
+      <select (change)="setText('serviceKey', $event)">
+         <option value="">یک سرویس انتخاب کنید</option>
+         @for (service of readableServices(); track service.key) {
+         <option
+            [value]="service.microserviceKey"
+            [selected]="badge.serviceKey === service.microserviceKey"
+         >
+            {{ service.labelFa || service.key }}
+         </option>
+         }
+      </select>
+      @if (servicesFailed()) {
+      <small class="error"
+         >فهرست سرویس‌ها بارگذاری نشد. صفحه را تازه کنید.</small
+      >
+      }
+   </label>
+   <label class="ab-field">
+      <span>مسیر</span>
+      <input
+         type="text"
+         dir="ltr"
+         placeholder="v1/notifications/unread-count"
+         [value]="badge.path"
+         (input)="setText('path', $event)"
+      />
+   </label>
+   <label class="ab-field">
+      <span>فیلد پاسخ</span>
+      <input
+         type="text"
+         dir="ltr"
+         placeholder="data.unreadCount"
+         [value]="badge.field"
+         (input)="setText('field', $event)"
+      />
+      <small>یک عدد (۰ یعنی نشان پنهان) یا true/false.</small>
+   </label>
+   <label class="ab-field">
+      <span>به‌روزرسانی</span>
+      <select (change)="setRefresh($event)">
+         @for (option of refreshOptions; track option.value) {
+         <option
+            [value]="option.value"
+            [selected]="(badge.refreshSeconds ?? 0) === option.value"
+         >
+            {{ option.label }}
+         </option>
+         }
+      </select>
+   </label>
+   } }
+</div>

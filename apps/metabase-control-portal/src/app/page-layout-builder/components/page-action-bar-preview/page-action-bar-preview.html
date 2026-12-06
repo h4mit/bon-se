@@ -1,0 +1,119 @@
+<section class="ab-canvas">
+   <header class="ab-canvas__head">
+      <span class="ab-canvas__identity">
+         <strong>action-bar</strong>
+         <small>نوار بالای صفحه</small>
+      </span>
+      <span class="ab-canvas__live"
+         ><i aria-hidden="true"></i>پیش‌نمایش زنده</span
+      >
+   </header>
+
+   <div class="ab-stage">
+      <div class="ab-header" [class.ab-header--fixed]="fixed()">
+         <div class="ab-zone ab-zone--start">
+            <button
+               type="button"
+               class="ab-hit ab-logo"
+               [class.ab-hit--empty]="!actionBar().logo"
+               aria-label="ویرایش لوگو"
+               (click)="edit('logo')"
+            >
+               @if (actionBar().logo; as logo) { @if (logo.type === 'lottie') {
+               <mcp-page-icon-lottie-preview
+                  class="ab-logo__lottie"
+                  [src]="(logo.url | assetUrl) || ''"
+                  label="لوگو"
+                  errorText="انیمیشن نمایش داده نمی‌شود"
+                  [speed]="logo.speed ?? 1"
+                  [replayEverySeconds]="logo.replayIntervalSeconds ?? null"
+               />
+               } @else {
+               <img [src]="logo.url | assetUrl" alt="" />
+               } } @else {
+               <span class="ab-placeholder">+ لوگو</span>
+               }
+            </button>
+            @if (actionBar().logo) {
+            <button
+               type="button"
+               class="ab-remove"
+               aria-label="حذف لوگو"
+               (click)="remove('logo', $event)"
+            >
+               ×
+            </button>
+            }
+         </div>
+
+         <button
+            type="button"
+            class="ab-hit ab-title"
+            [class.ab-hit--empty]="!actionBar().title"
+            (click)="edit('title')"
+         >
+            {{ actionBar().title || '+ عنوان صفحه' }}
+         </button>
+
+         <div class="ab-zone ab-zone--end">
+            @for (shortcut of shortcuts(); track shortcut.side) {
+            <span class="ab-shortcut">
+               <button
+                  type="button"
+                  class="ab-hit ab-action"
+                  [class.ab-hit--empty]="!shortcut.iconUrl"
+                  [attr.aria-label]="shortcut.side === 'right' ? 'دکمهٔ کنار عنوان' : 'دکمهٔ گوشه'"
+                  (click)="edit(shortcut.side)"
+               >
+                  @if (shortcut.iconUrl; as icon) { @if (shortcut.lottie) {
+                  <mcp-page-icon-lottie-preview
+                     class="ab-action__lottie"
+                     [src]="(icon | assetUrl) || ''"
+                     label=""
+                     errorText=""
+                  />
+                  } @else {
+                  <img [src]="icon | assetUrl" alt="" />
+                  } @switch (shortcut.badge) { @case ('count') {
+                  <span class="ab-badge ab-badge--count">۳</span>
+                  } @case ('dot') {
+                  <span class="ab-badge ab-badge--dot"></span>
+                  } } } @else {
+                  <span class="ab-placeholder">+</span>
+                  }
+               </button>
+               @if (shortcut.iconUrl) {
+               <button
+                  type="button"
+                  class="ab-remove"
+                  aria-label="حذف دکمه"
+                  (click)="remove(shortcut.side, $event)"
+               >
+                  ×
+               </button>
+               }
+            </span>
+            }
+         </div>
+      </div>
+      <div class="ab-ghost" aria-hidden="true">
+         <span></span><span></span><span></span>
+      </div>
+   </div>
+
+   <p class="ab-hint">
+      همان چیزی است که کاربر در پورتال می‌بیند. روی هر بخش بزنید تا تغییرش دهید.
+      {{ fixed() ? 'نوار هنگام اسکرول بالای صفحه می‌ماند.' : 'نوار با اسکرول به
+      پایین پنهان و با اسکرول به بالا دوباره ظاهر می‌شود.' }}
+   </p>
+</section>
+
+@switch (editing()) { @case ('logo') {
+<mcp-page-action-bar-logo-dialog (closed)="editing.set(null)" />
+} @case ('title') {
+<mcp-page-action-bar-dialog target="title" (closed)="editing.set(null)" />
+} @case ('left') {
+<mcp-page-action-bar-dialog target="left" (closed)="editing.set(null)" />
+} @case ('right') {
+<mcp-page-action-bar-dialog target="right" (closed)="editing.set(null)" />
+} }

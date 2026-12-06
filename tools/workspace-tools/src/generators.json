@@ -1,0 +1,10 @@
+{
+   "$schema": "../../node_modules/@nx/devkit/generators-schema.json",
+   "generators": {
+      "widget": {
+         "factory": "./generators/widget/generator",
+         "schema": "./generators/widget/schema.json",
+         "description": "Creates a new widget in a feature library with all required files"
+      }
+   }
+}

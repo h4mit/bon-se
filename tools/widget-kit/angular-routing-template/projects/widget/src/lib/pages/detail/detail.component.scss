@@ -1,0 +1,25 @@
+:host {
+   display: grid;
+   gap: 14px;
+   font: inherit;
+}
+
+header {
+   display: grid;
+   gap: 4px;
+}
+
+span {
+   color: var(--text-secondary);
+   font-size: 0.82rem;
+}
+
+h2,
+p {
+   margin: 0;
+}
+
+.actions {
+   display: flex;
+   gap: 8px;
+}

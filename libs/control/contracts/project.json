@@ -1,0 +1,51 @@
+{
+   "name": "contracts",
+   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+   "sourceRoot": "libs/control/contracts/src",
+   "projectType": "library",
+   "release": {
+      "version": {
+         "manifestRootsToUpdate": ["dist/{projectRoot}"],
+         "currentVersionResolver": "git-tag",
+         "fallbackCurrentVersionResolver": "disk"
+      }
+   },
+   "tags": [
+      "scope:control",
+      "type:contracts",
+      "platform:shared",
+      "distribution:publishable"
+   ],
+   "targets": {
+      "lint": {
+         "inputs": [
+            "default",
+            "^default",
+            "{workspaceRoot}/.eslintrc.json",
+            "{workspaceRoot}/.eslintignore",
+            "{workspaceRoot}/eslint.config.mjs",
+            "{workspaceRoot}/tools/eslint-rules/**/*",
+            {
+               "externalDependencies": ["eslint"]
+            }
+         ],
+         "options": {
+            "args": ["\"**/*.{ts,js,json}\"", "--max-warnings=0"]
+         }
+      },
+      "build": {
+         "executor": "@nx/js:tsc",
+         "outputs": ["{options.outputPath}"],
+         "options": {
+            "outputPath": "dist/libs/control/contracts",
+            "main": "libs/control/contracts/src/index.ts",
+            "tsConfig": "libs/control/contracts/tsconfig.lib.json"
+         }
+      },
+      "nx-release-publish": {
+         "options": {
+            "packageRoot": "dist/{projectRoot}"
+         }
+      }
+   }
+}

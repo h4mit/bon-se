@@ -1,0 +1,16 @@
+{
+   "tenantId": "metabank",
+   "locale": "fa",
+   "theme": "private",
+   "loadPortalConfig": false,
+   "settings": {
+      "currencyBase": "irr",
+      "fontScale": "md",
+      "fontFamily": "yekan-bakh"
+   },
+   "features": {
+      "control-dashboard": {
+         "enabled": true
+      }
+   }
+}

@@ -1,0 +1,26 @@
+<section class="overview">
+   @if (!hasPortal()) {
+   <div class="no-portal-banner" role="alert">
+      <span class="no-portal-banner-icon" aria-hidden="true">⚠</span>
+      <p>{{ text('control.portals.no_portal_selected') }}</p>
+   </div>
+   }
+
+   <header>
+      <span>{{ text('control.dashboard.eyebrow') }}</span>
+      <h1>{{ text('control.dashboard.title') }}</h1>
+      <p>{{ text('control.dashboard.subtitle') }}</p>
+   </header>
+
+   <section
+      class="metrics"
+      [attr.aria-label]="text('control.dashboard.metrics_aria')"
+   >
+      @for (metric of metricCards; track metric.titleKey) {
+      <article class="metric-card" [class]="'metric-card ' + metric.tone">
+         <h2>{{ text(metric.titleKey) }}</h2>
+         <strong>{{ metric.value }}</strong>
+      </article>
+      }
+   </section>
+</section>

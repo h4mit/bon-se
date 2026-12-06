@@ -1,0 +1,51 @@
+:host {
+   display: grid;
+   gap: 14px;
+   font: inherit;
+}
+
+header {
+   display: grid;
+   gap: 4px;
+}
+
+span {
+   color: var(--text-secondary);
+   font-size: 0.82rem;
+}
+
+h2,
+p {
+   margin: 0;
+}
+
+h3 {
+   margin: 0 0 10px;
+   font-size: 0.9rem;
+   color: var(--text-secondary);
+}
+
+.actions {
+   display: flex;
+   gap: 8px;
+   flex-wrap: wrap;
+   align-items: center;
+}
+
+.intent-received {
+   background: var(--surface-secondary);
+   border: 1px solid var(--color-border);
+   border-radius: 6px;
+   padding: 10px 14px;
+   font-size: 0.85rem;
+   color: var(--text-primary);
+}
+
+.intent-received ul {
+   margin: 6px 0 0;
+   padding-inline-start: 18px;
+}
+
+.intent-received li {
+   margin-top: 4px;
+}

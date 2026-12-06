@@ -1,0 +1,148 @@
+:host {
+   --navy: #2f4264;
+   --ink: #0f1c34;
+   --steel: #4f6a8c;
+   --mist: #f3f6fb;
+   --line: #d7dfec;
+   --mint: #0f8b8d;
+   display: block;
+   min-height: 100vh;
+   background: linear-gradient(180deg, #f8fafe 0%, #edf2fa 100%);
+   color: var(--ink);
+}
+
+.panel-shell {
+   display: grid;
+   grid-template-columns: 300px 1fr;
+   min-height: 100vh;
+}
+
+.sidebar {
+   display: grid;
+   grid-template-rows: auto 1fr auto auto;
+   gap: 20px;
+   padding: 24px 18px;
+   border-inline-end: 1px solid var(--line);
+   background: linear-gradient(165deg, #fff 0%, var(--mist) 100%);
+}
+
+.brand {
+   display: grid;
+   gap: 6px;
+}
+
+.brand img {
+   width: 72px;
+   height: 72px;
+}
+
+.brand strong {
+   font-size: 1.04rem;
+}
+.brand small {
+   color: #5f6c84;
+}
+
+nav {
+   display: grid;
+   gap: 8px;
+   align-content: start;
+}
+
+nav button {
+   display: grid;
+   grid-template-columns: 26px 1fr;
+   align-items: center;
+   gap: 10px;
+   height: 44px;
+   border: 0;
+   width: 100%;
+   text-align: start;
+   border-radius: 10px;
+   padding: 0 10px;
+   background: transparent;
+   color: #2f4264;
+   cursor: pointer;
+}
+
+nav button.active {
+   background: linear-gradient(90deg, #2f426412, #2f426424);
+   color: #1f3050;
+   font-weight: 700;
+}
+
+.icon {
+   font-size: 1rem;
+}
+
+.profile {
+   display: grid;
+   gap: 6px;
+   padding: 12px;
+   border-radius: 12px;
+   border: 1px solid var(--line);
+   background: #ffffff;
+}
+
+.profile small {
+   color: #6c7892;
+   font-size: 0.76rem;
+}
+
+.profile strong {
+   color: #1f3050;
+}
+
+.sidebar button {
+   height: 44px;
+   border: 0;
+   border-radius: 10px;
+   background: var(--navy);
+   color: #fff;
+   font-weight: 800;
+   cursor: pointer;
+}
+
+.sidebar button:disabled {
+   opacity: 0.62;
+   cursor: not-allowed;
+}
+
+.workspace {
+   display: grid;
+   align-content: start;
+   gap: 22px;
+   padding: clamp(20px, 3vw, 34px);
+}
+
+header {
+   display: grid;
+   gap: 10px;
+}
+header span {
+   color: var(--steel);
+   font-weight: 800;
+   letter-spacing: 0.08em;
+   font-size: 0.78rem;
+}
+h1,
+p {
+   margin: 0;
+}
+h1 {
+   font-size: clamp(1.35rem, 3.2vw, 2.55rem);
+}
+p {
+   color: #5f6f88;
+   line-height: 1.9;
+   max-width: 760px;
+}
+
+@media (max-width: 980px) {
+   .panel-shell {
+      grid-template-columns: 1fr;
+   }
+   .sidebar {
+      grid-template-rows: auto auto auto;
+   }
+}

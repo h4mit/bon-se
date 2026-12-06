@@ -1,0 +1,9 @@
+- [x] Enable Cleartext Traffic in AndroidManifest.xml
+- [x] Update CORS Allowed Origins in NestJS Backend
+- [x] Update ADMIN_CONTROL_API_BASE in Frontend Client Library
+- [x] Update portalUrl() logic in Portal Manager
+- [x] Update dev origin logic in Page Layout Builder
+- [x] Update dev origin logic in Page Catalog
+- [x] Set androidScheme to 'http' in capacitor.config.ts
+- [x] Create AppUILibraryPlugin.java for Android
+- [x] Register AppUILibraryPlugin in MainActivity.java
