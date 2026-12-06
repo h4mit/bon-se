@@ -22,8 +22,10 @@
          },
          "configurations": {
             "development": {
-               "tsConfig": "apps/bon3-control/tsconfig.app.json"
+               "tsConfig": "apps/bon3-control/tsconfig.app.json",
+               "outputPath": "dist/dev/bon3-control"
             },
+            "e2e": { "outputPath": "dist/.playwright/portal-control" },
             "stage": {
                "tsConfig": "apps/bon3-control/tsconfig.stage.json"
             },
@@ -41,6 +43,11 @@
          "configurations": {
             "development": {
                "buildTarget": "bon3-control:build:development"
+            },
+            "e2e": {
+               "buildTarget": "bon3-control:build:e2e",
+               "inspect": false,
+               "watch": false
             },
             "stage": {
                "buildTarget": "bon3-control:build:stage"

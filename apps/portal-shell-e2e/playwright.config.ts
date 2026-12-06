@@ -58,8 +58,7 @@ export default defineConfig({
    ],
    webServer: [
       {
-         command:
-            `docker compose up -d mongo redis && BON3_ADMIN_PORT=${apiPort} pnpm exec nx serve bon3-control --inspect=false --watch=false`,
+         command: 'node tools/e2e/start-control.mjs',
          url: `http://127.0.0.1:${apiPort}/api/healthz`,
          cwd: workspaceRoot,
          reuseExistingServer: true,

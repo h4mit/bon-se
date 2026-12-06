@@ -41,7 +41,7 @@
          "options": {
             "commands": [
                "lhci autorun --config=apps/portal-shell-e2e/lighthouserc.cjs",
-               "LHCI_FORM_FACTOR=desktop lhci autorun --config=apps/portal-shell-e2e/lighthouserc.cjs"
+               "lhci autorun --config=apps/portal-shell-e2e/lighthouserc.desktop.cjs"
             ],
             "parallel": false,
             "cwd": "{workspaceRoot}"
