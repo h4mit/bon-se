@@ -57,7 +57,7 @@ class MainActivity : BridgeActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         registerPlugin(AppUILibraryPlugin::class.java)
-        registerPlugin(TeyfReceiptPlugin::class.java)
+        registerPlugin(Bon3ReceiptPlugin::class.java)
         registerPlugin(WidgetSecureStoragePlugin::class.java)
         super.onCreate(savedInstanceState)
 

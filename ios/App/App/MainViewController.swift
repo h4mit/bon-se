@@ -68,7 +68,7 @@ class MainViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         super.capacitorDidLoad()
         bridge?.registerPluginInstance(AppUILibraryPlugin())
-        bridge?.registerPluginInstance(TeyfReceiptPlugin())
+        bridge?.registerPluginInstance(Bon3ReceiptPlugin())
         bridge?.registerPluginInstance(WidgetSecureStoragePlugin())
         if #available(iOS 16.4, *) {
             bridge?.webView?.isInspectable = bridge?.config

@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		C30000000000000000000001 /* TeyfReceiptPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C30000000000000000000002 /* TeyfReceiptPlugin.swift */; };
+		C30000000000000000000001 /* Bon3ReceiptPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C30000000000000000000002 /* Bon3ReceiptPlugin.swift */; };
 		C40000000000000000000001 /* WidgetSecureStoragePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C40000000000000000000002 /* WidgetSecureStoragePlugin.swift */; };
 		0549279D5E9B75EEF5D4BDF5 /* AppUILibraryPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 109F695911705BD7F952B70B /* AppUILibraryPlugin.swift */; };
 		27D08557301DFFE900DDAD8D /* AppUILibrary in Frameworks */ = {isa = PBXBuildFile; productRef = 27D08556301DFFE900DDAD8D /* AppUILibrary */; };
@@ -30,7 +30,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		C30000000000000000000002 /* TeyfReceiptPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeyfReceiptPlugin.swift; sourceTree = "<group>"; };
+		C30000000000000000000002 /* Bon3ReceiptPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bon3ReceiptPlugin.swift; sourceTree = "<group>"; };
 		C40000000000000000000002 /* WidgetSecureStoragePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSecureStoragePlugin.swift; sourceTree = "<group>"; };
 		109F695911705BD7F952B70B /* AppUILibraryPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppUILibraryPlugin.swift; sourceTree = "<group>"; };
 		27E927B330860D1F006B31B1 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
@@ -96,7 +96,7 @@
 			isa = PBXGroup;
 			children = (
 				27F5DFCB301F1EA400BFAFE3 /* MainViewController.swift */,
-				C30000000000000000000002 /* TeyfReceiptPlugin.swift */,
+				C30000000000000000000002 /* Bon3ReceiptPlugin.swift */,
 				C40000000000000000000002 /* WidgetSecureStoragePlugin.swift */,
 				B20000000000000000000000 /* Localizable.xcstrings */,
 				B20000000000000000000001 /* InfoPlist.xcstrings */,
@@ -211,7 +211,7 @@
 				0549279D5E9B75EEF5D4BDF5 /* AppUILibraryPlugin.swift in Sources */,
 				B266EA5FEE8745463FBC899F /* AppUILibraryPlugin.m in Sources */,
 				27F5DFCC301F1EB100BFAFE3 /* MainViewController.swift in Sources */,
-				C30000000000000000000001 /* TeyfReceiptPlugin.swift in Sources */,
+				C30000000000000000000001 /* Bon3ReceiptPlugin.swift in Sources */,
 				C40000000000000000000001 /* WidgetSecureStoragePlugin.swift in Sources */,
 				A10000000000000000000001 /* OfflineView.swift in Sources */,
 			);

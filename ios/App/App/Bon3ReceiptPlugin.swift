@@ -5,10 +5,10 @@ import Photos
 import UIKit
 
 /// Only presents Apple's system activity controller; there is no application UIKit UI.
-@objc(TeyfReceiptPlugin)
-public class TeyfReceiptPlugin: CAPPlugin, CAPBridgedPlugin {
-    public let identifier = "TeyfReceiptPlugin"
-    public let jsName = "TeyfReceipt"
+@objc(Bon3ReceiptPlugin)
+public class Bon3ReceiptPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "Bon3ReceiptPlugin"
+    public let jsName = "Bon3Receipt"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "saveImage", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shareImage", returnType: CAPPluginReturnPromise),
@@ -56,7 +56,7 @@ public class TeyfReceiptPlugin: CAPPlugin, CAPBridgedPlugin {
             if self.begin(call) {
                 if let data = self.imageData(call), let name = self.fileName(call) {
                     let directory = FileManager.default.temporaryDirectory
-                        .appendingPathComponent("teyf-receipt-" + UUID().uuidString, isDirectory: true)
+                        .appendingPathComponent("bon3-receipt-" + UUID().uuidString, isDirectory: true)
                     do {
                         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
                         let file = directory.appendingPathComponent(name)

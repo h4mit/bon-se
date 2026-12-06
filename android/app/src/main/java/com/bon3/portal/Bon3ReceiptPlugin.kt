@@ -19,9 +19,9 @@ import com.getcapacitor.annotation.CapacitorPlugin
 import java.io.File
 import java.util.UUID
 
-/** The native side of Teyf's bounded PNG/text receipt contract. */
-@CapacitorPlugin(name = "TeyfReceipt")
-class TeyfReceiptPlugin : Plugin() {
+/** The native side of Bon3's bounded PNG/text receipt contract. */
+@CapacitorPlugin(name = "Bon3Receipt")
+class Bon3ReceiptPlugin : Plugin() {
     @Volatile private var pickerOpen = false
 
     @PluginMethod
@@ -97,7 +97,7 @@ class TeyfReceiptPlugin : Plugin() {
     fun shareImage(call: PluginCall) {
         try {
             val bytes = imageBytes(call)
-            val directory = File(context.cacheDir, "teyf-receipts").apply { mkdirs() }
+            val directory = File(context.cacheDir, "bon3-receipts").apply { mkdirs() }
             // Keep grants usable by the receiving app; remove old exports on the next share.
             directory.listFiles()?.filter { it.lastModified() < System.currentTimeMillis() - 86400000 }
                 ?.forEach { it.delete() }
