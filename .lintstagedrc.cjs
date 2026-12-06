@@ -11,6 +11,6 @@ module.exports = {
       'prettier --write --ignore-unknown'
    ],
    '**/*.{md,json,scss,css,yml,yaml}': 'prettier --write --ignore-unknown',
-   // Lockfile entries must not pin npm-hosted tarball URLs (see the script).
+   // Check registry tarballs for machine-specific URLs.
    'pnpm-lock.yaml': () => 'node tools/dev/check-lockfile-registry.mjs'
 };

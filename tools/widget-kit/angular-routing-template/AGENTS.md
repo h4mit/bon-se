@@ -17,39 +17,20 @@ Rules marked **[checked]** fail `pnpm run build` through
 
 - The widget is an Angular custom element (`elementTag` in
   `widget.manifest.json`, always `b3w-*`). Portal Shell finds it by that tag.
-- Angular, RxJS, Angular forms and Teyf are **not** in the bundle. Production
-  builds use the versioned shared runtime `bon3-angular@2.0.0`, loaded once
-  by the portal. `pnpm run dev` resolves them locally.
-- Use Teyf through its standalone Angular adapters: each component lists the
-  ones it renders, e.g. `imports: [TeyfButton]` from `@teyf/angular/button`.
-  Adapter implementations and Teyf components are lazy chunks of the shared
-  runtime; neither is embedded in the widget bundle. The build defers the
-  widget factory until its adapter classes and components are available.
-  Angular template typing still uses the installed adapters. The page uses
-  the Teyf version Bon3 ships: keep
-  `@teyf/design-system` and `@teyf/angular` on one exact version that is not
-  newer than Bon3's. Never import the `@teyf/design-system` root.
-- Bootstrap waits for its requested Teyf chunks before defining the widget tag.
-  The runtime exposes `Bon3Widgets.ready[widgetId]` for the host's bounded wait and
-  error handling. Keep this in template infrastructure; pages only import
-  their adapters. Failed downloads must not produce a partially mounted widget.
-- The host page provides Teyf's page theme (`@teyf/design-system/styles/theme.css`):
-  Teyf tokens follow the portal's palette tokens (`--color-*`), so palette and
-  theme (light/dark) changes reach the widget's Teyf components without a
-  rebuild. Do not define Teyf or palette tokens in the widget.
-- Teyf utility classes (`d-flex`, `gap-2`, `ms-3`, `text-center`, ...) are
-  scoped to the widget element in `src/styles.scss`. Production keeps only the
-  ones written literally in widget sources, so never build utility class names
-  from strings at runtime.
+Angular, RxJS and Angular forms come from the shared `bon3-angular@3.0.0` ES module. The widget declares the Bon3 element tags it uses in `src/main.ts`. The runtime imports their Lit definitions before registering the widget and sets `Bon3Widgets.ready[widgetId]` immediately. Keep Lit and the design-system implementation out of the locale bundles. Use typed standalone Angular directives to bind to the elements.
+
+The runtime exposes `bon3-alert`, `bon3-app-header`, `bon3-bottom-navigation`, `bon3-bottom-navigation-item`, `bon3-button`, `bon3-card`, `bon3-field`, `bon3-icon` and `bon3-menu-item`. The starter renders primary and secondary buttons and a dismissible error alert. Components inherit the portal's palette and light/dark theme.
+
+A release built for v2 must be ported to these elements, rebuilt for v3 and published under a new release version before it can run on the v3 host.
+
+For local preview, serve the Bon3 v3 runtime entry and its `chunks/` directory at `public/widget-runtime/`, or set `WIDGET_DEV_RUNTIME_TARGET` to the running Portal Shell origin. The preview serves the module through the local Vite server. `VITE_WIDGET_RUNTIME_URL` can also name a trusted v3 ESM with CORS enabled.
+
 - The host writes three DOM properties on the element:
    - `widgetContext`: `locale`, `dir`, `portalName`, `channel`, `theme`
      (`name` + `tokens`), `host`;
    - `widgetConfig`: per-slot configuration from the page/release schema, always
      with `initialRoute` (the host route below the page) for routing widgets;
    - `widgetHost`: the only way to reach the portal (see section 5).
-- The widget renders in the **light DOM of the portal page** (Teyf components
-  use their own shadow DOM). Everything the widget puts in `<head>` or on
-  `document` is shared with the portal and with other widgets.
 - Slots are lazy: the shell mounts a widget when its slot enters the viewport,
   possibly long after page load. Several instances of one widget can exist.
   Never assume a single instance or an immediate mount.
@@ -90,34 +71,13 @@ the content.
    A header pinned to the top with `inset-block-start: env(safe-area-inset-top, 0px)`
    and `max-height: calc(var(--b3w-available-height) - env(safe-area-inset-top, 0px))`
    cannot reach the navigation, so the rules check accepts it.
-   Prefer the Teyf overlay components (`teyf-drawer`, `teyf-alert`) over
-   hand-made ones, and check them against the preview bottom bar.
+   Check overlays and alerts against the preview bottom bar.
 4. Do not scroll or lock `window`/`body`, and avoid nested scroll areas taller
    than the visible area; they trap touch scrolling on iOS.
 5. Direction and language come from `widgetContext` (`fa` is RTL, `en` is LTR).
    Use logical properties (`margin-inline-start`, `inset-inline`, `text-align: start`).
-6. Colors come from the portal's Bon3 colour tokens (`--color-primary`,
-   `--color-surface`, `--surface-secondary`, `--text-primary`,
-   `--text-secondary`, `--color-border`, ...), never from `--teyf-color-*`;
-   they follow the portal palette and light/dark mode. Spacing, radii and type
-   come from Teyf (`--teyf-spacing-*`, `--teyf-borders-radius-*`,
-   `--teyf-typography-*`) and the font is `--app-font-family`. No raw colours,
-   no light-only values, and never define or override `--color-*`, `--teyf-*`
-   or `--sl-*`. The token table (which token for which job, the same text the
-   control portal shows next to each palette token) is in the
-   `bon3-widget-developer` skill. Palette tints `-50` … `-200` stay light in
-   widget styles (Teyf darkens them only inside its components), so tinted
-   backgrounds come from Teyf components.
-   The widget has **no background**: the root, pages and layout containers never
-   set `background`; the portal draws the page colour. Only component surfaces
-   (cards, rows) may, from the tokens.
-   Page headers and action footers are `teyf-app-header` and `teyf-app-footer`
-   (`@teyf/angular/app-header`, `@teyf/angular/app-footer`), never hand-made.
-   Dates are shown with the `teyfJalali` pipe or `formatJalali` from
-   `@teyf/angular/jalali-date` (Jalali, Persian digits); never
-   `toLocaleDateString`, `DatePipe` or a date library.
-7. The shell already removes the mobile tap highlight; do not re-enable it.
-   Respect `prefers-reduced-motion`.
+6. Use the portal palette and typography for component surfaces. `--color-primary`, `--text-primary`, `--color-border` and `--app-font-family` follow the portal's theme. Leave the page background to the shell.
+7. Use Bon3 elements for supported controls. Format Persian dates with `Intl.DateTimeFormat` and an explicit locale and calendar.
 
 ## 3. Navigation
 
@@ -137,7 +97,7 @@ the content.
 
 - The browser talks **only to Bon3 Control**, through **relative `/api`**
   URLs. Absolute `http(s)://` URLs are rejected. **[checked]** No direct calls to
-  Metapod, Keycloak, Metadoc/MinIO, Kafka, Elastic or any team backend in
+  Keycloak, Keycloak, S3/MinIO, Kafka, Elastic or any team backend in
   production (`proxy.conf.json` is a dev-only shortcut and never ships).
   `widgetDevAuthInterceptor` (`.env.local`'s `VITE_DEV_BEARER_TOKEN`) is the
   same kind of dev-only shortcut, gated by `import.meta.env.DEV` in
@@ -159,7 +119,7 @@ the content.
   be inline/`data:`. Load assets from the widget artifact origin only; a
   browser `fetch`, image or iframe on any other origin is blocked unless the
   portal operator allow-lists it, so call services through `widgetHost.request`.
-- Every Bon3 response is an envelope: Success: Bon3 does not touch it. The backend's own response reaches the widget as it is, so read the field that endpoint sends. Failure: Bon3 rewrites it to a real non-2xx status with { success: false, statusCode, message: { fa, en }, code?, meta: { requestId } }. The template interceptor maps that (and legacy errorDetail/error bodies) to HttpErrorResponse; show message[locale], keep meta.requestId for support. The backend's code (and Metapod's numeric code in sign-in flows) is kept in code, and field issues arrive in details.upstream.validation; do not add your own business checks on top. Error texts the widget writes are plain and never name internal pieces (proxy, Metapod, token, service). Use SKIP_WIDGET_API_ERROR only to read the raw envelope.
+- Every Bon3 response is an envelope: Success: Bon3 does not touch it. The backend's own response reaches the widget as it is, so read the field that endpoint sends. Failure: Bon3 rewrites it to a real non-2xx status with { success: false, statusCode, message: { fa, en }, code?, meta: { requestId } }. The template interceptor maps that (and legacy errorDetail/error bodies) to HttpErrorResponse; show message[locale], keep meta.requestId for support. The backend's code (and Keycloak's numeric code in sign-in flows) is kept in code, and field issues arrive in details.upstream.validation; do not add your own business checks on top. Error texts the widget writes are plain and never name internal pieces (proxy, Keycloak, token, service). Use SKIP_WIDGET_API_ERROR only to read the raw envelope.
 - Mutations that must not repeat carry an `idempotencyKey`.
 - KYC can hide or forbid content: a widget can be denied (`kyc_required`,
   `kyc_level_forbidden`) and its menu entry can disappear. Do not assume access.
@@ -205,13 +165,6 @@ event `chat.message.created`) and `widget-notifications-<semver>` (actions
 `EventSource`/streaming `fetch`, and use the stream only when the backend
 contract defines push delivery. The `bon3-widget-developer` skill shows the
 exact usage.
-
-Widgets talk to each other only through intents on this API, never by importing
-another widget or workspace internals. Use `WidgetThemeService` to read/change
-the palette and the light/dark/system mode (`mode()`, `resolvedMode()`,
-`setMode()`); never hard-code light-only colours. Receipts are `<teyf-receipt>`: Teyf creates, saves and shares
-the receipt image and text (in the Capacitor app through the host `TeyfReceipt` plugin, to Photos/Gallery);
-never build that in the widget.
 
 Authentication widgets use the versioned `portal.auth.biometric.*.v1` intents
 from `widget-contract.ts`. Query `status` before showing the button. After a
@@ -286,25 +239,9 @@ one `widgetHost` object per mount, so compare by identity only if you need to.
   the rest of the template from rendering in development.
 - `content` widgets are assigned to page slots and must be independent of the
   portal auth flow.
-- Do not add Lit or Shoelace to `dependencies` **[checked]**; Teyf owns them.
-  `@angular/compiler` is build-time only.
-- Import only what the shared runtime provides, otherwise the package is bundled
-  and duplicated **[checked]**: `@angular/common`, `@angular/common/http`,
-  `@angular/core`, `@angular/core/rxjs-interop`, `@angular/elements`,
-  `@angular/forms` (Reactive and template-driven forms, and Teyf's form
-  adapters), `@angular/forms/signals` (Signal Forms), `@angular/localize/init`,
-  `@angular/platform-browser`, `@angular/router`, `rxjs`, `rxjs/operators`, plus
-  Teyf entries `@teyf/angular/<name>` (component adapters, `jalali-date`,
-  `dialogs`) **[checked]**. No
-  `@teyf/design-system` root or raw component subpaths, no
-  `@angular/animations`, `@angular/cdk`, Material or Shoelace imports.
-
+- Use the shared runtime for Angular, RxJS and Bon3 elements.
 ## 9. Known browser issues
 
-- **WebOTP on desktop Brave 1.95.101 to 1.95.103 (Chromium 153):** OTP pages
-  that call `navigator.credentials.get({ otp })` (Teyf `teyf-otp-input` does)
-  crash the tab with `RESULT_CODE_KILLED_BAD_MESSAGE`. Upstream fix is in
-  Brave 1.95.104. Do not work around it in widget code; tell users to update.
 - `dvh` follows the visible viewport (mobile URL bar). Test on a real device or
   with mobile emulation at 375x667 and 412x915.
 
@@ -330,9 +267,6 @@ Angular question. The rules this repository already follows:
 - RxJS only at async boundaries; `toSignal()` for UI state and
   `takeUntilDestroyed()` for subscriptions.
 - Lazy routes with `loadComponent`; the widget router is isolated from the host.
-- Strict templates. Teyf tags are typed by their `@teyf/angular` adapters, so
-  `CUSTOM_ELEMENTS_SCHEMA` is not needed (warned **[checked]**); narrow
-  web-component events from `Event` to a typed `CustomEvent` in code.
 - Do not import portal or workspace internals; there is nothing to import.
 
 ## 11. Workflow and definition of done
@@ -352,11 +286,7 @@ pnpm run lighthouse     # Lighthouse CI: accessibility and best practices >= 95
 
 pnpm is the only package manager (`packageManager` in `package.json`); new
 dependency install scripts must be reviewed in `pnpm-workspace.yaml`.
-Registry packages resolve through Nexus `npm-group`, as configured in `.npmrc`.
-The dependency gate rejects pinned `npm-hosted` tarball URLs before CI
-installs packages. When repairing a stale URL, compare its package version and
-integrity with `npm-group` metadata and preserve the integrity hash; see
-`docs/README.md` (Registry and lockfile).
+Dependencies use the public npm registry by default. For a different registry, provide a user-level npm configuration. The lockfile check rejects registry-specific tarball URLs for registry packages. Compare the package version and `dist.integrity` with `pnpm view <package>@<version> dist --json`, retain the verified integrity hash and let pnpm resolve the tarball using the configured registry. Recheck with `pnpm install --frozen-lockfile`.
 
 ### Kit-owned files and the merge request gate
 
@@ -369,7 +299,7 @@ configuration (`vite.config.ts`, `eslint.config.mjs`, `tsconfig*.json`,
 `bon3-rules.spec.ts`, `dependency-boundary.spec.ts`, preview shell and
 theme host, memory location strategy, `vite-main.ts`, `assets.d.ts`), the host
 contract (`widget-contract.ts`, `widget-theme.service.ts`,
-`widget-dev-auth.interceptor.ts`), `certificates/`, the skills and this file.
+`widget-dev-auth.interceptor.ts`), the skills and this file.
 The full list is `KIT_OWNED` in `scripts/verify-kit-files.mjs`. They change
 only by merging widget-kit main (`git merge upstream/main`); propose a change
 in widget-kit instead of editing them in a widget.

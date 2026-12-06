@@ -27,12 +27,7 @@ The portal owns the page, the URL, the session, the theme and the layout.
    npm or commit a `package-lock.json`. A dependency with an install script
    fails the install until it is reviewed in `pnpm-workspace.yaml`
    (`allowBuilds`).
-5. Prefer the smallest change. Do not add dependencies; Angular, RxJS, Angular
-   forms and Teyf come from the shared runtime and only the packages listed in
-   `AGENTS.md` section 8 may be imported. Use Teyf through
-   `@teyf/angular/<component>` adapters in each component's `imports`, never the
-   `@teyf/design-system` root.
-
+- Use the shared runtime for Angular, RxJS and Bon3 elements.
 ## Before you write code
 
 - Which host input does this use: `widgetContext`, `widgetConfig`,
@@ -57,170 +52,15 @@ height it needs as `--shell-bottom-clearance` (about 86px, `0px` on desktop).
   Set `isFullBleed="true"` on the widget element in `index.html` to preview a page
   without the bar (clearance `0px`); the widget must work both ways.
 
-## Colours, tokens and background
+## Bon3 design system
 
-The portal owns the page surface, the theme (light/dark mode) and the palette
-and publishes it as Bon3 colour tokens (`--color-*`, `--surface-*`,
-`--text-*`). Widget styles use those tokens and never `--teyf-color-*`: Teyf
-components already read the same palette internally, so the widget and its
-Teyf components stay in step when the theme changes.
+Angular, RxJS and Angular forms come from the shared `bon3-angular@3.0.0` ES module. The widget declares the Bon3 element tags it uses in `src/main.ts`. The runtime imports their Lit definitions before registering the widget and sets `Bon3Widgets.ready[widgetId]` immediately. Keep Lit and the design-system implementation out of the locale bundles. Use typed standalone Angular directives to bind to the elements.
 
-- **No background.** The widget root, pages and layout containers have no
-  `background` or `background-color` of their own; the page colour comes from
-  the portal (`backgroundColor` in the page schema). Only real components with a
-  surface (a card, a list row) may set one, and then only from the tokens below.
-- No hex, `rgb()`, `hsl()` or named colours in widget styles; no light-only
-  values. Never define or override `--color-*`, `--teyf-*` or `--sl-*` tokens.
-- Prefer a Teyf component (`teyf-card`, `teyf-list-item`, ...) over drawing the
-  same surface yourself.
+The runtime exposes `bon3-alert`, `bon3-app-header`, `bon3-bottom-navigation`, `bon3-bottom-navigation-item`, `bon3-button`, `bon3-card`, `bon3-field`, `bon3-icon` and `bon3-menu-item`. The starter renders primary and secondary buttons and a dismissible error alert. Components inherit the portal's palette and light/dark theme.
 
-Each token has one job. The portal's palette editor (control portal, "پالت‌ها و توکن‌های رنگ") shows the same description next to every token, so a palette
-author and a widget developer mean the same thing by it.
+A release built for v2 must be ported to these elements, rebuilt for v3 and published under a new release version before it can run on the v3 host.
 
-| Token                          | Where it is used                                                                                                                                                                                                                       |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--color-bg`                   | The page behind cards and widgets. The portal paints it; a widget never sets it or its own page background.                                                                                                                            |
-| `--color-surface`              | Card, panel, list, form field, dropdown, drawer and dialog surfaces: anything that sits on the page.                                                                                                                                   |
-| `--surface-secondary`          | Hover and selected rows, pressed buttons, disabled field fill.                                                                                                                                                                         |
-| `--text-primary`               | Titles, body text, field values.                                                                                                                                                                                                       |
-| `--text-secondary`             | Field labels, descriptions, captions, dates. The lightest colour allowed for readable text (Teyf field labels use it).                                                                                                                 |
-| `--text-muted`                 | Placeholder and disabled text only, never labels or descriptions.                                                                                                                                                                      |
-| `--color-border`               | Borders and dividers (the portal keeps `--border`, which Teyf components read, equal to it).                                                                                                                                           |
-| `--border-light`               | Faint dividers between list rows.                                                                                                                                                                                                      |
-| `--color-primary`              | Brand: primary button, links, active tab or item, focus ring, progress.                                                                                                                                                                |
-| `--color-primary-600` / `-700` | Hover / pressed state of something you painted with `--color-primary`; brand-coloured text on a light surface.                                                                                                                         |
-| `--color-primary-800` / `-900` | High-contrast brand text and headings.                                                                                                                                                                                                 |
-| `--color-secondary`            | Second brand emphasis (menu icon backgrounds, selected radio). `--color-accent` is a portal-admin highlight only.                                                                                                                      |
-| `--color-error`                | Invalid field text and border, error message, destructive action.                                                                                                                                                                      |
-| `--color-warning`              | Warning emphasis.                                                                                                                                                                                                                      |
-| `--color-info`                 | Informational emphasis.                                                                                                                                                                                                                |
-| `--color-success`              | Success emphasis (`-50` … `-900`, the same scale as the other palettes).                                                                                                                                                               |
-| `--text-on-primary`            | Text and icons on a brand or status fill (a primary button you draw, a solid chip). The same in light and dark.                                                                                                                        |
-| `--color-scrim`                | Fixed dark: scrims over media, shadows, dark text on a light status fill. The same in light and dark.                                                                                                                                  |
-| `--color-neutral-50` … `-900`  | Greys for decoration (icons, dividers) when no semantic token above fits. Not for text or surfaces. **Inverted in dark mode** (`-50` dark, `-900` light): never a fixed white or black; that is `--text-on-primary` / `--color-scrim`. |
-
-- **Tints `-50` … `-200` of every palette are light-only in widget styles.**
-  Teyf darkens them in dark mode only inside its own components and utility
-  classes; `var(--color-primary-50)` in a widget stays light and breaks dark
-  mode. For a tinted background use a Teyf component (`teyf-alert`,
-  `teyf-badge appearance="soft"`, `teyf-card`) instead.
-- Status colours: alerts, badges and banners are Teyf components, not
-  hand-painted boxes; Teyf reads the same `--color-success-*` (and every other
-  palette) as the widget.
-- Check every page in dark mode: the portal's dark mode replaces the surface,
-  text and border tokens and inverts the neutral scale, while the brand and
-  status palettes stay the same.
-- Steps `-300` … `-500` of a palette are for borders, icons and indicators; do
-  not invent new meanings for a step (e.g. `--color-info-700` as a heading
-  colour) when a semantic token above fits.
-- The field heights `--teyf-field-height-small|medium|large` are portal
-  settings for Teyf form fields; widgets choose a field `size`, never a height.
-
-Spacing, radii and type also come from Teyf: `--teyf-spacing-*`,
-`--teyf-borders-radius-*`, `--teyf-typography-fontsize-*`,
-`--teyf-typography-fontweight-*`, or the scoped utility classes. The font is
-`--app-font-family` (already set on the widget root).
-
-## Header and footer
-
-Pages use Teyf's bars, never a hand-made header or action bar. Import the
-adapters in the page component: `imports: [TeyfAppHeader, TeyfAppFooter]` from
-`@teyf/angular/app-header` and `@teyf/angular/app-footer`.
-
-```html
-<teyf-app-header
-   [heading]="title"
-   back
-   scroll-mode="hide"
-   (teyf-back)="goBack($event)"
-/>
-<!-- page content -->
-<teyf-app-footer layout="stack">
-   <teyf-button slot="primary" (click)="submit()">ادامه</teyf-button>
-   <teyf-button slot="secondary" appearance="ghost" (click)="cancel()"
-      >انصراف</teyf-button
-   >
-</teyf-app-footer>
-```
-
-- `teyf-app-header`: `heading` (or slot `center` for a logo), `back` shows the
-  back button and fires `teyf-back` (cancelable; navigate with the widget
-  router), slots `start` / `end` for actions. `scroll-mode`: `elevate`
-  (default; sticky, turns to glass over scrolled content), `hide` (slides away
-  while scrolling down, returns on the first scroll up; use it on long forms and
-  lists), `none`. `scroll-target` only when the page scrolls inside its own
-  container.
-  While the on-screen keyboard is open the header stays visible and does not
-  hide; it does not chase the visible area, so on iOS it can scroll off with
-  the page (Teyf 1.5.8+). Do not pin or move it yourself.
-- `teyf-app-footer`: one or two full-width actions in slots `primary` and
-  `secondary`, an optional note or total in the default slot; `layout` is
-  `inline` (side by side) or `stack` (primary on top). It is transparent at
-  rest, glass only over scrolled content, and rides above the on-screen
-  keyboard; do not add your own sticky wrapper, background or keyboard code.
-  On iOS and Android it keeps the focused field above itself; scrolling the
-  page with the keyboard open is never pulled back to the field (Teyf 1.5.8+).
-- Receipts are `teyf-receipt`: in the Capacitor app the host plugin
-  `TeyfReceipt` saves the image to Photos/Gallery and shares it, and
-  `download-success` reports `method: 'native'` (Teyf 1.5.7+); in a browser it
-  shares or downloads. Never build receipt images, downloads or share sheets
-  in the widget.
-- Both stick inside the page by default. Do not set `fixed`; it pins the bar to
-  the viewport and ignores the portal's bottom navigation.
-- Do not give them a background through their CSS properties; the bars already
-  follow the theme.
-
-## Dates (Jalali) and dialogs
-
-Dates are shown in the Jalali calendar with Persian month names and digits
-through Teyf, never with `toLocaleDateString('fa-IR')`, `DatePipe`, moment or a
-Jalali library (none of them is in the shared runtime).
-
-```ts
-import { TeyfJalaliPipe, formatJalali } from '@teyf/angular/jalali-date';
-
-@Component({
-   imports: [TeyfJalaliPipe],
-   template: `
-      <span>{{ tx.createdAt | teyfJalali }}</span>
-      <!-- ۱۴۰۳/۰۱/۰۹ -->
-      <span>{{ tx.createdAt | teyfJalali: 'long' }}</span>
-      <!-- پنجشنبه ۹ فروردین ۱۴۰۳ -->
-      <span>{{ tx.createdAt | teyfJalali: 'datetime' }}</span>
-      <!-- ۱۴۰۳/۰۱/۰۹ ۱۴:۳۰ -->
-      <span>{{ tx.createdAt | teyfJalali: 'relative' }}</span>
-      <!-- ۳ روز پیش -->
-      <span>{{ tx.createdAt | teyfJalali: 'dddd، D MMMM [ساعت] HH:mm' }}</span>
-      <span>{{
-         birthDate | teyfJalali: 'YYYY-MM-DD' : { digits: 'latin' }
-      }}</span>
-   `
-})
-export class TransactionRow {
-   // In code (toast text, aria-label): same formatter, same import.
-   readonly label = computed(() => formatJalali(this.tx().createdAt, 'medium'));
-}
-```
-
-- Input: `Date`, timestamp, ISO date-time or `YYYY-MM-DD` (read as that local
-  day). Empty or invalid values render `''`, so no `@if` guard is needed.
-- Presets: `short` (default), `medium`, `long`, `full`, `datetime`, `time`,
-  `shortTime`, `monthYear`, `dayMonth`, `relative`; or a pattern of
-  `YYYY YY MMMM MM M DD D dddd dd d HH H hh h mm m ss s A` with `[literal]`.
-  Digits are Persian; pass `{ digits: 'latin' }` only for machine-readable text.
-- The pipe is pure: `relative` is computed when the value changes and does not
-  tick. A live "x minutes ago" needs a signal timer that re-reads the value.
-- Import `formatJalali` from `@teyf/angular/jalali-date`, not from
-  `@teyf/design-system/utils` (`check:rules` rejects that path in widgets).
-- Picking a date is `teyf-date-picker` (`@teyf/angular/date-picker`); it emits
-  Jalali `YYYY/MM/DD` by default. Send the API what it expects (`calendar` /
-  `format` inputs), do not convert by hand.
-- Confirmations from code: `inject(TeyfDialogService).confirm({ heading, tone })`
-  from `@teyf/angular/dialogs`.
-- `jalali-date` ships from Teyf 1.5.6 (`dialogs` already in 1.5.5); the host
-  shares both with widgets like any adapter.
-- Every format, with Angular and JavaScript code, is in Teyf's Storybook under
-  `Foundations/Jalali Date`.
+Keep the widget root transparent. Apply theme tokens to component surfaces, use logical properties in both languages and reserve the shell bottom navigation clearance. Each widget owns the styles for its internal layout. Format dates using an explicit `Intl.DateTimeFormat` calendar and locale.
 
 ## Navigation and host
 
@@ -319,7 +159,7 @@ export class TicketsApi {
   request queue), so show your own skeletons and loading states. With
   `widgetHost.request` the portal's interceptors apply.
 - Control's proxy does the rest server-side: session cookie, token refresh,
-  the user's Metapod bearer to the backend (never visible to the browser),
+  the user's Keycloak bearer to the backend (never visible to the browser),
   service-to-widget assignment, method/KYC/permission checks, timeout, size
   limit and error normalization. The proxy is CSRF-exempt.
 - The service must be assigned to the widget in the Bon3 service registry
@@ -334,8 +174,8 @@ export class TicketsApi {
   `{ success: false, error: { code, message: { fa, en }, details } }` keep
   their `code` and field issues through the proxy; show the backend's
   `message` in the viewer's language instead of a generic text.
-- Sign-in and account flows (Metapod behind the BFF): a business failure keeps
-  its HTTP status (`400`, `401`, `403`, `409`, `422`) and Metapod's own `code`
+- Sign-in and account flows (Keycloak behind the BFF): a business failure keeps
+  its HTTP status (`400`, `401`, `403`, `409`, `422`) and Keycloak's own `code`
   (e.g. `7135`) and `message`. Show that message as it is; do not add your own
   length, pattern or business checks with your own error codes on top of it.
 - Errors the page renders itself (form fields, inline alerts) set
@@ -400,25 +240,6 @@ save(): void {
    });
 }
 ```
-
-Bind Teyf fields by value and event, not `[formField]`: `[formField]`
-passes the field's `invalid` state to the Teyf adapter, so an empty required
-field is red before the user touches it.
-
-```html
-<teyf-input
-   size="small"
-   [value]="ticketForm.subject().value()"
-   (teyf-input)="ticketForm.subject().value.set($any($event).detail.value)"
-   (teyf-blur)="ticketForm.subject().markAsTouched()"
-   [invalid]="!!subjectError()"
-   [errorText]="subjectError()"
-/>
-```
-
-where `subjectError` is the first message once the field is touched
-(`submit()` touches every field). Use the `small` field size; it is the
-compact size used across widgets (Teyf's default is `medium`).
 
 ## Realtime (host communications stream)
 
@@ -485,22 +306,11 @@ export class InboxEvents {
 - Events are only produced when a backend publishes to the user's Bon3
   mailbox. Do not build a widget on the stream until that producer exists.
 
-## Updating Teyf
+## Updating the design system
 
-The kit pins `@teyf/angular` and `@teyf/design-system` to one exact version,
-never newer than the one Bon3 ships (widgets use the host's Teyf).
+Build the Bon3 shared runtime, update the kit manifest to the supported version, and verify widget readiness with the real runtime. Existing published versions remain immutable.
 
-1. Set both exact versions in `package.json` and the `@teyf/angular` peer
-   range in `projects/widget/package.json` (`^<version>`), then `pnpm install`.
-2. `pnpm-lock.yaml`: the two `@teyf/*` entries keep only `integrity`. Delete a
-   `tarball: https://repo.fam724.ir/repository/npm-hosted/...` line if pnpm
-   wrote one; it breaks CI with `ERR_PNPM_TARBALL_URL_MISMATCH` against
-   `npm-group` (the kit's dependency gate rejects it). Check the hash first:
-   `pnpm view @teyf/angular@<version> dist --json --registry=https://repo.fam724.ir/repository/npm-group/`.
-3. A fresh Teyf release passes pnpm's minimum release age through
-   `minimumReleaseAgeExclude: ['@teyf/*']` in `pnpm-workspace.yaml`; keep it.
-4. Verify with `pnpm install --frozen-lockfile`, `pnpm run verify:kit` and the
-   finish checklist, then commit `package.json` and the lockfile together.
+For local preview, serve the Bon3 v3 runtime entry and its `chunks/` directory at `public/widget-runtime/`, or set `WIDGET_DEV_RUNTIME_TARGET` to the running Portal Shell origin. The preview serves the module through the local Vite server. `VITE_WIDGET_RUNTIME_URL` can also name a trusted v3 ESM with CORS enabled.
 
 ## Types, lint and accessibility
 
@@ -526,7 +336,7 @@ build fails on a missing English translation.
 
 Error and empty-state texts are plain and user-facing, in both languages: say
 what happened and what the user can do next. Never name internal pieces
-(proxy, BFF, Metapod, Metadoc, token, service registry, release, HTTP status)
+(proxy, BFF, Keycloak, S3, token, service registry, release, HTTP status)
 or show raw `code` values; keep `meta.requestId` only as a support reference.
 
 ## Finish checklist (run all, report real results)
@@ -552,18 +362,6 @@ pnpm run lighthouse       # accessibility and best practices >= 95
 
 ## Known issues to remember
 
-- Desktop Brave 1.95.101 to 1.95.103 (Chromium 153) crashes on OTP pages that
-  call WebOTP (`teyf-otp-input` does); fixed upstream in 1.95.104. It is not a
-  widget bug; do not add workarounds.
 - Slots mount lazily and may have several instances; clean up on destroy.
-- `teyf-app-footer` sticks to the viewport bottom and ignores the portal's
-  bottom navigation; add `teyf-app-footer { inset-block-end: var(--shell-bottom-clearance, 0px); }`
-  to the page styles.
-- Specs: `fixture.whenStable()` waits for open requests, so with
-  `rxResource` call `TestBed.tick()` and a macrotask instead before flushing
-  `HttpTestingController`. `vitest --maxWorkers=1`/`--no-file-parallelism`
-  reuses one worker without isolation (`Cannot set base providers`); on a
-  small machine use `--maxWorkers=2 --isolate`. Stub `ResizeObserver` and
-  `matchMedia` for Teyf in `src/widget-test-setup.ts`.
 - Do not use `NgOptimizedImage` (`ngSrc`): the build embeds `assets/...` images
   as data URLs, which it rejects (NG02952). Use `<img src>` with width and height.

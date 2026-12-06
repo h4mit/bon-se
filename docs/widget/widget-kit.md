@@ -42,12 +42,21 @@ The first phase intentionally keeps the manifest small:
 }
 ```
 
+## Migrating a deployed portal to runtime v3
+
+1. Inventory the exact release assigned to every authentication widget and page slot. Older release metadata can omit its runtime. Inspect the original manifest or build revision for those releases.
+2. For each Angular v2 release, replace its design-system integrations, declare the supported Bon3 tags, set `runtime` to `{"id":"bon3-angular","version":"3.0.0"}` and publish a new immutable version with both locale bundles, their SRI values and the generated release JSON.
+3. Test staged host and widget releases together in Persian, English, light and dark modes. Include native login, navigation, receipt actions and form controls where the widget supplies them. Check the approved project/role assignments before switching.
+4. Deploy the matching shell and widgets together. Keep the previous shell image, bundle URLs and assignment snapshot for rollback. An already-built v2 bundle needs its original host runtime. Rewriting its metadata or overwriting its URL cannot upgrade it.
+
+The Control Portal and BFF reject new JSON uploads declaring an incompatible `bon3-angular` version. Existing metadata and widgets built independently of that runtime remain eligible for their own deployment checks.
+
 ## Host Runtime
 
 `portal-shell` injects these properties into the custom element:
 
 - `widgetContext`: locale, text direction, portal name, channel, theme, the
-  viewer's Metapod widget `permissions` (`resource -> scopes`, empty when signed
+  viewer's Keycloak widget `permissions` (`resource -> scopes`, empty when signed
   out) and host metadata
 - `widgetConfig`: per-widget configuration from the page/widget release schema
 
@@ -206,8 +215,7 @@ opt out of normalization with `SKIP_WIDGET_API_ERROR`.
 
 ## Starting A Widget By Forking widget-kit
 
-The template is also published on its own at
-`git@vcs.fam724.ir:meta/widgets/widget-kit.git`, mirrored from
+Teams can publish a standalone widget-kit repository by mirroring
 `tools/widget-kit/angular-routing-template`. Teams without access to this
 workspace fork that repository instead of running `pnpm run widget-kit:create`
 here. A fork still carries the template's placeholder name, display name,
@@ -221,8 +229,7 @@ This asks for the same values the in-workspace wizard asks for (name, display
 name, description, version, kind, package scope) and rewrites `package.json`,
 `widget.manifest.json`, the Persian placeholder strings, `index.html`,
 `README.md` and `docs/README.md` in place — everything `create-widget.mjs`
-would otherwise do from outside the fork. `certificates/fam-root-ca.crt` already
-ships inside the template, so a fork needs nothing else from this workspace. Only `pnpm run widget-kit:create`
+would otherwise do from outside the fork. Only `pnpm run widget-kit:create`
 (used from inside bon3-workspace) and `pnpm run init` (used inside a fork)
 exist — keep both current together when the host contract changes.
 
@@ -233,7 +240,7 @@ generated before a template fix such as a CI or certificate change) can pull
 future template updates without losing their own code:
 
 ```bash
-git remote add upstream git@vcs.fam724.ir:meta/widgets/widget-kit.git
+git remote add upstream "$WIDGET_KIT_GIT_URL"
 git fetch upstream
 git merge upstream/main --allow-unrelated-histories -X ours
 ```
@@ -241,7 +248,7 @@ git merge upstream/main --allow-unrelated-histories -X ours
 `-X ours` keeps the widget's own file content on conflict (its `package.json`
 name/version, `widget.manifest.json` identity, and any widget-specific code),
 so this only pulls in files the widget never touched or template-only changes
-(`.gitlab-ci.yml`, `certificates/`, `scripts/check-bon3-rules.mjs`,
+(`.gitlab-ci.yml`, `scripts/check-bon3-rules.mjs`,
 `.agents/skills/`, `.claude/skills/`). Do not run `pnpm run init` again after
 this merge — the widget's identity is already set. Review the merge diff
 before pushing; a file the widget customized on purpose (for example
@@ -266,7 +273,7 @@ An authentication widget receives its current host route as
 `widgetConfig.initialRoute` and must support the portal auth routes it owns
 (for example `intro`, `login`, `otp`, `register`, and `forgot-password`). It
 must call the Bon3 backend through relative `/api` endpoints (or a
-host-provided API for non-auth services). Direct calls to Metapod and browser
+host-provided API for non-auth services). Direct calls to Keycloak and browser
 storage of access/refresh/challenge tokens are forbidden.
 
 Production authentication releases are fail-closed and consist of exactly the
@@ -299,8 +306,8 @@ left for the caller to handle with no toast shown. `status === 0` (network
 failure) gets a localized fallback message.
 
 `WidgetComponent` — the same root rendered in Vite preview and hosted
-production — reads `WidgetErrorFeedbackService` and shows one Teyf
-`teyf-alert` at the top center for the resolved message; a later error
+production — reads `WidgetErrorFeedbackService` and shows one Bon3
+`bon3-alert` in the widget for the resolved message; a later error
 replaces it, and closing or a 6s timeout clears it. This is not dev-only:
 dev and production differ only in which backend responses the widget sees
 (direct team backends in local dev vs. Control-proxied always in
