@@ -22,8 +22,8 @@ Browser/PWA/Native ── APISIX ───────┼──────> bon
         │                           │              │
         │                           │              ├── MongoDB
         │                           │              ├── Redis
-        │                           │              ├── Metapod
-        │                           │              └── Metadoc
+        │                           │              ├── Keycloak
+        │                           │              └── S3
         v                           │
   portal-shell <────────────────────┘
         │
@@ -54,7 +54,7 @@ phone، secret و payload آزاد ذخیره نمی‌شوند. محیطی که
 ### bon3-control-portal
 
 - application داخلی authoring و عملیات؛
-- login دیتابیسی بدون OTP/Metapod/Keycloak؛
+- login دیتابیسی بدون OTP/Keycloak؛
 - frontend permission guard و UX role-aware؛
 - portal/page/layout/release/user management.
 
@@ -63,7 +63,7 @@ phone، secret و payload آزاد ذخیره نمی‌شوند. محیطی که
 ### portal-shell
 
 Branding هر پورتال شامل favicon مستقل است. فایل از Control Portal فقط از مرز
-Metadoc آپلود می‌شود و Portal Shell آن را هنگام bootstrap روی `link[rel=icon]`
+S3 آپلود می‌شود و Portal Shell آن را هنگام bootstrap روی `link[rel=icon]`
 اعمال می‌کند. برای داده‌های قدیمی، لوگوی app/sidebar و سپس favicon متا fallback
 است. Apple touch icon و manifest از آیکن‌های مربعی و maskable متا استفاده می‌کنند
 تا لوگوی عریض پورتال به‌عنوان آیکن نصب PWA استفاده نشود. فایل‌های ICO، SVG، PNG
@@ -119,27 +119,14 @@ Metadoc آپلود می‌شود و Portal Shell آن را هنگام bootstrap 
 - `viewport-fit=cover` فعال است و action bar (ارتفاع ۴۴px به‌علاوه‌ی `env(safe-area-inset-top)`)،
   topbar موبایل و منوی پایین safe-area را رعایت می‌کنند (ناچ/Dynamic Island).
 - `-webkit-tap-highlight-color: transparent` روی `html` است؛ رنگ آبی پیش‌فرض مرورگر
-  موبایل (`#33b5e5` با شفافیت ۴۰٪) روی آیتم‌های Teyf و منوی پایین ارثی است و بدون تغییر Teyf حذف می‌شود.
+  موبایل (`#33b5e5` با شفافیت ۴۰٪) به کنترل‌های لمسی به ارث می‌رسد.
 - دکمه‌ی بازگشت `not-found`/`forbidden` از `NavigationHistory` استفاده می‌کند: اگر
   ناوبری داخل اپ وجود نداشته باشد (PWA یا لینک مستقیم)، به داشبورد پورتال (یا `/` برای
   پورتال ناشناخته) می‌رود، نه `location.back()`.
 
 #### عملکرد بارگذاری اولیه
 
-- runtime مشترک ویجت‌ها (`bon3-angular-2.0.0.js`) یک ES module است: Angular،
-  RxJS، Angular forms، تم صفحهٔ Teyf و map ‏`teyfComponentLoaders` از
-  `@teyf/design-system/loaders` (حدود ۲۱۳KB gzip). هر کامپوننت Teyf یک chunk جدا با
-  hash هگز در `widget-runtime/chunks/` است و فقط وقتی ویجتی که رندرش می‌کند لود شود
-  دانلود می‌شود (مثلاً button و alert با Lit و Shoelace لازم حدود ۳۵KB gzip، یک بار در
-  صفحه). روی صفحه فقط نسخهٔ Teyf بن سه هست؛ ارتقای minor آن همهٔ ویجت‌ها را بدون
-  rebuild به‌روز می‌کند. bootstrap قالب منتظر chunkهای درخواست‌شدهٔ همان ویجت
-  می‌ماند و promise پایان آن در `Bon3Widgets.ready[widgetId]` قرار می‌گیرد؛
-  loader میزبان پیش از mount با timeout آن را بررسی می‌کند. خطای دانلود یا
-  bootstrap به شکست resolve تبدیل می‌شود و script قابل retry می‌ماند.
-  SRI ورودی ویجت به chunkهای پویای runtime تعمیم ندارد؛ نام hashدار برای cache
-  است و chunkها باید از مسیر کنترل‌شدهٔ Host سرو شوند.
-  پیش از 2.0.0 کل کاتالوگ Teyf زودهنگام داخل runtime بود
-  (۵۸۹KB gzip، و پس از فرمت‌شدن تصادفی artifact حدود ۷۰۰KB).
+- runtime مشترک `bon3-angular-3.0.0.js`، Angular، RxJS و فرم‌ها را فراهم می‌کند. ویجت در زمان ثبت، تگ‌های Bon3 موردنیاز را اعلام می‌کند. میزبان تا آماده‌شدن اجزا و bootstrap ویجت صبر می‌کند. SRI برای bundle ویجت بررسی می‌شود و chunkهای runtime از میزبان کنترل‌شده می‌آیند.
 - runtime با `<script defer>` در `<head>` نیست، چون تا دانلود و اجرای کامل آن Angular
   بوت نمی‌شد (حدود ۳.۵ ثانیه روی slow-4G). `index.html` فقط با
   `<link rel="modulepreload" fetchpriority="low">` آن را پیش‌دانلود می‌کند و
@@ -147,19 +134,10 @@ Metadoc آپلود می‌شود و Portal Shell آن را هنگام bootstrap 
   cache اجرا می‌کند (`ScriptLoaderService` با `type="module"`). ویجتی که زودتر mount
   شود همان بار در حال انجام را می‌گیرد؛ ترتیب مهم نیست. نشانی preload باید دقیقاً همان
   `BON3_WIDGET_RUNTIME.scriptUrl` باشد.
-- تم صفحهٔ Teyf در Portal Shell bundle جدای `teyf-theme.css` (`inject: false`) است و
-  در `index.html` بدون مسدود کردن اولین رندر لود می‌شود (`data-teyf-theme`)؛ runtime
-  فقط وقتی صفحه آن را ندارد (Control Portal هنگام پیش‌نمایش ویجت) تم را اضافه می‌کند.
-  توکن‌های Teyf از توکن‌های تم بن سه (`--color-*`) پیروی می‌کنند.
-- المان‌های Teyf در خودِ shell (`teyf-menu-item`، `teyf-icon`، `teyf-bottom-navigation`،
-  `teyf-alert`) از adapterهای `@teyf/angular` در `imports` همان کامپوننت‌ها می‌آیند
-  و در routeهای lazy یا داخل `@defer` رندر می‌شوند تا روی مسیر بحرانی نباشند. تا
-  تعریف‌شدن، `styles.scss` با `:not(:defined) { visibility: hidden }` جایشان را نگه
-  می‌دارد.
+- Portal Shell و Control Portal توکن‌های مشترک `@bon3/design-system` را بارگذاری می‌کنند. حالت تاریک با `data-theme="dark"` و متغیرهای CSS به shadow root اجزای Lit هم می‌رسد.
 - service worker فایل‌های `widget-runtime/*.js` و `widget-runtime/chunks/*.js` را
   به‌صورت lazy cache می‌کند تا ویجت‌ها آفلاین هم بالا بیایند. chunkها hash هگز دارند
   و nginx آن‌ها را `immutable` cache می‌کند.
-  هر المان Teyf جدید در قالب‌های shell را به همان فهرست اضافه کنید.
 - `PortalBootstrapWarmup` chunk lazy مربوط به `@bon3/shell` و درخواست
   context پورتال را (از روی URL) همزمان با initializerها شروع می‌کند، چون router تا
   تمام‌شدن آن‌ها شروع نمی‌شود. رفتار guardها عوض نمی‌شود:
@@ -235,9 +213,9 @@ policy کانال نیست: وجود `authWidgetId` روی خود پورتال،
 | Realm         | Source of truth         | Flow                                                  |
 | ------------- | ----------------------- | ----------------------------------------------------- |
 | Control users | MongoDB `control_users` | phone/password، internal cookie، CSRF                 |
-| Portal users  | Metapod                 | username/password، OTP، register/reset، token و `/me` |
+| Portal users  | Keycloak                | username/password، OTP، register/reset، token و `/me` |
 
-Control Portal به Metapod یا Keycloak متصل نمی‌شود. Portal Shell نیز Metapod را مستقیم صدا نمی‌زند؛ bon3-control نقش BFF را دارد.
+Control Portal به Keycloak متصل نمی‌شود. Portal Shell نیز Keycloak را مستقیم صدا نمی‌زند؛ bon3-control نقش BFF را دارد.
 
 ### Portal token custody
 
@@ -245,7 +223,7 @@ Control Portal به Metapod یا Keycloak متصل نمی‌شود. Portal Shell
 - access/refresh token در server session به‌صورت encrypted ذخیره می‌شود؛
 - browser فقط session cookie دریافت می‌کند؛
 - verify OTP فقط token exchange است؛ `/me` call جدا در اولین صفحه protected است؛
-- refresh rotation/revoke باید از contract Metapod تبعیت کند.
+- refresh rotation/revoke باید از contract Keycloak تبعیت کند.
 
 ### Native biometric login
 
@@ -283,11 +261,11 @@ Android Keystore و iOS آن را در Keychain نگه می‌دارد. Browser/
 
 ### Native receipt export
 
-Teyf مالک تولید تصویر/متن رسید است. در Capacitor از پلاگین `TeyfReceipt`
+ویجت رسید مالک تولید تصویر یا متن است. در Capacitor از پلاگین `Bon3Receipt`
 با promiseهای `saveImage`، `shareImage` و `shareText` استفاده می‌کند؛ native
 فقط PNG محدودشده و متن را می‌پذیرد و URL یا هویت/credential دریافت نمی‌کند.
 Photos add-only و MediaStore/انتخابگر سیستم مالک ذخیره‌اند و برگهٔ اشتراک متعلق
-به سیستم‌عامل است. این capability به BFF، Metadoc یا intent احراز هویت وصل
+به سیستم‌عامل است. این capability به BFF، S3 یا intent احراز هویت وصل
 نیست. در مرورگر/PWA، رفتار Web Share/download حفظ می‌شود؛ در native نبود
 پلاگین خطاست و نباید به blob download و موفقیت کاذب تبدیل شود.
 [قرارداد و rollout](../operations/README.md#ذخیره-و-اشتراک-رسید-در-native).
@@ -331,11 +309,7 @@ surface، متن و border) را عوض می‌کند. پیش‌فرض روی و
 backend ندارد. Shell حالت نهایی را روی `data-theme` و `color-scheme` و پالت را روی
 `data-palette` می‌گذارد. widgetها حالت را در `widgetContext.theme.mode` و
 `resolvedMode` می‌خوانند و با intent `portal.theme-mode.set` (`{ mode }`) تغییرش
-می‌دهند. رنگ سطح‌ها و tintهای تاریک (`--teyf-color-surface-raised` و
-`--teyf-color-<palette>-50/100/200`) را Teyf از روی `data-theme="dark"` می‌سازد و
-Shell آن‌ها را بازنویسی نمی‌کند. در حالت تاریک `backgroundColor` صفحه (که برای حالت روشن انتخاب شده) نادیده گرفته می‌شود. حالت
-روشن/تاریک فقط مال Portal Shell است و با `THEME_MODE_ENABLED` در آن فعال می‌شود؛
-hostهای دیگر مثل پنل کنترل همیشه روشن می‌مانند.
+می‌دهند. کامپوننت‌های Lit رنگ‌های معنایی Bon3 را از document به ارث می‌برند. ویجت به منبع تم از شبکه دسترسی نمی‌گیرد.
 
 Widget production متعلق به repository مستقل تیم feature است. Host contract شامل custom element، context/config و event است. dependency مستقیم به internals workspace یا widget دیگر ممنوع است.
 
@@ -374,8 +348,8 @@ widget HttpClient -> /api/:serviceKey/:version/:path
   -> /api/:microserviceKey/:version/:path
   -> bon3-control validates session/portal/service/method/path/KYC/host
   -> registered base URL + unchanged /api/:microserviceKey/:version/:path
-  -> server retrieves encrypted Metapod token from session vault
-  -> destination backend receives Authorization: Bearer <Metapod token>
+  -> server retrieves encrypted Keycloak token from session vault
+  -> destination backend receives Authorization: Bearer <Keycloak token>
 ```
 
 Cookie، app JWT، gateway secret و browser forwarding headers به
@@ -385,7 +359,7 @@ upstream منتقل نمی‌شوند. فقط headerهای کاربردی allowl
 
 Bearer واقعی مستقیماً از cookie خوانده نمی‌شود: BFF با cookieهای HttpOnly
 `b3_session` و `b3_access`، session را در MongoDB bind می‌کند، token رمز‌شده
-Metapod را از vault بازیابی می‌کند و سپس `Authorization: Bearer ...` را می‌سازد.
+Keycloak را از vault بازیابی می‌کند و سپس `Authorization: Bearer ...` را می‌سازد.
 log فقط `scheme=Bearer` و `source=session-vault` را ثبت می‌کند و هرگز مقدار
 Authorization، cookie یا token را نمایش نمی‌دهد.
 
@@ -413,25 +387,25 @@ upstream، متد، مسیر، status، duration و code upstream است. header
 مرورگر نمی‌تواند هویت widget فراخوان‌کننده را به‌صورت قابل اعتماد اثبات کند؛
 بنابراین BFF بررسی می‌کند service به حداقل یک widget منتشرشده در همان portal assign شده باشد. این کنترل
 سطح exposure پورتال را محدود می‌کند، اما مجوز کاربر برای عملیات کسب‌وکار فقط باید
-از claim/scope توکن Metapod در backend مقصد نتیجه‌گیری شود.
+از claim/scope توکن Keycloak در backend مقصد نتیجه‌گیری شود.
 
 ## ۹. Object storage
 
 ```text
-bon3-control -> Metadoc -> MinIO/S3
+bon3-control -> signed S3 request -> private object bucket
 ```
 
-bon3-control فقط object key و public/proxy URL را می‌شناسد. bucket، storage credential، malware scanning و retention متعلق به Metadoc است. حذف artifact باید idempotent باشد و referenceهای صفحه قبل از حذف release پاک یا رد شوند.
+BFF با SDK به bucket خصوصی متصل می‌شود. MongoDB مالک metadata و شناسهٔ پایدار فایل است. مسیرهای عمومی انتشار و assetId پس از انتقال فایل‌ها همان مسیر قبلی را دارند. سیاست retention و backup بر عهدهٔ عملیات است. [انتقال فایل‌ها](../metadoc/README.md)
 
 ## ۱۰. Data ownership
 
 - MongoDB: source of truth control plane و preference تم هر user در هر portal؛
   تمام writerهای reference صفحه/ویجت و delete رقیب در transaction روی کلید مشترک
   `reference_coordination` می‌نویسند. state حذف ویجت و artifactهای لازم برای retry
-  پیش از تماس خارج تراکنش با Metadoc پایدار می‌شوند؛ Redis در این invariant نقشی ندارد.
+  پیش از تماس خارج تراکنش با S3 پایدار می‌شوند؛ Redis در این invariant نقشی ندارد.
 - Redis: cache/state موقت، نه source of truth؛
-- Metapod: identity و authorization پورتال؛
-- Metadoc: object lifecycle؛
+- Keycloak: identity و authorization پورتال؛
+- S3: object lifecycle؛
 - backendهای کسب‌وکار: authorization نهایی عملیات مالی.
 
 Startup نباید business record بسازد. indexهای production با migration ایجاد می‌شوند و `autoIndex` خاموش است.
@@ -443,8 +417,8 @@ Startup نباید business record بسازد. indexهای production با migra
 | Layer                   | نمونه code                   | معنی                           |
 | ----------------------- | ---------------------------- | ------------------------------ |
 | بن سه validation/domain | `invalid_portal_project`     | درخواست قبل از upstream رد شده |
-| Metapod integration     | `metapod_unavailable`        | failure در identity upstream   |
-| Metadoc integration     | `object_storage_unavailable` | failure در object service      |
+| Keycloak integration    | `metapod_unavailable`        | failure در identity upstream   |
+| S3 integration          | `object_storage_unavailable` | failure در object service      |
 | Proxy upstream          | `proxy_upstream_failed`      | backend مقصد fail/timeout شده  |
 
 هر log و response باید `requestId` داشته باشد. log نباید phone کامل، OTP، password، cookie، token یا upstream body حساس را ثبت کند.
@@ -480,8 +454,7 @@ Kafka و اتصال مستقیم Keycloak و اتصال مستقیم object stor
 می‌سازد؛ فایل ورودی و chunkهای content-hashed خروجی build هستند و وارد Git نمی‌شوند.
 هر دو اپ این پوشه را با مسیر عمومی `/widget-runtime/` کپی می‌کنند. build و serve
 باید به این target وابسته باشند تا یک checkout تازه نیز همین assetها را تولید کند.
-منطق Teyf از `@teyf/angular/runtime` و `@teyf/angular/build` مصرف می‌شود؛ Host فقط
-dependencyهای مشترک، namespaceها و سرو کردن خروجی را مدیریت می‌کند.
+runtime نسخهٔ ۳ تعریف تگ‌های Bon3 را به‌صورت lazy بارگذاری می‌کند. [قرارداد ویجت](../packages/widget-runtime.md)
 
 ## سازمان‌دهی فایل‌ها و runtime مرورگر
 
@@ -489,7 +462,7 @@ dependencyهای مشترک، namespaceها و سرو کردن خروجی را �
 
 Portal Shell فقط CSR است؛ ورودی server، hydration و وابستگی‌های SSR حذف شده‌اند. تشخیص قابلیت واقعی مرورگر و channel بومی حفظ می‌شود. `RuntimeConfigService` مالک state است؛ دریافت HTTP در `RuntimeConfigApiService`، اعتبارسنجی و تشخیص context/channel در utilityها و tokenها در پوشهٔ مستقل قرار دارند. تنظیمات deployment پیش‌فرض داخلی ندارند؛ config لازم باید بارگذاری و معتبر باشد. host باید `CONTROL_CLIENT_RUNTIME` را صریحاً تأمین کند. تنظیمات ذخیره‌شدهٔ کاربر پیش از اعمال اعتبارسنجی می‌شوند؛ فونت قدیمی `vazirmatn` تنظیم معتبر `yekan-bakh` را بازنویسی نمی‌کند.
 
-متغیرهای جدیداً الزامی برای عملیات: `BON3_ENVIRONMENT` و `BON3_ADMIN_HOST`؛ هنگام فعال بودن OTel، `OTEL_SERVICE_NAME` و `OTEL_SERVICE_VERSION` نیز باید تأمین شوند و collector با `OTEL_EXPORTER_OTLP_ENDPOINT` مشخص می‌شود. مسیرهای Metapod اکنون ثابت‌های قرارداد هستند و envهای مسیر خوانده نمی‌شوند؛ `BON3_PROXY_REDIS_KEY` نیز مصرف نمی‌شود. فایل‌های env و env example در این بازآرایی تغییر نمی‌کنند.
+متغیرهای جدیداً الزامی برای عملیات: `BON3_ENVIRONMENT` و `BON3_ADMIN_HOST`؛ هنگام فعال بودن OTel، `OTEL_SERVICE_NAME` و `OTEL_SERVICE_VERSION` نیز باید تأمین شوند و collector با `OTEL_EXPORTER_OTLP_ENDPOINT` مشخص می‌شود. مسیرهای Keycloak اکنون ثابت‌های قرارداد هستند و envهای مسیر خوانده نمی‌شوند؛ `BON3_PROXY_REDIS_KEY` نیز مصرف نمی‌شود. فایل‌های env و env example در این بازآرایی تغییر نمی‌کنند.
 
 پیش از درخواست domain-context، config معتبر deployment در state ثبت می‌شود تا interceptor بتواند زبان و channel را بخواند؛ این درخواست با `SKIP_PORTAL_CONTEXT` ارسال می‌شود تا نام پورتالِ هنوز resolve نشده را حمل نکند. تست bootstrap با interceptorهای واقعی این ترتیب را بررسی می‌کند.
 

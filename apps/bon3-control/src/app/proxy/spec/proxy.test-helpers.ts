@@ -7,6 +7,7 @@ import type { ServiceRegistryRepository } from '../../service-registry/repositor
 import type { PortalLayoutRepository } from '../../portal/pages/repository/portal-layout.repository';
 import type { PortalSessionRefreshService } from '../../auth/session/service/portal-session-refresh.service';
 import type { ServiceContractRepository } from '../../widgets/repository/service-contract.repository';
+import type { S3ObjectClient } from '../../shared/object-storage/client/s3-object.client';
 import { ProxyController } from '../controller/proxy.controller';
 import { ProxyAccessService } from '../service/proxy-access.service';
 import { ProxyRouteService } from '../service/proxy-route.service';
@@ -29,6 +30,7 @@ export function controller(overrides?: {
    contracts?: Partial<ServiceContractRepository>;
    logger?: Partial<Logger>;
    session?: Partial<PortalSessionRefreshService>;
+   objects?: Pick<S3ObjectClient, 'download'>;
 }): ProxyController {
    const control = {
       microservice: jest.fn().mockResolvedValue(microservice),
@@ -83,7 +85,8 @@ export function controller(overrides?: {
          {
             refresh: jest.fn().mockResolvedValue(true),
             ...overrides?.session
-         } as unknown as PortalSessionRefreshService
+         } as unknown as PortalSessionRefreshService,
+         (overrides?.objects ?? { download: jest.fn() }) as S3ObjectClient
       )
    );
 }

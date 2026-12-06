@@ -8,7 +8,11 @@ import {
 } from './object-storage/schema/object-asset.schema';
 import { ObjectAssetRepository } from './object-storage/repository/object-asset.repository';
 import { ObjectAssetRepositoryImpl } from './object-storage/repository/object-asset.repository.impl';
-import { MetadocClient } from './object-storage/client/metadoc.client';
+import { S3Client } from '@aws-sdk/client-s3';
+import {
+   createS3Client,
+   S3ObjectClient
+} from './object-storage/client/s3-object.client';
 import {
    ReferenceCoordinationEntity,
    ReferenceCoordinationSchema
@@ -37,16 +41,18 @@ import { AdministrativeOperationModule } from './administrative-operation/admini
          provide: ReferenceConsistencyRepository,
          useClass: ReferenceConsistencyRepositoryImpl
       },
+      { provide: S3Client, useFactory: createS3Client },
       Logger,
-      MetadocClient,
       ObjectStorageService,
-      RedisJsonCacheService
+      RedisJsonCacheService,
+      S3ObjectClient
    ],
    exports: [
       AdministrativeOperationModule,
       ObjectStorageService,
       RedisJsonCacheService,
-      ReferenceConsistencyRepository
+      ReferenceConsistencyRepository,
+      S3ObjectClient
    ]
 })
 export class SharedModule {}

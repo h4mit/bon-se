@@ -32,7 +32,7 @@ export interface PendingObjectAsset {
 
 export interface StoredObjectReference {
    refId: string;
-   upstreamResponseRequestId: string;
+   upstreamResponseRequestId?: string;
    upstreamCreatedAt: Date;
    upstreamUpdatedAt?: Date;
 }

@@ -1,8 +1,8 @@
 {
    "info": {
       "_postman_id": "c04a4890-4b12-4fe5-90c1-a39670cc11e1",
-      "name": "Metadoc v1 - bon3-control acceptance",
-      "description": "Direct acceptance checks for the Metadoc OpenAPI consumed by bon3-control. Uploads use X-API-Key; downloads and links follow the current public OpenAPI contract.",
+      "name": "Legacy Metadoc v1 migration source",
+      "description": "Historical Metadoc contract for checking the migration source. Current Bon3 uses private S3 storage.",
       "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
    },
    "auth": { "type": "noauth" },

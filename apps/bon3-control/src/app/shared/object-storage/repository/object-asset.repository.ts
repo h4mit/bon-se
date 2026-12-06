@@ -5,9 +5,9 @@ import type {
 } from '../types/object-asset.repository.types';
 
 /**
- * Local metadata for files kept in Metadoc. An asset moves from `uploading`
+ * Local metadata for files kept in object storage. An asset moves from `uploading`
  * to `active` (or `failed`), and to `unreferenced` once nothing uses it;
- * only active or unreferenced assets with a Metadoc reference are readable.
+ * only active or unreferenced assets with a completed upload are readable.
  */
 export abstract class ObjectAssetRepository {
    abstract createUploading(asset: PendingObjectAsset): Promise<void>;

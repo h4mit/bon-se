@@ -79,7 +79,7 @@ describe('page icon upload', () => {
       expect(storage.uploadFile).not.toHaveBeenCalled();
    });
 
-   it('sends image icons through the Metadoc file path', async () => {
+   it('sends image icons through the file upload path', async () => {
       await expect(
          controller.uploadIcon('demo', 'home', image)
       ).resolves.toEqual({ key: 'file-key' });
@@ -233,8 +233,8 @@ describe('page icon upload', () => {
       expect(guard.canActivate(context(['pages.write']))).toBe(true);
    });
 
-   it('preserves the stable Metadoc failure without storing an icon reference', async () => {
-      const failure = new ApplicationError('metadoc_timeout', 'timeout');
+   it('preserves the stable S3 failure without storing an icon reference', async () => {
+      const failure = new ApplicationError('s3_timeout', 'timeout');
       storage.uploadFile.mockRejectedValueOnce(failure);
 
       await expect(controller.uploadIcon('demo', 'home', lottie)).rejects.toBe(

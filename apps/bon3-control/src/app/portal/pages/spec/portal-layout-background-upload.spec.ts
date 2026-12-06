@@ -23,7 +23,7 @@ describe('page background upload', () => {
       storage.uploadFile.mockReset().mockResolvedValue({ key: 'file-key' });
    });
 
-   it('sends a safe SVG through the Metadoc file path', async () => {
+   it('sends a safe SVG through the file upload path', async () => {
       const file = svg(
          '<svg xmlns="http://www.w3.org/2000/svg"><defs><path id="a" d="M0 0"/></defs><use href="#a"/></svg>'
       );

@@ -7,7 +7,7 @@ import type {
 import { createHash, randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { ApplicationError } from '../../errors/application-error';
-import { MetadocClient } from '../client/metadoc.client';
+import { S3ObjectClient } from '../client/s3-object.client';
 import { ObjectAssetRepository } from '../repository/object-asset.repository';
 import type { ObjectAssetRecord } from '../types/object-asset.repository.types';
 
@@ -31,12 +31,12 @@ const CONTENT_TYPE_PATTERN =
 @Injectable()
 export class ObjectStorageService {
    private readonly maxUploadBytes = positiveInteger(
-      requiredEnvironmentVariable('METADOC_MAX_UPLOAD_BYTES')
+      requiredEnvironmentVariable('S3_MAX_UPLOAD_BYTES')
    );
 
    constructor(
       private readonly assets: ObjectAssetRepository,
-      private readonly metadoc: MetadocClient
+      private readonly objects: S3ObjectClient
    ) {}
 
    uploadLogo(
@@ -92,13 +92,7 @@ export class ObjectStorageService {
       await this.createPending(upload);
 
       try {
-         const result = await this.metadoc.upload({
-            kind: upload.kind,
-            fileName: upload.fileName,
-            contentType: upload.contentType,
-            buffer: upload.buffer,
-            requestId: upload.requestId
-         });
+         const result = await this.objects.upload(upload);
          const stored = await this.completeUpload(upload.assetId, result);
          if (!stored?.refId) {
             throw this.metadataError('complete-upload');
@@ -120,7 +114,7 @@ export class ObjectStorageService {
       if (!asset?.refId) {
          throw new ApplicationError('storage_object_not_found', 'not_found');
       }
-      const object = await this.metadoc.download(asset.kind, asset.refId);
+      const object = await this.objects.download(`assets/${asset.assetId}`);
       return {
          body: object.body,
          contentType: asset.contentType ?? object.contentType,
@@ -158,15 +152,10 @@ export class ObjectStorageService {
 
    private async completeUpload(
       assetId: string,
-      result: Awaited<ReturnType<MetadocClient['upload']>>
+      result: Awaited<ReturnType<S3ObjectClient['upload']>>
    ): Promise<ObjectAssetRecord | null> {
       try {
-         return await this.assets.markActive(assetId, {
-            refId: result.refId,
-            upstreamResponseRequestId: result.responseRequestId,
-            upstreamCreatedAt: result.createdAt,
-            ...(result.updatedAt ? { upstreamUpdatedAt: result.updatedAt } : {})
-         });
+         return await this.assets.markActive(assetId, result);
       } catch (cause) {
          throw this.metadataError('complete-upload', cause);
       }
@@ -272,7 +261,7 @@ function normalizePurpose(value: string): string {
 function positiveInteger(value: string): number {
    const parsed = Number(value);
    if (Number.isInteger(parsed) && parsed > 0) return parsed;
-   throw new Error('invalid_metadoc_max_upload_bytes');
+   throw new Error('invalid_s3_max_upload_bytes');
 }
 
 function errorCode(error: unknown): string {

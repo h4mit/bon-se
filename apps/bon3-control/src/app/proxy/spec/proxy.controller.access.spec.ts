@@ -25,92 +25,52 @@ describe('ProxyController service access', () => {
    });
 
    it.each(['images', 'files'] as const)(
-      'forwards public Metadoc %s downloads without portal or upstream tokens',
+      'serves public %s from the dedicated S3 prefix after the GET policy check',
       async resource => {
-         const previous = {
-            timeoutMs: process.env.BON3_PROXY_TIMEOUT_MS,
-            maxResponseBytes: process.env.BON3_PROXY_MAX_RESPONSE_BYTES
-         };
-         process.env.BON3_PROXY_TIMEOUT_MS = '1000';
-         process.env.BON3_PROXY_MAX_RESPONSE_BYTES = '1024';
-         const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
-            new Response('asset', {
-               status: 200,
-               headers: { 'content-type': 'image/png' }
-            })
-         );
-         const tokenLookup = jest.fn();
-         const portalLookup = jest.fn();
-         const widgetAccessLookup = jest.fn();
-         const responseMock = {
+         const download = jest.fn().mockResolvedValue({
+            body: Buffer.from('asset'),
+            contentType: 'image/png'
+         });
+         const methods = ['GET'];
+         const proxy = controller({
+            objects: { download },
+            contracts: {
+               activePolicyForService: jest
+                  .fn()
+                  .mockResolvedValue({ widgetIds: [], methods })
+            }
+         });
+         const req = request();
+         req.cookies = {};
+         req.user = undefined;
+         req.headers.authorization = 'Bearer browser-token';
+         const response = {
             setHeader: jest.fn(),
-            status: jest.fn(),
+            status: jest.fn().mockReturnThis(),
             send: jest.fn()
          };
-         const serviceRequest = request();
-         serviceRequest.cookies = {};
-         serviceRequest.user = undefined;
-         serviceRequest.headers.authorization = 'Bearer browser-token';
-
-         try {
-            const proxy = controller({
-               control: {
-                  microservice: jest.fn().mockResolvedValue({
-                     key: 'metadoc',
-                     url: 'https://metadoc.internal'
-                  })
-               },
-               auth: {
-                  metapodAccessToken: tokenLookup,
-                  portalName: portalLookup
-               },
-               layouts: {
-                  widgetProxyAccess: widgetAccessLookup
-               },
-               contracts: {
-                  activePolicyForService: jest.fn().mockResolvedValue({
-                     widgetIds: [],
-                     methods: ['GET']
-                  })
-               }
-            });
-            const params = { version: 'v1', refId: 'asset-ref-id' };
-            if (resource === 'images') {
-               await proxy.forwardPublicMetadocImageDownload(
-                  params,
-                  serviceRequest,
-                  responseMock as unknown as Response
-               );
-            } else {
-               await proxy.forwardPublicMetadocFileDownload(
-                  params,
-                  serviceRequest,
-                  responseMock as unknown as Response
-               );
-            }
-
-            expect(fetchMock.mock.calls[0]?.[0]).toBe(
-               `https://metadoc.internal/api/metadoc/v1/${resource}/download/asset-ref-id`
-            );
-            const headers = fetchMock.mock.calls[0]?.[1]?.headers as Headers;
-            expect(headers.has('authorization')).toBe(false);
-            expect(tokenLookup).not.toHaveBeenCalled();
-            expect(portalLookup).not.toHaveBeenCalled();
-            expect(widgetAccessLookup).not.toHaveBeenCalled();
-            expect(responseMock.status).toHaveBeenCalledWith(200);
-            expect(responseMock.send).toHaveBeenCalledWith(
-               Buffer.from('asset')
-            );
-         } finally {
-            if (previous.timeoutMs === undefined)
-               delete process.env.BON3_PROXY_TIMEOUT_MS;
-            else process.env.BON3_PROXY_TIMEOUT_MS = previous.timeoutMs;
-            if (previous.maxResponseBytes === undefined)
-               delete process.env.BON3_PROXY_MAX_RESPONSE_BYTES;
-            else
-               process.env.BON3_PROXY_MAX_RESPONSE_BYTES =
-                  previous.maxResponseBytes;
-         }
+         const method =
+            resource === 'images'
+               ? 'forwardPublicMetadocImageDownload'
+               : 'forwardPublicMetadocFileDownload';
+         const params = { version: 'v1', refId: 'asset-ref-id' };
+         await proxy[method](params, req, response as unknown as Response);
+         expect(download).toHaveBeenCalledWith(
+            `public/v1/${resource}/asset-ref-id`
+         );
+         expect(response.send).toHaveBeenCalledWith(Buffer.from('asset'));
+         methods.pop();
+         await expect(
+            proxy[method](params, req, response as unknown as Response)
+         ).rejects.toMatchObject({ status: 405 });
+         await expect(
+            proxy[method](
+               { ...params, refId: '../private' },
+               req,
+               response as unknown as Response
+            )
+         ).rejects.toMatchObject({ code: 'invalid_storage_asset_id' });
+         expect(download).toHaveBeenCalledTimes(1);
       }
    );
 

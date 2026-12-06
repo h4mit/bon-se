@@ -185,7 +185,7 @@ export class PortalLayoutAdminController {
    @ApiOperation({
       summary: 'Upload a page/menu icon',
       description:
-         'Uploads a static image or .lottie file through the Metadoc file endpoint. Uploading only returns an asset key; save the page with icon and iconType to select it.'
+         'Uploads a static image or .lottie file through the private object store. Uploading only returns an asset key; save the page with icon and iconType to select it.'
    })
    @ApiConsumes('multipart/form-data')
    @ApiBody({

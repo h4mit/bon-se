@@ -21,47 +21,47 @@ export const STORAGE_ERROR_MESSAGES: Record<string, LocalizedMessage> = {
       fa: 'فعلاً نمی‌توانیم فایل را ذخیره یا باز کنیم. چند لحظه بعد دوباره امتحان کنید.',
       en: 'We cannot save or open files right now. Try again in a moment.'
    },
-   metadoc_timeout: {
+   s3_timeout: {
       fa: 'بارگذاری فایل خیلی طول کشید. دوباره امتحان کنید.',
       en: 'The file is taking too long. Please try again.'
    },
-   metadoc_dns_failed: {
+   s3_dns_failed: {
       fa: 'فعلاً نمی‌توانیم فایل را ذخیره یا باز کنیم. چند لحظه بعد دوباره امتحان کنید.',
       en: 'We cannot save or open files right now. Try again in a moment.'
    },
-   metadoc_connection_failed: {
+   s3_connection_failed: {
       fa: 'فعلاً نمی‌توانیم فایل را ذخیره یا باز کنیم. چند لحظه بعد دوباره امتحان کنید.',
       en: 'We cannot save or open files right now. Try again in a moment.'
    },
-   metadoc_tls_failed: {
+   s3_tls_failed: {
       fa: 'فعلاً نمی‌توانیم فایل را ذخیره یا باز کنیم. چند لحظه بعد دوباره امتحان کنید.',
       en: 'We cannot save or open files right now. Try again in a moment.'
    },
-   metadoc_upstream_error: {
+   s3_upstream_error: {
       fa: 'فایل ذخیره نشد. چند لحظه بعد دوباره امتحان کنید.',
       en: 'The file was not saved. Try again in a moment.'
    },
-   metadoc_request_rejected: {
+   s3_request_rejected: {
       fa: 'این فایل پذیرفته نشد. فایل دیگری انتخاب کنید.',
       en: 'This file was not accepted. Please choose another file.'
    },
-   metadoc_authentication_failed: {
+   s3_authentication_failed: {
       fa: 'فعلاً نمی‌توانیم فایل را ذخیره یا باز کنیم. با پشتیبانی تماس بگیرید.',
       en: 'We cannot save or open files right now. Please contact support.'
    },
-   metadoc_rate_limited: {
+   s3_rate_limited: {
       fa: 'چند فایل پشت سر هم فرستادید. کمی صبر کنید و دوباره امتحان کنید.',
       en: 'You sent several files in a row. Wait a little and try again.'
    },
-   metadoc_invalid_response: {
+   s3_invalid_response: {
       fa: 'فایل ذخیره نشد. چند لحظه بعد دوباره امتحان کنید.',
       en: 'The file was not saved. Try again in a moment.'
    },
-   metadoc_api_key_missing: {
+   s3_api_key_missing: {
       fa: 'فعلاً نمی‌توانیم فایل را ذخیره یا باز کنیم. با پشتیبانی تماس بگیرید.',
       en: 'We cannot save or open files right now. Please contact support.'
    },
-   metadoc_configuration_invalid: {
+   s3_configuration_invalid: {
       fa: 'فعلاً نمی‌توانیم فایل را ذخیره یا باز کنیم. با پشتیبانی تماس بگیرید.',
       en: 'We cannot save or open files right now. Please contact support.'
    },
