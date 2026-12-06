@@ -1,26 +1,13 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TeyfButton } from '@teyf/angular/button';
+import { Bon3Button } from '../../design-elements';
 
 @Component({
    standalone: true,
    changeDetection: ChangeDetectionStrategy.OnPush,
-   imports: [RouterLink, TeyfButton],
+   imports: [RouterLink, Bon3Button],
    selector: 'b3w-detail',
-   template: `
-      <header>
-         <span>{{ kindLabel }}</span>
-         <h2>{{ title }}</h2>
-      </header>
-
-      <p>{{ content }}</p>
-
-      <nav class="actions">
-         <teyf-button variant="default" outline routerLink="/">
-            {{ homeLabel }}
-         </teyf-button>
-      </nav>
-   `,
+   templateUrl: './detail.component.html',
    styleUrl: './detail.component.scss'
 })
 export class DetailComponent {

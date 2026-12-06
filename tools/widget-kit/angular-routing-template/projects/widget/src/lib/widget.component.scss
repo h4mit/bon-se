@@ -1,0 +1,6 @@
+.alert-layer {
+   position: sticky;
+   top: 0;
+   z-index: 10;
+   margin-inline: max(1rem, calc((100% - 26rem) / 2));
+}

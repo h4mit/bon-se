@@ -40,10 +40,10 @@ if (!/^b3w-[a-z0-9-]+$/.test(manifest.elementTag)) {
 
 if (
    manifest.runtime?.id !== 'bon3-angular' ||
-   manifest.runtime.version !== '2.0.0'
+   manifest.runtime.version !== '3.0.0'
 ) {
    throw new Error(
-      'runtime must match the supported Bon3 runtime: bon3-angular@2.0.0'
+      'runtime must match the supported Bon3 runtime: bon3-angular@3.0.0'
    );
 }
 
@@ -106,6 +106,7 @@ writeFileSync(
       {
          widgetId: manifest.widgetId,
          schemaVersion: manifest.schemaVersion,
+         runtime: manifest.runtime,
          version: manifest.version,
          elementTag: manifest.elementTag,
          displayName: manifest.displayName,

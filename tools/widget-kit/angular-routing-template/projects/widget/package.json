@@ -3,8 +3,7 @@
    "version": "0.0.1",
    "peerDependencies": {
       "@angular/common": "^21.2.0",
-      "@angular/core": "^21.2.0",
-      "@teyf/angular": "^1.5.9"
+      "@angular/core": "^21.2.0"
    },
    "sideEffects": false
 }

@@ -2,7 +2,7 @@
 /**
  * Dependency and repository hygiene the Bon3 host relies on.
  *
- * The shared runtime provides Angular, RxJS and Teyf at the versions the kit
+ * The shared runtime provides Angular and RxJS at the versions the kit
  * pins, so a widget must resolve exactly those versions; the package manager,
  * lockfile and manifest runtime must match the kit too. Everything is read
  * from git (HEAD and <kit-ref>), so no install is needed.
@@ -23,8 +23,6 @@ export const SHARED_RUNTIME_PACKAGES = [
    '@angular/localize',
    '@angular/platform-browser',
    '@angular/router',
-   '@teyf/angular',
-   '@teyf/design-system',
    'rxjs'
 ];
 
@@ -106,15 +104,8 @@ export function checkDependencies(input) {
          'pnpm-lock.yaml is not in pnpm format (reformatted by a formatter?); restore it with `pnpm install` and keep it in .prettierignore'
       );
    } else {
-      // Nexus hosted URLs can leak into local resolutions; CI reads the group.
-      if (
-         /\btarball:\s*['"]?https:\/\/repo\.fam724\.ir\/repository\/npm-hosted\//.test(
-            input.lockfile
-         )
-      ) {
-         problems.push(
-            'pnpm-lock.yaml pins npm-hosted tarballs but installs use npm-group; verify the affected packages against npm-group metadata, preserve integrity and remove stale tarball fields (docs/README.md#registry-and-lockfile)'
-         );
+      if (/\btarball:\s*['"]?https?:\/\/(?!registry\.npmjs\.org\/)[^\s/'"]+\/[^\s'"},]*\/-\//i.test(input.lockfile)) {
+         problems.push('pnpm-lock.yaml pins registry-specific tarballs; verify the package metadata, preserve integrity and remove the tarball fields (docs/README.md#registry-and-lockfile)');
       }
       const widget = rootImporterVersions(input.lockfile);
       const kit = rootImporterVersions(input.kitLockfile);

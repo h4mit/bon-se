@@ -17,48 +17,9 @@ added to the browser URL.
 
 ## Production Baseline
 
-- Angular 22 with strict templates, zoneless change detection, and AOT linking.
-- `@angular/compiler` is build-time only and is never imported by the runtime.
-- `@teyf/design-system` owns its global CSS, font, icons, component
-  registration, and internal Shoelace dependencies.
-- Consumer widgets import no Shoelace package, theme, component, utility, font,
-  or Teyf stylesheet directly.
-- `provideTayf()` preserves the canonical CSS tokens supplied by Bon3 at
-  runtime. Theme and palette changes therefore propagate without rebuilding the
-  widget.
-- `provideHttpClient()` includes the template's `widgetApiErrorInterceptor`.
-  It supports the Bon3 localized envelope, legacy `errorDetail.message`,
-  and Go/Fiber `error` response shapes. It also converts unsuccessful HTTP 200
-  business payloads (`success: false` or non-zero `responseCode`) into an
-  `HttpErrorResponse` for feature-level recovery and local UI presentation.
-  The displayed message and exposed code retain upstream
-  `errorDetail.message/exceptionCode` or `error/code`; a local fallback is used
-  only when neither contract provides a usable value. Upstream request IDs are
-  read from the response body or `x-request-id`/`x-correlation-id` header.
-  Handled HTTP errors do not emit `widget-event:error` or create a host toast.
-- Use `SKIP_WIDGET_API_ERROR` in an `HttpContext` only when a request must
-  intentionally consume the raw business-error envelope.
-- Reserve `widget-event:error` for fatal widget load, mount, registration, or
-  runtime failures that the widget cannot present or recover from locally.
-- The Jalali Date compatibility asset is loaded before widget bootstrap.
-- Vite embeds widget CSS and public assets into the final IIFE artifact.
-- Production builds externalize Angular, RxJS, and Teyf to the versioned
-  `bon3-angular` shared runtime. Development continues to resolve them from
-  the widget's local `node_modules`.
+The starter builds localized, integrity-checked JavaScript bundles. Component styles belong to the widget. Keep Angular, RxJS and Lit out of published artifacts. The build checks the original starter against the size baseline in `scripts/template-size-baseline.json`.
 
-The shared bootstrap is intentionally small:
-
-```ts
-import '@teyf/design-system/assets/jalali-date.js';
-import { provideTayf } from '@teyf/design-system';
-import './styles.css';
-
-provideTayf();
-```
-
-`CUSTOM_ELEMENTS_SCHEMA` is scoped to Angular components whose templates use
-Teyf web components. Event payloads from web components must be narrowed from
-`Event` to a typed `CustomEvent` in component code.
+For local preview, serve the Bon3 v3 runtime entry and its `chunks/` directory at `public/widget-runtime/`, or set `WIDGET_DEV_RUNTIME_TARGET` to the running Portal Shell origin. The preview serves the module through the local Vite server. `VITE_WIDGET_RUNTIME_URL` can also name a trusted v3 ESM with CORS enabled.
 
 ## Commands
 
@@ -107,35 +68,13 @@ The release pipeline must publish both entries from `widget.manifest.json` and
 resolve the active locale to the matching build URL. The portal passes
 `widgetContext.locale` and `widgetContext.dir` to the custom element.
 
-## Teyf Theme and Palette
+## Shared production runtime
 
-The Bon3 host owns canonical variables such as `--color-primary-*`,
-`--color-surface`, `--surface-secondary`, `--text-primary`, and
-`--color-border`. Widget styles should consume semantic tokens instead of
-hard-coded light colors. Do not call Shoelace APIs or override `--sl-*`
-variables from the widget.
+Angular, RxJS and Angular forms come from the shared `bon3-angular@3.0.0` ES module. The widget declares the Bon3 element tags it uses in `src/main.ts`. The runtime imports their Lit definitions before registering the widget and sets `Bon3Widgets.ready[widgetId]` immediately. Keep Lit and the design-system implementation out of the locale bundles. Use typed standalone Angular directives to bind to the elements.
 
-For standalone development, token overrides may be applied to
-`document.documentElement`. In the hosted portal, call `provideTayf()` without
-local theme overrides so the portal remains the source of truth.
+The runtime exposes `bon3-alert`, `bon3-app-header`, `bon3-bottom-navigation`, `bon3-bottom-navigation-item`, `bon3-button`, `bon3-card`, `bon3-field`, `bon3-icon` and `bon3-menu-item`. The starter renders primary and secondary buttons and a dismissible error alert. Components inherit the portal's palette and light/dark theme.
 
-## Shared Production Runtime
-
-`widget.manifest.json` declares the exact runtime used by the production build:
-
-```json
-{
-   "runtime": {
-      "id": "bon3-angular",
-      "version": "1.0.0"
-   }
-}
-```
-
-The Portal loads and verifies this runtime before evaluating the widget. Do not
-remove the runtime declaration or add Angular, RxJS, Teyf, Lit, or Shoelace back
-to the production artifact. A runtime version change requires rebuilding and
-releasing the widget. Local `pnpm run dev` remains fully standalone.
+A release built for v2 must be ported to these elements, rebuilt for v3 and published under a new release version before it can run on the v3 host.
 
 ## Host Boundary
 
@@ -146,23 +85,7 @@ host.
 
 ## Receipts
 
-Show a transaction receipt with `<teyf-receipt>` from `@teyf/angular/receipt`.
-Teyf draws the receipt image itself and handles saving, text sharing and image
-sharing; the widget only supplies the data. In a native app, the receipt uses the
-host's `TeyfReceipt` Capacitor plugin to save to Photos/gallery or open the system
-share sheet. Browser/PWA saving uses the iOS share sheet or a download elsewhere.
-The native path requires a Teyf release containing the native receipt bridge;
-the previously installed `1.5.6` does not call this plugin. Set `bankLogo: true` on card, sheba or account items to
-show the issuing bank. Do not build receipt images, downloads or share flows in
-the widget, and do not call Bon3 for them.
-
-```ts
-import { TeyfReceipt } from '@teyf/angular/receipt';
-```
-
-```html
-<teyf-receipt full-page [status]="'success'" [titleText]="title" [items]="items" [downloadBtnText]="saveText" [shareBtnText]="shareText" fileName="transfer-receipt"></teyf-receipt>
-```
+Native PNG/text receipt export uses the Bon3 receipt bridge inside the mobile application. The shared widget runtime does not expose a receipt element. Review and rebuild external receipt widgets as part of the v3 migration.
 
 ## Active Portal Theme
 
@@ -242,11 +165,7 @@ fails the build on violations of the host contract and reports warnings:
 - `window.location`, `location.href/assign/replace`, `history.*`;
 - absolute `http(s)://` URLs, `eval`, `new Function`, `document.write`;
 - storing tokens, OTPs, challenges or passwords in browser storage;
-- imports the shared runtime does not provide (only `@angular/common`,
-  `@angular/common/http`, `@angular/core`, `@angular/core/rxjs-interop`,
-  `@angular/elements`, `@angular/forms/signals`, `@angular/localize/init`,
-  `@angular/platform-browser`, `@angular/router`, `@teyf/design-system`, `rxjs`,
-  `rxjs/operators`), `@shoelace-style/shoelace` or `lit` dependencies;
+- Use the shared runtime for Angular, RxJS and Bon3 elements.
 - NgModules and `zone.js`; warnings for decorator inputs/outputs, legacy
   `*ngIf`/`*ngFor` and `position: fixed`;
 - `.agents/skills` and `.claude/skills` no longer being identical.

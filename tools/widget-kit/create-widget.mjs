@@ -77,13 +77,6 @@ async function main() {
       join(workspaceRoot, 'docs/widget/angular-routing-template.md'),
       join(outDir, 'docs/README.md')
    );
-   // The template .npmrc points at the repository CA certificate; the widget
-   // repository has to carry it because it never sees this workspace.
-   const caCertificate = join(workspaceRoot, 'certificates/fam-root-ca.crt');
-   if (existsSync(caCertificate)) {
-      mkdirSync(join(outDir, 'certificates'), { recursive: true });
-      cpSync(caCertificate, join(outDir, 'certificates/fam-root-ca.crt'));
-   }
    rewriteJson(join(outDir, 'package.json'), value => ({
       ...value,
       name: packageName,
@@ -429,6 +422,8 @@ function copyTemplate(outDir) {
                'dist',
                'dist-lib',
                '.angular',
+               '.env.release',
+               '.docker',
                'release',
                'certificates',
                'package-lock.json',

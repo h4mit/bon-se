@@ -129,7 +129,7 @@ export interface WidgetHostApi {
 
 export interface Bon3WidgetsGlobal {
    widgets?: Record<string, string>;
-   /** Bootstrap completion, including the widget's lazy Teyf component imports. */
+   /** Bootstrap completion for the registered widget element. */
    ready?: Record<string, Promise<void>>;
    locale?: string;
    i18n?: Record<string, string>;

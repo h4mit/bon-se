@@ -1,7 +1,5 @@
 import './styles.scss';
 
-const elements = ['bon3-button', 'bon3-alert'] as const;
-
 import { createApplication } from '@angular/platform-browser';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
@@ -21,6 +19,8 @@ import {
    PREVIEW_WIDGET_CONTEXT
 } from './preview-theme-host';
 import { installPreviewShell, isPreviewFullBleed } from './preview-shell';
+
+const elements = ['bon3-button', 'bon3-alert'] as const;
 
 const applicationConfig = {
    providers: [
@@ -44,6 +44,9 @@ const applicationConfig = {
       )
    ]
 };
+
+if (import.meta.env.PROD && window.Bon3WidgetRuntime.version !== manifest.runtime.version)
+   throw new Error('Incompatible widget runtime');
 
 export const ready = import.meta.env.PROD
    ? window.Bon3WidgetRuntime.registerWidget(

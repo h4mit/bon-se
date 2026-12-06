@@ -7,15 +7,8 @@
 // unscoped `*` (scripts/check-bon3-rules.mjs fails the build). The host
 // disables this sheet while no instance is mounted.
 
-@use 'sass:meta';
-
 #{$b3w-widget-tag} {
    display: block;
-
-   // Teyf utility classes (`d-flex`, `gap-2`, `ms-3`, `text-center`, ...),
-   // scoped to this widget so they never style the portal page. Production
-   // builds keep only the classes that appear literally in widget sources.
-   @include meta.load-css('@teyf/design-system/scss/utilities');
 
    // Space the shell leaves for the widget. On phones the shell reserves room
    // for its fixed bottom navigation and exposes it as --shell-bottom-clearance

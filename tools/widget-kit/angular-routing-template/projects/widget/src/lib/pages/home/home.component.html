@@ -1,0 +1,26 @@
+<header>
+   <span>{{ kindLabel }}</span>
+   <h2>{{ title() }}</h2>
+</header>
+
+<p>{{ content }}</p>
+
+@if (receivedIntents().length > 0) {
+   <div class="intent-received">
+      <strong>📥 {{ receivedLabel }}:</strong>
+      <ul>
+         @for (item of receivedIntents(); track $index) {
+            <li>{{ item }}</li>
+         }
+      </ul>
+   </div>
+}
+
+<nav class="actions">
+   <bon3-button variant="primary" routerLink="/detail">
+      {{ detailLabel }}
+   </bon3-button>
+   <bon3-button variant="secondary" (click)="navigateOut('/dashboard')">
+      {{ dashboardLabel }}
+   </bon3-button>
+</nav>

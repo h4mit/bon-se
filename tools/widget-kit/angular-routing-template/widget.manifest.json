@@ -8,7 +8,7 @@
    "kind": "content",
    "runtime": {
       "id": "bon3-angular",
-      "version": "2.0.0"
+      "version": "3.0.0"
    },
    "entry": "fa/index.js",
    "locales": {

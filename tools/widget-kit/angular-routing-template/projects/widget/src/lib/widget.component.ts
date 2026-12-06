@@ -22,7 +22,7 @@ import {
    UrlTree
 } from '@angular/router';
 import { filter } from 'rxjs';
-import { TeyfAlert } from '@teyf/angular/alert';
+import { Bon3Alert } from './design-elements';
 import type { WidgetContext, WidgetHostApi } from './widget-contract';
 import { WidgetThemeService } from './widget-theme.service';
 import { WidgetErrorFeedbackService } from './widget-error-feedback.service';
@@ -30,48 +30,17 @@ import { WidgetErrorFeedbackService } from './widget-error-feedback.service';
 @Component({
    standalone: true,
    changeDetection: ChangeDetectionStrategy.OnPush,
-   imports: [RouterOutlet, TeyfAlert],
+   imports: [RouterOutlet, Bon3Alert],
    selector: 'b3w-widget-root',
-   template: `
-      @if (feedback.message(); as text) {
-         <div class="alert-layer">
-            <teyf-alert
-               role="alert"
-               aria-live="assertive"
-               [open]="true"
-               [message]="text"
-               variant="error"
-               placement="top-center"
-               [closable]="true"
-               [duration]="6000"
-               (teyf-close)="feedback.hide()"
-            />
-         </div>
-      }
-      <router-outlet />
-   `,
-   styles: `
-      /*
-       * TeyfAlert's :host is display: contents and its visible box is
-       * position: fixed, so it resolves against the viewport and ignores any
-       * padding on this widget. The transform below turns this zero-height
-       * wrapper into the containing block, which is what lets margin-inline
-       * pull the toast in from the screen edges.
-       */
-      .alert-layer {
-         position: relative;
-         z-index: 10;
-         width: auto;
-         margin-inline: max(1rem, calc((100% - 26rem) / 2));
-         transform: translateZ(0);
-      }
-   `
+   templateUrl: './widget.component.html',
+   styleUrl: './widget.component.scss'
 })
 export class WidgetComponent implements AfterViewInit {
    readonly widgetConfig = input<Record<string, unknown> | null>(null);
    readonly widgetContext = input<WidgetContext | null>(null);
    readonly widgetHost = input<WidgetHostApi | null>(null);
 
+   readonly closeLabel = $localize`:@@widget.close:بستن`;
    protected readonly feedback = inject(WidgetErrorFeedbackService);
    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
    private readonly router = inject(Router);

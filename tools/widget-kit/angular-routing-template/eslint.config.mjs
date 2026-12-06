@@ -64,7 +64,7 @@ export default defineConfig(
          ],
          '@angular-eslint/component-selector': [
             'error',
-            { type: 'element', prefix: 'mbw', style: 'kebab-case' }
+            { type: 'element', prefix: ['b3w', 'mbw'], style: 'kebab-case' }
          ],
          // Zoneless, signal-first components.
          '@angular-eslint/prefer-on-push-component-change-detection': 'error',
@@ -186,6 +186,15 @@ export default defineConfig(
          '@angular-eslint/template/no-duplicate-attributes': 'error',
          '@angular-eslint/template/no-interpolation-in-attributes': 'error',
          '@angular-eslint/template/prefer-template-literal': 'error'
+      }
+   },
+   {
+      files: ['projects/widget/src/lib/design-elements.ts'],
+      rules: {
+         '@angular-eslint/directive-selector': [
+            'error',
+            { type: 'element', prefix: 'bon3', style: 'kebab-case' }
+         ]
       }
    },
    ...widgetConfig

@@ -11,7 +11,7 @@
       "check:template-size": "node scripts/check-template-size.mjs",
       "verify:kit": "node scripts/verify-kit-files.mjs && node scripts/check-dependencies.mjs",
       "build": "pnpm run check:rules && ng build widget && tsc -p tsconfig.vite.json && vite build && node scripts/localize-widget.mjs && node scripts/validate-widget.mjs && pnpm run check:template-size && node scripts/publish-widget.mjs pack",
-      "publish": "bash scripts/publish-nexus.sh",
+      "publish": "bash scripts/publish-artifacts.sh",
       "extract-i18n": "ng extract-i18n widget-artifact",
       "preview": "vite preview --host 0.0.0.0",
       "lint": "eslint . --max-warnings=0",
@@ -32,8 +32,6 @@
       "@angular/localize": "~22.2.1",
       "@angular/platform-browser": "~22.2.1",
       "@angular/router": "~22.2.1",
-      "@teyf/angular": "1.5.9",
-      "@teyf/design-system": "1.5.9",
       "rxjs": "^7.8.2",
       "tslib": "^2.3.0"
    },
@@ -67,7 +65,7 @@
       "vitest": "^4.1.11"
    },
    "engines": {
-      "node": "^22.22.3 || ^24.15.0",
+      "node": "^22.22.3 || ^24.15.0 || ^26.0.0",
       "pnpm": ">=12.9.1"
    },
    "packageManager": "pnpm@12.9.1"

@@ -34,42 +34,29 @@ stages:
    - publish
 
 default:
-   tags:
-      - meta-apps-builder
    interruptible: true
 
 variables:
    GIT_DEPTH: '0'
    WIDGET_BUMP: '$[[ inputs.release_type ]]'
-   NEXUS_HOST: 'repo.fam724.ir'
-   NEXUS_IP: '10.17.60.1'
-   # The full image ships git, which the kit checks need.
-   NODE_IMAGE: 'repo.fam724.ir/container-group/node:24-bookworm'
-   DOCKER_CONFIG: '$CI_PROJECT_DIR/.docker'
-   KIT_PROJECT: 'meta/widgets/widget-kit'
-   # Cache directory that operations assigned on the shell runners.
-   RUNNER_CACHE_DIR: '/home/gitlab-runner/.cache'
+   NODE_IMAGE: 'node:24-bookworm'
+   KIT_PROJECT: '$CI_PROJECT_NAMESPACE/widget-kit'
    # Older runs left root-owned build dirs that the runner user cannot delete;
    # skip them at checkout and let before_script remove them through Docker.
    GIT_CLEAN_FLAGS: -ffdx -e node_modules -e dist -e dist-lib -e release -e .angular -e .pnpm-store
 
 # The runner is a shell executor without Node (`image:` is ignored), so every
-# node/pnpm command runs in the Nexus Node image through `node_run`.
+# node/pnpm command runs in the configured Node image through `node_run`.
 .docker_node:
    before_script:
       - |
          set -euo pipefail
-         mkdir -p "$DOCKER_CONFIG"
-         # The image pull is anonymous; releases log in to push to Nexus.
-         if [ -n "${NEXUS_PASSWORD:-}" ]; then
-            printf '%s' "$NEXUS_PASSWORD" | docker login "$NEXUS_HOST" --username "${NEXUS_USER:-$NEXUS_USERNAME}" --password-stdin
-         fi
          docker run --rm -v "$CI_PROJECT_DIR:/workspace" "$NODE_IMAGE" \
             rm -rf /workspace/node_modules /workspace/dist /workspace/dist-lib /workspace/release /workspace/.angular
          # Every widget resolves the same kit packages, so all projects share
          # one pnpm store (and npm cache) on the runner: after the first job,
          # installs come from it instead of the slow registry.
-         WIDGET_CACHE_DIR="$RUNNER_CACHE_DIR/bon3-widgets"
+         WIDGET_CACHE_DIR="${RUNNER_CACHE_DIR:-$HOME/.cache}/bon3-widgets"
          mkdir -p "$WIDGET_CACHE_DIR/pnpm-store" "$WIDGET_CACHE_DIR/npm"
 
          # widget-kit main, to compare the kit-owned files with; widget-kit
@@ -79,8 +66,8 @@ variables:
          if [ "$CI_PROJECT_PATH" = "$KIT_PROJECT" ]; then
             git update-ref refs/kit/main HEAD
          else
-            git fetch --quiet --no-tags \
-               "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${KIT_PROJECT}.git" \
+            git -c credential.helper= -c 'credential.helper=!f() { printf "%s\n" "username=gitlab-ci-token" "password=$CI_JOB_TOKEN"; }; f' \
+               fetch --quiet --no-tags "$CI_SERVER_URL/$KIT_PROJECT.git" \
                +refs/heads/main:refs/kit/main
          fi
          for script in verify-kit-files.mjs check-dependencies.mjs; do
@@ -91,15 +78,10 @@ variables:
          #!/usr/bin/env bash
          set -euo pipefail
          git config --global --add safe.directory /workspace
-         export NODE_EXTRA_CA_CERTS=/workspace/certificates/fam-root-ca.crt
-         export NPM_CONFIG_REGISTRY=https://repo.fam724.ir/repository/npm-group/
          export WIDGET_KIT_REF=refs/kit/main
          if [ "${CI_NEEDS_INSTALL:-1}" = 1 ]; then
             # Reject stale registry URLs before installing any dependencies.
             node .ci-kit/check-dependencies.mjs refs/kit/main
-            # Exactly the pnpm of package.json#packageManager: a different one
-            # switches to it and verifies the release against registry.npmjs.org,
-            # which the runner cannot reach.
             PNPM_VERSION="$(node -p "require('./package.json').packageManager.split('@')[1]")"
             npm install --prefix /tmp/pnpm --cache /cache/npm --prefer-offline \
                --no-audit --no-fund "pnpm@${PNPM_VERSION}" >/dev/null
@@ -109,15 +91,22 @@ variables:
          "$@"
          SH
          chmod +x .ci-node.sh
+         npm_files=()
+         if [[ -n "${NPM_CONFIG_FILE:-}" ]]; then
+            npm_files+=(--mount "type=bind,src=$NPM_CONFIG_FILE,dst=/tmp/build.npmrc,readonly" -e NPM_CONFIG_USERCONFIG=/tmp/build.npmrc)
+         fi
+         if [[ -n "${NPM_CA_FILE:-}" ]]; then
+            npm_files+=(--mount "type=bind,src=$NPM_CA_FILE,dst=/tmp/npm-ca.pem,readonly" -e NODE_EXTRA_CA_CERTS=/tmp/npm-ca.pem)
+         fi
          node_run() {
             docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
                -e CI=true -e CI_NEEDS_INSTALL="${CI_NEEDS_INSTALL:-1}" \
-               --add-host "$NEXUS_HOST:$NEXUS_IP" \
+               "${npm_files[@]}" \
                -v "$CI_PROJECT_DIR:/workspace" -v "$WIDGET_CACHE_DIR:/cache" \
                -w /workspace "$NODE_IMAGE" bash .ci-node.sh "$@"
          }
    after_script:
-      - rm -rf "$CI_PROJECT_DIR/.docker" "$CI_PROJECT_DIR/.ci-node.sh" "$CI_PROJECT_DIR/.ci-kit"
+      - rm -rf "$CI_PROJECT_DIR/.ci-node.sh" "$CI_PROJECT_DIR/.ci-kit"
 
 # Kit-owned files, package manager, lockfile, kit dependency versions and
 # package scripts, manifest runtime, .gitignore and line endings. No install.
@@ -167,9 +156,9 @@ kit up to date:
    script:
       - node_run node .ci-kit/verify-kit-files.mjs refs/kit/main --require-latest
 
-publish:nexus:
+publish:artifacts:
    stage: publish
-   resource_group: widget-nexus-release
+   resource_group: widget-artifacts-release
    extends: .docker_node
    interruptible: false
    rules:
@@ -181,26 +170,19 @@ publish:nexus:
    script:
       - |
          set -euo pipefail
-         test -n "${NEXUS_WIDGETS_URL:-}" || { echo 'NEXUS_WIDGETS_URL is required'; exit 1; }
-         test -n "${NEXUS_USER:-}" || { echo 'NEXUS_USER is required'; exit 1; }
-         test -n "${NEXUS_PASSWORD:-}" || { echo 'NEXUS_PASSWORD is required'; exit 1; }
-         test -n "${RELEASE_TOKEN:-}" || { echo 'RELEASE_TOKEN is required'; exit 1; }
-
-         {
-            echo "NEXUS_WIDGETS_URL=${NEXUS_WIDGETS_URL}"
-            echo "NEXUS_USERNAME=${NEXUS_USER}"
-            echo "NEXUS_PASSWORD=${NEXUS_PASSWORD}"
-         } > .env.release
-         chmod 600 .env.release
+         : "${WIDGET_ARTIFACTS_URL:?Set the widget artifact repository}"
+         : "${WIDGET_ARTIFACTS_USER:?Set the widget artifact username}"
+         : "${WIDGET_ARTIFACTS_PASSWORD:?Set the widget artifact password}"
+         : "${RELEASE_TOKEN:?Set a protected token with repository write access}"
 
          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
-            --add-host "$NEXUS_HOST:$NEXUS_IP" \
+            "${npm_files[@]}" \
             -v "$CI_PROJECT_DIR:/workspace" -v "$WIDGET_CACHE_DIR:/cache" -w /workspace \
             -e WIDGET_BUMP="${WIDGET_BUMP:-patch}" -e PUBLISH_STEP=build "$NODE_IMAGE" \
             bash .ci-node.sh bash -c 'pnpm run publish "$WIDGET_BUMP"'
 
          # The Node image has no curl and no apt access; upload from the runner.
-         PUBLISH_STEP=upload bash scripts/publish-nexus.sh "${WIDGET_BUMP:-patch}"
+         PUBLISH_STEP=upload bash scripts/publish-artifacts.sh "${WIDGET_BUMP:-patch}"
 
          VERSION="$(docker run --rm -v "$CI_PROJECT_DIR:/workspace:ro" -w /workspace "$NODE_IMAGE" node -p "require('./package.json').version")"
          WIDGET_NAME="$(docker run --rm -v "$CI_PROJECT_DIR:/workspace:ro" -w /workspace "$NODE_IMAGE" node -p "require('./package.json').name")"
@@ -210,16 +192,16 @@ publish:nexus:
             echo "Tag ${TAG} already exists; skipping commit/tag/push."
          else
             git config user.name 'bon3-release-bot'
-            git config user.email 'bon3-release-bot@fam724.ir'
+            git config user.email "${RELEASE_BOT_EMAIL:-bon3-release-bot@$CI_SERVER_HOST}"
             git add package.json widget.manifest.json
             # Quality gates already passed; the runner has no Node/pnpm for local hooks.
             HUSKY=0 git commit -m "chore(release): ${WIDGET_NAME} ${VERSION} [skip ci]"
             git tag -a "$TAG" -m "${WIDGET_NAME} ${VERSION}"
-            git remote set-url origin "https://oauth2:${RELEASE_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
-            git push origin "HEAD:${CI_COMMIT_BRANCH}" "$TAG"
+            git -c credential.helper= -c 'credential.helper=!f() { printf "%s\n" "username=oauth2" "password=$RELEASE_TOKEN"; }; f' \
+              push "$CI_SERVER_URL/$CI_PROJECT_PATH.git" "HEAD:${CI_COMMIT_BRANCH}" "$TAG"
          fi
    after_script:
-      - rm -rf .env.release "$CI_PROJECT_DIR/.docker" "$CI_PROJECT_DIR/.ci-node.sh" "$CI_PROJECT_DIR/.ci-kit"
+      - rm -rf "$CI_PROJECT_DIR/.ci-node.sh" "$CI_PROJECT_DIR/.ci-kit"
    artifacts:
       paths:
          - release/

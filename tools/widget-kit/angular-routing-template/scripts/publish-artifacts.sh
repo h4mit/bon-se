@@ -14,51 +14,38 @@ case "$BUMP_TYPE" in
       ;;
 esac
 
-if [[ ! -f .env.release ]]; then
-   echo "Missing .env.release" >&2
-   exit 1
-fi
+PUBLISH_STEP="${PUBLISH_STEP:-all}"
+case "$PUBLISH_STEP" in
+   all|build|upload) ;;
+   *) echo "PUBLISH_STEP must be all, build or upload" >&2; exit 2 ;;
+esac
 
-# Windows file permissions are ACLs that Git Bash always reports as 644, so
-# the owner-only check runs on Linux and macOS.
-if [[ "$OSTYPE" != msys* && "$OSTYPE" != cygwin* ]]; then
-   ENV_MODE="$(stat -c '%a' .env.release 2>/dev/null || stat -f '%Lp' .env.release 2>/dev/null || true)"
-   if [[ "$ENV_MODE" != "600" ]]; then
-      echo "Refusing to use .env.release with permissions ${ENV_MODE:-unknown}; run: chmod 600 .env.release" >&2
+if [[ "$PUBLISH_STEP" != build ]]; then
+   if [[ "${CI:-}" != true && -f .env.release ]]; then
+      if [[ "$OSTYPE" != msys* && "$OSTYPE" != cygwin* ]]; then
+         mode="$(stat -c '%a' .env.release 2>/dev/null || stat -f '%Lp' .env.release)"
+         [[ "$mode" == 600 ]] || { echo 'Run chmod 600 .env.release' >&2; exit 1; }
+      fi
+      # shellcheck disable=SC1091
+      source .env.release
+   fi
+   : "${WIDGET_ARTIFACTS_URL:?Set the HTTPS artifact repository URL}"
+   : "${WIDGET_ARTIFACTS_USER:?Set the artifact repository username}"
+   : "${WIDGET_ARTIFACTS_PASSWORD:?Set the artifact repository password}"
+   if [[ ! "$WIDGET_ARTIFACTS_URL" =~ ^https://[^/@?#[:space:]]+(/[^?#[:space:]]*)?$ ]]; then
+      echo 'Use an HTTPS repository URL without embedded credentials, query or fragment' >&2
       exit 1
+   fi
+   tls_args=()
+   if [[ -n "${WIDGET_CA_FILE:-}" ]]; then
+      [[ -r "$WIDGET_CA_FILE" ]] || { echo 'WIDGET_CA_FILE is unreadable' >&2; exit 1; }
+      tls_args+=(--cacert "$WIDGET_CA_FILE")
    fi
 fi
 
-set -a
-# shellcheck disable=SC1091
-source .env.release
-set +a
-
-NEXUS_URL="${NEXUS_WIDGETS_URL:-${NPM_CONFIG_REGISTRY:-}}"
-if [[ -z "$NEXUS_URL" ]]; then
-   echo "Set NEXUS_WIDGETS_URL in .env.release" >&2
-   exit 1
-fi
-if [[ -z "${NEXUS_USERNAME:-}" || -z "${NEXUS_PASSWORD:-}" ]]; then
-   echo "Set NEXUS_USERNAME and NEXUS_PASSWORD in .env.release" >&2
-   exit 1
-fi
-if [[ "$NEXUS_URL" != https://* ]]; then
-   echo "NEXUS_WIDGETS_URL must use HTTPS" >&2
-   exit 1
-fi
-
-# Nexus uses the company certificate shipped in certificates/; NEXUS_CA_CERT
-# overrides it for another server.
-NEXUS_CA_CERT="${NEXUS_CA_CERT:-$PROJECT_ROOT/certificates/fam-root-ca.crt}"
-if [[ ! -r "$NEXUS_CA_CERT" ]]; then
-   echo "NEXUS_CA_CERT is not readable: ${NEXUS_CA_CERT}" >&2
-   exit 1
-fi
-
-LOCK_DIR=".publish-nexus.lock"
+LOCK_DIR=".publish-artifacts.lock"
 if ! mkdir "$LOCK_DIR" 2>/dev/null; then
-   echo "Another Nexus publication is already running" >&2
+   echo "Another artifact publication is already running" >&2
    exit 1
 fi
 
@@ -78,20 +65,9 @@ cleanup() {
 }
 trap cleanup EXIT
 
-BACKUP_DIR="$(mktemp -d /tmp/widget-nexus-release.XXXXXX)"
+BACKUP_DIR="$(mktemp -d /tmp/widget-artifact-release.XXXXXX)"
 cp package.json widget.manifest.json "$BACKUP_DIR/"
 ARTIFACTS_PACKED=0
-
-# PUBLISH_STEP=build runs bump + build only (needs node); PUBLISH_STEP=upload
-# uploads release/ only (needs curl, no node). Default runs both.
-PUBLISH_STEP="${PUBLISH_STEP:-all}"
-case "$PUBLISH_STEP" in
-   all|build|upload) ;;
-   *)
-      echo "PUBLISH_STEP must be all, build or upload" >&2
-      exit 2
-      ;;
-esac
 
 if [[ "$PUBLISH_STEP" != "upload" ]]; then
    node scripts/publish-widget.mjs bump "$BUMP_TYPE"
@@ -112,7 +88,23 @@ if [[ -z "$VERSION" || -z "$WIDGET_NAME" ]]; then
    exit 1
 fi
 PREFIX="${WIDGET_NAME}-${VERSION}"
-DESTINATION="${NEXUS_URL%/}/${WIDGET_NAME}/${VERSION}"
+if [[ "$PUBLISH_STEP" == build ]]; then
+   echo "Build complete: ${WIDGET_NAME}@${VERSION}"
+   exit 0
+fi
+
+DESTINATION="${WIDGET_ARTIFACTS_URL%/}/${WIDGET_NAME}/${VERSION}"
+
+request() {
+   local credential="${WIDGET_ARTIFACTS_USER}:${WIDGET_ARTIFACTS_PASSWORD}"
+   if [[ "$credential" == *$'\n'* || "$credential" == *$'\r'* ]]; then
+      echo 'Artifact credentials must be a single line' >&2
+      return 1
+   fi
+   credential="${credential//\\/\\\\}"
+   credential="${credential//\"/\\\"}"
+   printf 'user = "%s"\n' "$credential" | curl --config - --proto '=https' --globoff "${tls_args[@]}" "$@"
+}
 
 upload_artifact() {
    local local_file="$1"
@@ -123,13 +115,11 @@ upload_artifact() {
    local download
 
    expected_hash="$(sha256sum "$local_file" | cut -d' ' -f1)"
-   download="$(mktemp /tmp/widget-nexus-download.XXXXXX)"
+   download="$(mktemp /tmp/widget-artifact-download.XXXXXX)"
    status="$(
-      curl \
-         --cacert "$NEXUS_CA_CERT" \
+      request \
          --silent \
          --show-error \
-         --user "${NEXUS_USERNAME}:${NEXUS_PASSWORD}" \
          --output "$download" \
          --write-out '%{http_code}' \
          "$remote_url"
@@ -148,30 +138,26 @@ upload_artifact() {
    rm -f "$download"
 
    if [[ "$status" != "404" ]]; then
-      echo "Nexus returned HTTP ${status} while checking ${remote_url}" >&2
+      echo "Repository returned HTTP ${status} while checking ${remote_url}" >&2
       return 1
    fi
 
-   curl \
-      --cacert "$NEXUS_CA_CERT" \
-      --fail-with-body \
+   request \
+      --fail --output /dev/null \
       --show-error \
       --silent \
       --retry 3 \
       --retry-all-errors \
       --connect-timeout 10 \
       --max-time 300 \
-      --user "${NEXUS_USERNAME}:${NEXUS_PASSWORD}" \
       --upload-file "$local_file" \
       "$remote_url"
 
-   download="$(mktemp /tmp/widget-nexus-verify.XXXXXX)"
-   curl \
-      --cacert "$NEXUS_CA_CERT" \
+   download="$(mktemp /tmp/widget-artifact-verify.XXXXXX)"
+   request \
       --fail \
       --show-error \
       --silent \
-      --user "${NEXUS_USERNAME}:${NEXUS_PASSWORD}" \
       --output "$download" \
       "$remote_url"
    actual_hash="$(sha256sum "$download" | cut -d' ' -f1)"
@@ -183,10 +169,6 @@ upload_artifact() {
    echo "Published and verified ${remote_url}"
 }
 
-if [[ "$PUBLISH_STEP" == "build" ]]; then
-   echo "Build complete: ${WIDGET_NAME}@${VERSION}"
-   exit 0
-fi
 
 for FILE in \
    "${PREFIX}.fa.js" \

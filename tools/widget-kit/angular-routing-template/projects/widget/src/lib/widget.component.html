@@ -1,0 +1,12 @@
+@if (feedback.message(); as text) {
+   <div class="alert-layer">
+      <bon3-alert
+         variant="error"
+         closable
+         [attr.close-label]="closeLabel"
+         (bon3-close)="feedback.hide()"
+         >{{ text }}</bon3-alert
+      >
+   </div>
+}
+<router-outlet />

@@ -9,47 +9,16 @@ import {
    signal
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TeyfButton } from '@teyf/angular/button';
+import { Bon3Button } from '../../design-elements';
 import { WidgetComponent } from '../../widget.component';
 import type { WidgetNavigateEvent } from '../../widget-contract';
 
 @Component({
    standalone: true,
    changeDetection: ChangeDetectionStrategy.OnPush,
-   imports: [RouterLink, TeyfButton],
+   imports: [RouterLink, Bon3Button],
    selector: 'b3w-home',
-   template: `
-      <header>
-         <span>{{ kindLabel }}</span>
-         <h2>{{ title() }}</h2>
-      </header>
-
-      <p>{{ content }}</p>
-
-      @if (receivedIntents().length > 0) {
-         <div class="intent-received">
-            <strong>📥 {{ receivedLabel }}:</strong>
-            <ul>
-               @for (item of receivedIntents(); track $index) {
-                  <li>{{ item }}</li>
-               }
-            </ul>
-         </div>
-      }
-
-      <nav class="actions">
-         <teyf-button variant="primary" routerLink="/detail">
-            {{ detailLabel }}
-         </teyf-button>
-         <teyf-button
-            variant="default"
-            outline
-            (click)="navigateOut('/dashboard')"
-         >
-            {{ dashboardLabel }}
-         </teyf-button>
-      </nav>
-   `,
+   templateUrl: './home.component.html',
    styleUrl: './home.component.scss'
 })
 export class HomeComponent implements OnInit {

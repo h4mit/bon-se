@@ -13,15 +13,9 @@ allowBuilds:
    lmdb: true
    msgpackr-extract: true
 
-# The Nexus registry drops large metadata responses under load: fewer parallel
-# requests, longer timeouts and more retries.
+# Bound parallel requests and retry transient registry failures.
 networkConcurrency: 8
 fetchRetries: 5
 fetchRetryMintimeout: 10000
 fetchRetryMaxtimeout: 120000
 fetchTimeout: 300000
-
-# Teyf releases are internal and pinned exactly in package.json; allow every
-# Teyf release before pnpm's default minimum release age has passed.
-minimumReleaseAgeExclude:
-   - '@teyf/*'

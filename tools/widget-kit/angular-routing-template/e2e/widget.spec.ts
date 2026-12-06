@@ -16,7 +16,7 @@ function trackErrors(page: Page): string[] {
 }
 
 test.describe('widget preview', () => {
-   test('renders the home page in RTL with Teyf components', async ({
+   test('renders the home page in RTL with Bon3 design-system elements', async ({
       page
    }) => {
       const errors = trackErrors(page);
@@ -26,28 +26,12 @@ test.describe('widget preview', () => {
       await expect(widget.locator('h2')).not.toBeEmpty();
       await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
       expect(
-         await page.evaluate(() => !!customElements.get('teyf-button'))
+         await page.evaluate(() => !!customElements.get('bon3-button'))
       ).toBe(true);
       await expect(
-         widget.locator('teyf-button', { hasText: 'مشاهده جزئیات' })
+         widget.locator('bon3-button', { hasText: 'مشاهده جزئیات' })
       ).toBeVisible();
       expect(errors).toEqual([]);
-   });
-
-   test('renders with the Persian Yekan font', async ({ page }) => {
-      await page.goto('/');
-      await expect(page.locator(WIDGET).locator('h2')).toBeVisible();
-      // fonts.check() is also true when no such @font-face exists, so require
-      // a declared Yekan face that the rendered text actually loaded.
-      const loaded = await page.evaluate(async () => {
-         await document.fonts.ready;
-         return [...document.fonts].some(
-            face =>
-               face.family.replace(/["']/g, '') === 'Yekan Bakh FaNum' &&
-               face.status === 'loaded'
-         );
-      });
-      expect(loaded).toBe(true);
    });
 
    test('navigates between pages through the widget router', async ({
@@ -57,12 +41,12 @@ test.describe('widget preview', () => {
       await page.goto('/');
       const widget = page.locator(WIDGET);
 
-      await widget.locator('teyf-button', { hasText: 'مشاهده جزئیات' }).click();
+      await widget.locator('bon3-button', { hasText: 'مشاهده جزئیات' }).click();
       await expect(widget.locator('h2')).toHaveText('جزئیات');
       await expect(page).toHaveURL(/\/detail$/);
 
       await widget
-         .locator('teyf-button', { hasText: 'بازگشت به خانه' })
+         .locator('bon3-button', { hasText: 'بازگشت به خانه' })
          .click();
       await expect(widget.locator('h2')).not.toBeEmpty();
       await expect(page).toHaveURL(/\/$/);

@@ -24,7 +24,7 @@ proxy.local.conf.json
 # CI / release temp files
 .docker
 .ci-node.sh
-.publish-nexus.lock
+.publish-artifacts.lock
 .release-input
 .release-output
 

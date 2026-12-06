@@ -47,12 +47,12 @@ This repository is also the source that `pnpm run widget-kit:create` in
 bon3-workspace copies from. If you got here instead by forking it
 directly on GitLab:
 
-1. Fork `git@vcs.fam724.ir:meta/widgets/widget-kit.git`.
+1. Fork your team’s widget-kit repository.
 2. Clone your fork and run `pnpm run init`. It asks for the widget's name,
    display name, description, version, kind and package scope, then rewrites
    `package.json`, `widget.manifest.json`, the Persian placeholder strings,
    `index.html`, `README.md` and `docs/README.md` in place. Everything else
-   in the repository (`AGENTS.md`, `.gitlab-ci.yml`, `certificates/`, the
+   in the repository (`AGENTS.md`, `.gitlab-ci.yml`, the
    skills, `scripts/check-bon3-rules.mjs`) already ships with the fork
    and needs no changes.
 3. `pnpm install`, then build and develop as in Quick start above.
@@ -65,7 +65,7 @@ certificate, the rules checker, skills) without losing their own code or
 identity:
 
 ```bash
-git remote add upstream git@vcs.fam724.ir:meta/widgets/widget-kit.git   # once
+git remote add upstream "$WIDGET_KIT_GIT_URL"   # once
 git fetch upstream
 git merge upstream/main          # the first time: --allow-unrelated-histories
 node scripts/verify-kit-files.mjs --fix   # kit-owned files take the kit's version
@@ -80,12 +80,9 @@ restores, also in the middle of a conflicted merge. For your own files
 resolve conflicts as usual. Do not run `pnpm run init` again afterward; your
 identity is already set.
 
-Registry packages resolve through Nexus `npm-group`. The dependency gate
-rejects pinned `npm-hosted` tarball URLs before CI installs packages. For
-`ERR_PNPM_TARBALL_URL_MISMATCH`, follow
-[Registry and lockfile](docs/README.md#registry-and-lockfile); retain the
-integrity hashes when repairing stale URLs. Existing widgets need the
-lockfile fix as well as the kit update.
+Dependencies use the public npm registry by default. For a different registry, provide a user-level npm configuration. The lockfile check rejects registry-specific tarball URLs for registry packages. Compare the package version and `dist.integrity` with `pnpm view <package>@<version> dist --json`, retain the verified integrity hash and let pnpm resolve the tarball using the configured registry. Recheck with `pnpm install --frozen-lockfile`.
+
+For local preview, serve the Bon3 v3 runtime entry and its `chunks/` directory at `public/widget-runtime/`, or set `WIDGET_DEV_RUNTIME_TARGET` to the running Portal Shell origin. The preview serves the module through the local Vite server. `VITE_WIDGET_RUNTIME_URL` can also name a trusted v3 ESM with CORS enabled.
 
 ## What Bon3 expects from a widget
 
@@ -102,10 +99,7 @@ The short list (the complete one, with reasons, is in `AGENTS.md`):
   direct calls to identity/storage/other backends.
 - **Browser:** no `window.location`/`history` (the portal owns the URL), no
   storing tokens/OTP/passwords, no `eval`.
-- **Dependencies:** Angular, RxJS, Angular forms and Teyf come from the shared
-  runtime (`bon3-angular@2.0.0`); import only the packages listed in
-  `AGENTS.md`. Use Teyf through `@teyf/angular/<component>` adapters in each
-  component's `imports`.
+- **Dependencies:** Widgets consume Angular, RxJS and Bon3 design-system elements from `bon3-angular@3.0.0`. Declare element tags at bootstrap. Use typed directives for their Angular templates.
 - **Angular:** standalone, zoneless, signals, built-in control flow.
 - **Localization:** Persian source, English targets; both bundles are built.
 - **Release:** three artifacts (`.fa.js`, `.en.js`, `.release.json`), SRI-checked;
@@ -130,3 +124,8 @@ dist/, release/           generated, ignored
 
 Read `AGENTS.md`, then use the `bon3-widget-developer` skill for Bon3
 rules and the `angular-developer` skill for Angular questions.
+
+
+## Publishing a widget
+
+Set `WIDGET_ARTIFACTS_URL` to the HTTPS base of a repository that supports GET and PUT. Supply `WIDGET_ARTIFACTS_USER` and `WIDGET_ARTIFACTS_PASSWORD` as protected CI variables, or in a local, owner-readable `.env.release` file. System TLS trust applies by default. `WIDGET_CA_FILE` can point to an additional PEM trust bundle. Run `pnpm run publish patch` to build and publish both locale bundles and the release manifest. The publisher verifies SHA-256 on download and accepts an identical artifact on retry.

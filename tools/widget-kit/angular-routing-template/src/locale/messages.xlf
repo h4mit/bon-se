@@ -58,6 +58,7 @@
           <context context-type="linenumber">132</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="widget.close"><source>بستن</source></trans-unit>
     </body>
   </file>
 </xliff>

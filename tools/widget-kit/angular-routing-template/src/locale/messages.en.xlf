@@ -10,6 +10,7 @@
       <trans-unit id="widget.detail.title"><source>جزئیات</source><target>Details</target></trans-unit>
       <trans-unit id="widget.detail.content"><source>محتوای تفصیلی خود را اینجا قرار دهید.</source><target>Place your detailed content here.</target></trans-unit>
       <trans-unit id="widget.detail.home"><source>بازگشت به خانه</source><target>Back home</target></trans-unit>
+      <trans-unit id="widget.close"><source>بستن</source><target>Close</target></trans-unit>
     </body>
   </file>
 </xliff>

@@ -17,7 +17,7 @@ if (manifest.elementTag !== baseline.elementTag) {
       const after = statSync(`dist/${manifest.locales[locale]}`).size;
       assert.ok(
          after < before,
-         `${locale}: ${after} bytes must be smaller than the ${before}-byte Teyf ${baseline.teyfVersion} starter`
+         `${locale}: ${after} bytes must be smaller than the ${before}-byte original starter`
       );
       console.log(
          `${locale}: ${before} -> ${after} bytes (${before - after} bytes smaller)`
