@@ -14,6 +14,7 @@ import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { emitKeypressEvents } from 'node:readline';
 import { fileURLToPath } from 'node:url';
+import { selectStarter } from './angular-routing-template/scripts/select-starter.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const kitRoot = __dirname;
@@ -72,6 +73,7 @@ async function main() {
 
    createOutputDirectory(outDir);
    copyTemplate(outDir);
+   selectStarter(outDir, kind);
    mkdirSync(join(outDir, 'docs'), { recursive: true });
    cpSync(
       join(workspaceRoot, 'docs/widget/angular-routing-template.md'),
@@ -118,10 +120,7 @@ async function main() {
    ]);
    replaceIfExists(join(outDir, 'docs/README.md'), [
       ['# Angular Routing Widget Template', `# ${displayName}`],
-      [
-         'Angular 22 workspace for a routable Bon3 remote widget.',
-         description
-      ]
+      ['Angular 22 workspace for a routable Bon3 remote widget.', description]
    ]);
 
    if (gitSsh) {
@@ -417,18 +416,29 @@ function copyTemplate(outDir) {
             const topLevel = relative.split(/[\\/]/)[0];
             // Generated output and local-only files of the template checkout
             // must never leak into a new widget repository.
-            return ![
-               'node_modules',
-               'dist',
-               'dist-lib',
-               '.angular',
-               '.env.release',
-               '.docker',
-               'release',
-               'certificates',
-               'package-lock.json',
-               'pnpm-lock.yaml'
-            ].includes(topLevel);
+            const privateEnv =
+               /^\.env(?:\.|$)/.test(topLevel) &&
+               !topLevel.endsWith('.example');
+            return (
+               !privateEnv &&
+               ![
+                  '.git',
+                  'node_modules',
+                  'dist',
+                  'dist-cli',
+                  'dist-lib',
+                  '.angular',
+                  'proxy.local.conf.json',
+                  '.docker',
+                  'release',
+                  'certificates',
+                  'package-lock.json',
+                  'coverage',
+                  'test-results',
+                  'playwright-report',
+                  '.lighthouseci'
+               ].includes(topLevel)
+            );
          }
       });
    } catch (error) {

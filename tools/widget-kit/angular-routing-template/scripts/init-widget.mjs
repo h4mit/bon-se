@@ -8,6 +8,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { selectStarter } from './select-starter.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, '..');
@@ -70,6 +71,7 @@ async function main() {
          args['package-name'] ??
          `@${scope.replace(/^@+/, '')}/${normalized.kebab}-widget`;
 
+      selectStarter(repoRoot, kind);
       rewriteJson(join(repoRoot, 'package.json'), value => ({
          ...value,
          name: packageName,

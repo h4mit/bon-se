@@ -38,7 +38,7 @@
       "check": "pnpm run check:apps && pnpm run check:widget-kit",
       "check:apps": "pnpm exec nx lint bon3-control-portal && pnpm exec tsc -p apps/portal-shell/tsconfig.app.json --noEmit --pretty false && NX_ISOLATE_PLUGINS=false NX_DAEMON=false pnpm exec nx build bon3-control && NX_ISOLATE_PLUGINS=false NX_DAEMON=false pnpm exec nx build bon3-control-portal",
       "check:shell-build": "pnpm exec nx build portal-shell --skip-nx-cache",
-      "check:widget-kit": "pnpm run widget-kit:template:test && pnpm run widget-kit:template:build",
+      "check:widget-kit": "node --test tools/widget-kit/create-widget.test.mjs && pnpm run widget-kit:template:test && pnpm run widget-kit:template:build",
       "release:prepare": "node tools/release/generate-changelog.mjs --write",
       "release:check": "node tools/release/generate-changelog.mjs --check",
       "release:pwa": "pnpm run build:pwa",

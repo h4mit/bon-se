@@ -2,6 +2,29 @@
 <xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
   <file source-language="fa" datatype="plaintext" original="ng2.template">
     <body>
+      <trans-unit id="widget.auth.login"><source>ورود</source></trans-unit>
+      <trans-unit id="widget.auth.register"><source>ثبت‌نام</source></trans-unit>
+      <trans-unit id="widget.auth.reset"><source>بازیابی رمز عبور</source></trans-unit>
+      <trans-unit id="widget.auth.intro"><source>خوش آمدید</source></trans-unit>
+      <trans-unit id="widget.auth.otp"><source>کد تأیید پنج‌رقمی</source></trans-unit>
+      <trans-unit id="widget.auth.newPassword"><source>رمز عبور جدید</source></trans-unit>
+      <trans-unit id="widget.auth.password"><source>رمز عبور</source></trans-unit>
+      <trans-unit id="widget.auth.confirm"><source>تکرار رمز عبور جدید</source></trans-unit>
+      <trans-unit id="widget.auth.username"><source>نام کاربری</source></trans-unit>
+      <trans-unit id="widget.auth.phone"><source>شماره موبایل</source></trans-unit>
+      <trans-unit id="widget.auth.nationalCode"><source>کد ملی</source></trans-unit>
+      <trans-unit id="widget.auth.submit"><source>ادامه</source></trans-unit>
+      <trans-unit id="widget.auth.resend"><source>ارسال دوبارهٔ کد</source></trans-unit>
+      <trans-unit id="widget.auth.sent"><source>کد دوباره ارسال شد.</source></trans-unit>
+      <trans-unit id="widget.auth.mismatch"><source>رمز عبور و تکرار آن باید یکسان باشند.</source></trans-unit>
+      <trans-unit id="widget.auth.invalidNationalCode"><source>کد ملی معتبر وارد کنید.</source></trans-unit>
+      <trans-unit id="widget.auth.error"><source>درخواست انجام نشد. دوباره تلاش کنید.</source></trans-unit>
+      <trans-unit id="widget.auth.session"><source>بررسی نشست</source></trans-unit>
+      <trans-unit id="widget.auth.signedIn"><source>وارد حساب شدید</source></trans-unit>
+      <trans-unit id="widget.auth.logout"><source>خروج</source></trans-unit>
+      <trans-unit id="widget.auth.rotate"><source>تازه‌سازی شناسهٔ نشست ویجت</source></trans-unit>
+      <trans-unit id="widget.auth.rotated"><source>شناسهٔ نشست ویجت تازه شد.</source></trans-unit>
+      <trans-unit id="widget.auth.passwordPolicy"><source>حداقل هشت نویسه با حرف بزرگ، حرف کوچک، عدد و نشانه وارد کنید.</source></trans-unit>
       <trans-unit id="widget.detail.title" datatype="html">
         <source>جزئیات</source>
         <context-group purpose="location">

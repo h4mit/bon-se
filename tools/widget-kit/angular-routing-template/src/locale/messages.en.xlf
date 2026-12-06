@@ -2,6 +2,29 @@
 <xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
   <file source-language="fa" target-language="en" datatype="plaintext" original="ng2.template">
     <body>
+      <trans-unit id="widget.auth.login"><source>ورود</source><target>Sign in</target></trans-unit>
+      <trans-unit id="widget.auth.register"><source>ثبت‌نام</source><target>Create account</target></trans-unit>
+      <trans-unit id="widget.auth.reset"><source>بازیابی رمز عبور</source><target>Reset password</target></trans-unit>
+      <trans-unit id="widget.auth.intro"><source>خوش آمدید</source><target>Welcome</target></trans-unit>
+      <trans-unit id="widget.auth.otp"><source>کد تأیید پنج‌رقمی</source><target>Five-digit verification code</target></trans-unit>
+      <trans-unit id="widget.auth.newPassword"><source>رمز عبور جدید</source><target>New password</target></trans-unit>
+      <trans-unit id="widget.auth.password"><source>رمز عبور</source><target>Password</target></trans-unit>
+      <trans-unit id="widget.auth.confirm"><source>تکرار رمز عبور جدید</source><target>Confirm new password</target></trans-unit>
+      <trans-unit id="widget.auth.username"><source>نام کاربری</source><target>Username</target></trans-unit>
+      <trans-unit id="widget.auth.phone"><source>شماره موبایل</source><target>Mobile number</target></trans-unit>
+      <trans-unit id="widget.auth.nationalCode"><source>کد ملی</source><target>National ID</target></trans-unit>
+      <trans-unit id="widget.auth.submit"><source>ادامه</source><target>Continue</target></trans-unit>
+      <trans-unit id="widget.auth.resend"><source>ارسال دوبارهٔ کد</source><target>Resend code</target></trans-unit>
+      <trans-unit id="widget.auth.sent"><source>کد دوباره ارسال شد.</source><target>A new code was sent.</target></trans-unit>
+      <trans-unit id="widget.auth.mismatch"><source>رمز عبور و تکرار آن باید یکسان باشند.</source><target>The passwords must match.</target></trans-unit>
+      <trans-unit id="widget.auth.invalidNationalCode"><source>کد ملی معتبر وارد کنید.</source><target>Enter a valid national ID.</target></trans-unit>
+      <trans-unit id="widget.auth.error"><source>درخواست انجام نشد. دوباره تلاش کنید.</source><target>The request could not be completed. Try again.</target></trans-unit>
+      <trans-unit id="widget.auth.session"><source>بررسی نشست</source><target>Verify session</target></trans-unit>
+      <trans-unit id="widget.auth.signedIn"><source>وارد حساب شدید</source><target>You are signed in</target></trans-unit>
+      <trans-unit id="widget.auth.logout"><source>خروج</source><target>Sign out</target></trans-unit>
+      <trans-unit id="widget.auth.rotate"><source>تازه‌سازی شناسهٔ نشست ویجت</source><target>Refresh widget session reference</target></trans-unit>
+      <trans-unit id="widget.auth.rotated"><source>شناسهٔ نشست ویجت تازه شد.</source><target>Widget session reference refreshed.</target></trans-unit>
+      <trans-unit id="widget.auth.passwordPolicy"><source>حداقل هشت نویسه با حرف بزرگ، حرف کوچک، عدد و نشانه وارد کنید.</source><target>Use at least eight characters including uppercase, lowercase, a number and a symbol.</target></trans-unit>
       <trans-unit id="widget.app.title"><source>عنوان ویجت Angular</source><target>Angular Widget</target></trans-unit>
       <trans-unit id="widget.app.content"><source>محتوای ویجت Angular خود را اینجا بنویسید</source><target>Write your Angular widget content here.</target></trans-unit>
       <trans-unit id="widget.home.detail"><source>مشاهده جزئیات</source><target>View details</target></trans-unit>

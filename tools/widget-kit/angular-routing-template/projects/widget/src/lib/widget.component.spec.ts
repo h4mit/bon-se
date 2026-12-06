@@ -128,10 +128,15 @@ describe('publishable Angular routing widget library', () => {
       expect(manifest.locales.en).toBe('en/index.js');
    });
 
-   it('defines at least a home and a detail route', () => {
+   it('provides the entry routes for the selected widget kind', () => {
       const paths = APP_ROUTES.map(r => r.path);
-      expect(paths).toContain('');
-      expect(paths).toContain('detail');
+      expect(paths).toEqual(
+         expect.arrayContaining(
+            manifest.kind === 'authentication'
+               ? ['intro', 'login', 'otp', 'register', 'forgot-password']
+               : ['', 'detail']
+         )
+      );
    });
 
    it('releases navigation state for every terminal router event', () => {

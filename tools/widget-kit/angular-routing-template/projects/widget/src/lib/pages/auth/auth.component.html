@@ -1,0 +1,70 @@
+<section>
+   <h1>{{ form().title }}</h1>
+   @if (screen() !== 'intro' && screen() !== 'signedIn') {
+      <form #authForm (submit)="submit($event, authForm)">
+         <fieldset [disabled]="busy()">
+            @for (field of form().fields; track field.name) {
+               <label>
+                  {{ field.label }}
+                  <input
+                     [name]="field.name"
+                     [type]="field.type"
+                     [attr.autocomplete]="field.autocomplete"
+                     [attr.inputmode]="field.numeric ? 'numeric' : null"
+                     [minLength]="field.min"
+                     [maxLength]="field.max"
+                     [attr.pattern]="field.pattern ?? null"
+                     required
+                     dir="ltr"
+                  />
+                  @if (
+                     field.name === 'password' &&
+                     field.autocomplete === 'new-password'
+                  ) {
+                     <small>{{ text.passwordPolicy }}</small>
+                  }
+               </label>
+            }
+            <button type="submit">{{ text.submit }}</button>
+         </fieldset>
+      </form>
+   }
+   @if (error()) {
+      <p role="alert">{{ error() }}</p>
+   }
+   <p role="status">{{ notice() }}</p>
+   @if (!busy()) {
+      <nav>
+         @if (
+            screen() === 'otp' ||
+            screen() === 'registrationOtp' ||
+            screen() === 'resetOtp'
+         ) {
+            <bon3-button variant="secondary" (bon3-press)="resend()">{{
+               text.resend
+            }}</bon3-button>
+         }
+         @if (screen() === 'signedIn') {
+            <bon3-button variant="secondary" (bon3-press)="rotate()">{{
+               text.rotate
+            }}</bon3-button>
+            <bon3-button variant="secondary" (bon3-press)="signOut()">{{
+               text.logout
+            }}</bon3-button>
+         } @else {
+            @if (screen() !== 'login' && enabled('loginEnabled')) {
+               <a routerLink="/login">{{ text.login }}</a>
+            }
+            @if (
+               (screen() === 'login' || screen() === 'intro') &&
+               enabled('registrationEnabled')
+            ) {
+               <a routerLink="/register">{{ text.register }}</a>
+            }
+            @if (screen() === 'login' && enabled('passwordResetEnabled')) {
+               <a routerLink="/forgot-password">{{ text.reset }}</a>
+            }
+         }
+      </nav>
+   }
+</section>

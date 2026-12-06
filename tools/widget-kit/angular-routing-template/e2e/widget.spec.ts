@@ -16,6 +16,7 @@ function trackErrors(page: Page): string[] {
 }
 
 test.describe('widget preview', () => {
+   test.skip(manifest.kind === 'authentication', 'Content starter routes');
    test('renders the home page in RTL with Bon3 design-system elements', async ({
       page
    }) => {
