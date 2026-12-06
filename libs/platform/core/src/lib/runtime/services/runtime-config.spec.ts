@@ -129,7 +129,7 @@ describe('RuntimeConfigService domain bootstrap', () => {
    });
 
    it('loads static control-plane config without resolving a portal', async () => {
-      const service = configure('bon3-control.fam724.ir', '/login', false);
+      const service = configure('bon3-control.example.test', '/login', false);
       const staticConfig = {
          ...runtimeConfig,
          tenantId: 'bon3-control'

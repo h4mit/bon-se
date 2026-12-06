@@ -29,7 +29,7 @@ describe('ProxyUpstreamTelemetry', () => {
             microserviceKey: 'accounts',
             req,
             requestHeaders: new Headers(),
-            targetUrl: 'https://accounts.fam724.ir/api/accounts/v1/cards',
+            targetUrl: 'https://accounts.example.test/api/accounts/v1/cards',
             durationMs: 12
          }
       };
@@ -48,7 +48,7 @@ describe('ProxyUpstreamTelemetry', () => {
       expect(setAttributes).toHaveBeenCalledWith(
          expect.objectContaining({
             'bon3.upstream.service': 'accounts',
-            'bon3.upstream.host': 'accounts.fam724.ir',
+            'bon3.upstream.host': 'accounts.example.test',
             'bon3.upstream.status': 500,
             'bon3.upstream.outcome': 'server_error'
          })

@@ -21,15 +21,15 @@
 
 dependencyهای stateful و بیرونی:
 
-| dependency | کاربرد                                                          | مالک داده/credential                         |
-| ---------- | --------------------------------------------------------------- | -------------------------------------------- |
-| MongoDB    | catalog پورتال، صفحات، releaseها، کاربران و session metadata    | تیم دیتابیس                                  |
-| Redis      | cache و distributed rate limit                                  | تیم عملیات                                   |
-| Metapod    | login/OTP/register/reset، token و `/me`                         | تیم Metapod                                  |
-| Metadoc    | object storage facade                                           | تیم Metadoc؛ credentialهای MinIO/S3 فقط آنجا |
-| APISIX     | TLS، routing، trusted headers، external rate limit و policy لبه | تیم عملیات/API gateway                       |
+| dependency | کاربرد                                                          | مالک داده/credential          |
+| ---------- | --------------------------------------------------------------- | ----------------------------- |
+| MongoDB    | catalog پورتال، صفحات، releaseها، کاربران و session metadata    | تیم دیتابیس                   |
+| Redis      | cache و distributed rate limit                                  | تیم عملیات                    |
+| Keycloak   | login/OTP/register/reset، token و `/me`                         | تیم هویت                      |
+| S3         | bucket خصوصی فایل‌ها و artifactها                               | تیم عملیات؛ کلید محدود به BFF |
+| APISIX     | TLS، routing، trusted headers، external rate limit و policy لبه | تیم عملیات/API gateway        |
 
-`bon3-control` مستقیماً به Keycloak، PostgreSQL، MinIO، Kafka یا Elastic
+`bon3-control` مستقیماً به PostgreSQL، Kafka یا Elastic
 وصل نمی‌شود.
 
 ## 2. چرا این تکنولوژی‌ها انتخاب شده‌اند
@@ -163,7 +163,7 @@ TLS نامعتبر، بازیابی با تلاش دوباره و بازگشت �
 باینری Android و iOS پلاگین `WidgetSecureStorage` را پیش از اجرای Portal Shell
 ثبت می‌کند. rollout باید ابتدا باینری host را منتشر کند و بعد widget وابسته به
 `device.storage.*` را فعال کند؛ اپ قدیمی intent را بدون نتیجه می‌گذارد و widget
-باید آن را unsupported بداند. این مسیر backend، Metadoc و متغیر محیطی جدیدی
+باید آن را unsupported بداند. این مسیر backend، S3 و متغیر محیطی جدیدی
 ندارد. قرارداد، policy و سناریوهای پذیرش در
 [`widget-secure-storage.md`](../architecture/widget-secure-storage.md) هستند.
 
@@ -174,14 +174,8 @@ rollback با بازگرداندن widget قبلی انجام می‌شود؛ pl
 
 ### ذخیره و اشتراک رسید در native
 
-پلاگین `TeyfReceipt` در Android و iOS پیش از بارگذاری پورتال ثبت می‌شود.
-Teyf تصویر PNG را تولید می‌کند و `saveImage`، `shareImage` یا `shareText` را
-صدا می‌زند؛ ویجت نیازی به پیاده‌سازی دانلود یا import کردن Capacitor ندارد.
-این مسیر به انتشار Teyf دارای native receipt bridge و به‌روزرسانی هم‌نسخهٔ
-`@teyf/design-system` و `@teyf/angular` در shared widget runtime نیاز دارد؛
-نسخهٔ فعلی نصب‌شدهٔ `1.5.6` هنوز این فراخوانی را انجام نمی‌دهد. ابتدا باینری
-native دارای پلاگین را توزیع کنید، سپس Teyf جدید را در runtime منتشر کنید.
-نسخهٔ جدید Teyf در اپ قدیمیِ فاقد پلاگین خطای روشن می‌دهد؛ ترتیب rollout مهم است.
+پلاگین `Bon3Receipt` در Android و iOS پیش از بارگذاری پورتال ثبت می‌شود.
+ویجت پس از تهیهٔ PNG یا متن، عملیات `saveImage`، `shareImage` یا `shareText` را فراخوانی می‌کند. باینری دارای پلاگین Bon3 را پیش از انتشار ویجتی که آن را مصرف می‌کند توزیع کنید و در وب قابلیت‌های واقعی اشتراک/دانلود را بررسی کنید.
 
 Android 10+ تصویر را با MediaStore در `Pictures/Receipts` ذخیره می‌کند؛
 Android 7–9 از انتخابگر فایل سیستم و بدون مجوز گستردهٔ storage استفاده می‌کند.
@@ -194,8 +188,8 @@ iOS لغو برگه را با `CANCELED` گزارش می‌دهد. UIKit فقط 
 payload تصویر raw base64 است، با سقف 5 MiB PNG و 32 میلیون پیکسل؛ مسیر فایل
 یا URL ورودی پذیرفته نمی‌شود. فایل‌های اشتراک در cache خصوصی ایجاد می‌شوند؛
 Android فایل‌های قدیمی‌تر از یک روز را در اشتراک بعدی پاک می‌کند و iOS بعد از
-بستن activity فایل را حذف می‌کند. backend، Metadoc و tokenهای نشست در این مسیر
-دخیل نیستند. rollback سمت وب شامل بازگرداندن نسخهٔ قبلی Teyf است؛ پلاگین باینری
+بستن activity فایل را حذف می‌کند. backend، S3 و tokenهای نشست در این مسیر
+دخیل نیستند. rollback سمت وب شامل بازگرداندن نسخهٔ قبلی ویجت رسید است؛ پلاگین باینری
 می‌تواند باقی بماند.
 
 پذیرش روی دستگاه: ذخیره و مشاهدهٔ PNG، اشتراک تصویر و متن با برنامهٔ مقصد،
@@ -241,7 +235,7 @@ pool/reconnect دارد و invalidation با `SCAN` انجام می‌شود؛ `
 ### Remote widgets
 
 هر تیم widget را در repository خودش build می‌کند. نقطه اتصال فقط custom-element
-و contract نسخه‌دار است. artifactهای production از Metadoc/CDN می‌آیند و local
+و contract نسخه‌دار است. artifactهای production از S3/CDN می‌آیند و local
 `uploads/widgets` فقط ابزار development است.
 
 ## 3. جریان درخواست و مرز اعتماد
@@ -257,8 +251,8 @@ Browser / PWA / Native WebView
           v
    bon3-control
       |          |
-      |          +--> Metadoc --> object storage
-      +--> Metapod --> identity provider
+      |          +--> private S3 bucket
+      +--> Keycloak realm provider
       +--> MongoDB / Redis
 ```
 
@@ -344,12 +338,12 @@ APISIX/Ingress نباید روی پاسخ‌های auth، `Domain` به `Set-Coo
 `scheme://host[:port]` (wildcard زیردامنه مجاز؛ path، keyword و `*` تنها رد
 می‌شوند و container start نمی‌شود) اضافه می‌شوند:
 
-| متغیر                      | کاربرد                                                                      |
-| -------------------------- | --------------------------------------------------------------------------- |
-| `BON3_CSP_WIDGET_ORIGINS`  | CDN خارجی artifact ویجت (script/style/img/font/connect)؛ Metadoc نیاز ندارد |
-| `BON3_CSP_CONNECT_ORIGINS` | endpoint خارجی دیگری که مرورگر مستقیماً fetch می‌کند                        |
-| `BON3_CSP_FRAME_ORIGINS`   | صفحهٔ خارجی که ویجت داخل iframe نمایش می‌دهد                                |
-| `BON3_CSP_FRAME_ANCESTORS` | originی که اجازه دارد پورتال را frame کند؛ پیش‌فرض خالی (فقط همان origin)   |
+| متغیر                      | کاربرد                                                                    |
+| -------------------------- | ------------------------------------------------------------------------- |
+| `BON3_CSP_WIDGET_ORIGINS`  | CDN خارجی artifact ویجت (script/style/img/font/connect)؛ S3 نیاز ندارد    |
+| `BON3_CSP_CONNECT_ORIGINS` | endpoint خارجی دیگری که مرورگر مستقیماً fetch می‌کند                      |
+| `BON3_CSP_FRAME_ORIGINS`   | صفحهٔ خارجی که ویجت داخل iframe نمایش می‌دهد                              |
+| `BON3_CSP_FRAME_ANCESTORS` | originی که اجازه دارد پورتال را frame کند؛ پیش‌فرض خالی (فقط همان origin) |
 
 **پیش‌نمایش صفحه در Control Portal:** پیش‌نمایش روی دامنه واقعی پورتال (اولین
 مقدار `domains` پورتال) داخل iframe باز می‌شود و draft را با توکن کوتاه‌عمر
@@ -383,7 +377,7 @@ nginx همچنین `server_tokens off` است، dotfileها (به‌جز `.well-
 
 ### اطلاعات کلاینت برای سرویس‌های پشت BFF
 
-`bon3-control` در هر درخواست به Metapod/MetaTi و microserviceهای proxy
+`bon3-control` در هر درخواست به Keycloak/MetaTi و microserviceهای proxy
 این هدرها را می‌فرستد تا rate limit، audit و تشخیص تقلب روی کاربر واقعی انجام
 شود، نه روی IP خود BFF:
 
@@ -417,18 +411,18 @@ nginx همچنین `server_tokens off` است، dotfileها (به‌جز `.well-
 ### Portal کاربران
 
 ```text
-username/password -> Metapod challenge -> sealed HttpOnly cookie
-OTP(5) -> Metapod access/refresh -> encrypted server session
+username/password -> Keycloak challenge -> sealed HttpOnly cookie
+OTP(5) -> Keycloak access/refresh -> encrypted server session
 first portal page -> GET /api/auth/portal/me -> permissions + kyc_level
 ```
 
-token واقعی Metapod هرگز به browser داده نمی‌شود. `challenge_id`، refresh token
+token واقعی Keycloak هرگز به browser داده نمی‌شود. `challenge_id`، refresh token
 و reset token نیز در body درخواست browser نیستند. BFF آن‌ها را در cookie
 رمزشده یا MongoDB encrypted نگه می‌دارد.
 
 ### Control Portal
 
-- فقط `phone/password` داخلی دارد و Metapod/Keycloak/OTP در این flow
+- فقط `phone/password` داخلی دارد و Keycloak/OTP در این flow
   نقشی ندارند.
 - کاربران و role آن‌ها در collection مستقل `control_users` ذخیره می‌شوند.
 - Super Admin اولیه با API/UI یک‌بارمصرف داخلی ساخته می‌شود. این API فقط روی
@@ -466,16 +460,16 @@ JWT داخلی با issuer، audience و algorithm ثابت `HS256` verify می�
 
 `docker-compose.yml` MongoDB، راه‌انداز replica set و Redis محیط development را
 اجرا می‌کند و پورت‌های دیتابیس را صرفاً روی loopback میزبان publish می‌کند.
-تنظیمات توسعه را در فایل محلی `.env/.local/.backend`، فایل معمولی `.env` در ریشهٔ مخزن یا محیط پردازش فراهم کنید. متغیرهای پردازش اولویت دارند. [فهرست الزامی backend](../../apps/bon3-control/src/config/required-runtime-variables.json) نام‌های جاری را مشخص می‌کند. برای کلیدهای قدیمی `METABASE_*` در فایل نمونه، نام متناظر `BON3_*` را از همین فهرست بردارید. اطلاعات اتصال و کلیدهای توسعهٔ Metapod و Metadoc را از محیط خودتان تأمین کنید.
+روی کپی تازهٔ مخزن، `pnpm run dev` از [الگوی توسعه](../../tools/dev/local-backend.env.template) فایل `.env/.local/.backend` را یک بار می‌سازد. کلیدهای امضا، رمزنگاری توکن و gateway در همان دستگاه تولید می‌شوند و برای اجرای بعدی حفظ می‌شوند. اگر فایل تنظیمات محلی یا فایل معمولی `.env` دارید، لانچر همان فایل را می‌خواند. متغیرهای پردازش اولویت دارند و می‌توانند تمام [تنظیمات الزامی backend](../../apps/bon3-control/src/config/required-runtime-variables.json) را نیز تأمین کنند. در حالت `dev:check` می‌توانید آمادگی اجرای اول را بدون نوشتن فایل بررسی کنید.
 
-برای استفاده از Compose محلی، `MONGODB_HOSTS=127.0.0.1:27017`، `MONGODB_REPLICA_SET=rs0` و `REDIS_URL=redis://127.0.0.1:6379` را تنظیم کنید. دو frontend درخواست‌ها را به API روی پورت ۴۳۰۱ می‌فرستند. `BON3_ENVIRONMENT=development`، `BON3_ADMIN_HOST=127.0.0.1` و `BON3_ADMIN_PORT=4301` را تنظیم کنید.
+MongoDB روی پورت ۲۷۰۱۷، Redis روی ۶۳۷۹، Keycloak روی ۴۸۰۰ و S3 روی ۴۹۰۰ در دسترس‌اند. لانچر bucket خصوصی را می‌سازد و realm محلی روی volume نگهداری می‌شود. برای پروفایل‌های تولیدشدهٔ نسخهٔ قبل، کلیدهای سرویس‌های جدید در فایل مجزای `.env/.local/.providers` نگهداری می‌شوند. [پیکربندی پیامک و realm](../keycloak/README.md)
 
 ```bash
 pnpm run dev:check
 pnpm run dev
 ```
 
-دستور اول Docker Engine، Compose، Node و pnpm، وجود تنظیمات backend و آزاد بودن پورت‌های ۴۲۰۰، ۴۳۰۱ و ۴۳۰۳ را بررسی می‌کند. دستور دوم همین بررسی‌ها را انجام می‌دهد، وابستگی‌ها را با lockfile نصب می‌کند و MongoDB و Redis را بالا می‌آورد. پس از موفقیت `mongo-init` و healthcheck هر دو سرویس، API و دو frontend در ترمینال اجرا می‌شوند. API هنگام شروع مقادیر تنظیمات را نیز اعتبارسنجی می‌کند. مسیر `/api/readyz` آمادگی API را اعلام می‌کند.
+دستور اول Docker، Compose، Node، pnpm، تنظیمات BFF و پورت‌های برنامه‌ها را بررسی می‌کند. دستور دوم وابستگی‌ها را نصب می‌کند و پس از راه‌اندازی replica set، آماده‌شدن سرویس‌ها و ساخت bucket، API و هر دو frontend را اجرا می‌کند. اگر آدرس Keycloak یا S3 را برای سرویس بیرونی تنظیم کنید، لانچر کانتینر محلی آن را اجرا نمی‌کند.
 
 با `Ctrl+C` برنامه‌ها متوقف می‌شوند. برای دیدن وضعیت زیرساخت `docker compose ps` و برای متوقف‌کردن آن `docker compose down` را اجرا کنید. داده‌ها در volumeها حفظ می‌شوند.
 
@@ -498,14 +492,14 @@ pnpm run dev
    نیازمند تغییر env یا deploy نیست.
 4. `SWAGGER_ENABLED=false` در production؛ برنامه هیچ داده‌ای را در startup
    ایجاد نمی‌کند.
-5. `METADOC_API_KEY` در stage/production اجباری است، فقط از secret manager
+5. `S3_SECRET_ACCESS_KEY` و `KEYCLOAK_CLIENT_SECRET` در stage/production اجباری است، فقط از secret manager
    تزریق می‌شود و نباید در log، image یا فایل نمونه قرار گیرد.
 6. اولین Super Admin فقط از API/UI داخلی و یک‌بارمصرف setup ساخته شود؛ هیچ
    bootstrap secretای روی workload یا env قرار نگیرد.
-7. `BON3_UPSTREAM_TLS_INSECURE=true` بررسی certificate را برای همهٔ
-   فراخوانی‌های HTTP بک‌اند (proxy، Metapod و Metadoc) و همهٔ hostها خاموش
+7. فقط در توسعه، `BON3_UPSTREAM_TLS_INSECURE=true` بررسی certificate را برای همهٔ
+   فراخوانی‌های HTTP بک‌اند (proxy و Keycloak) و همهٔ hostها خاموش
    می‌کند؛ مقدار پیش‌فرض خاموش است و مقدار غیر از `true`/`false` startup را متوقف
-   می‌کند. در این حالت token کاربر و `METADOC_API_KEY` روی TLS بدون احراز هویت
+   می‌کند. در این حالت token کاربر و اطلاعات client محرمانه روی TLS بدون احراز هویت
    مقصد ارسال می‌شوند. اتصال MongoDB، Redis و OTLP از این متغیر اثر نمی‌گیرد.
 
 ## 6. Build و artifact
@@ -573,26 +567,14 @@ pnpm run acceptance:production
 `tools/acceptance/bon3-control-production.mjs` fail-fast بررسی می‌شوند.
 تست resend به‌دلیل cooldown/rate-limit پیش‌فرض خاموش است و فقط با
 `ACCEPTANCE_TEST_RESEND=true` و پس از رعایت `resend_after` محیط مقصد اجرا شود.
-OTP ثابت فقط در محیط production-like مخصوص تست مجاز است. تست مستقیم Metadoc با
-collection موجود در `docs/metadoc` انجام می‌شود.
+OTP ثابت فقط در محیط production-like مخصوص تست مجاز است. آزمون سازگاری فایل‌ها و ابزار انتقال در `docs/metadoc/README.md` شرح داده شده‌اند.
 
-پکیج‌های Teyf از registry خصوصی با CA سازمانی دریافت می‌شوند. گواهی عمومی
-`certificates/fam-root-ca.crt` فقط trust anchor مربوط به `repo.fam724.ir` است؛
-برای اینکه Dockerfile بتواند `pnpm install --frozen-lockfile` را با TLS معتبر اجرا کند در repository
-version-control شده است. این فایل credential یا secret نیست. هر تغییر آن باید
-با fingerprint مورد تأیید تیم DevOps review شود. build بدون CA معتبر با
-`DEPTH_ZERO_SELF_SIGNED_CERT` متوقف خواهد شد. استفاده از `strict-ssl=false` یا
-`NODE_TLS_REJECT_UNAUTHORIZED=0` ممنوع است.
-
-`pnpm-lock.yaml` ممکن است برای package خصوصی، tarball را از repository
-`npm-hosted` ثبت کند؛ این URL معتبر باید همان‌طور مصرف شود. تنظیم
-`replace-registry-host=always` ممنوع است، چون npm آن را زیر مسیر `npm-group`
-بازنویسی می‌کند و URL نامعتبر `npm-group/repository/npm-hosted/...` می‌سازد.
+وابستگی‌های frontend، شامل Lit، از npm عمومی قابل نصب هستند.
 
 ### GitLab CI/CD
 
 فایل `.gitlab-ci.yml` فقط روی branch اصلی `main` اجرا می‌شود. برای هر application
-یک job مستقیم وجود دارد که version را محاسبه، image production را build و به Nexus
+یک job مستقیم وجود دارد که version را محاسبه، image production را build و به رجیستری
 push می‌کند و در پایان Git tag همان نسخه را می‌سازد. stage یا pipeline واسط برای
 preflight، verify یا tag وجود ندارد.
 
@@ -623,7 +605,7 @@ bon3-portal-v0.1.0
 ```
 
 هر job فقط یک image را publish می‌کند: به‌ترتیب `bon3-control`،
-`bon3-control-portal` و `bon3-portal`. Nexus برای هر release دو tag
+`bon3-control-portal` و `bon3-portal`. رجیستری برای هر release دو tag
 immutable دریافت می‌کند: نسخهٔ SemVer و traceability tag
 `sha-<full-commit-sha>`. `latest` و tag کانال mutable ساخته نمی‌شوند و نباید deploy
 شوند. پس از push موفق image، Git tag متناظر نیز ثبت می‌شود. branchهای دیگر، merge
@@ -641,7 +623,7 @@ request، stage و development عمداً در CI فعلی job ندارند.
 | `bon3-portal`         | `bon3-portal/aio.yaml`         |
 
 فقط فیلد block-style و literal `image:` با repository دقیق
-`NEXUS_IMAGE_PREFIX/<image>` تغییر می‌کند؛ quote، comment و سایر imageها حفظ
+`IMAGE_REGISTRY_PREFIX/<image>` تغییر می‌کند؛ quote، comment و سایر imageها حفظ
 می‌شوند. نبود image مورد انتظار یا نسخهٔ جدیدتر در manifest باعث شکست job
 می‌شود. در قالب‌های inline/Helm ابتدا updater باید متناسب با قالب واقعی تغییر کند.
 تغییر هم‌زمان فایل‌ها با `last_commit_id` کنترل می‌شود؛ خطای API یا conflict
@@ -710,52 +692,11 @@ job پس از build و push موفق، tag متناظر را مستقیماً ا
 نمونه یک merge دارای `fix(control): ...` پس از baseline فعلی، خودکار
 `bon3-control-v1.0.7` و image `bon3-control:1.0.7` را تولید می‌کند.
 
-baselineهای دستی Nexus در `tools/release/release-baselines.json` ثبت شده‌اند؛ اولین
+baselineهای دستی رجیستری در `tools/release/release-baselines.json` ثبت شده‌اند؛ اولین
 release Git-tagged از این نسخه شروع می‌شود. ابزار changelog برای release note دستی
 و audit history باقی می‌ماند، اما CI مسیر build/push را به آن وابسته نمی‌کند.
 
-برای runner متغیرهای protected و masked زیر لازم است:
-
-```text
-NEXUS_USER
-NEXUS_PASSWORD
-RELEASE_TOKEN
-```
-
-Runner دارای tag `meta-apps-builder-second` از Shell executor استفاده می‌کند. روی host
-نصب Node یا npm لازم نیست، اما وجود Docker CLI، دسترسی کاربر `gitlab-runner` به
-Docker daemon، امکان pull از `repo.fam724.ir` و trust شدن CA سازمانی برای Docker
-daemon الزامی است. Dockerfileها برای certificate سازمانی به `apt-get`، DNS عمومی
-Debian یا Docker Hub وابسته نیستند؛ `NODE_EXTRA_CA_CERTS` و `NPM_CONFIG_CAFILE`
-مستقیماً certificate version-controlled سازمان را مصرف می‌کنند و همهٔ base imageها
-از Nexus خوانده می‌شوند: `repo.fam724.ir/container-group/node:24-bookworm-slim` و
-`repo.fam724.ir/container-group/nginxinc/nginx-unprivileged:1.28-alpine`.
-بنابراین Runner فقط باید به DNS، TLS و مسیر شبکهٔ `repo.fam724.ir` دسترسی داشته باشد.
-
-پیش از ثبت runner، تیم عملیات باید CA موجود در
-`certificates/fam-root-ca.crt` را در host runner و Docker daemon trust کند. برای
-runner مبتنی بر Debian/Ubuntu، دستورهای یک‌بارهٔ زیر کافی است (در توزیع دیگر
-معادل trust-store همان سیستم‌عامل اجرا شود):
-
-```bash
-sudo install -D -m 0644 certificates/fam-root-ca.crt \
-  /usr/local/share/ca-certificates/fam-root-ca.crt
-sudo update-ca-certificates
-sudo install -D -m 0644 certificates/fam-root-ca.crt \
-  /etc/docker/certs.d/repo.fam724.ir/ca.crt
-sudo systemctl restart docker
-sudo -u gitlab-runner docker pull \
-  repo.fam724.ir/container-group/node:24-bookworm-slim
-```
-
-این certificate فقط trust anchor عمومی سازمان است؛ API key، password یا Docker
-credential نباید در repository یا image قرار گیرد. اگر runner و Docker daemon
-روی دو host متفاوت‌اند، همین CA باید روی هر دو host نصب شود.
-
-credentialها باید `masked` و `protected` بمانند. IP داخلی Nexus در CI روی
-`10.17.60.1` تعریف شده و فقط برای `--add-host` مصرف می‌شود تا نصب pnpm در
-container build روی runner و مرحله‌های `RUN pnpm` داخل BuildKit نیز Nexus را
-resolve کنند. `RELEASE_TOKEN` باید
+برای انتشار image، CI از `CI_REGISTRY`، `CI_REGISTRY_IMAGE`، `CI_REGISTRY_USER` و `CI_REGISTRY_PASSWORD` استفاده می‌کند. رجیستری مقصد را می‌توان با `IMAGE_REGISTRY_PREFIX` تنظیم کرد. runner به Docker، ایمیج‌های پایهٔ عمومی Node و Nginx و رجیستری مقصد نیاز دارد. credentialهای سفارشی را به‌صورت protected و masked تزریق کنید. `RELEASE_TOKEN` باید
 یک Project Access Token با role حداقل Maintainer و scope فقط `write_repository`
 باشد؛ این token فقط release tag را push می‌کند. branch `main` و tag
 patternهای `bon3-control-v*`، `bon3-control-portal-v*` و
@@ -774,11 +715,7 @@ deploy production باید با digest یا tag نسخه‌ای SemVer انجا�
 ### dependency و container security gate
 
 CI سازمانی باید حداقل lockfile، dependencyهای runtime، SBOM و image نهایی را
-scan کند و نتیجه را کنار artifact همان commit نگه دارد. در زمان تهیه این سند،
-endpoint استاندارد `npm audit` روی Nexus سازمان پاسخ `400` می‌دهد و اعلام
-می‌کند که Nexus Lifecycle یا Nexus Firewall پیکربندی نشده است؛ بنابراین خروجی
-تعداد vulnerabilityهای `pnpm audit` به‌تنهایی قابل triage و قابل استناد نیست. تیم
-عملیات/امنیت باید یکی از این دو محصول یا scanner تأییدشده سازمان را فعال کند.
+scan کند و نتیجه را کنار artifact همان commit نگه دارد.
 
 release policy پیشنهادی:
 
@@ -807,7 +744,7 @@ release policy پیشنهادی:
 
 4. اگر collection کاربران خالی است، از شبکه داخلی `/setup` را باز و اولین
    Super Admin را ایجاد کنید. سرویس پس از اولین ایجاد fail-closed است.
-5. آماده بودن Redis، Metapod و Metadoc و عبور contract testها.
+5. آماده بودن Redis، Keycloak و S3 و عبور contract testها.
 6. upload و activate کردن هر سه فایل release ویجت authentication بن سه.
 7. assign کردن release فعال به `bon3.authWidgetId`؛ ترتیب معکوس رد می‌شود.
 8. deploy یک replica canary از `bon3-control`.
@@ -815,14 +752,14 @@ release policy پیشنهادی:
 10.   حذف secret-file/Job و سپس ورود Super Admin و تغییر اجباری رمز.
 11.   smoke login/OTP، `/me`، portal config، rendered dashboard و object
       upload/read؛ حذف فیزیکی تا زمان اضافه‌شدن قرارداد delete/retention در
-      Metadoc انجام نمی‌شود.
+      S3 انجام نمی‌شود.
 12.   افزایش تدریجی replica و سپس deploy frontendهای hashed/static.
 13.   پایش error rate و latency حداقل یک بازه کامل ترافیکی.
 
-انتشار آیکن `.lottie` صفحه و Teyf ۱.۵.۲ ترتیب مستقل خود را دارد: ابتدا API،
+انتشار آیکن `.lottie` صفحه و نوار ناوبری Bon3 ترتیب مستقل خود را دارد: ابتدا API،
 سپس Portal Shell همراه shared widget runtime، و در پایان Control Portal جدید.
 تا قبل از آماده‌شدن Shell نباید آیکن `.lottie` روی صفحهٔ منتشرشده قرار گیرد.
-جزئیات smoke و بازگشت بدون حذف فایل‌های Metadoc در
+جزئیات smoke و بازگشت بدون حذف فایل‌های S3 در
 [قرارداد آیکن صفحه](../apps/page-icons.md) آمده است.
 
 `healthz` فقط زنده بودن process است. `readyz` MongoDB و Redis را چک می‌کند و
@@ -861,10 +798,10 @@ docker volume ls --format '{{.Name}}' | grep -E 'bon3_(mongo|redis)_data'
 شروع Redis خالی وجود داشته باشد. persistence اختیاری است؛ اگر فعال شد secret و
 TLS همچنان الزامی‌اند.
 
-### Metadoc
+### S3
 
 versioning، retention، malware scan، lifecycle و backup object storage مسئولیت
-Metadoc است. MongoDB فقط object key/URL را نگه می‌دارد؛ حذف object نباید بدون
+تیم عملیات است. MongoDB فقط object key/URL را نگه می‌دارد؛ حذف object نباید بدون
 بررسی reference انجام شود.
 
 ## 9. Observability و alertها
@@ -882,7 +819,7 @@ ECS نوشته می‌شوند و collector آن‌ها را از stdout پاد 
 نکند.
 
 token، cookie، password، national code و body حساس نباید log شود؛ تنها استثنا برچسب‌های کاربر در trace است که پایین‌تر آمده. `X-Request-ID`
-از ingress تا Metapod/Metadoc propagate می‌شود.
+از ingress تا Keycloak/S3 propagate می‌شود.
 
 فراخوانی‌های Proxy در Elastic با `tags: [api_call, proxy, upstream, <service>]`
 قابل جست‌وجو هستند. رکورد شامل request/trace ID محلی و upstream، request امن،
@@ -920,7 +857,7 @@ labels.bon3_upstream_service : "accounts" and labels.bon3_upstream_outcome : "se
 برچسب‌های `labels.bon3_user_username`، `labels.bon3_user_national_code` و
 `labels.bon3_user_phone` هویت کاربر را به‌صورت خام در APM نگه می‌دارند: شماره
 موبایل روی همهٔ درخواست‌های احراز هویت‌شده و نام کاربری و کد ملی فقط روی درخواست‌های
-Proxy که توکن Metapod دارند. دسترسی به Kibana و دورهٔ نگهداری این داده‌ها باید
+Proxy که توکن Keycloak دارند. دسترسی به Kibana و دورهٔ نگهداری این داده‌ها باید
 متناسب با اطلاعات شخصی محدود شود.
 
 برچسب پورتالِ خوانده‌شده از header کلاینت فقط برای گزارش است؛ در مسیرهای پورتال،
@@ -929,15 +866,15 @@ Nest، Mongoose، net و dns عمداً ثبت نمی‌شود تا trace خوا
 
 حداقل dashboard/alert:
 
-| شاخص                    | هشدار پیشنهادی                  |
-| ----------------------- | ------------------------------- |
-| HTTP 5xx rate           | بیش از 1% در 5 دقیقه            |
-| p95 latency             | بیش از SLO سرویس در 10 دقیقه    |
-| readiness failure       | بیش از 2 probe متوالی           |
-| Metapod/Metadoc timeout | افزایش نسبت به baseline         |
-| auth 401/429            | جهش غیرعادی بر اساس IP/portal   |
-| Mongo pool saturation   | نزدیک max pool                  |
-| Redis reconnect/error   | هر رخداد پایدار بیش از یک دقیقه |
+| شاخص                  | هشدار پیشنهادی                  |
+| --------------------- | ------------------------------- |
+| HTTP 5xx rate         | بیش از 1% در 5 دقیقه            |
+| p95 latency           | بیش از SLO سرویس در 10 دقیقه    |
+| readiness failure     | بیش از 2 probe متوالی           |
+| Keycloak/S3 timeout   | افزایش نسبت به baseline         |
+| auth 401/429          | جهش غیرعادی بر اساس IP/portal   |
+| Mongo pool saturation | نزدیک max pool                  |
+| Redis reconnect/error | هر رخداد پایدار بیش از یک دقیقه |
 
 Portal Shell یک Elastic RUM agent دارد و widgetها خطا را از bridge عمومی host
 گزارش می‌کنند؛ هر widget نباید agent جداگانه نصب کند. RUM intake باید پشت
@@ -975,7 +912,7 @@ map هر widget باید برای هر deployment پورتال با `service_nam
 `service_version` همان Portal Shell و `bundle_filepath` واقعی و نسخه‌دار widget
 upload شود؛ `widgetId` یک label تشخیصی است و کلید انتخاب sourcemap نیست. فقط سه
 artifact رسمی authentication release منتشر می‌شوند و sourcemap
-جزو release ویجت یا فایل Metadoc نیست.
+جزو release ویجت یا فایل S3 نیست.
 
 ## 10. Rollback و incident response
 
@@ -990,7 +927,7 @@ artifact رسمی authentication release منتشر می‌شوند و sourcemap
 
 ### compromise secret
 
-1. revoke/rotate gateway secret، Metadoc token و JWT/encryption key متناسب با
+1. revoke/rotate gateway secret، S3 credentials و JWT/encryption key متناسب با
    scope رخداد.
 2. sessionهای فعال revoke شوند.
 3. logها با request ID و بازه زمانی بررسی شوند، بدون استخراج secret به ticket.
@@ -1003,7 +940,7 @@ artifact رسمی authentication release منتشر می‌شوند و sourcemap
 - Swagger در production خاموش است و دیتابیس فقط از APIهای مدیریتی تغییر می‌کند.
 - Mongo indexها و backup/restore تأیید شده‌اند.
 - Redis TLS/auth و memory policy مشخص است.
-- Metapod و Metadoc Postman contract collectionها پاس می‌شوند.
+- Keycloak و S3 Postman contract collectionها پاس می‌شوند.
 - auth widget فعال هر portal با SRI و localeهای `fa/en` assign شده است.
 - release ویجت authentication شامل bundleهای `fa/en` و metadata است و هر
   bundle از 100KiB بیشتر نیست.

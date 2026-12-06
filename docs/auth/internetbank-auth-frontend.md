@@ -2,7 +2,7 @@
 
 این سند برای تیم frontend ویجت احراز هویت اینترنت‌بانک است. همه درخواست‌ها
 به `bon3-control` (BFF) و با آدرس نسبی `/api` فرستاده می‌شوند، نه مستقیم
-به متاپاد. endpointها همان endpointهای ورود بن سه و متاتی هستند؛ تنها چیز
+به Keycloak. endpointها همان endpointهای ورود بن سه و متاتی هستند؛ تنها چیز
 جدید مرحله «تغییر اجباری رمز در اولین ورود» است.
 
 Postman: `docs/auth/internetbank-auth.postman_collection.json`
@@ -15,7 +15,7 @@ Postman: `docs/auth/internetbank-auth.postman_collection.json`
 - اولین ورود: نام کاربری + رمز موقت → OTP → **صفحه تعیین رمز جدید** → برگشت به
   صفحه ورود → نام کاربری + رمز جدید → OTP → ورود.
 - `challenge_id`، `password_change_token` و tokenها هرگز به browser
-  نمی‌رسند. BFF همه را در cookieهای `HttpOnly` نگه می‌دارد. کافی است همه
+  نمی‌رسند. BFF چالش و مجوز یک‌بارمصرف تغییر رمز را در کوکی رمز‌شدهٔ `HttpOnly` و توکن‌های Keycloak را در نشست رمز‌شدهٔ سمت سرور نگه می‌دارد. کافی است همه
   درخواست‌ها `withCredentials: true` باشند.
 
 ## قواعد مشترک
@@ -25,11 +25,23 @@ Postman: `docs/auth/internetbank-auth.postman_collection.json`
 - همه پاسخ‌ها envelope دارند:
 
 ```json
-{ "success": true, "statusCode": 201, "message": { "fa": "...", "en": "..." }, "data": {}, "meta": {} }
+{
+   "success": true,
+   "statusCode": 201,
+   "message": { "fa": "...", "en": "..." },
+   "data": {},
+   "meta": {}
+}
 ```
 
 ```json
-{ "success": false, "statusCode": 401, "code": "missing_login_challenge", "message": { "fa": "...", "en": "..." }, "meta": {} }
+{
+   "success": false,
+   "statusCode": 401,
+   "code": "missing_login_challenge",
+   "message": { "fa": "...", "en": "..." },
+   "meta": {}
+}
 ```
 
 - `username`: کد ملی (۳ تا ۱۲۸ کاراکتر، فقط حروف انگلیسی، رقم و `. _ @ -`).
@@ -107,13 +119,13 @@ Postman: `docs/auth/internetbank-auth.postman_collection.json`
 
 ## خطاها
 
-| `code`                                    | HTTP      | معنا و رفتار پیشنهادی                                      |
-| ----------------------------------------- | --------- | ---------------------------------------------------------- |
-| `validation_failed`                       | 400       | ورودی نامعتبر؛ `details` فیلدها را می‌گوید                 |
-| `password_confirmation_mismatch`          | 400       | رمز و تکرار آن یکی نیستند                                  |
-| `missing_login_challenge`                 | 401       | challenge ورود نیست یا منقضی شده؛ برگشت به مرحله ۱         |
-| `missing_password_change`                 | 401       | زمان تعیین رمز تمام شده؛ برگشت به مرحله ۱                  |
-| `invalid_password_change`                 | 401       | token نامعتبر یا مربوط به پورتال دیگر؛ برگشت به مرحله ۱    |
-| `invalid_portal_project`                  | 422       | header ‏`X-Bon3-Portal` نیست یا نامعتبر است                |
-| `auth_rate_limited`                       | 429       | تلاش زیاد؛ به header ‏`Retry-After` (ثانیه) احترام بگذارید |
-| `metapod_timeout` / `metapod_unavailable` | 504 / 502 | متاپاد در دسترس نیست؛ «بعداً تلاش کنید»                    |
+| `code`                                      | HTTP      | معنا و رفتار پیشنهادی                                      |
+| ------------------------------------------- | --------- | ---------------------------------------------------------- |
+| `validation_failed`                         | 400       | ورودی نامعتبر؛ `details` فیلدها را می‌گوید                 |
+| `password_confirmation_mismatch`            | 400       | رمز و تکرار آن یکی نیستند                                  |
+| `missing_login_challenge`                   | 401       | challenge ورود نیست یا منقضی شده؛ برگشت به مرحله ۱         |
+| `missing_password_change`                   | 401       | زمان تعیین رمز تمام شده؛ برگشت به مرحله ۱                  |
+| `invalid_password_change`                   | 401       | token نامعتبر یا مربوط به پورتال دیگر؛ برگشت به مرحله ۱    |
+| `invalid_portal_project`                    | 422       | header ‏`X-Bon3-Portal` نیست یا نامعتبر است                |
+| `auth_rate_limited`                         | 429       | تلاش زیاد؛ به header ‏`Retry-After` (ثانیه) احترام بگذارید |
+| `keycloak_timeout` / `keycloak_unavailable` | 504 / 502 | Keycloak در دسترس نیست؛ «بعداً تلاش کنید»                   |

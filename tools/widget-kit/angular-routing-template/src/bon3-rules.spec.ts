@@ -201,40 +201,11 @@ describe('Bon3 rules checker', () => {
             "import { HttpClient } from '@angular/common/http';",
             "import { form } from '@angular/forms/signals';",
             "import { ReactiveFormsModule } from '@angular/forms';",
-            "import { TeyfButton } from '@teyf/angular/button';",
             "import { map } from 'rxjs/operators';",
             "import { helper } from './helper';",
             "import type { WidgetContext } from '@widget-template/library';"
          ].join('\n');
          expect(rules(widget('a.ts'), source)).toEqual([]);
-      });
-
-      it('requires granular Teyf adapters instead of the catalog or raw subpaths', () => {
-         for (const source of [
-            "import { provideTayf } from '@teyf/design-system';",
-            "import '@teyf/design-system/assets/jalali-date.js';",
-            "import '@teyf/design-system/base/button';",
-            "import { TeyfButton } from '@teyf/angular';",
-            "import { provideTayf } from '@teyf/design-system/core';"
-         ]) {
-            expect(rules(widget('a.ts'), source)).toContain(
-               'error:teyf-granular-import'
-            );
-         }
-         expect(
-            rules(
-               widget('a.ts'),
-               "import { TeyfAlert } from '@teyf/angular/alert';"
-            )
-         ).toEqual([]);
-      });
-
-      it('lets only the dev bootstrap load the Teyf page theme', () => {
-         const source = "void import('@teyf/design-system/styles/theme.css');";
-         expect(rules('src/main.ts', source)).toEqual([]);
-         expect(rules(widget('a.ts'), source)).toContain(
-            'error:teyf-granular-import'
-         );
       });
 
       it('warns when CUSTOM_ELEMENTS_SCHEMA bypasses adapter type checking', () => {

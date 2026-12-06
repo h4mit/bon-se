@@ -126,12 +126,12 @@ describe('Portal catalog access and runtime config', () => {
       lean.mockResolvedValue({
          portalName: 'bon3',
          status: 'active',
-         domains: ['bon3-portal.fam724.ir']
+         domains: ['bon3-portal.example.test']
       });
 
       await expect(
          access.assertDomainAccess('bon3', {
-            hostname: 'bon3-portal.fam724.ir'
+            hostname: 'bon3-portal.example.test'
          })
       ).resolves.toBeUndefined();
    });
@@ -145,7 +145,7 @@ describe('Portal catalog access and runtime config', () => {
 
       await expect(
          access.assertDomainAccess('bon3', {
-            hostname: 'bon3-portal.fam724.ir'
+            hostname: 'bon3-portal.example.test'
          })
       ).rejects.toEqual(new ForbiddenException('portal_domain_not_configured'));
    });
@@ -183,13 +183,13 @@ describe('Portal catalog access and runtime config', () => {
       lean.mockResolvedValue({
          portalName: 'bon3',
          status: 'active',
-         domains: ['bon3-portal.fam724.ir']
+         domains: ['bon3-portal.example.test']
       });
 
       await expect(
          access.assertDomainAccess('bon3', {
             origin: 'https://attacker.example',
-            hostname: 'bon3-portal.fam724.ir'
+            hostname: 'bon3-portal.example.test'
          })
       ).rejects.toEqual(new ForbiddenException('portal_domain_denied'));
    });
@@ -198,7 +198,7 @@ describe('Portal catalog access and runtime config', () => {
       lean.mockResolvedValue({
          portalName: 'bon3',
          status: 'active',
-         domains: ['bon3-portal.fam724.ir']
+         domains: ['bon3-portal.example.test']
       });
 
       await expect(access.assertDomainAccess('bon3', {})).rejects.toEqual(

@@ -138,7 +138,7 @@ describe('PortalResolverGuard', () => {
       const nodeEnv = process.env.NODE_ENV;
       process.env.NODE_ENV = 'production';
       request.params = { lang: 'fa', portalName: 'bon3' };
-      request.hostname = 'bon3-portal.fam724.ir';
+      request.hostname = 'bon3-portal.example.test';
 
       try {
          await expect(guard.canActivate(context)).resolves.toBe(true);
@@ -149,7 +149,7 @@ describe('PortalResolverGuard', () => {
 
       expect(portals.assertDomainAccess).toHaveBeenCalledWith('bon3', {
          origin: undefined,
-         hostname: 'bon3-portal.fam724.ir'
+         hostname: 'bon3-portal.example.test'
       });
    });
 

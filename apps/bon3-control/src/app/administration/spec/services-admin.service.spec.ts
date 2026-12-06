@@ -18,13 +18,13 @@ describe('ServicesAdminService', () => {
 
          expect(registry.rows.get('services')).toEqual({
             key: 'services',
-            url: 'http://services.fam724.ir',
+            url: 'http://services.example.test',
             port: 8080
          });
          expect(created).toEqual({
             key: 'services',
             microserviceKey: 'services',
-            url: 'http://services.fam724.ir',
+            url: 'http://services.example.test',
             port: 8080,
             methods: ['GET', 'POST'],
             labelFa: 'متامور',
@@ -62,13 +62,13 @@ describe('ServicesAdminService', () => {
          const { service, registry } = createServicesAdmin();
          registry.rows.set('services', {
             key: 'services',
-            url: 'services.fam724.ir',
+            url: 'services.example.test',
             port: 8000
          });
 
          const created = await service.create(serviceInput());
 
-         expect(created.url).toBe('http://services.fam724.ir');
+         expect(created.url).toBe('http://services.example.test');
          expect(created.port).toBeUndefined();
       });
 

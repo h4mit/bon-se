@@ -12,7 +12,7 @@ async function errors(
 
 const valid = {
    key: 'services',
-   url: 'http://services.fam724.ir',
+   url: 'http://services.example.test',
    methods: ['GET', 'POST'],
    labelFa: 'متامور',
    labelEn: 'services'
@@ -24,8 +24,8 @@ describe('service DTOs', () => {
    });
 
    it.each([
-      'payments.fam724.ir',
-      'ftp://payments.fam724.ir',
+      'payments.example.test',
+      'ftp://payments.example.test',
       'javascript:alert(1)'
    ])('rejects the target %s', async url => {
       await expect(

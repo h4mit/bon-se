@@ -17,7 +17,7 @@ describe('CsrfGuard', () => {
          switchToHttp: () => ({
             getRequest: () => ({
                method: 'POST',
-               path: '/api/services/v1/fam/issueCity',
+               path: '/api/services/v1/registry/issueCity',
                cookies: { b3_csrf: 'cookie-secret' },
                headers: {}
             })

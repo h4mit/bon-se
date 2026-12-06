@@ -6,12 +6,11 @@
 - `portal-shell`: پورتال کاربران نهایی
 - `bon3-control-portal`: پنل مدیریت و طراحی پورتال‌ها
 
-آخرین قرارداد مبنا، collection نهایی Metapod با مسیرهای
-`/api/metapod/v1/auth/*`، `/api/metapod/v1/metati/*` و endpointهای `/me` است.
+قرارداد مرورگر، API خود BFF است. تنظیمات و نصب ارائه‌دهنده در [راهنمای Keycloak](../keycloak/README.md) آمده است.
 
 ## ورود bon3-control-portal
 
-Control Portal از Metapod، Keycloak، OTP، registration یا password reset
+Control Portal از Keycloak، OTP، registration یا password reset
 استفاده نمی‌کند. ورود آن یک API داخلی مجزا است:
 
 ```text
@@ -22,7 +21,7 @@ POST /api/auth/logout
 ```
 
 کاربران در collection مستقل `control_users` در MongoDB ذخیره می‌شوند. این
-collection از userهای Portal Shell و Metapod جداست و شامل phone، hash رمز، role،
+collection از userهای Portal Shell و Keycloak جداست و شامل phone، hash رمز، role،
 وضعیت فعال، الزام تغییر رمز و زمان آخرین ورود است. password خام ذخیره نمی‌شود.
 
 Super Admin اولیه فقط با API/UI یک‌بارمصرف داخلی ساخته می‌شود و هیچ credential
@@ -55,57 +54,34 @@ authoritative شامل `subject` را از رکورد جاری کاربر جای
 ## معماری Portal Shell
 
 ```text
-Browser / PWA / Native WebView
-              |
-              | فقط bon3-control
-              v
-      bon3-control (BFF)
-              |
-              | فقط API عمومی Metapod
-              v
-            APISIX
-              |
-              v
-           Metapod
+Browser / PWA / Native WebView -> bon3-control -> Keycloak realm provider
 ```
 
-- frontendها و widgetها نباید مستقیم Metapod، Keycloak یا PostgreSQL متعلق به
-  Metapod را فراخوانی کنند.
-- بن سه هیچ client credential یا اتصال مستقیم Keycloak ندارد.
+- BFF با confidential client به realm متصل می‌شود.
 - APISIX context مبدأ و مقصد را تعیین می‌کند؛ `portal` یا `audience` به body
   login اضافه نمی‌شود.
-- access token و refresh token واقعی Metapod هرگز به Browser برگردانده
+- access token و refresh token واقعی Keycloak هرگز به Browser برگردانده
   نمی‌شوند و در backend session به‌صورت encrypted at rest نگهداری می‌شوند.
-- `challenge_id` و `reset_token` نیز فقط بین BFF و Metapod جابه‌جا می‌شوند و
+- `challenge_id` و `reset_token` نیز فقط بین BFF و Keycloak جابه‌جا می‌شوند و
   در Browser داخل cookie رمز‌شده و `HttpOnly` نمایش داده می‌شوند.
 - frontend فقط cookie-based request با `withCredentials: true` می‌فرستد.
 - client-side guard فقط UX است؛ authorization واقعی روی هر endpoint backend
   با permission انجام می‌شود.
 
-وقتی شناسهٔ پورتال بن سه با project سرویس متاپاد فرق دارد، در محیط BFF متغیر
-`BON3_METAPOD_PROJECT_MAP` را با یک شیء JSON تنظیم کنید. نمونه برای projectهای
-فعلی متاپاد `{"bon3":"metabank","bon3-partner":"metati"}` است. نگاشت فقط در
-درخواست‌های خروجی به متاپاد اعمال می‌شود. کلید نشست‌ها و مقدار هدر `X-Bon3-Portal`
+وقتی شناسهٔ پورتال بن سه با project سرویس Keycloak فرق دارد، در محیط BFF متغیر
+`BON3_KEYCLOAK_PROJECT_MAP` را با یک شیء JSON تنظیم کنید. نمونه برای projectهای
+فعلی Keycloak `{"bon3":"metabank","bon3-partner":"metati"}` است. نگاشت فقط در
+درخواست‌های خروجی به Keycloak اعمال می‌شود. کلید نشست‌ها و مقدار هدر `X-Bon3-Portal`
 همچنان شناسهٔ پورتال بن سه است. اگر پورتالی در نگاشت نباشد، همان شناسه به‌عنوان
 project ارسال می‌شود. بن سه مقدار نامعتبر را هنگام راه‌اندازی رد می‌کند.
 
 انتخاب تم به session معتبر پورتال متصل است. backend از `b3_session`، user داخلی
-متصل به subject پایدار Metapod و `portalName` همان session را استخراج می‌کند؛
+متصل به subject پایدار Keycloak و `portalName` همان session را استخراج می‌کند؛
 browser حق ارسال user ID یا portal name در body این API را ندارد. رکورد با کلید
 یکتای `(userId, portalName)` ذخیره می‌شود. `GET` در نبود preference یا پس از حذف
 تم قبلی از catalog، تم پیش‌فرض جاری پورتال را ذخیره و برمی‌گرداند. پاسخ‌های این
 دو endpoint cache نمی‌شوند و پورتال‌های public از persistence سمت سرور استفاده
 نمی‌کنند.
-
-## Fake token
-
-در collection نهایی Metapod، endpointهای login، verify، resend، register،
-password reset و refresh بدون `Authorization` فراخوانی می‌شوند. بنابراین
-integration فعلی هیچ fake/bootstrap token به Metapod ارسال نمی‌کند.
-
-اگر APISIX در محیط نهایی fake token اجباری می‌خواهد، تیم Metapod/APISIX باید
-نام header، format، issuer، TTL، rotation و endpointهای مجاز آن را رسماً به
-collection اضافه کند. تا قبل از آن، اضافه‌کردن token حدسی به کد ممنوع است.
 
 ## Portal login
 
@@ -125,16 +101,18 @@ collection اضافه کند. تا قبل از آن، اضافه‌کردن toke
 Browser نباید `challenge_id`، password در verify، access token یا refresh token
 ارسال کند.
 
-### bon3-control → Metapod
+### bon3-control → Keycloak
 
-| مرحله   | Endpoint                            | Body/Header                                 |
-| ------- | ----------------------------------- | ------------------------------------------- |
-| شروع    | `POST /api/metapod/v1/auth/login`   | `{ "project", "username", "password" }`     |
-| resend  | `POST /api/metapod/v1/auth/resend`  | `{ "challenge_id" }`                        |
-| verify  | `POST /api/metapod/v1/auth/verify`  | `{ "challenge_id", "otp" }`                 |
-| profile | `GET /api/metapod/v1/me`            | `Authorization: Bearer <real access token>` |
-| refresh | `POST /api/metapod/v1/auth/refresh` | `{ "refresh_token" }`                       |
-| logout  | `POST /api/metapod/v1/auth/logout`  | `{ "refresh_token" }`                       |
+مسیرها نسبت به `KEYCLOAK_ISSUER_URL` هستند و BFF در همهٔ درخواست‌ها با محرمانهٔ کلاینت خود احراز هویت می‌شود. درخواست refresh از فرم `grant_type=refresh_token` استفاده می‌کند.
+
+| مرحله   | Endpoint                               | Body/Header                             |
+| ------- | -------------------------------------- | --------------------------------------- |
+| شروع    | `POST /bon3/auth/login`                | `{ "project", "username", "password" }` |
+| resend  | `POST /bon3/auth/resend`               | `{ "challenge_id" }`                    |
+| verify  | `POST /bon3/auth/verify`               | `{ "challenge_id", "otp" }`             |
+| profile | `GET /bon3/me`                         | `X-Bon3-Access-Token: <user token>`     |
+| refresh | `POST /protocol/openid-connect/token`  | `form: refresh_token`                   |
+| logout  | `POST /protocol/openid-connect/logout` | `form: refresh_token`                   |
 
 `/me` یک مرحله مستقل است: بعد از verify موفق و هنگام اولین ورود به بخش اصلی
 پورتال فراخوانی می‌شود. verify نباید در داخل خودش `/me` را صدا بزند.
@@ -156,7 +134,7 @@ versioned خانواده‌ی `widget-profile-*` را می‌پذیرد. این 
 ندارد. پیش از ذخیره، Host وجود نشست را با BFF تأیید می‌کند و
 سپس از endpoint احراز‌شده‌ی
 `POST /api/auth/portal/check-credentials` استفاده می‌کند؛ BFF نیز با access
-token سروری نشست، `POST /api/metapod/v1/me/check-credentials` را صدا می‌زند و
+token سروری نشست، `POST /bon3/me/check-credentials` را صدا می‌زند و
 تطابق portal نشست با `X-Bon3-Portal` جاری را کنترل می‌کند.
 این endpoint تعلق username به کاربر جاری و password را بدون OTP و بدون صدور
 token بررسی می‌کند. فقط بعد از پاسخ موفق، Host credential را با
@@ -199,12 +177,12 @@ Intentهای `portal.auth.biometric.*.v1` فقط در طول عمر authenticati
 ثبت‌نام فقط برای portalهایی فعال می‌شود که در auth registry frontend اجازه
 دارند؛ flow فعلی مربوط به `bon3` است.
 
-| Browser → BFF                                                                                            | BFF → Metapod                                                                                                                           |
+| Browser → BFF                                                                                            | BFF → Keycloak                                                                                                                          |
 | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/auth/portal/register`                                                                         | `POST /api/metapod/v1/auth/register`                                                                                                    |
+| `POST /api/auth/portal/register`                                                                         | `POST /bon3/auth/register`                                                                                                              |
 | body: `username`, `phone`, `nationalCode`, `password`, `passwordConfirmation`, `referral_code` (اختیاری) | body: `project`, `username`, `mobile`, `national_code`, `password`, `password_confirmation`, `referral_code` (فقط اگر مقدار داشته باشد) |
-| `POST /api/auth/portal/register/verify` با `otp`                                                         | `POST /api/metapod/v1/auth/register/verify` با `challenge_id`, `otp`                                                                    |
-| `POST /api/auth/portal/register/resend` با body خالی                                                     | `POST /api/metapod/v1/auth/register/resend` با `challenge_id`                                                                           |
+| `POST /api/auth/portal/register/verify` با `otp`                                                         | `POST /bon3/auth/register/verify` با `challenge_id`, `otp`                                                                              |
+| `POST /api/auth/portal/register/resend` با body خالی                                                     | `POST /bon3/auth/register/resend` با `challenge_id`                                                                                     |
 
 verify ثبت‌نام token صادر نمی‌کند. بعد از فعال‌سازی حساب، کاربر باید با flow
 Portal Login وارد شود.
@@ -214,46 +192,40 @@ Portal Login وارد شود.
 ثبت‌نام پورتال همکار یک flow چهارمرحله‌ای مستقل است و از endpointهای عمومی register
 استفاده نمی‌کند:
 
-| Browser → BFF                                                                                          | BFF → Metapod                                                                                                      |
-| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `POST /api/auth/portal/partner/register` با `childNationalCode`, `childBirthDate`, `parentPhoneNumber` | `POST /api/metapod/v1/metati/register` با `child_national_code`, `child_birth_date`, `parent_phone_number`         |
-| `POST /api/auth/portal/partner/register/resend` با body خالی                                           | `POST /api/metapod/v1/metati/register/resend` با `challenge_id`                                                    |
-| `POST /api/auth/portal/partner/register/verify` با `otp`                                               | `POST /api/metapod/v1/metati/register/verify` با `challenge_id`, `otp`                                             |
-| `POST /api/auth/portal/partner/register/complete` با `username`, `password`, `passwordConfirmation`    | `POST /api/metapod/v1/metati/register/complete` با `challenge_id`, `username`, `password`, `password_confirmation` |
+| Browser → BFF                                                                                          | BFF → MetaTi                                                                                         |
+| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `POST /api/auth/portal/partner/register` با `childNationalCode`, `childBirthDate`, `parentPhoneNumber` | `POST {METATI_BASE_URL}` با `child_national_code`, `child_birth_date`, `parent_phone_number`         |
+| `POST /api/auth/portal/partner/register/resend` با body خالی                                           | `POST {METATI_BASE_URL}/resend` با `challenge_id`                                                    |
+| `POST /api/auth/portal/partner/register/verify` با `otp`                                               | `POST {METATI_BASE_URL}/verify` با `challenge_id`, `otp`                                             |
+| `POST /api/auth/portal/partner/register/complete` با `username`, `password`, `passwordConfirmation`    | `POST {METATI_BASE_URL}/complete` با `challenge_id`, `username`, `password`, `password_confirmation` |
 
-Metapod این challenge را در قرارداد بیرونی خود `challenge_id` می‌نامد؛ BFF
+MetaTi این challenge را در قرارداد بیرونی خود `challenge_id` می‌نامد؛ BFF
 آن را به‌عنوان `challengeId` داخلی فقط در cookie رمز‌شده و `HttpOnly` نگهداری
 می‌کند و هرگز به Browser برنمی‌گرداند. پاسخ
 مرحله complete داده یا token ندارد و فقط حساب را فعال می‌کند. کاربر سپس در
-پورتال `bon3-partner` وارد می‌شود. برای دسترسی به همان حساب، این پورتال را در
-`BON3_METAPOD_PROJECT_MAP` به project برابر `metati` نگاشت کنید. برای policy پروفایل
-پورتال همکار مسیر `/api/metapod/v1/metati/me/profile` و مسیر تصمیم
-`attributes.has_account` استفاده می‌شود. اطلاعات کامل کاربر از
-`/api/metapod/v1/metati/me` قابل دریافت است.
-هیچ‌کدام از مراحل ثبت‌نام پورتال همکار به access token یا header از نوع
-`Authorization` نیاز ندارند.
+پورتال `bon3-partner` وارد می‌شود. برای این جریان، `METATI_BASE_URL` باید روی مسیر ثبت‌نام سرویس همکار تنظیم شود. پس از تأیید رابطهٔ والد و فرزند، حساب و ویژگی‌های تأییدشده باید در realm قابل دسترس باشند. مجوز و KYC از پروفایل Keycloak خوانده می‌شوند.
 
 ## اینترنت‌بانک: اولین ورود و تغییر اجباری رمز
 
 اینترنت‌بانک (project `internetbank`) ثبت‌نام و فراموشی رمز در پورتال ندارد:
 کاربر در شعبه ساخته می‌شود و رمز موقت هشت‌رقمی می‌گیرد. ورود همان flow عادی
-Portal Login است. در اولین ورود، verify متاپاد به‌جای token مقدار
+Portal Login است. در اولین ورود، verify Keycloak به‌جای token مقدار
 `password_change_required: true` و یک `password_change_token` یک‌بارمصرف
 (۳۰۰ ثانیه) برمی‌گرداند.
 
-| Browser → BFF                                                                | BFF → Metapod                                                                     |
-| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `POST /api/auth/portal/verify-otp` با `otp`                                  | `POST /api/metapod/v1/auth/verify` → `password_change_required` و token           |
-| `POST /api/auth/portal/first-password` با `password`, `passwordConfirmation` | `POST /api/metapod/v1/auth/password/first` با `password_change_token`, `password` |
+| Browser → BFF                                                                | BFF → Keycloak                                                          |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `POST /api/auth/portal/verify-otp` با `otp`                                  | `POST /bon3/auth/verify` → `password_change_required` و token           |
+| `POST /api/auth/portal/first-password` با `password`, `passwordConfirmation` | `POST /bon3/auth/password/first` با `password_change_token`, `password` |
 
 در این حالت `verify-otp` نشستی باز نمی‌کند و
 `{ ok: true, passwordChangeRequired: true, expiresIn }` برمی‌گرداند. BFF token
 را در cookie رمز‌شده و `HttpOnly` به نام `b3_password_change` نگه می‌دارد که
 فقط به `/api/auth/portal/first-password` فرستاده می‌شود و به پورتال شروع ورود
 گره خورده است؛ `X-Bon3-Portal` متفاوت با `invalid_password_change` رد
-می‌شود. پس از موفقیت، متاپاد همه نشست‌ها را revoke می‌کند و کاربر دوباره با
+می‌شود. پس از موفقیت، Keycloak همه نشست‌ها را revoke می‌کند و کاربر دوباره با
 رمز جدید و OTP وارد می‌شود. این رفتار عمومی است و برای هر پورتالی که project
-متاپادش `password_change_required` برگرداند کار می‌کند.
+Keycloakش `password_change_required` برگرداند کار می‌کند.
 
 قرارداد frontend: `docs/auth/internetbank-auth-frontend.md` و
 `docs/auth/internetbank-auth.postman_collection.json`.
@@ -263,43 +235,35 @@ Portal Login است. در اولین ورود، verify متاپاد به‌جا�
 برای `bon3` و `bon3-partner` (header ‏`X-Bon3-Portal` فقط روی `forgot`). challenge در cookie
 ‏`HttpOnly` ‏`b3_username_forgot` می‌ماند و به browser نمی‌رسد.
 
-| Browser → BFF                                                       | BFF → Metapod                                                                           |
-| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `POST /api/auth/portal/username/forgot` با `phone`                  | `POST /api/metapod/v1/auth/username/forgot` با `project`, `phone`                       |
-| `POST /api/auth/portal/username/forgot/verify` با `otp`, `username` | `POST /api/metapod/v1/auth/username/forgot/verify` با `challenge_id`, `otp`, `username` |
+| Browser → BFF                                                       | BFF → Keycloak                                                                |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `POST /api/auth/portal/username/forgot` با `phone`                  | `POST /bon3/auth/username/forgot` با `project`, `phone`                       |
+| `POST /api/auth/portal/username/forgot/verify` با `otp`, `username` | `POST /bon3/auth/username/forgot/verify` با `challenge_id`, `otp`, `username` |
 
 شماره ناشناخته همان پاسخ موفق را می‌گیرد. ارسال مجدد یعنی تکرار `forgot` پس از
-`resendAfter`. پس از verify موفق، متاپاد همه نشست‌ها را revoke می‌کند، BFF
-cookieهای نشست را پاک می‌کند و frontend کاربر را به صفحه ورود می‌برد. BFF
-خطای اختصاصی نمی‌سازد؛ قواعد فیلدها و خطاهای متاپاد (مثلاً HTTP 400 با کد
-عمومی `7135`) بدون تغییر به browser می‌رسند.
+`resendAfter`. پس از verify موفق، Keycloak همه نشست‌ها را revoke می‌کند، BFF
+cookieهای نشست را پاک می‌کند و frontend کاربر را به صفحه ورود می‌برد. BFF خطاهای تأیید، ورودی و تداخل نام کاربری را با کدهای پایدار و پیام محلی پاسخ می‌دهد.
 
 قرارداد frontend: `docs/auth/portal-username-recovery-frontend.md` و
 `docs/auth/portal-username-recovery.postman_collection.json`.
 
 ## Password reset
 
-| Browser → BFF                                                           | BFF → Metapod                                                                  |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `POST /api/auth/portal/password-reset/start` با `phone`, `nationalCode` | `POST /api/metapod/v1/auth/password/forgot` با `phone`, `national_code`        |
-| `POST /api/auth/portal/password-reset/verify` با `otp`                  | `POST /api/metapod/v1/auth/password/forgot/verify` با `challenge_id`, `otp`    |
-| `POST /api/auth/portal/password-reset/resend` با body خالی              | `POST /api/metapod/v1/auth/password/forgot/resend` با `challenge_id`           |
-| `POST /api/auth/portal/password-reset/complete` با `password`           | `POST /api/metapod/v1/auth/password/forgot/reset` با `reset_token`, `password` |
+| Browser → BFF                                                           | BFF → Keycloak                                                       |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `POST /api/auth/portal/password-reset/start` با `phone`, `nationalCode` | `POST /bon3/auth/password/forgot` با `phone`, `national_code`        |
+| `POST /api/auth/portal/password-reset/verify` با `otp`                  | `POST /bon3/auth/password/forgot/verify` با `challenge_id`, `otp`    |
+| `POST /api/auth/portal/password-reset/resend` با body خالی              | `POST /bon3/auth/password/forgot/resend` با `challenge_id`           |
+| `POST /api/auth/portal/password-reset/complete` با `password`           | `POST /bon3/auth/password/forgot/reset` با `reset_token`, `password` |
 
-قرارداد کامل و acceptance collection:
-
-- `docs/metapod/password-reset-contract.md`
-- `docs/metapod/metapod-password-reset.postman_collection.json`
-- `docs/metapod/metapod-password-reset.postman_environment.json`
-
-پس از reset موفق، frontend به login برمی‌گردد. Metapod نباید token جدید صادر
+پس از reset موفق، frontend به login برمی‌گردد. Keycloak نباید token جدید صادر
 کند و باید همه session/tokenهای قبلی user را revoke کند.
 
 ## Authenticated password change
 
-| Browser → BFF                                                                                      | BFF → Metapod                                                                                                                           |
-| -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/auth/portal/change-password` با `oldPassword`, `newPassword`, `newPasswordConfirmation` | `POST /api/metapod/v1/me/change-password` با bearer access token سمت سرور و `old_password`, `new_password`, `new_password_confirmation` |
+| Browser → BFF                                                                                      | BFF → Keycloak                                                                                                                |
+| -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/auth/portal/change-password` با `oldPassword`, `newPassword`, `newPasswordConfirmation` | `POST /bon3/me/change-password` با bearer access token سمت سرور و `old_password`, `new_password`, `new_password_confirmation` |
 
 Browser هیچ access/refresh tokenی برای change-password، refresh یا logout
 نمی‌فرستد. BFF token را از session رمزشده می‌خواند. تأیید رمز
@@ -315,7 +279,7 @@ Browser هیچ access/refresh tokenی برای change-password، refresh یا lo
 | `b3_password_reset`         | challenge یا reset token رمز‌شده       | `HttpOnly`        | `/api/auth/portal/password-reset`   | ۶۰۰ ثانیه             |
 | `b3_password_change`        | token یک‌بارمصرف تغییر رمز اولین ورود  | `HttpOnly`        | `/api/auth/portal/first-password`   | عمر token (۳۰۰ ثانیه) |
 | `b3_session`                | شناسه opaque نشست BFF                  | `HttpOnly`        | `/`                                 | عمر refresh session   |
-| `b3_access`                 | JWT داخلی بن سه، نه token متاپاد       | `HttpOnly`        | `/`                                 | حداکثر ۸ ساعت         |
+| `b3_access`                 | JWT داخلی بن سه، نه token Keycloak     | `HttpOnly`        | `/`                                 | حداکثر ۸ ساعت         |
 | `b3_csrf`                   | CSRF token                             | قابل خواندن       | `/`                                 | عمر session           |
 | `b3_viewer`                 | HMAC سطح KYC، نقش و دسترسی کاربر       | قابل خواندن       | `/`                                 | حداکثر ۸ ساعت         |
 
@@ -361,7 +325,7 @@ CSRF مستثنا است تا قرارداد ثابت authentication widget را
 
 ## Authorization source of truth
 
-Metapod identity را authenticate و policyها را evaluate می‌کند. پاسخ `/me`
+Keycloak identity را authenticate و policyها را evaluate می‌کند. پاسخ `/me`
 باید فقط permission نهایی user را برگرداند. `bon3-control` نتیجه را normalize
 و روی routeهای backend enforce می‌کند. UI همان permissionها را برای مخفی‌کردن
 route/menu/action استفاده می‌کند، اما تصمیم نهایی همیشه backend است.
@@ -440,7 +404,7 @@ Group/role matrix:
 
 برای پورتال کاربران نهایی، roleهای `admin/editor/viewer` اجباری نیستند. role و
 groupها متعلق به کسب‌وکار همان portal هستند؛ برای مثال `customer`, `teller` یا
-branch membership. دسترسی صفحه و widget از resourceهای Metapod می‌آید.
+branch membership. دسترسی صفحه و widget از resourceهای Keycloak می‌آید.
 
 Resource types:
 
@@ -455,11 +419,12 @@ Resource types:
 {
    "success": true,
    "data": {
-      "id": "stable-user-id",
+      "subject": "stable-user-id",
+      "phone": "09121234567",
       "username": "09121234567",
       "kyc_level": "registered",
       "roles": ["customer"],
-      "branches": ["/branches/region-north/br-0113"],
+      "groups": ["br-0113"],
       "permissions": {
          "page": {
             "dashboard": ["view"],
@@ -502,10 +467,10 @@ widget:loan-approve-widget:interact
 
 Control Portal گزینه‌ها را از
 `GET /api/admin/portal-catalog/:portalName/permissions` (مجوز `pages.read`)
-می‌خواند. BFF کاتالوگ عمومی Metapod
-`GET /api/metapod/v1/authz/catalog?project=<portalName>` را بدون token صدا
+می‌خواند. BFF کاتالوگ پروژه در Keycloak
+`GET /bon3/authz/catalog?project=<portalName>` را با client محرمانه صدا
 می‌زند و آن را به `{ page: string[], widget: string[] }` با همان کلیدهای
-`type:resource:scope` تبدیل می‌کند. `portalName` همان `project` متاپاد است.
+`type:resource:scope` تبدیل می‌کند. نگاشت اختیاری `BON3_KEYCLOAK_PROJECT_MAP` پروژهٔ متناظر پورتال را تعیین می‌کند.
 
 - **صفحه:** در تنظیمات صفحه، `requiredPermissions` از بخش `page` کاتالوگ با
   multi-select انتخاب می‌شود. نبود آن برای کاربر یعنی صفحه از منو حذف می‌شود و
@@ -524,8 +489,7 @@ permission_denied` می‌دهد. لیست permission هیچ slotی به browser
   ویجت از آن برای سطح دسترسی داخلی استفاده می‌کند و backend دوباره authorize
   می‌کند.
 
-کاتالوگ و `/me` در Metapod حدود یک دقیقه cache می‌شوند، پس grant تازه ممکن است
-با یک refresh ظاهر شود.
+افزونه مجوزهای پروژه را از نقش‌های کلاینت در realm استخراج می‌کند. فراخوانی بعدی `/me` مجوزها را در همان نشست پورتال به‌روز می‌کند.
 
 ### سیاست نمایش KYC در layout
 
@@ -549,7 +513,7 @@ layout قدیمی با `allowWithoutKyc: true` مانند `all` و مقدار fa
 `false` معادل هیچ‌کدام است. در مرزهای فعال، BFF همین matrix را برای فهرست menu،
 دسترسی مستقیم به page، تولید rendered layout و اجازه‌دادن به proxy سرویس اعمال
 می‌کند. برای proxy، ویجت `all` با context معتبر پورتال و بدون session یا
-Metapod token قابل استفاده است؛ ویجت‌های `registered` و `verified` فقط با
+Keycloak token قابل استفاده است؛ ویجت‌های `registered` و `verified` فقط با
 سطح دقیق متناظر مجازند و BFF در این حالت token واقعی را از vault به
 سرویس مقصد اضافه می‌کند. Browser هیچ tokenی به proxy نمی‌دهد. `showInMenu: false`
 فقط صفحه را از منو حذف می‌کند و KYC route همچنان
@@ -618,21 +582,16 @@ page در دسترس نباشد، Portal Shell به `/not-found` خارج از r
 
 - refresh token واقعی فقط در backend token vault نگهداری می‌شود.
 - Browser برای refresh فقط cookie session و CSRF header می‌فرستد.
-- Metapod باید refresh-token rotation و reuse detection داشته باشد.
+- Keycloak باید refresh-token rotation و reuse detection داشته باشد.
 - logout ابتدا refresh token واقعی را فقط از token vault سمت backend می‌خواند،
-  `POST /api/metapod/v1/auth/logout` را فراخوانی می‌کند و سپس نشست و cookie محلی
+  `POST /protocol/openid-connect/logout` را فراخوانی می‌کند و سپس نشست و cookie محلی
   را در همه حالت‌ها پاک می‌کند. Browser هیچ refresh tokenی دریافت یا ارسال نمی‌کند.
 - بعد از تغییر group/role/policy، حداکثر در refresh بعدی و `/me` بعدی دسترسی
   جدید اعمال شود.
 
 ## Error handling
 
-خطاهای معتبر Metapod با متن و کد امن خود Metapod به frontend برمی‌گردند:
-برای قرارداد legacy از `errorDetail.message` و `exceptionCode` و برای
-قرارداد `success: false` از `error` و `code` استفاده می‌شود. کدهای عمومی
-`metapod_*` فقط وقتی fallback هستند که پاسخ Metapod پیام یا کد قابل‌استفاده‌ای
-نداشته باشد. request ID upstream در metadata تشخیصی حفظ می‌شود، اما متن خطا،
-token و body خام در log ثبت نمی‌شوند.
+BFF خطاهای realm را با کدهای پایدار `keycloak_*` و پیام محلی بازمی‌گرداند. `details` شامل نام سرویس، وضعیت HTTP و در صورت وجود شناسهٔ درخواست معتبر است. برای خطاهای ورود و OTP از `keycloak_auth_failed`، برای ورودی نامعتبر از `keycloak_request_rejected` و برای تداخل نام کاربری از `keycloak_auth_conflict` استفاده می‌شود.
 
 - `401`: identity/session/challenge/token نامعتبر یا منقضی
 - `403`: identity معتبر ولی permission ناکافی
@@ -648,35 +607,24 @@ access token و refresh token نباید به frontend یا log نشت کنند.
 ## Production checklist
 
 - strict DTO validation با whitelist و رد field اضافه
-- TLS یا private authenticated network بین APISIX/BFF/Metapod
+- TLS یا private authenticated network بین APISIX/BFF/Keycloak
 - encryption key مستقل ۳۲ بایتی برای token vault و rotation plan
 - rate limit login/register/reset بر اساس phone/IP/device
-- OTP پنج‌رقمی، hash‌شده، یک‌بارمصرف، ۱۲۰ ثانیه، ۵ تلاش، ۶۰ ثانیه cooldown
+- OTP پنج‌رقمی، hash‌شده، یک‌بارمصرف، ۱۲۰ ثانیه، ۵ تلاش، ۳۰ ثانیه cooldown
 - refresh rotation، reuse detection و revoke endpoint
 - audit امن با request ID و phone mask/hash
 - `Cache-Control: no-store` روی تمام auth responseها
 - permission enforcement روی backend و deny by default
 - تست role/group removal، expired/revoked token و cross-portal isolation
 
-## شکاف‌های فعلی که قبل از production باید بسته شوند
-
-1. پاسخ login/refresh فعلی `refresh_expires_in` و `token_type` را تضمین نکرده و
-   BFF مجبور به fallback زمانی می‌شود.
-2. قرارداد stable `error_code` فقط برای password-reset تضمین شده و هنوز برای
-   login/register یکپارچه نیست.
-
-مالکیت sprint، acceptance criteria و سایر کارهای production auth در
-[`docs/roadmap.md`](../roadmap.md) نگهداری می‌شود. این بخش فقط
-شکاف مستقیم قرارداد فعلی را ثبت می‌کند.
-
 ## Related documents
 
 - `docs/apps/bon3-control-portal.md`
-- `docs/metapod/password-reset-contract.md`
+- `docs/auth/portal-username-recovery.postman_collection.json`
 - `docs/architecture/README.md`
 - `docs/operations/README.md`
 - `docs/roadmap.md`
-- Postman نهایی Metapod که تیم Metapod تحویل داده است
+- [ارائه‌دهندهٔ realm و پیامک](../keycloak/README.md)
 
 ## قرارداد خطا در Swagger
 

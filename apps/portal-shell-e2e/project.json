@@ -4,7 +4,7 @@
    "projectType": "application",
    "sourceRoot": "apps/portal-shell-e2e/src",
    "implicitDependencies": ["portal-shell", "bon3-control"],
-   "tags": ["type:e2e"],
+   "tags": ["scope:consumer", "type:e2e", "platform:web"],
    "targets": {
       "lint": {
          "executor": "nx:run-commands",
@@ -28,10 +28,10 @@
             "cwd": "{workspaceRoot}"
          }
       },
-      "teyf-navigation": {
+      "design-system-navigation": {
          "executor": "nx:run-commands",
          "options": {
-            "command": "playwright test --config apps/portal-shell-e2e/playwright.teyf.config.ts",
+            "command": "playwright test --config apps/portal-shell-e2e/playwright.navigation.config.ts",
             "cwd": "{workspaceRoot}"
          }
       },

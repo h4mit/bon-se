@@ -13,7 +13,7 @@ function service(overrides: Partial<AdminService> = {}): AdminService {
    return {
       key: 'services',
       microserviceKey: 'services',
-      url: 'http://services.fam724.ir',
+      url: 'http://services.example.test',
       methods: ['GET'],
       labelFa: 'متامور',
       labelEn: 'services',
@@ -105,7 +105,7 @@ describe('ServicesRegistry', () => {
          key: 'accounts',
          labelFa: 'متافین',
          labelEn: 'accounts',
-         url: 'http://accounts.fam724.ir',
+         url: 'http://accounts.example.test',
          port: null,
          methods: 'get, POST, get',
          descriptionFa: '',
@@ -117,7 +117,7 @@ describe('ServicesRegistry', () => {
 
       expect(servicesMock.create).toHaveBeenCalledWith({
          key: 'accounts',
-         url: 'http://accounts.fam724.ir',
+         url: 'http://accounts.example.test',
          methods: ['GET', 'POST'],
          labelFa: 'متافین',
          labelEn: 'accounts',
@@ -135,7 +135,7 @@ describe('ServicesRegistry', () => {
          key: 'payments',
          labelFa: 'متاپی',
          labelEn: 'payments',
-         url: 'payments.fam724.ir',
+         url: 'payments.example.test',
          port: null,
          methods: 'GET',
          descriptionFa: '',
@@ -155,7 +155,7 @@ describe('ServicesRegistry', () => {
          key: 'payments',
          labelFa: 'متاپی',
          labelEn: 'payments',
-         url: 'http://payments.fam724.ir',
+         url: 'http://payments.example.test',
          port: null,
          methods: 'GET, FOO',
          descriptionFa: '',
@@ -179,7 +179,7 @@ describe('ServicesRegistry', () => {
          key: 'services',
          labelFa: 'متامور',
          labelEn: 'services',
-         url: 'http://services.fam724.ir',
+         url: 'http://services.example.test',
          port: null,
          methods: 'GET',
          descriptionFa: '',
@@ -204,7 +204,7 @@ describe('ServicesRegistry', () => {
       await comp.submit();
 
       expect(servicesMock.update).toHaveBeenCalledWith('services', {
-         url: 'http://services.fam724.ir',
+         url: 'http://services.example.test',
          port: null,
          methods: ['GET'],
          labelFa: 'متامور',

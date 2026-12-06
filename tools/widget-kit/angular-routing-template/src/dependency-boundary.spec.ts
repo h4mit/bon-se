@@ -27,19 +27,19 @@ describe('lockfile registry policy', () => {
    });
 
    it.each([
-      '    resolution: {integrity: sha512-test, tarball: https://repo.fam724.ir/repository/npm-hosted/@teyf/angular/-/angular-1.5.5.tgz}',
-      '    resolution:\n      integrity: sha512-test\n      tarball: "https://repo.fam724.ir/repository/npm-hosted/@teyf/design-system/-/design-system-1.5.5.tgz"'
+      '    resolution: {integrity: sha512-test, tarball: https://cache.example.org/packages/sample/-/sample-1.0.0.tgz}',
+      '    resolution:\n      integrity: sha512-test\n      tarball: "https://cache.example.org/packages/sample/-/sample-1.0.0.tgz"'
    ])('rejects a hosted tarball before installation: %s', resolution => {
       const problems = lockfileProblems(
-         `packages:\n\n  '@teyf/angular@1.5.5':\n${resolution}\n`
+         `packages:\n\n  'sample@1.0.0':\n${resolution}\n`
       );
       expect(problems).toHaveLength(1);
-      expect(problems[0]).toContain('npm-hosted tarballs');
+      expect(problems[0]).toContain('registry-specific tarballs');
       expect(problems[0]).toContain('preserve integrity');
    });
 
    it.each([
-      'https://repo.fam724.ir/repository/npm-group/@teyf/angular/-/angular-1.5.5.tgz',
+      'https://artifacts.example.org/releases/other-package-1.0.0.tgz',
       'https://registry.npmjs.org/other-package/-/other-package-1.0.0.tgz'
    ])('leaves other tarball URLs to pnpm verification: %s', tarball => {
       expect(
@@ -51,31 +51,13 @@ describe('lockfile registry policy', () => {
 });
 
 describe('production dependency boundary', () => {
-   it('lets Teyf own Shoelace, styles, fonts, icons, and components', () => {
+   it('loads design elements from the shared runtime', () => {
       const main = read('./main.ts');
-      const packageJson = JSON.parse(read('../package.json')) as {
-         dependencies: Record<string, string>;
-      };
-
-      // The host page owns Teyf's theme; bootstrap loads it only for the
-      // standalone dev preview.
-      expect(main).not.toMatch(/from '@teyf\/design-system'/);
-      expect(main).not.toContain('jalali-date');
-      expect(main).toMatch(
-         /if \(import\.meta\.env\.DEV\) \{[\s\S]*@teyf\/design-system\/styles\/theme\.css/
-      );
-      expect(main).not.toContain('@shoelace-style/shoelace');
-      expect(main).not.toContain('@angular/compiler');
-      // Each widget pins its own Teyf version; adapters match the components.
-      expect(packageJson.dependencies['@teyf/design-system']).toMatch(
-         /^\d+\.\d+\.\d+$/
-      );
-      expect(packageJson.dependencies['@teyf/angular']).toBe(
-         packageJson.dependencies['@teyf/design-system']
-      );
-      expect(
-         packageJson.dependencies['@shoelace-style/shoelace']
-      ).toBeUndefined();
+      expect(main).toContain('ensureComponents(elements)');
+      expect(main).toContain("'bon3-button'");
+      expect(main).toContain("'bon3-alert'");
+      const packages = JSON.parse(read('../package.json'));
+      expect(packages.dependencies.lit).toBeUndefined();
    });
 
    it('uses the Angular linker in AOT mode', () => {
@@ -84,13 +66,7 @@ describe('production dependency boundary', () => {
       expect(viteConfig).toMatch(/angular\(\{[\s\S]*?jit:\s*false/);
       expect(viteConfig).toContain('isSharedRuntimeDependency');
       expect(viteConfig).toContain('Bon3WidgetRuntime.modules.angularCore');
-      // Teyf owns adapter externalization; the host supplies namespace paths.
-      expect(viteConfig).toContain(
-         'Bon3WidgetRuntime.modules.angularForms'
-      );
-      expect(viteConfig).toContain('Bon3WidgetRuntime.modules.teyf');
-      expect(viteConfig).toContain("from '@teyf/design-system/postcss'");
-      expect(viteConfig).toContain("from '@teyf/angular/build'");
+      expect(viteConfig).toContain('Bon3WidgetRuntime.modules.angularForms');
    });
 
    it('extracts translations without bundling runtime-only dependencies', () => {
@@ -120,7 +96,7 @@ describe('production dependency boundary', () => {
       };
       expect(manifest.runtime).toEqual({
          id: 'bon3-angular',
-         version: '2.0.0'
+         version: '3.0.0'
       });
    });
 });

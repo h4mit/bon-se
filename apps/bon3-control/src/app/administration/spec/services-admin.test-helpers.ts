@@ -122,7 +122,7 @@ export function serviceInput(
 ): AdminServiceInput {
    return {
       key: 'services',
-      url: 'http://services.fam724.ir',
+      url: 'http://services.example.test',
       methods: ['GET', 'POST'],
       labelFa: 'متامور',
       labelEn: 'services',

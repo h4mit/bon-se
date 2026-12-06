@@ -12,8 +12,6 @@ import { defineConfig, type Plugin } from 'vitest/config';
 import type { Rollup } from 'vite';
 import angular from '@analogjs/vite-plugin-angular';
 import * as sass from 'sass';
-import teyfUtilities from '@teyf/design-system/postcss';
-import { createTeyfExternals } from '@teyf/angular/build';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const manifest = JSON.parse(
@@ -59,8 +57,7 @@ const sharedRuntimeGlobals: Record<string, string> = {
       'Bon3WidgetRuntime.modules.angularCoreRxjsInterop',
    '@angular/elements': 'Bon3WidgetRuntime.modules.angularElements',
    '@angular/forms': 'Bon3WidgetRuntime.modules.angularForms',
-   '@angular/forms/signals':
-      'Bon3WidgetRuntime.modules.angularFormsSignals',
+   '@angular/forms/signals': 'Bon3WidgetRuntime.modules.angularFormsSignals',
    '@angular/localize/init': 'Bon3WidgetRuntime',
    '@angular/platform-browser':
       'Bon3WidgetRuntime.modules.angularPlatformBrowser',
@@ -69,19 +66,10 @@ const sharedRuntimeGlobals: Record<string, string> = {
    'rxjs/operators': 'Bon3WidgetRuntime.modules.rxjs'
 };
 
-const teyf = createTeyfExternals({
-   adapters: 'Bon3WidgetRuntime.modules.teyfAngular',
-   components: 'Bon3WidgetRuntime.modules.teyf',
-   prepare: 'Bon3WidgetRuntime.runWidget',
-   widgetId: manifest.widgetId,
-   globalName: manifest.globalName
-});
-
 const isSharedRuntimeDependency = (id: string): boolean =>
-   Object.hasOwn(sharedRuntimeGlobals, id) || teyf.external(id);
+   Object.hasOwn(sharedRuntimeGlobals, id);
 
 function sharedRuntimeGlobal(id: string): string {
-   if (teyf.external(id)) return teyf.globals(id);
    const global = sharedRuntimeGlobals[id];
    if (!global) throw new Error(`No shared runtime global for ${id}`);
    return global;
@@ -99,26 +87,8 @@ const PUBLIC_ASSET_MIME_TYPES: Record<string, string> = {
 
 function publicAssetDataUrl(assetPath: string): string | null {
    const relativePath = assetPath.replace(/^\.?\//, '');
-   const fullPath = [
-      join(root, 'public', relativePath),
-      join(
-         root,
-         'node_modules',
-         '@teyf',
-         'design-system',
-         'assets',
-         relativePath
-      ),
-      join(
-         root,
-         'node_modules',
-         '@teyf',
-         'design-system',
-         'components',
-         relativePath
-      )
-   ].find(existsSync);
-   if (!fullPath) return null;
+   const fullPath = join(root, 'public', relativePath);
+   if (!existsSync(fullPath)) return null;
 
    const extension = fullPath.slice(fullPath.lastIndexOf('.') + 1);
    const mimeType =
@@ -394,21 +364,6 @@ export default defineConfig(({ command, mode }) => ({
       ngServerMode: 'false'
    },
    css: {
-      // `src/styles.scss` scopes all Teyf utilities to the widget element;
-      // production keeps only the ones written in widget sources.
-      postcss: {
-         plugins:
-            command === 'build'
-               ? [
-                    teyfUtilities({
-                       content: [
-                          join(root, 'projects/widget/src'),
-                          join(root, 'src')
-                       ]
-                    })
-                 ]
-               : []
-      },
       preprocessorOptions: {
          scss: {
             // The widget root is its own custom element; styles.scss scopes every
@@ -422,7 +377,19 @@ export default defineConfig(({ command, mode }) => ({
    // `vite dev`/preview instead of 404ing against the Vite origin. Production
    // browser calls always go through Control directly; this proxy never
    // ships in the built widget artifact.
-   server: { proxy: proxyConfig },
+   server: {
+      proxy: {
+         ...proxyConfig,
+         ...(process.env.WIDGET_DEV_RUNTIME_TARGET
+            ? {
+                 '/widget-runtime': {
+                    target: process.env.WIDGET_DEV_RUNTIME_TARGET,
+                    changeOrigin: true
+                 }
+              }
+            : {})
+      }
+   },
    resolve: {
       alias: {
          '@widget-template/library': fileURLToPath(
@@ -478,8 +445,6 @@ export default defineConfig(({ command, mode }) => ({
          },
          treeshake: {
             // These globals are namespaces the host already initialized.
-            // Reading an unused namespace has no side effect. Teyf imports
-            // still retain their registration/loading behavior.
             moduleSideEffects: (id, external) =>
                !(external && Object.hasOwn(sharedRuntimeGlobals, id))
          },
@@ -488,16 +453,11 @@ export default defineConfig(({ command, mode }) => ({
             // result once in the footer instead of merging an empty export object.
             extend: false,
             globals: sharedRuntimeGlobal,
-            // Delay the entire factory so its compiled Angular definitions see
-            // real adapter classes. Rollup accounts for banner/footer in maps.
-            banner: chunk => teyf.banner(chunk),
-            footer: teyf.footer,
             assetFileNames: 'assets/[name][extname]'
          }
       }
    },
    test: {
-      server: { deps: { inline: [/@teyf\//] } },
       environment: 'jsdom',
       globals: false,
       include: ['src/**/*.spec.ts', 'projects/**/*.spec.ts'],

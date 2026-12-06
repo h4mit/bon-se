@@ -15,7 +15,11 @@ const BOOTSTRAP_DIR = 'src';
 const ROOT_TOKEN = '__WIDGET_ROOT__';
 const ROOT_EXPRESSION = '#{$b3w-widget-tag}';
 const SKILL_ROOTS = ['.agents/skills', '.claude/skills'];
-const FORBIDDEN_DEPENDENCIES = ['@shoelace-style/shoelace', 'lit'];
+const FORBIDDEN_DEPENDENCIES = [
+   '@bon3/design-system',
+   '@shoelace-style/shoelace',
+   'lit'
+];
 const CLEARANCE_VAR = '--shell-bottom-clearance';
 /** Packages the shared runtime provides; anything else would be bundled and duplicated. */
 const SHARED_RUNTIME_IMPORTS = new Set([
@@ -31,14 +35,6 @@ const SHARED_RUNTIME_IMPORTS = new Set([
    '@angular/router',
    'rxjs',
    'rxjs/operators'
-]);
-
-/** Teyf is consumed per component through its standalone Angular adapters. */
-const TEYF_ADAPTER = /^@teyf\/angular\/[a-z0-9-]+$/;
-/** Host-owned in production; only the standalone dev bootstrap loads it. */
-const TEYF_DEV_BOOTSTRAP_IMPORTS = new Set([
-   '@teyf/design-system/styles/theme.css',
-   '@teyf/design-system/styles/font.css'
 ]);
 
 /** @typedef {{ file: string; line: number; level: 'error' | 'warning'; rule: string; message: string }} Finding */
@@ -80,7 +76,7 @@ export function scanSource(file, text) {
    }
    if (isTs && inBootstrap) scanDynamicCode(text, add);
    if (isTs && (inWidget || inBootstrap)) {
-      scanImports(text, add, inBootstrap);
+      scanImports(text, add);
       scanCustomElementsSchema(text, add);
       scanAngularConventions(text, add);
    }
@@ -100,7 +96,7 @@ export function scanPackageJson(text) {
          line: 1,
          level: /** @type {const} */ ('error'),
          rule: 'runtime-duplication',
-         message: `${name} must not be a dependency: Teyf/Angular are provided by the shared runtime`
+         message: `${name} must not be a dependency: Angular and design-system elements are provided by the shared runtime`
       })
    );
 }
@@ -333,23 +329,12 @@ function scanAbsoluteUrls(text, add) {
    }
 }
 
-function scanImports(text, add, inBootstrap = false) {
+function scanImports(text, add) {
    const pattern =
-      /(?:\bfrom|\bimport)\s*\(?\s*['"]((?:@angular|@teyf|rxjs|lit|@shoelace-style)[^'"]*)['"]/g;
+      /(?:\bfrom|\bimport)\s*\(?\s*['"]((?:@angular|@bon3\/design-system|rxjs|lit|@shoelace-style)[^'"]*)['"]/g;
    for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
       const source = match[1];
       if (SHARED_RUNTIME_IMPORTS.has(source)) continue;
-      if (TEYF_ADAPTER.test(source)) continue;
-      if (inBootstrap && TEYF_DEV_BOOTSTRAP_IMPORTS.has(source)) continue;
-      if (source.startsWith('@teyf/')) {
-         add(
-            match.index,
-            'error',
-            'teyf-granular-import',
-            `"${source}": import Teyf components through their Angular adapter, e.g. \`import { TeyfButton } from '@teyf/angular/button'\` in the component's \`imports\`; the host owns Teyf styles and theme`
-         );
-         continue;
-      }
       add(
          match.index,
          'error',
@@ -366,7 +351,7 @@ function scanCustomElementsSchema(text, add) {
          match.index,
          'warning',
          'custom-elements-schema',
-         'type-check Teyf tags with their `@teyf/angular/<name>` adapters instead of CUSTOM_ELEMENTS_SCHEMA'
+         'declare typed standalone directives for design-system elements'
       );
    }
 }

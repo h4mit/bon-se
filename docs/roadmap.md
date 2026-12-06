@@ -236,7 +236,7 @@ MOB-05 برای لانچ دو بخش می‌شود: **مرحله A** (P0، جز�
 #### VST — state نمایشی قابل تعریف برای هر پورتال
 
 - وضعیت: Planned؛ افزوده‌شده در ۲۰۲۶-۱۰-۰۳ به تصمیم محصول؛ **اولین قابلیت بعد از لانچ L1**؛ مالک: اطلس.
-- مسئله: امروز سطح دیدپذیری ثابت و سراسری است: `kycVisibility` صفحه/آیتم فقط `all`، `registered` یا `verified` است، نگاشت از پروفایل Metapod با `profilePolicy.registeredValues/verifiedValues` انجام می‌شود و قواعد خاص در کد هاردکد است (مثلاً بخش hero فقط برای `verified` در `kycVisibleSchema`). پورتال‌هایی مثل متاتی، فام یا اینترنت‌بانک وضعیت‌های کسب‌وکاری دیگری دارند که در این دو مقدار جا نمی‌شوند.
+- مسئله: امروز سطح دیدپذیری ثابت و سراسری است: `kycVisibility` صفحه/آیتم فقط `all`، `registered` یا `verified` است، نگاشت از پروفایل Metapod با `profilePolicy.registeredValues/verifiedValues` انجام می‌شود و قواعد خاص در کد هاردکد است (مثلاً بخش hero فقط برای `verified` در `kycVisibleSchema`). پورتال‌هایی مثل متاتی یا اینترنت‌بانک وضعیت‌های کسب‌وکاری دیگری دارند که در این دو مقدار جا نمی‌شوند.
 - هدف: هر پورتال در تعریف خودش فهرست **stateهای نمایشی** را تعریف کند (کلید، برچسب fa/en، ترتیب اولویت و شرط نگاشت از پاسخ پروفایل)؛ صفحه، بخش و آیتم‌های صفحه و آیتم‌های منوی خدمات با **تیک‌زدن** stateها نمایش داده شوند.
 - **VST-01 — مدل و migration:** فیلد `viewerStates` در `PortalEntity` و قرارداد `libs/control/contracts`: `{ key, labelFa, labelEn, order, match: { path, values[] } }`؛ state ضمنی `anonymous` برای کاربر واردنشده و state پیش‌فرض برای کاربر واردشده‌ای که با هیچ شرطی منطبق نیست. `visibleStates: string[]` روی صفحه، بخش، آیتم و `ServiceItem` (خالی = همه). کاربر در هر لحظه **دقیقاً یک** state دارد: اولین state منطبق به ترتیب اولویت (همان معنای تطبیق دقیق فعلی). `PortalSessionService.profile` state را به‌جای `kycLevel` در claims نشست قرار دهد. migration صریح و دوباره‌اجراشدنی در `tools/migrations`: پورتال‌های فعلی stateهای `registered` و `verified` با همان `profilePolicy` بگیرند و `kycVisibility` به `visibleStates` نگاشت شود (`all` → خالی، `registered` → `[registered]`، `verified` → `[verified]`)؛ رفتار هیچ پورتالی تغییر نکند. فیلدهای قدیمی تا پایان migration خوانده شوند (سازگاری عقب‌رو)، سپس حذف شوند.
 - **VST-02 — اعمال در Backend:** `resolveRendered`، `menuItems`، منوی خدمات (کلید کش شامل state)، `widgetProxyAccess` و `kycChecks` (`route`/`layout`/`proxy`) بر اساس state کار کنند؛ قاعده هاردکد hero حذف و با `visibleStates` همان بخش جایگزین شود. کدهای خطا: `kyc_required`/`kyc_level_forbidden` برای سازگاری حفظ شوند و کد عمومی `viewer_state_forbidden` با state مورد نیاز اضافه شود؛ رد state هرگز به not-found نرسد. state ناشناخته یا حذف‌شده fail-closed باشد.
@@ -355,7 +355,7 @@ MOB-05 برای لانچ دو بخش می‌شود: **مرحله A** (P0، جز�
 - پیکربندی environmentهای development/stage/production، container hardening و health endpoints (محیط stage هنوز راه‌اندازی نشده است)؛
 - structured logging، request ID، validation pipe و API error envelope؛
 - حذف seedهای business و setup یک‌بارمصرف Super Admin؛
-- انجام‌شده تا ۲۰۲۶-۱۰-۲۴: Angular 22، Nx 23، TypeScript 6 و pnpm؛ Teyf 1.5.2 با bottom navigation جدید و آیکن `.lottie` صفحه ([سند آیکن صفحه](apps/page-icons.md))؛ مدیریت سرویس به‌صورت یک واحد از `/admin/services`؛ صدور دوباره نشست پس از تغییر KYC؛ اتصال release ویجت به سرویس‌های اعلام‌شده؛ پیکربندی صریح runtime بدون مقدار پیش‌فرض؛ حذف API قدیمی نوشتن صفحه (PUB-12).
+- انجام‌شده تا ۲۰۲۶-۱۰-۲۴: Angular 22، Nx 23، TypeScript 6 و pnpm؛ bottom navigation جدید و آیکن `.lottie` صفحه ([سند آیکن صفحه](apps/page-icons.md))؛ مدیریت سرویس به‌صورت یک واحد از `/admin/services`؛ صدور دوباره نشست پس از تغییر KYC؛ اتصال release ویجت به سرویس‌های اعلام‌شده؛ پیکربندی صریح runtime بدون مقدار پیش‌فرض؛ حذف API قدیمی نوشتن صفحه (PUB-12).
 
 > برنامه تفصیلی درخواست‌های محصول، اصلاحات و ریفکتورها در بخش «برنامه تفصیلی توسعه پلتفرم» همین سند آمده است. این سند بر اساس Sprint/نسخه گروه‌بندی نمی‌شود و ترتیب اسپرینتی فقط در [برنامه اسپرینت](sprint-plan.md) نگهداری می‌شود؛ هر بند یک task مستقل با شناسه‌ی خودش است تا مستقیم در backlog ابزار مدیریت تسک وارد شود. توضیح هر task همان یک خط جلوی عنوانش است («توضیحات تکمیلی»)؛ چیزی جدا برای copy نگه‌داشته نشده. وضعیت هر task از بررسی مستقیم کد/تست در تاریخ ۲۰۲۶-۰۹-۱۴ آمده، نه از یادداشت قدیمی.
 
@@ -862,7 +862,7 @@ SCL-01 از شروع انجام می‌شود؛ اصلاح گلوگاه اثبا
 
 #### WGT-01 — ممیزی جریان انتشار و تعریف Registry
 
-- محدوده باقی‌مانده پس از تحویل‌های قبلی: ممیزی publisher و تصمیم Config Registry باقی است؛ اصلاح interceptor توسعه و toast Teyf تحویل محلی شده و کار جدید این تسک نیست.
+- محدوده باقی‌مانده پس از تحویل‌های قبلی: ممیزی publisher و تصمیم Config Registry باقی است؛ اصلاح interceptor توسعه و toast تحویل محلی شده و کار جدید این تسک نیست.
 
 - برآورد باقی‌مانده: کار فنی **1–2 نفرروز**؛ QA/QC **0.5–1 نفرروز**؛ جمع **1.5–3 نفرروز**. اطمینان: پایین تا متوسط. اولویت ثبت: P1. وضعیت ثبت: `Planned / partial evidence available`. مبنا و موارد خارج از برآورد در بخش برآورد مشترک آمده است.
 
@@ -878,7 +878,7 @@ SCL-01 از شروع انجام می‌شود؛ اصلاح گلوگاه اثبا
 
 #### WGT-04 — انتشار یک‌فرمانی و قابل retry
 
-- وضعیت ممیزی ۲۰۲۶-۰۹-۳۰: build و انتشار روی Nexus با یک فرمان (`publish-nexus.sh`) وجود دارد؛ آپلود artifact و ثبت release در Control هنوز دستی از فرم پنل است.
+- وضعیت ممیزی ۲۰۲۶-۰۹-۳۰: build و انتشار روی Nexus با یک فرمان (`publish-artifacts.sh`) وجود دارد؛ آپلود artifact و ثبت release در Control هنوز دستی از فرم پنل است.
 
 - برآورد باقی‌مانده: کار فنی **3–5 نفرروز**؛ QA/QC **1.5–2.5 نفرروز**؛ جمع **4.5–7.5 نفرروز**. اطمینان: پایین تا متوسط. اولویت ثبت: P1. وضعیت ثبت: `Planned`. مبنا و موارد خارج از برآورد در بخش برآورد مشترک آمده است.
 
@@ -1054,7 +1054,7 @@ SCL-01 از شروع انجام می‌شود؛ اصلاح گلوگاه اثبا
 
 - دامنه پاسخ‌گوی انحصاری: **NAT**؛ همکاری سایر نقش‌ها مطابق قرارداد مرزی است و مالکیت موازی ایجاد نمی‌کند.
 
-- کار: generator/template مطابق workflow nx-generate، نمونه bridge میزبان، mock وب، CI و metadata؛ Angular/RxJS/Teyf/Capacitor bridge بی‌دلیل در bundle تکرار نشوند.
+- کار: generator/template مطابق workflow nx-generate، نمونه bridge میزبان، mock وب، CI و metadata؛ Angular/RxJS/Capacitor bridge بی‌دلیل در bundle تکرار نشوند.
 - پذیرش: repo مستقل نمونه قابل build/test باشد؛ استفاده از plugin جدید نیاز به binary release را اعلام کند.
 - تست: generate dry-run و validation/build نمونه؛ مسیر نصب افزونه native در میزبان مستند باشد. وابستگی: NAT-01، WGT-02.
 - مرز فنی و تحویل: `manifest → host capability gate → native bridge → OS permission → lifecycle`؛ تغییر فقط در لایه‌های لازم برای همین تسک. نام endpoint/collection جدید پس از بررسی قرارداد موجود در issue ثبت شود؛ نام فرضی این پلن قرارداد نهایی نیست.
@@ -1747,7 +1747,7 @@ QA/QC: detach هم‌زمان با publish و حذف parent دارای وابس�
 ```text
 عنوان: [WGT][WGT-01] ممیزی جریان انتشار و تعریف Registry
 تیم پاسخ‌گو: مدار
-محدوده باقی‌مانده: ممیزی publisher و تصمیم Config Registry باقی است؛ اصلاح interceptor توسعه و toast Teyf تحویل محلی شده و کار جدید این تسک نیست.
+محدوده باقی‌مانده: ممیزی publisher و تصمیم Config Registry باقی است؛ اصلاح interceptor توسعه و toast تحویل محلی شده و کار جدید این تسک نیست.
 دامنه مالک: WGT
 اولویت: P1
 وضعیت: Planned / partial evidence available
@@ -1956,7 +1956,7 @@ QA/QC: ویجت با manifest جعلی و plugin غایب اجرا شود؛ قا
 اولویت: P1
 وضعیت: Planned
 Estimate باقی‌مانده: فنی 3–5 + QA/QC 1.5–2.5 = 4.5–7.5 نفرروز
-شرح: generator/template مطابق workflow nx-generate، نمونه bridge میزبان، mock وب، CI و metadata؛ Angular/RxJS/Teyf/Capacitor bridge بی‌دلیل در bundle تکرار نشوند.
+شرح: generator/template مطابق workflow nx-generate، نمونه bridge میزبان، mock وب، CI و metadata؛ Angular/RxJS/Capacitor bridge بی‌دلیل در bundle تکرار نشوند.
 معیار پذیرش: repo مستقل نمونه قابل build/test باشد؛ استفاده از plugin جدید نیاز به binary release را اعلام کند.
 QA/QC: از template در پوشه موقت repo مستقل ساخته شود؛ نصب/build/validate با runtime externalized موفق باشد.
 وابستگی: NAT-01، WGT-02.

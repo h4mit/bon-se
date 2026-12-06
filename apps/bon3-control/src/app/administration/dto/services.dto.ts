@@ -41,7 +41,7 @@ export class CreateServiceDto {
    @Matches(SERVICE_KEY_PATTERN, { message: 'service_key_invalid' })
    key!: string;
 
-   @ApiProperty({ example: 'http://services.fam724.ir' })
+   @ApiProperty({ example: 'http://services.example.test' })
    @IsUrl(TARGET_URL_OPTIONS, { message: 'service_url_invalid' })
    url!: string;
 
@@ -99,7 +99,7 @@ export class CreateServiceDto {
 }
 
 export class UpdateServiceDto {
-   @ApiPropertyOptional({ example: 'http://services.fam724.ir' })
+   @ApiPropertyOptional({ example: 'http://services.example.test' })
    @IsOptional()
    @IsUrl(TARGET_URL_OPTIONS, { message: 'service_url_invalid' })
    url?: string;

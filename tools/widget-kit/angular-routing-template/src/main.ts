@@ -1,14 +1,6 @@
 import './styles.scss';
 
-// In production the Bon3 host page provides Teyf's page theme and the
-// Persian font; the standalone dev preview has no host, so it loads Teyf's own
-// copies. `theme.css` only names the font (`--app-font-family`), `font.css`
-// declares it. Teyf components register through the `@teyf/angular` adapters
-// each component imports.
-if (import.meta.env.DEV) {
-   void import('@teyf/design-system/styles/theme.css');
-   void import('@teyf/design-system/styles/font.css');
-}
+const elements = ['bon3-button', 'bon3-alert'] as const;
 
 import { createApplication } from '@angular/platform-browser';
 import { provideZonelessChangeDetection } from '@angular/core';
@@ -58,11 +50,21 @@ export const ready = import.meta.env.PROD
         manifest.widgetId,
         manifest.elementTag,
         WidgetComponent,
-        applicationConfig
+        applicationConfig,
+        elements
      )
    : bootstrapPreview();
 
 async function bootstrapPreview(): Promise<void> {
+   const runtimeUrl =
+      import.meta.env.VITE_WIDGET_RUNTIME_URL ??
+      '/widget-runtime/bon3-angular-3.0.0.js';
+   await import(/* @vite-ignore */ runtimeUrl);
+   if (window.Bon3WidgetRuntime.version !== manifest.runtime.version)
+      throw new Error(
+         'The preview runtime version differs from widget.manifest.json'
+      );
+   await window.Bon3WidgetRuntime.ensureComponents(elements);
    const app = await createApplication(applicationConfig);
 
    const element = createCustomElement(WidgetComponent, {

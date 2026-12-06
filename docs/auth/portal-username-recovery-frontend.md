@@ -2,20 +2,18 @@
 
 این سند برای تیم frontend ویجت احراز هویت بن سه و متاتی است. همه درخواست‌ها
 به `bon3-control` (BFF) و با آدرس نسبی `/api` فرستاده می‌شوند، نه مستقیم
-به متاپاد.
+به Keycloak.
 
 Postman: `docs/auth/portal-username-recovery.postman_collection.json`
 
 > **مهم‌ترین نکته:** بعد از `verify` موفق، کاربر **باید به صفحه ورود (login)
-> فرستاده شود**. نام کاربری عوض شده، متاپاد همه نشست‌های کاربر را باطل کرده و
+> فرستاده شود**. نام کاربری عوض شده، Keycloak همه نشست‌های کاربر را باطل کرده و
 > BFF cookieهای نشست را پاک کرده است. هیچ نشستی باز نیست؛ `GET /me` نزنید،
 > به داشبورد نروید و صفحه را در همان حالت نگه ندارید.
 
 ## قواعد مشترک
 
-- اعتبارسنجی فیلدها و همه خطاهای کسب‌وکاری با **متاپاد** است. BFF خطای
-  اختصاصی برای این flow نمی‌سازد و `code` و `message` متاپاد را همان‌طور که
-  هست برمی‌گرداند. متن `message` را مستقیم به کاربر نشان دهید.
+- BFF کد پایدار و پیام محلی را برمی‌گرداند. متن `message` را به کاربر نشان دهید.
 - Header ‏`X-Bon3-Portal` برای درخواست `forgot` لازم است. مقدار را از
   پورتال جاری بخوانید و hard-code نکنید. challenge پروژه را به خاطر می‌سپارد و
   `verify` این header را لازم ندارد.
@@ -25,11 +23,24 @@ Postman: `docs/auth/portal-username-recovery.postman_collection.json`
 - envelope پاسخ‌ها مثل بقیه endpointهای auth است:
 
 ```json
-{ "success": true, "statusCode": 200, "message": { "fa": "...", "en": "..." }, "data": {}, "meta": {} }
+{
+   "success": true,
+   "statusCode": 200,
+   "message": { "fa": "...", "en": "..." },
+   "data": {},
+   "meta": {}
+}
 ```
 
 ```json
-{ "success": false, "statusCode": 400, "code": 7135, "message": { "fa": "...", "en": "..." }, "details": {}, "meta": {} }
+{
+   "success": false,
+   "statusCode": 400,
+   "code": "keycloak_request_rejected",
+   "message": { "fa": "...", "en": "..." },
+   "details": {},
+   "meta": {}
+}
 ```
 
 ## Flow
@@ -53,13 +64,13 @@ Postman: `docs/auth/portal-username-recovery.postman_collection.json`
 { "phone": "09121234567" }
 ```
 
-قاعده متاپاد برای `phone`: ‏`^09[0-9]{9}$` (ارقام انگلیسی؛ ارقام فارسی را قبل از
-ارسال تبدیل کنید). پروژه‌های پشتیبانی‌شده در متاپاد: `bon3` و `metati`.
+قاعده Keycloak برای `phone`: ‏`^09[0-9]{9}$` (ارقام انگلیسی؛ ارقام فارسی را قبل از
+ارسال تبدیل کنید). پروژه باید برای کلاینت BFF و بازیابی نام کاربری در realm فعال باشد.
 
 پاسخ موفق (`200`):
 
 ```json
-{ "expiresIn": 120, "otpLength": 5, "resendAfter": 60 }
+{ "expiresIn": 120, "otpLength": 5, "resendAfter": 30 }
 ```
 
 | فیلد          | کار frontend                                                     |
@@ -68,10 +79,10 @@ Postman: `docs/auth/portal-username-recovery.postman_collection.json`
 | `otpLength`   | تعداد خانه‌های ورودی OTP. ثابت فرض نکنید؛ از همین مقدار بخوانید. |
 | `resendAfter` | دکمه «ارسال مجدد» را تا این تعداد ثانیه غیرفعال نگه دارید.       |
 
-**ضد شناسایی کاربر (anti-enumeration):** متاپاد برای شماره‌ای که حسابی ندارد یا
+**ضد شناسایی کاربر (anti-enumeration):** Keycloak برای شماره‌ای که حسابی ندارد یا
 به چند حساب وصل است هم دقیقاً همین پاسخ موفق را می‌دهد. پس هیچ‌وقت پیام «این شماره
 ثبت نشده» نشان ندهید؛ متن مناسب: «اگر حسابی با این شماره وجود داشته باشد، کد
-تأیید پیامک می‌شود.» متاپاد نام کاربری فعلی را هم هرگز برنمی‌گرداند.
+تأیید پیامک می‌شود.» Keycloak نام کاربری فعلی را هم هرگز برنمی‌گرداند.
 
 **ارسال مجدد:** endpoint جداگانه ندارد. بعد از `resendAfter` همین درخواست ۱ را
 با همان `phone` دوباره بفرستید. challenge قبلی جایگزین می‌شود و کد قبلی دیگر
@@ -86,8 +97,8 @@ Postman: `docs/auth/portal-username-recovery.postman_collection.json`
 ```
 
 - `otp`: کد پیامک‌شده با طول `otpLength`.
-- `username`: نام کاربری **جدید** (قاعده متاپاد: ۳ تا ۲۵۵ کاراکتر، فقط حروف
-  لاتین، رقم و نشانه‌ها، بدون فاصله). در فرم «نام کاربری جدید» برچسب بزنید، نه
+- `username`: نام کاربری **جدید** (قاعده Keycloak: ۳ تا ۱۲۸ کاراکتر، فقط حروف
+  لاتین، رقم و علامت‌های `._@-`). در فرم «نام کاربری جدید» برچسب بزنید، نه
   «نام کاربری».
 
 پاسخ موفق (`200`):
@@ -113,20 +124,21 @@ Postman: `docs/auth/portal-username-recovery.postman_collection.json`
 
 ## خطاها
 
-خطاهای کسب‌وکاری از متاپاد می‌آیند؛ `message` را نشان دهید.
+`message` محلی پاسخ BFF را نشان دهید.
 
-| `code`                                                                | HTTP      | منبع   | معنا و رفتار پیشنهادی                                                                                                                                                        |
-| --------------------------------------------------------------------- | --------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `7135`                                                                | 400       | متاپاد | خطای عمومی verify: کد اشتباه، کد منقضی/مصرف‌شده، نام کاربری تکراری یا نامعتبر. علت دقیق عمداً گفته نمی‌شود. `message` را نشان دهید؛ اگر تایمر تمام شده، از مرحله ۱ شروع کنید |
-| سایر کدهای `7xxx`                                                     | 400       | متاپاد | ورودی نامعتبر (مثلاً شکل `phone`)؛ `message` را نشان دهید                                                                                                                    |
-| `missing_username_forgot_challenge`                                   | 401       | BFF    | cookie بازیابی نیست یا منقضی شده (مرحله ۱ انجام نشده)؛ برگشت به مرحله ۱                                                                                                      |
-| `invalid_username_forgot_challenge`                                   | 401       | BFF    | cookie دست‌کاری شده یا قابل خواندن نیست؛ برگشت به مرحله ۱                                                                                                                    |
-| `auth_rate_limited`                                                   | 429       | BFF    | تلاش زیاد؛ به header ‏`Retry-After` (ثانیه) احترام بگذارید                                                                                                                   |
-| `metapod_timeout` / `metapod_unavailable` / `metapod_upstream_failed` | 504 / 502 | BFF    | متاپاد در دسترس نیست؛ «بعداً تلاش کنید»                                                                                                                                      |
+| `code`                                                                   | HTTP      | منبع | معنا و رفتار پیشنهادی                                                   |
+| ------------------------------------------------------------------------ | --------- | ---- | ----------------------------------------------------------------------- |
+| `keycloak_auth_failed`                                                   | 401       | BFF  | کد نادرست یا چالش نامعتبر است.                                          |
+| `keycloak_request_rejected`                                              | 400       | BFF  | ورودی معتبر نیست.                                                       |
+| `keycloak_auth_conflict`                                                 | 409       | BFF  | نام کاربری انتخابی در دسترس نیست.                                       |
+| `missing_username_forgot_challenge`                                      | 401       | BFF  | cookie بازیابی نیست یا منقضی شده (مرحله ۱ انجام نشده)؛ برگشت به مرحله ۱ |
+| `invalid_username_forgot_challenge`                                      | 401       | BFF  | cookie دست‌کاری شده یا قابل خواندن نیست؛ برگشت به مرحله ۱               |
+| `auth_rate_limited`                                                      | 429       | BFF  | تلاش زیاد؛ به header ‏`Retry-After` (ثانیه) احترام بگذارید              |
+| `keycloak_timeout` / `keycloak_unavailable` / `keycloak_upstream_failed` | 504 / 502 | BFF  | Keycloak در دسترس نیست؛ «بعداً تلاش کنید»                                |
 
-## نگاشت به متاپاد (برای اطلاع)
+## نگاشت به Keycloak (برای اطلاع)
 
-| Browser → BFF                                                       | BFF → Metapod                                                               |
-| ------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `POST /api/auth/portal/username/forgot` با `phone`                  | `POST /v1/auth/username/forgot` با `project`, `phone`                       |
-| `POST /api/auth/portal/username/forgot/verify` با `otp`, `username` | `POST /v1/auth/username/forgot/verify` با `challenge_id`, `otp`, `username` |
+| Browser → BFF                                                       | BFF → Keycloak                                                                |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `POST /api/auth/portal/username/forgot` با `phone`                  | `POST /bon3/auth/username/forgot` با `project`, `phone`                       |
+| `POST /api/auth/portal/username/forgot/verify` با `otp`, `username` | `POST /bon3/auth/username/forgot/verify` با `challenge_id`, `otp`, `username` |
