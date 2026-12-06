@@ -992,6 +992,10 @@
       </context-group>
       </trans-unit>
 
+      <trans-unit id="shell.session_reference" datatype="html">
+        <source>شناسهٔ نمایشی نشست</source>
+        <target state="translated">Session display reference</target>
+      </trans-unit>
       <trans-unit id="settings.title" datatype="html">
       <source>تنظیمات زیرساخت</source>
       <target state="translated">Title</target>

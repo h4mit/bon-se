@@ -91,7 +91,7 @@ export const CONTROL_PORTAL_MESSAGES: Record<string, string> = {
    'control.portals.auth.title': $localize`:@@control.portals.auth.title:احراز هویت پورتال`,
    'control.portals.auth.widget': $localize`:@@control.portals.auth.widget:ویجت احراز هویت`,
    'control.portals.auth.widget.none': $localize`:@@control.portals.auth.widget.none:بدون ویجت احراز هویت`,
-   'control.portals.auth.widget.hint': $localize`:@@control.portals.auth.widget.hint:فقط releaseهای فعال از نوع Authentication قابل انتخاب هستند و روی همه کانال‌های پورتال اعمال می‌شوند.`,
+   'control.portals.auth.widget.hint': $localize`:@@control.portals.auth.widget.hint:ویجت ورود انتخاب‌شده در همهٔ کانال‌های این پورتال فعال می‌شود. هنگام اجرا می‌تواند شناسهٔ نمایشی نشست را بخواند یا عوض کند و درخواست خروج بدهد.`,
    'control.portals.auth.description': $localize`:@@control.portals.auth.description:احراز هویت در سطح پورتال تعریف می‌شود و در صورت انتخاب برای همه کانال‌های آن فعال است.`,
    'control.portals.auth.kyc': $localize`:@@control.portals.auth.kyc:کنترل‌های KYC پورتال`,
    'control.portals.auth.kyc.hint': $localize`:@@control.portals.auth.kyc.hint:مشخص کنید سطح KYC در کدام بخش‌های این پورتال اعمال شود.`,

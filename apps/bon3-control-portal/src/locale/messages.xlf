@@ -955,7 +955,7 @@
         </context-group>
       </trans-unit>
       <trans-unit id="control.portals.auth.widget.hint" datatype="html">
-        <source>فقط releaseهای فعال از نوع Authentication قابل انتخاب هستند و روی همه کانال‌های پورتال اعمال می‌شوند.</source>
+        <source>ویجت ورود انتخاب‌شده در همهٔ کانال‌های این پورتال فعال می‌شود. هنگام اجرا می‌تواند شناسهٔ نمایشی نشست را بخواند یا عوض کند و درخواست خروج بدهد.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-portals.ts</context>
           <context context-type="linenumber">94</context>

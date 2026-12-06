@@ -22,6 +22,8 @@ const controlSourceFile = resolve(
 );
 
 const phrases = {
+   'control.portals.auth.widget.hint': 'The selected login widget runs on every portal channel. While mounted, it can read or rotate the session display reference and request sign-out.',
+   'shell.session_reference': 'Session display reference',
    'control.docs.title': 'Build a widget for Bon3',
    'control.layouts.aria': 'Bon3 page builder',
    'control.services.subtitle': 'Register, edit, and manage the availability of portal services.',

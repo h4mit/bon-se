@@ -28,6 +28,7 @@ export const UI_MESSAGES: Record<string, string> = {
    'currency.irr': $localize`:@@currency.irr:ریال`,
    'currency.toman': $localize`:@@currency.toman:تومان`,
    'settings.title': $localize`:@@settings.title:تنظیمات زیرساخت`,
+   'shell.session_reference': $localize`:@@shell.session_reference:شناسهٔ نمایشی نشست`,
    'settings.subtitle': $localize`:@@settings.subtitle:هماهنگ‌سازی تنظیمات پایه برای کل ماژول‌ها`,
    'settings.theme.label': $localize`:@@settings.theme.label:تم`,
    'settings.theme.light': $localize`:@@settings.theme.light:روشن`,

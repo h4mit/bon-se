@@ -772,6 +772,9 @@
           <context context-type="linenumber">29</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="shell.session_reference" datatype="html">
+        <source>شناسهٔ نمایشی نشست</source>
+      </trans-unit>
       <trans-unit id="settings.title" datatype="html">
         <source>تنظیمات زیرساخت</source>
         <context-group purpose="location">

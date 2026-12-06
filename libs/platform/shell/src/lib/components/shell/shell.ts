@@ -14,6 +14,7 @@ import {
 import { Bon3BottomNavigation } from '@bon3/design-system/angular/bottom-navigation';
 import { Bon3BottomNavigationItem } from '@bon3/design-system/angular/bottom-navigation-item';
 import { MobileNavMedia } from '../mobile-nav-media/mobile-nav-media';
+import { DashboardSessionReference } from '../dashboard-session-reference/dashboard-session-reference';
 import {
    RouterLink,
    RouterLinkActive,
@@ -56,7 +57,8 @@ import { mobileNavIcon } from './mobile-nav-icon';
       OverlayModule,
       Bon3BottomNavigation,
       Bon3BottomNavigationItem,
-      MobileNavMedia
+      MobileNavMedia,
+      DashboardSessionReference
    ],
    templateUrl: './shell.html',
    providers: [
