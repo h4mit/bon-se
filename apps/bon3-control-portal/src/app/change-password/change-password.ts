@@ -13,6 +13,7 @@ import {
    required,
    submit as submitForm
 } from '@angular/forms/signals';
+import { Bon3Button } from '@bon3/design-system/angular/button';
 import { Router } from '@angular/router';
 import { LocalizationService } from '@bon3/core';
 import {
@@ -24,7 +25,7 @@ import { ControlPortalSelectionService } from '../services/control-portal-select
 
 @Component({
    selector: 'mcp-change-password',
-   imports: [FormField],
+   imports: [FormField, Bon3Button],
    templateUrl: './change-password.html',
    changeDetection: ChangeDetectionStrategy.OnPush,
    styleUrl: './change-password.scss'

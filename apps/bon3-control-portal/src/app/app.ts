@@ -2,7 +2,7 @@ import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { LocalizationService } from '@bon3/core';
 import { DesktopLockDirective } from './directives/desktop-lock.directive';
-import { GlobalProgressBar } from '@bon3/ui';
+import { GlobalProgressBar } from '@bon3/ui/lib/loading/global-progress-bar';
 
 @Component({
    imports: [RouterOutlet, GlobalProgressBar, DesktopLockDirective],

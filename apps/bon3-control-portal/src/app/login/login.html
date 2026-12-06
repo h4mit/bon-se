@@ -28,32 +28,45 @@
             <h2>{{ text('control.login.form_title') }}</h2>
          </header>
 
-         <label>
-            <span>{{ text('control.login.phone') }}</span>
+         <bon3-field>
+            <label slot="label" for="login-phone"
+               >{{ text('control.login.phone') }}</label
+            >
             <input
+               id="login-phone"
                type="tel"
                inputmode="numeric"
                autocomplete="tel"
                [formField]="loginForm.phone"
+               [attr.aria-describedby]="fieldInvalid('phone') ? 'login-phone-error' : null"
                [attr.aria-invalid]="fieldInvalid('phone')"
             />
-         </label>
-         @if (fieldInvalid('phone')) {
-         <small>{{ text('validation.required') }}</small>
-         }
+            @if (fieldInvalid('phone')) {
+            <small slot="help" id="login-phone-error"
+               >{{ text('validation.required') }}</small
+            >
+            }
+         </bon3-field>
 
-         <label>
-            <span>{{ text('control.login.password') }}</span>
+         <bon3-field>
+            <label slot="label" for="login-password"
+               >{{ text('control.login.password') }}</label
+            >
             <input
+               id="login-password"
                type="password"
                autocomplete="current-password"
                [formField]="loginForm.password"
+               [attr.aria-describedby]="fieldInvalid('password') ? 'login-password-error' : null"
                [attr.aria-invalid]="fieldInvalid('password')"
             />
-         </label>
-         @if (fieldInvalid('password')) {
-         <small>{{ text('control.login.password_error') }}</small>
-         } @if (errorKey(); as messageKey) {
+            @if (fieldInvalid('password')) {
+            <small slot="help" id="login-password-error"
+               >{{ text('control.login.password_error') }}</small
+            >
+            }
+         </bon3-field>
+         @if (errorKey(); as messageKey) {
          <p class="error">{{ text(messageKey) }}</p>
          }
 

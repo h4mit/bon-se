@@ -58,7 +58,10 @@
                   "output": "widget-runtime"
                }
             ],
-            "styles": ["apps/bon3-control-portal/src/styles.scss"],
+            "styles": [
+               "libs/platform/design-system/src/styles/theme.css",
+               "apps/bon3-control-portal/src/styles.scss"
+            ],
             "i18nMissingTranslation": "warning"
          },
          "configurations": {

@@ -13,6 +13,7 @@ import {
    required,
    submit as submitForm
 } from '@angular/forms/signals';
+import { Bon3Field } from '@bon3/design-system/angular/field';
 import { Router } from '@angular/router';
 import { LocalizationService } from '@bon3/core';
 import {
@@ -23,7 +24,7 @@ import { ControlPortalSelectionService } from '../services/control-portal-select
 import { controlLandingRoute } from '../auth/utils/control-auth-navigation';
 
 @Component({
-   imports: [FormField],
+   imports: [FormField, Bon3Field],
    selector: 'mcp-login',
    templateUrl: './login.html',
    changeDetection: ChangeDetectionStrategy.OnPush,
