@@ -9,12 +9,9 @@ import {
    signal,
    ChangeDetectionStrategy
 } from '@angular/core';
-import { TeyfBottomNavigation } from '@teyf/angular/bottom-navigation';
-import type { BottomNavigationItem } from '@teyf/design-system/banking/bottom-navigation';
-import {
-   configureTeyfComponents,
-   type TeyfLottiePlayer
-} from '@teyf/design-system/configure';
+import { Bon3BottomNavigation } from '@bon3/design-system/angular/bottom-navigation';
+import { Bon3BottomNavigationItem } from '@bon3/design-system/angular/bottom-navigation-item';
+import { MobileNavMedia } from '../mobile-nav-media/mobile-nav-media';
 import {
    RouterLink,
    RouterLinkActive,
@@ -55,7 +52,9 @@ import { mobileNavIcon } from './mobile-nav-icon';
       RouterOutlet,
       AssetUrlPipe,
       OverlayModule,
-      TeyfBottomNavigation
+      Bon3BottomNavigation,
+      Bon3BottomNavigationItem,
+      MobileNavMedia
    ],
    templateUrl: './shell.html',
    providers: [
@@ -168,7 +167,7 @@ export class Shell {
          )?.key ?? ''
    );
 
-   readonly mobileNavItems = computed<BottomNavigationItem[]>(() => {
+   readonly mobileNavItems = computed(() => {
       const home = this.homeRoute();
       const allServices = this.flatSortedServices();
 
@@ -181,7 +180,7 @@ export class Shell {
       const mapServiceToNav = (item: (typeof allServices)[number]) => {
          return {
             id: item.key,
-            ...mobileNavIcon(item),
+            icon: mobileNavIcon(item),
             label: item.label
          };
       };
@@ -197,9 +196,7 @@ export class Shell {
       return navItems;
    });
 
-   onMobileNavChange(event: Event): void {
-      const detail = (event as CustomEvent<{ id?: string }>).detail;
-      const id = detail?.id;
+   onMobileNavChange(id: string): void {
       const target = id
          ? this.flatSortedServices().find(item => item.key === id)
          : undefined;
@@ -273,12 +270,8 @@ export class Shell {
    readonly currentLang = computed(() => this.runtime.config().locale);
 
    readonly settingsDropdownOpen = signal(false);
-   readonly teyfLoaded = signal(true);
 
    constructor() {
-      configureTeyfComponents({
-         lottie: loadLottiePlayer
-      });
       // Reload the session when a widget reports a change or the tab returns.
       inject(PortalSessionTriggers);
       // Widgets may set action-bar badges before any page header renders.
@@ -351,11 +344,4 @@ export class Shell {
 
 function routePath(url: string): string {
    return url.split(/[?#]/, 1)[0];
-}
-
-async function loadLottiePlayer(): Promise<TeyfLottiePlayer> {
-   const module =
-      // @ts-expect-error lottie-web does not publish declarations for its ESM build.
-      await import('lottie-web/build/player/esm/lottie_light.min.js');
-   return module.default as TeyfLottiePlayer;
 }

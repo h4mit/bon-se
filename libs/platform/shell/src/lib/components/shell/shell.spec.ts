@@ -18,10 +18,6 @@ import { of } from 'rxjs';
 import { PortalBiometricService } from '../../portal-auth/services/portal-biometric.service';
 import { Shell } from './shell';
 
-jest.mock('@teyf/design-system/configure', () => ({
-   configureTeyfComponents: jest.fn()
-}));
-
 const runtimeMock = {
    config: () => ({
       tenantId: 'test-tenant',
@@ -163,7 +159,7 @@ describe('Shell', () => {
       expect(fixture.componentInstance.tenantId()).toBe('test-tenant');
    });
 
-   it('passes mobile navigation labels to Teyf as plain text', () => {
+   it('passes mobile navigation labels to Bon3 as plain text', () => {
       const transferItem: PortalMenuItem = {
          key: 'transfers',
          category: 'services',
@@ -207,18 +203,20 @@ describe('Shell', () => {
       expect(fixture.componentInstance.currentMobileNavId()).toBe('dashboard');
       expect(fixture.componentInstance.isCurrentRouteInMenu()).toBe(true);
 
-      fixture.componentInstance.onMobileNavChange(
-         new CustomEvent('teyf-change', { detail: { id: 'dashboard' } })
-      );
+      fixture.componentInstance.onMobileNavChange('dashboard');
       expect(navigate).not.toHaveBeenCalled();
 
-      fixture.componentInstance.onMobileNavChange(
-         new CustomEvent('teyf-change', { detail: { id: 'outside' } })
-      );
+      fixture.componentInstance.onMobileNavChange('outside');
       expect(navigate).not.toHaveBeenCalled();
 
-      fixture.componentInstance.onMobileNavChange(
-         new CustomEvent('teyf-change', { detail: { id: 'cards' } })
+      const [navigation] = await fixture.getDeferBlocks();
+      await navigation.render(DeferBlockState.Complete);
+      const cards = (fixture.nativeElement as HTMLElement).querySelector(
+         'bon3-bottom-navigation-item[label="/cards"]'
+      );
+      expect(cards).not.toBeNull();
+      cards?.dispatchEvent(
+         new CustomEvent('bon3-select', { bubbles: true, composed: true })
       );
       expect(navigate).toHaveBeenCalledTimes(1);
       expect(navigate).toHaveBeenCalledWith('/cards');
@@ -242,14 +240,10 @@ describe('Shell', () => {
          extractedUrl: router.parseUrl('/cards?tab=1')
       } as unknown as ReturnType<Router['currentNavigation']>);
 
-      fixture.componentInstance.onMobileNavChange(
-         new CustomEvent('teyf-change', { detail: { id: 'cards' } })
-      );
+      fixture.componentInstance.onMobileNavChange('cards');
       expect(navigate).not.toHaveBeenCalled();
 
-      fixture.componentInstance.onMobileNavChange(
-         new CustomEvent('teyf-change', { detail: { id: 'dashboard' } })
-      );
+      fixture.componentInstance.onMobileNavChange('dashboard');
       expect(navigate).toHaveBeenCalledTimes(1);
       expect(navigate).toHaveBeenCalledWith('/dashboard');
    });
@@ -272,12 +266,9 @@ describe('Shell', () => {
       expect(
          fixture.componentInstance.mobileNavItems().map(item => item.id)
       ).toEqual(['first', 'second', 'home', 'third', 'fourth']);
-      expect(fixture.componentInstance.mobileNavItems()[2]).not.toHaveProperty(
-         'isCenter'
-      );
    });
 
-   it('gives the Teyf navigation the Persian document direction', async () => {
+   it('gives the Bon3 navigation the Persian document direction', async () => {
       const router = TestBed.inject(Router);
       jest.spyOn(router, 'url', 'get').mockReturnValue('/dashboard');
       jest
@@ -290,12 +281,12 @@ describe('Shell', () => {
 
       expect(
          fixture.nativeElement
-            .querySelector('teyf-bottom-navigation')
+            .querySelector('nav.mobile-bottom-nav')
             ?.getAttribute('dir')
       ).toBe('rtl');
    });
 
-   it('gives the Teyf navigation the English document direction', async () => {
+   it('gives the Bon3 navigation the English document direction', async () => {
       const router = TestBed.inject(Router);
       jest.spyOn(router, 'url', 'get').mockReturnValue('/dashboard');
       jest.spyOn(runtimeMock, 'config').mockReturnValue({
@@ -312,12 +303,12 @@ describe('Shell', () => {
 
       expect(
          fixture.nativeElement
-            .querySelector('teyf-bottom-navigation')
+            .querySelector('nav.mobile-bottom-nav')
             ?.getAttribute('dir')
       ).toBe('ltr');
    });
 
-   it('passes a published .lottie page icon to the Teyf navigation item', async () => {
+   it('passes a published .lottie page icon to the Bon3 navigation item', async () => {
       const assetId = '019a02f4-c088-7e37-8ed4-961afe33862c';
       const item: PortalMenuItem = {
          ...menuItem('/dashboard', 0),
@@ -334,8 +325,7 @@ describe('Shell', () => {
          expect.objectContaining({
             id: 'dashboard',
             label: 'Home',
-            lottie: `/api/assets/${assetId}`,
-            icon: expect.stringContaining('<svg')
+            icon: { animation: `/api/assets/${assetId}` }
          })
       ]);
    });
@@ -349,7 +339,7 @@ describe('Shell', () => {
       expect(fixture.componentInstance.mobileNavItems()).toEqual([]);
       expect(fixture.componentInstance.isCurrentRouteInMenu()).toBe(false);
       expect(
-         fixture.nativeElement.querySelector('teyf-bottom-navigation')
+         fixture.nativeElement.querySelector('nav.mobile-bottom-nav')
       ).toBeNull();
    });
 });

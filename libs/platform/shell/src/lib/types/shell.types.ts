@@ -5,3 +5,9 @@ export interface MenuGroup {
    label: string;
    items: PortalMenuItem[];
 }
+
+export interface MobileNavIcon {
+   image?: string;
+   animation?: string;
+   text?: string;
+}

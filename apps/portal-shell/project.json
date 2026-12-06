@@ -49,12 +49,8 @@
                }
             ],
             "styles": [
-               "apps/portal-shell/src/styles.scss",
-               {
-                  "input": "node_modules/@teyf/design-system/styles/theme.css",
-                  "bundleName": "teyf-theme",
-                  "inject": false
-               }
+               "libs/platform/design-system/src/styles/theme.css",
+               "apps/portal-shell/src/styles.scss"
             ],
             "serviceWorker": "apps/portal-shell/ngsw-config.json",
             "allowedCommonJsDependencies": [

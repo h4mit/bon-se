@@ -3,6 +3,7 @@ module.exports = {
    preset: '../../../jest.preset.js',
    setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
    coverageDirectory: '../../../coverage/libs/platform/shell',
+   moduleNameMapper: { '^(\\.{1,2}/.*)\\.js$': '$1' },
    transform: {
       '^.+\\.(ts|mjs|js|html)$': [
          'jest-preset-angular',
@@ -12,7 +13,9 @@ module.exports = {
          }
       ]
    },
-   transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@angular|@bon3)'],
+   transformIgnorePatterns: [
+      'node_modules/(?!.*\\.mjs$|@angular|@bon3|lit(?:/|-)|@lit(?:/|-labs/))'
+   ],
    snapshotSerializers: [
       'jest-preset-angular/build/serializers/no-ng-attributes',
       'jest-preset-angular/build/serializers/ng-snapshot',

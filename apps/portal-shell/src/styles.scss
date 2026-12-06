@@ -13,9 +13,6 @@
 
 html {
    scroll-behavior: smooth;
-   // Mobile browsers flash a translucent blue (#33b5e5 at 40%) over tapped
-   // elements. The property is inherited, so this also reaches the shadow
-   // roots of Teyf menu items and bottom navigation without touching Teyf.
    -webkit-tap-highlight-color: transparent;
 }
 
@@ -60,15 +57,4 @@ textarea {
    html {
       scroll-behavior: auto;
    }
-}
-
-// Teyf elements are defined by the shared widget runtime, which is loaded after
-// the first render (see WidgetRuntimePreloader). Until then they keep their
-// space but stay invisible, so the shell never flashes unstyled Teyf content.
-teyf-app-header:not(:defined),
-teyf-menu-item:not(:defined),
-teyf-icon:not(:defined),
-teyf-bottom-navigation:not(:defined),
-teyf-alert:not(:defined) {
-   visibility: hidden;
 }

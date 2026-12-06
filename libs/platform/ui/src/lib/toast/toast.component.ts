@@ -1,21 +1,12 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { TeyfAlert } from '@teyf/angular/alert';
-import { ToastService, ToastVariant, TOAST_CONFIG } from '@bon3/core';
+import { LocalizationService, ToastService, TOAST_CONFIG } from '@bon3/core';
 
-const TEYF_VARIANTS: Record<
-   ToastVariant,
-   'primary' | 'danger' | 'warning' | 'info'
-> = {
-   success: 'primary',
-   error: 'danger',
-   warning: 'warning',
-   info: 'info'
-};
+import { Bon3Alert } from '@bon3/design-system/angular/alert';
 
 @Component({
+   imports: [Bon3Alert],
    selector: 'lib-toast',
    standalone: true,
-   imports: [TeyfAlert],
    templateUrl: './toast.component.html',
    changeDetection: ChangeDetectionStrategy.OnPush,
    styleUrl: './toast.component.scss'
@@ -24,7 +15,5 @@ export class ToastComponent {
    readonly svc = inject(ToastService);
    readonly config = inject(TOAST_CONFIG);
 
-   variant(variant: ToastVariant): (typeof TEYF_VARIANTS)[ToastVariant] {
-      return TEYF_VARIANTS[variant];
-   }
+   readonly i18n = inject(LocalizationService);
 }

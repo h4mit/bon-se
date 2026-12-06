@@ -338,7 +338,7 @@ a:hover {
 
 // @media (max-width: 1024px) {
 .app-shell {
-   // Clear the Teyf bar and the bottom safe area.
+   // Clear the navigation and the bottom safe area.
    --shell-bottom-nav-height: 72px;
    --shell-bottom-nav-inset: calc(1rem + env(safe-area-inset-bottom, 0px));
    display: block;
@@ -438,25 +438,8 @@ a:hover {
       background: color-mix(in srgb, var(--color-primary) 15%, transparent);
       border-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
    }
-
-   teyf-bottom-navigation {
-      --teyf-color-text-secondary: var(--color-muted, #cbd5e1);
-      --teyf-color-text-disabled: var(--color-border, #475467);
-   }
 }
 
-.mobile-nav-img {
-   width: 24px;
-   height: 24px;
-   border-radius: 4px;
-   object-fit: contain;
-}
-
-.mobile-nav-img.active-filter,
-.mobile-nav-svg-active-filter {
-   filter: brightness(0) invert(1);
-}
-
-.mobile-nav-icon {
-   font-size: 1.4rem;
+bon3-bottom-navigation {
+   width: min(calc(100% - 1.5rem), 476px);
 }

@@ -1,0 +1,9 @@
+@let media = icon(); @if (media.animation) {
+<span #animation class="animation" [hidden]="!ready()"></span> } @if
+(media.image) {
+<img [src]="media.image | assetUrl" alt="" />
+} @else if (media.text) {
+<span class="text">{{ media.text }}</span>
+} @else if (!ready()) {
+<bon3-icon name="grid" />
+}

@@ -1,21 +1,11 @@
-<div
-   class="toast-region"
-   [class]="'toast-region toast-region--' + config.position"
-   aria-live="polite"
-   aria-atomic="false"
->
-   <!-- Load immediately for a toast; idle still preloads the alert adapter. -->
-   @defer (when svc.toasts().length > 0; on idle) {
-      @for (item of svc.toasts(); track item.id) {
-         <teyf-alert
-            [variant]="variant(item.variant)"
-            [message]="item.message"
-            placement="inline"
-            [duration]="0"
-            [closable]="true"
-            [open]="true"
-            (teyf-close)="svc.dismiss(item.id)"
-         />
-      }
+<div [class]="'toast-region toast-region--' + config.position">
+   @for (item of svc.toasts(); track item.id) {
+      <bon3-alert
+         [attr.variant]="item.variant"
+         [attr.close-label]="i18n.t('core.toast.close-aria-label')"
+         closable
+         (bon3-close)="svc.dismiss(item.id)"
+         >{{ item.message }}</bon3-alert
+      >
    }
 </div>

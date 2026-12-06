@@ -6,7 +6,7 @@ export const DEFAULT_TOAST_CONFIG: ToastConfig = {
 };
 
 /**
- * Presentation-only options for the shared Teyf toast host.
+ * Presentation-only options for the shared toast host.
  * Application roots may override this token without changing interceptors.
  */
 export const TOAST_CONFIG = new InjectionToken<ToastConfig>('TOAST_CONFIG', {

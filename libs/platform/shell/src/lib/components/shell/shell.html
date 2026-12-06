@@ -68,19 +68,25 @@
       </section>
    </aside>
 
-   @if (isCurrentRouteInMenu() && mobileNavItems().length > 0) { @defer (when
-   teyfLoaded()) {
-   <teyf-bottom-navigation
+   @if (isCurrentRouteInMenu() && mobileNavItems().length) { @defer (on
+   immediate) {
+   <nav
       class="mobile-bottom-nav"
-      role="navigation"
-      [attr.aria-label]="i18n.t('shell.mobile-nav.aria') || 'Mobile navigation'"
+      [attr.aria-label]="i18n.t('shell.mobile-nav.aria')"
       [attr.dir]="currentLang() === 'fa' ? 'rtl' : 'ltr'"
-      [items]="mobileNavItems()"
-      [selectedId]="currentMobileNavId()"
-      [lottieSpeed]="0.5"
-      (teyf-change)="onMobileNavChange($event)"
-      >&#8203;</teyf-bottom-navigation
    >
+      <bon3-bottom-navigation>
+         @for (item of mobileNavItems(); track item.id) {
+         <bon3-bottom-navigation-item
+            [attr.label]="item.label"
+            [attr.selected]="currentMobileNavId() === item.id ? '' : null"
+            (bon3-select)="media.play(); onMobileNavChange(item.id)"
+         >
+            <lib-mobile-nav-media #media slot="icon" [icon]="item.icon" />
+         </bon3-bottom-navigation-item>
+         }
+      </bon3-bottom-navigation>
+   </nav>
    } }
 
    <section class="content">

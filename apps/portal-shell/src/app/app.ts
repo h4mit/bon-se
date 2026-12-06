@@ -1,7 +1,8 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-import { PortalRouteContextService } from '@bon3/core';
-import { GlobalProgressBar, ToastComponent } from '@bon3/ui';
+import { PortalRouteContextService, ToastService } from '@bon3/core';
+import { GlobalProgressBar } from '@bon3/ui/lib/loading/global-progress-bar';
+import { ToastComponent } from '@bon3/ui/lib/toast/toast.component';
 import {
    isPortalViewportAllowed,
    portalViewportDeniedError,
@@ -19,6 +20,7 @@ import {
    }
 })
 export class App {
+   protected readonly toasts = inject(ToastService).toasts;
    private readonly router = inject(Router);
    private readonly routeContext = inject(PortalRouteContextService);
 
