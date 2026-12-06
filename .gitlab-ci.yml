@@ -176,6 +176,7 @@ image:bon3-control:
            - package.json
            - pnpm-lock.yaml
            - pnpm-workspace.yaml
+           - patches/**/*
            - nx.json
            - tsconfig*.json
            - .npmrc
@@ -198,16 +199,20 @@ image:portal-shell:
            - libs/control/client/**/*
            - libs/control/contracts/**/*
            - libs/platform/core/**/*
+           - libs/platform/design-system/**/*
            - libs/platform/features/dashboard/**/*
            - libs/platform/features/transfers/**/*
            - libs/platform/portal-runtime/**/*
            - libs/platform/shell/**/*
            - libs/platform/ui/**/*
+           - libs/platform/widget-runtime/**/*
+           - tools/widget-runtime/**/*
            - tools/workspace-tools/**/*
            - tools/release/build-image-artifacts.sh
            - package.json
            - pnpm-lock.yaml
            - pnpm-workspace.yaml
+           - patches/**/*
            - nx.json
            - tsconfig*.json
            - .npmrc
@@ -230,14 +235,17 @@ image:bon3-control-portal:
            - libs/control/client/**/*
            - libs/control/contracts/**/*
            - libs/platform/core/**/*
+           - libs/platform/design-system/**/*
            - libs/platform/portal-runtime/**/*
            - libs/platform/ui/**/*
            - libs/platform/widget-runtime/**/*
+           - tools/widget-runtime/**/*
            - tools/workspace-tools/**/*
            - tools/release/build-image-artifacts.sh
            - package.json
            - pnpm-lock.yaml
            - pnpm-workspace.yaml
+           - patches/**/*
            - nx.json
            - tsconfig*.json
            - .npmrc
