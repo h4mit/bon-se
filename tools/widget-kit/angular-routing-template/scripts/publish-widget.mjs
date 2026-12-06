@@ -1,12 +1,7 @@
 #!/usr/bin/env node
 
-import {
-   cpSync,
-   existsSync,
-   mkdirSync,
-   readFileSync,
-   writeFileSync
-} from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -69,7 +64,11 @@ function bump(type) {
 function pack() {
    const packageJson = readJson(join(root, 'package.json'));
    const manifest = readJson(join(root, 'widget.manifest.json'));
-   const distRelease = readJson(join(root, 'dist/widget-release.json'));
+   const releaseMetadata = readFileSync(
+      join(root, 'dist/widget-release.json'),
+      'utf8'
+   );
+   const distRelease = JSON.parse(releaseMetadata);
 
    if (
       packageJson.version !== manifest.version ||
@@ -80,6 +79,9 @@ function pack() {
    if (manifest.widgetId !== distRelease.widgetId) {
       throw new Error('Manifest and built release widgetId differ');
    }
+   if ((manifest.kind ?? 'content') !== (distRelease.kind ?? 'content')) {
+      throw new Error('Manifest and built release kind differ');
+   }
    const expectedWidgetId = `${getWidgetName(manifest)}-${manifest.version}`;
    if (manifest.widgetId !== expectedWidgetId) {
       throw new Error(`widgetId must match ${expectedWidgetId}`);
@@ -87,15 +89,28 @@ function pack() {
 
    const prefix = manifest.widgetId;
    const output = join(root, 'release');
-   mkdirSync(output, { recursive: true });
+   const localeArtifacts = ['fa', 'en'].map(locale => {
+      const entry = `${locale}/index.js`;
+      const bytes = readFileSync(join(root, 'dist', entry));
+      if (manifest.kind === 'authentication') {
+         const integrity = `sha256-${createHash('sha256').update(bytes).digest('base64')}`;
+         if (
+            distRelease.locales?.[locale] !== entry ||
+            distRelease.integrity?.[locale] !== integrity
+         ) {
+            throw new Error(
+               `Built ${locale} bundle differs from release metadata`
+            );
+         }
+      }
+      return { file: `${prefix}.${locale}.js`, bytes };
+   });
 
-   for (const [source, target] of [
-      ['dist/fa/index.js', `${prefix}.fa.js`],
-      ['dist/en/index.js', `${prefix}.en.js`],
-      ['dist/widget-release.json', `${prefix}.release.json`]
-   ]) {
-      cpSync(join(root, source), join(output, target));
+   mkdirSync(output, { recursive: true });
+   for (const { file, bytes } of localeArtifacts) {
+      writeFileSync(join(output, file), bytes);
    }
+   writeFileSync(join(output, `${prefix}.release.json`), releaseMetadata);
 
    console.log(`Packed ${prefix} to ${output}`);
 }

@@ -30,6 +30,18 @@ if (!['content', 'authentication'].includes(manifest.kind ?? 'content')) {
    throw new Error('widget manifest kind must be content or authentication');
 }
 
+// localize-widget writes these two bundles and pack publishes them by locale.
+if (
+   manifest.kind === 'authentication' &&
+   (manifest.locales?.fa !== 'fa/index.js' ||
+      manifest.locales?.en !== 'en/index.js' ||
+      Object.keys(manifest.locales).length !== 2)
+) {
+   throw new Error(
+      'Authentication releases require exactly fa/index.js and en/index.js in manifest.locales'
+   );
+}
+
 if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(manifest.version)) {
    throw new Error('version must be semantic, e.g. 1.2.0');
 }
