@@ -15,12 +15,12 @@
 - Control Portal داخلی با احراز هویت دیتابیسی و نقش‌های `super-admin`، `admin`، `editor` و `viewer`؛
 - Portal Shell داینامیک با route عمومی `/:portalName/:lang` و صفحه `not-found` برای پورتال نامعتبر؛
 - احراز هویت اختیاری و مختص هر پورتال از طریق authentication widget؛
-- اتصال server-to-server به Metapod برای login، OTP، register، password reset، refresh و `/me`؛
-- widget runtime با custom element، localized bundle، SRI و shared Angular/Teyf runtime؛
+- اتصال server-to-server به Keycloak برای login، OTP، register، password reset، refresh و `/me`؛
+- widget runtime با custom element، localized bundle، SRI و shared Angular/Lit runtime؛
 - حذف reference-safe صفحه و widget release با کد خطای پایدار و پاک‌سازی metadata یتیم؛
 - ایزولاسیون CSS سراسری ویجت‌ها (فعال فقط هنگام mount و محدودشده به المان ویجت) و lazy load ویجت‌های صفحه با spinner؛
 - loading با نوار بالای صفحه و مدیریت درخواست‌ها (اشتراک GETهای هم‌زمان، سقف هم‌زمانی، لغو با unsubscribe)؛
-- ذخیره artifact از طریق Metadoc، بدون اتصال مستقیم به MinIO/S3؛
+- ذخیرهٔ artifact در bucket خصوصی S3 از طریق BFF؛
 - MongoDB برای داده‌های control plane و Redis برای cache و state توزیع‌شده؛
 - buildهای جداگانه `development`، `stage` و `production` برای هر سه application اصلی؛
 - Swagger داخلی، health/readiness، structured logs و error envelope دو‌زبانه.
@@ -42,8 +42,8 @@
 │ control plane + BFF + proxy  │──────>│ Redis │
 └───────┬──────────┬───────────┘       └──────────────┘
         │          │
-        │          └──────────────> Metadoc ──> MinIO/S3
-        └─────────────────────────> Metapod ──> Identity provider
+        │          └──────────────> S3-compatible object storage
+        └─────────────────────────> Keycloak + Bon3 realm provider
                ^
                │ /api، cookie، runtime schema
 ┌──────────────┴───────────────┐
@@ -66,9 +66,9 @@ Widgetها فقط از قرارداد عمومی host استفاده می‌کن
 ## مرزهای قطعی
 
 - `portal-shell` و `bon3-control-portal` فقط `bon3-control` را فراخوانی می‌کنند.
-- Browser مستقیماً Metapod، Metadoc، MongoDB، Redis، Keycloak یا object storage را صدا نمی‌زند.
-- `bon3-control` مستقیماً به Keycloak، PostgreSQL، MinIO/S3، Kafka یا Elastic متصل نیست.
-- Control Portal احراز هویت داخلی دارد و به Metapod یا Keycloak وابسته نیست.
+- Browser مستقیماً MongoDB، Redis، Keycloak یا S3 را صدا نمی‌زند.
+- `bon3-control` مستقیماً به PostgreSQL، Kafka یا Elastic متصل نیست.
+- Control Portal احراز هویت داخلی دارد و به Keycloak وابسته نیست.
 - احراز هویت Portal Shell اختیاری است؛ نبود authentication widget نباید مانع ورود به پورتال public شود.
 - احراز هویت در سطح پورتال assign می‌شود و مستقل از channel است؛ انتخاب authentication widget آن را برای تمام channelهای همان پورتال فعال می‌کند.
 - تم انتخابی هر کاربر احرازشده با کلید مرکب کاربر و پورتال در MongoDB نگهداری می‌شود؛ پورتال دیگر preference مستقلی دارد و حذف یک تم، کاربر را به تم پیش‌فرض جاری همان پورتال برمی‌گرداند.
@@ -105,18 +105,21 @@ Widgetها فقط از قرارداد عمومی host استفاده می‌کن
 | `libs/platform/features/dashboard` | feature نصب‌شده dashboard برای reference shell                                    |
 | `libs/platform/features/transfers` | feature نصب‌شده transfers برای reference shell                                    |
 
-ذخیره/اشتراک رسید در اپ از پلاگین native `TeyfReceipt` عبور می‌کند: PNG در
+ذخیره/اشتراک رسید در اپ از پلاگین native `Bon3Receipt` عبور می‌کند: PNG در
 Photos/گالری ذخیره می‌شود و متن/تصویر با برگهٔ سیستم به اشتراک می‌روند.
-اتصال وب به پلاگین به نسخهٔ جدید Teyf نیاز دارد؛ نسخهٔ نصب‌شدهٔ `1.5.6` هنوز
-این مسیر را صدا نمی‌زند. ترتیب rollout و پذیرش دستگاه در
+ویجت رسید در انتشار سازگار با runtime جدید می‌تواند API بومی `Bon3Receipt` را فراخوانی کند. ترتیب انتشار باینری و پذیرش دستگاه در
 [راهنمای عملیات](docs/operations/README.md#ذخیره-و-اشتراک-رسید-در-native) آمده است.
+
+### Bon3 Design System
+
+اجزای مشترک با Lit پیاده‌سازی شده‌اند. `pnpm run design-system` کاتالوگ تعاملی را روی `http://127.0.0.1:4310` اجرا می‌کند. [راهنمای مصرف و انتشار](docs/packages/design-system.md)
 
 ### Tooling
 
 | Path                    | مسئولیت                                                                     |
 | ----------------------- | --------------------------------------------------------------------------- |
 | `tools/widget-kit`      | template، validation، build و publish contract برای repository مستقل widget |
-| `tools/widget-runtime`  | shared Angular/Teyf browser runtime برای remote widgetها                    |
+| `tools/widget-runtime`  | shared Angular/Lit browser runtime برای remote widgetها                    |
 | `tools/workspace-tools` | plugin و generatorهای داخلی Nx                                              |
 | `tools/mobile`          | sync/build مربوط به Capacitor، Android و iOS                                |
 | `tools/i18n`            | استخراج و merge ترجمه‌های Angular                                           |
@@ -213,7 +216,7 @@ Browser فقط endpointهای BFF را صدا می‌زند:
 ```text
 username + password
   -> POST /api/auth/portal/start
-  -> bon3-control calls Metapod
+  -> bon3-control calls the Keycloak realm provider
   -> challenge_id sealed in HttpOnly cookie
 
 OTP (5 digits)
@@ -227,9 +230,9 @@ first protected portal page
   -> roles, permissions, resources and kyc_level
 ```
 
-Login verify از `/api/metapod/v1/auth/verify` و registration verify از `/api/metapod/v1/auth/register/verify` استفاده می‌کند. `/me` یک call مستقل بعد از login است و داخل verify اجرا نمی‌شود.
+Login verify از `/bon3/auth/verify` و registration verify از `/bon3/auth/register/verify` استفاده می‌کند. `/me` یک call مستقل بعد از login است و داخل verify اجرا نمی‌شود.
 
-جزئیات request/response، cookieها، refresh/logout و شکاف‌های قرارداد Metapod در [مستند auth](docs/auth/authentication-authorization.md) قرار دارد.
+جزئیات request/response، cookieها، refresh/logout و قرارداد Keycloak در [مستند auth](docs/auth/authentication-authorization.md) قرار دارد.
 
 ## احراز هویت Control Portal
 
@@ -281,7 +284,7 @@ pnpm run widget-kit:create
 - هر bundle احراز هویت باید حداکثر `100 KiB` باشد.
 - PNGها و سایر presentation assetها در bundle جاسازی می‌شوند.
 - SRI باید با bytes فایل منتشرشده یکسان باشد.
-- Angular، RxJS و Teyf از shared runtime استفاده می‌شوند و نباید در هر widget تکرار شوند.
+- Angular، RxJS و اجزای Bon3 از shared runtime استفاده می‌شوند و نباید در هر widget تکرار شوند.
 - widget APIها را relative از `/api` و با host interceptor صدا می‌زند.
 
 جریان release:
@@ -290,7 +293,7 @@ pnpm run widget-kit:create
 build independent widget
   -> import release metadata in Control Portal
   -> upload localized artifacts through bon3-control
-  -> bon3-control stores via Metadoc
+  -> bon3-control writes to a private S3 bucket
   -> activate release
   -> assign content widget to page slot
      or assign authentication widget to portal
@@ -300,21 +303,21 @@ build independent widget
 
 ## داده و integrationها
 
-| سیستم   | مالکیت                                                                                             |
-| ------- | -------------------------------------------------------------------------------------------------- |
-| MongoDB | portal catalog، pages/layout، releases، control users، session metadata، user portal theme و audit |
-| Redis   | runtime cache، invalidation، rate limit و state موقت توزیع‌شده                                     |
-| Metapod | هویت کاربران پورتال، OTP، token، role/group/resource/scope و `/me`                                 |
-| Metadoc | facade ذخیره object و policy/credential مربوط به MinIO/S3                                          |
-| APISIX  | TLS، routing، trusted channel headers، network policy و edge rate limit                            |
+| سیستم    | مالکیت                                                                                             |
+| -------- | -------------------------------------------------------------------------------------------------- |
+| MongoDB  | portal catalog، pages/layout، releases، control users، session metadata، user portal theme و audit |
+| Redis    | runtime cache، invalidation، rate limit و state موقت توزیع‌شده                                     |
+| Keycloak | هویت کاربران پورتال، OTP، token، role/group/resource/scope و `/me`                                 |
+| S3       | نگهداری فایل‌ها و artifactها در bucket خصوصی                                                       |
+| APISIX   | TLS، routing، trusted channel headers، network policy و edge rate limit                            |
 
 `uploads/widgets` فقط development convenience است. production volume یا credential ذخیره‌سازی مستقیم ندارد.
 
 ## اجرای محلی
 
-برای اجرای کامل از Node.js نسخهٔ ۲۴٫۱۵٫۰ یا بالاتر در شاخهٔ ۲۴، نسخهٔ pnpm ثبت‌شده در `packageManager` و Docker با کانتینرهای لینوکسی و Compose دارای گزینهٔ `--wait-timeout` استفاده کنید. نصب وابستگی‌ها به رجیستری داخلی بسته‌های Teyf دسترسی می‌خواهد.
+برای اجرای کامل، Node.js شاخهٔ `26.x` یا نسخهٔ `24.15.0` به بالا از شاخهٔ ۲۴ را نصب کنید. همچنین به نسخهٔ pnpm ثبت‌شده در `packageManager`، Docker با کانتینرهای لینوکسی و Compose دارای گزینهٔ `--wait-timeout` نیاز دارید.
 
-تنظیمات backend را در `.env/.local/.backend` یا محیط پردازش قرار دهید. [راهنمای اجرای محلی](docs/operations/README.md#اجرای-development-محلی) پورت‌ها، اتصال دیتابیس و مرجع متغیرهای الزامی را مشخص می‌کند.
+لانچر برای MongoDB، Redis، Keycloak و S3 تنظیمات محلی می‌سازد. برای دریافت کد پنج‌رقمی، درگاه پیامک را به Keycloak متصل کنید. [اجرای محلی](docs/operations/README.md#اجرای-development-محلی) · [پیکربندی Keycloak و پیامک](docs/keycloak/README.md)
 
 ```bash
 pnpm run dev
@@ -456,18 +459,18 @@ Portal خاموش می‌شود.
 
 ## مستندات
 
-| موضوع                  | سند                                                                                        |
-| ---------------------- | ------------------------------------------------------------------------------------------ |
-| فهرست کل مستندات       | [`docs/README.md`](docs/README.md)                                                         |
-| معماری و تصمیم‌ها      | [`docs/architecture/README.md`](docs/architecture/README.md)                               |
-| auth و authorization   | [Authentication and authorization](docs/auth/authentication-authorization.md)              |
-| Control Portal         | [Control Portal](docs/apps/bon3-control-portal.md)                                         |
-| Metapod password reset | [`docs/metapod/password-reset-contract.md`](docs/metapod/password-reset-contract.md)       |
-| Metadoc object storage | [`docs/metadoc/README.md`](docs/metadoc/README.md)                                         |
-| Native widget storage  | [`docs/architecture/widget-secure-storage.md`](docs/architecture/widget-secure-storage.md) |
-| environment و عملیات   | [`docs/operations/README.md`](docs/operations/README.md)                                   |
-| roadmap و sprintها     | [`docs/roadmap.md`](docs/roadmap.md)                                                       |
-| قواعد مهندسی و agent   | [`docs/engineering/agent-guidelines.md`](docs/engineering/agent-guidelines.md)             |
+| موضوع                    | سند                                                                                        |
+| ------------------------ | ------------------------------------------------------------------------------------------ |
+| فهرست کل مستندات         | [`docs/README.md`](docs/README.md)                                                         |
+| معماری و تصمیم‌ها        | [`docs/architecture/README.md`](docs/architecture/README.md)                               |
+| auth و authorization     | [Authentication and authorization](docs/auth/authentication-authorization.md)              |
+| Control Portal           | [Control Portal](docs/apps/bon3-control-portal.md)                                         |
+| Portal identity provider | [`docs/keycloak/README.md`](docs/keycloak/README.md)                                       |
+| S3 object storage        | [`docs/metadoc/README.md`](docs/metadoc/README.md)                                         |
+| Native widget storage    | [`docs/architecture/widget-secure-storage.md`](docs/architecture/widget-secure-storage.md) |
+| environment و عملیات     | [`docs/operations/README.md`](docs/operations/README.md)                                   |
+| roadmap و sprintها       | [`docs/roadmap.md`](docs/roadmap.md)                                                       |
+| قواعد مهندسی و agent     | [`docs/engineering/agent-guidelines.md`](docs/engineering/agent-guidelines.md)             |
 
 ## Roadmap خلاصه
 

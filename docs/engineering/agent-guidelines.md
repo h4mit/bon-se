@@ -46,7 +46,7 @@ Skill جای inspection repository را نمی‌گیرد؛ هر ادعا بای
 - textها از localization رسمی و message key بیایند؛ `fa` RTL و `en` LTR است.
 - دسترسی UI باید با permission backend هم‌تراز باشد اما جای backend guard را نگیرد.
 - DOM API و asset loader باید SSR/CSR assumption را صریح نگه دارد؛ Portal Shell فعلاً CSR است.
-- Teyf در Portal Shell/widget طبق shared runtime مصرف شود؛ Control Portal الزام Teyf ندارد.
+- اجزای Lit در کتابخانهٔ طراحی Bon3 تعریف می‌شوند و از adapterهای Angular یا runtime ویجت مصرف می‌شوند.
 
 - componentها کوچک و مستقل بمانند: template حداکثر ۱۵۰ خط، class حداکثر ۲۵۰ خط و بدون بالا بردن budget استایل. وضعیت‌ها (خالی/خطا/بارگذاری)، dialogها، pickerها و SVGها component جدا باشند. فرم‌های چندبخشی یک `FormGroup` در والد دارند و هر بخش کسب‌وکار یک component فرزند است که با `ControlContainer` و `formGroupName` به همان فرم وصل می‌شود؛ اعتبارسنجی و submit در والد می‌ماند. این قاعده در review تسک‌های تیم هم بررسی می‌شود.
 
@@ -90,7 +90,7 @@ Skill جای inspection repository را نمی‌گیرد؛ هر ادعا بای
 - localized auth release سه artifact دارد. هدف production آن `100 KiB` است و
   upload فعلاً تا 20 MiB پذیرفته می‌شود.
 - imageهای auth داخل bundle هستند؛ object جداگانه برای آن‌ها نسازید.
-- Angular/RxJS/Teyf را در feature bundle duplicate نکنید.
+- Angular/RxJS/Bon3 elements را در feature bundle duplicate نکنید.
 - SRI، URL deduplication، custom-element verification و cleanup را حفظ کنید.
 - widget فقط `/api` یا host-provided API را صدا می‌زند.
 
@@ -98,9 +98,9 @@ Skill جای inspection repository را نمی‌گیرد؛ هر ادعا بای
 
 - MongoDB source of truth control plane است.
 - Redis cache/state موقت است و باید invalidation روشن داشته باشد.
-- objectها فقط از Metadoc عبور می‌کنند.
-- هویت Portal فقط از Metapod می‌آید.
-- direct Keycloak/PostgreSQL/MinIO/Kafka/Elastic integration اضافه نکنید مگر تصمیم معماری جدید تصویب شود.
+- objectها فقط از S3 عبور می‌کنند.
+- هویت Portal فقط از Keycloak می‌آید.
+- direct PostgreSQL/Kafka/Elastic integration اضافه نکنید مگر تصمیم معماری جدید تصویب شود.
 
 ## ۸. تست و verification
 

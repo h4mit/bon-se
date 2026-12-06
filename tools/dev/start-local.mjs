@@ -1,14 +1,15 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import * as util from 'node:util';
+import required from '../../apps/bon3-control/src/config/required-runtime-variables.json' with { type: 'json' };
+import { prepareLocalBackend } from './local-backend.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const compose = ['compose', '-f', 'docker-compose.yml'];
 
-function runCommand(command, args, capture = false) {
+function runCommand(command, args, capture = false, env = process.env) {
    // pnpm may be a .cmd shim on Windows. All arguments here are fixed by this launcher.
    const shim = command === 'pnpm' && process.platform === 'win32';
    const result = spawnSync(
@@ -16,6 +17,7 @@ function runCommand(command, args, capture = false) {
       shim ? ['/d', '/c', command, ...args] : args,
       {
          cwd: root,
+         env,
          encoding: 'utf8',
          stdio: capture ? ['ignore', 'pipe', 'inherit'] : 'inherit'
       }
@@ -26,18 +28,6 @@ function runCommand(command, args, capture = false) {
       throw new Error(`${command} ${args.join(' ')} failed (${reason}).`);
    }
    return result.stdout?.trim();
-}
-
-function localEnvironment() {
-   // Same precedence as the BFF: process environment, local backend file, root .env file.
-   const settings = {};
-   for (const name of ['.env', '.env/.local/.backend']) {
-      const path = resolve(root, name);
-      if (statSync(path, { throwIfNoEntry: false })?.isFile()) {
-         Object.assign(settings, util.parseEnv(readFileSync(path, 'utf8')));
-      }
-   }
-   return { ...settings, ...process.env };
 }
 
 function checkPort(port) {
@@ -52,7 +42,13 @@ function checkPort(port) {
    });
 }
 
-async function checkPrerequisites() {
+// The full development install includes packages requiring Node 24 or later.
+export function supportsDevNode(version) {
+   const [major, minor] = version.split('.').map(Number);
+   return (major === 24 && minor >= 15) || major === 26;
+}
+
+async function checkPrerequisites({ checkOnly }) {
    const engine = runCommand(
       'docker',
       ['info', '--format', '{{.OSType}}'],
@@ -71,11 +67,9 @@ async function checkPrerequisites() {
       );
    }
 
-   const [major, minor] = process.versions.node.split('.').map(Number);
-   // The frozen dev dependency tree includes packages requiring Node 24.
-   if (major !== 24 || minor < 15) {
+   if (!supportsDevNode(process.versions.node)) {
       throw new Error(
-         `Use Node 24.15.0 or later in the 24.x line (current ${process.version}).`
+         `Use Node 24.15.0 or later in the 24.x line, or Node 26.x (current ${process.version}).`
       );
    }
    const { packageManager } = JSON.parse(
@@ -88,16 +82,7 @@ async function checkPrerequisites() {
       );
    }
 
-   const env = localEnvironment();
-   const required = JSON.parse(
-      readFileSync(
-         resolve(
-            root,
-            'apps/bon3-control/src/config/required-runtime-variables.json'
-         ),
-         'utf8'
-      )
-   );
+   const env = prepareLocalBackend(root, process.env, { checkOnly });
    const missing = required.filter(name => !env[name]?.trim());
    if (missing.length) {
       throw new Error(
@@ -118,6 +103,7 @@ async function checkPrerequisites() {
       );
    }
    await Promise.all([4200, 4301, 4303].map(checkPort));
+   return env;
 }
 
 export async function startLocal({
@@ -125,37 +111,50 @@ export async function startLocal({
    checkHost = checkPrerequisites,
    run = runCommand
 } = {}) {
-   await checkHost();
+   const env = await checkHost({ checkOnly });
    console.info('Local startup prerequisites passed.');
    if (!checkOnly) {
-      await run('pnpm', ['install', '--frozen-lockfile']);
-      await run('docker', [
-         ...compose,
-         'up',
-         '-d',
-         '--build',
-         'mongo',
-         'redis'
-      ]);
-      await run('docker', [
-         ...compose,
-         'run',
-         '--rm',
-         '--no-deps',
-         '-T',
-         'mongo-init'
-      ]);
-      await run('docker', [
-         ...compose,
-         'up',
-         '--no-recreate',
-         '--wait',
-         '--wait-timeout',
-         '90',
-         'mongo',
-         'redis'
-      ]);
-      await run('pnpm', ['run', 'start:all']);
+      const localPort = /^127\.0\.0\.1:(\d+)$/.exec(env.MONGODB_HOSTS)?.[1];
+      const services = localPort ? ['mongo', 'redis'] : ['redis'];
+      if (localPort) env.BON3_DEV_MONGO_PORT = localPort;
+      const localS3 = env.S3_ENDPOINT === 'http://127.0.0.1:4900';
+      if (localS3) services.push('s3');
+      if (env.KEYCLOAK_ISSUER_URL === 'http://127.0.0.1:4800/realms/portal') {
+         services.push('keycloak');
+      }
+      await run('pnpm', ['install', '--frozen-lockfile'], false, env);
+      await run(
+         'docker',
+         [...compose, 'up', '-d', '--build', ...services],
+         false,
+         env
+      );
+      if (localPort) {
+         await run('docker', [...compose, 'run', '--rm', '--no-deps', '-T', 'mongo-init'], false, env);
+      }
+      await run(
+         'docker',
+         [
+            ...compose,
+            'up',
+            '--no-recreate',
+            '--wait',
+            '--wait-timeout',
+            '180',
+            ...services
+         ],
+         false,
+         env
+      );
+      if (localS3) {
+         await run(
+            'docker',
+            [...compose, 'run', '--rm', '--no-deps', '-T', 's3-init'],
+            false,
+            env
+         );
+      }
+      await run('pnpm', ['run', 'start:all'], false, env);
    }
 }
 

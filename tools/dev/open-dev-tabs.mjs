@@ -19,7 +19,7 @@ const timeoutMs = Number(process.env.BON3_DEV_OPEN_TIMEOUT_MS ?? 120000);
 const startedAt = Date.now();
 
 await Promise.all(readyUrls.map(waitForUrl));
-openUrls(urls);
+if (urls.length) openUrls(urls);
 
 async function waitForUrl(url) {
    let ready = false;

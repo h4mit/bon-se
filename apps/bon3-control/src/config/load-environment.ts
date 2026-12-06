@@ -10,3 +10,13 @@ config({
    ],
    quiet: true
 });
+
+if (
+   process.env.BON3_ENVIRONMENT === 'development' &&
+   process.env.NODE_ENV !== 'production'
+) {
+   config({
+      path: resolve(workspaceRoot, '.env/.local/.providers'),
+      quiet: true
+   });
+}

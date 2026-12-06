@@ -43,6 +43,14 @@ const getMongoUri = (): string => {
 
    if (replicaSet) {
       params.set('replicaSet', replicaSet);
+      // The local Docker replica advertises its internal port, which may differ
+      // from the port published to the host.
+      if (
+         process.env.BON3_ENVIRONMENT === 'development' &&
+         /^127\.0\.0\.1:\d+$/.test(hosts)
+      ) {
+         params.set('directConnection', 'true');
+      }
    }
 
    const query = params.toString();

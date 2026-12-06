@@ -76,6 +76,7 @@ export class WidgetReleaseService {
       artifact: StoredUploadFile | undefined
    ): Promise<UploadedWidgetArtifact> {
       if (!artifact) throw new BadRequestException('invalid_widget_artifact');
+      validateWidgetRuntime(artifact);
       if (
          dto.kind === 'authentication' &&
          artifact.buffer.length > AUTHENTICATION_WIDGET_MAX_BUNDLE_BYTES
@@ -286,3 +287,4 @@ function defaultElementTag(widgetId: string): string {
       .replace(/[^a-z0-9-]/g, '');
    return clean.startsWith('b3w-') ? clean : `b3w-${clean}`;
 }
+import { validateWidgetRuntime } from '../policy/widget-runtime.policy';
