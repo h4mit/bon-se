@@ -4,17 +4,22 @@ import {
    assertCommunicationSubscriptionSource,
    canReceiveCommunicationEvent,
    isCommunicationAction,
+   isWidgetAuthSessionAction,
    type WidgetIntent,
    type WidgetServiceRequest
 } from '@bon3/widget-contracts';
 import { filter } from 'rxjs';
-import type { MountedWidgetHost } from '../types/layout-slot.types';
+import type {
+   AuthWidgetSessionHandler,
+   MountedWidgetHost
+} from '../types/layout-slot.types';
 
 /** Bind capabilities to this mounted release, including references retained after unmount. */
 export function createWidgetHost(
    sourceServiceId: string,
    intentBus: IntentBus,
-   request: <TResult>(request: WidgetServiceRequest) => Promise<TResult>
+   request: <TResult>(request: WidgetServiceRequest) => Promise<TResult>,
+   authSession?: AuthWidgetSessionHandler
 ): MountedWidgetHost {
    const subscriptions = new Set<() => void>();
    let active = true;
@@ -27,6 +32,23 @@ export function createWidgetHost(
          execute: async <TResult>(intent: WidgetIntent): Promise<TResult[]> => {
             assertMounted();
             const { action, payload } = intent;
+            if (action.startsWith('portal.auth.session.')) {
+               if (
+                  !authSession ||
+                  !sourceServiceId ||
+                  !isWidgetAuthSessionAction(action)
+               )
+                  throw new Error('auth_session_source_forbidden');
+               if (payload !== undefined)
+                  throw new Error('auth_session_payload_invalid');
+               const result = await authSession(
+                  action,
+                  sourceServiceId,
+                  assertMounted
+               );
+               assertMounted();
+               return [result as TResult];
+            }
             if (isCommunicationAction(action)) {
                assertCommunicationActionSource(action, sourceServiceId);
             }
@@ -40,11 +62,11 @@ export function createWidgetHost(
             input: WidgetServiceRequest
          ): Promise<TResult> => {
             assertMounted();
-            // Mailbox operations must use their source-authorized intent handlers.
+            // These API namespaces are owned by the BFF, outside registered services.
             if (
                !input.serviceKey ||
                !input.version ||
-               input.serviceKey.toLowerCase() === 'portal' ||
+               ['auth', 'portal'].includes(input.serviceKey.toLowerCase()) ||
                [
                   input.serviceKey,
                   input.version,
@@ -56,6 +78,8 @@ export function createWidgetHost(
          },
          subscribe: (action, callback) => {
             assertMounted();
+            if (action.startsWith('portal.auth.session.'))
+               throw new Error('auth_session_source_forbidden');
             const communication = isCommunicationAction(action);
             if (communication) {
                assertCommunicationSubscriptionSource(action, sourceServiceId);

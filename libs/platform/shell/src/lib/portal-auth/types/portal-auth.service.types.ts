@@ -21,10 +21,18 @@ export interface ApiEnvelope<T> {
 }
 
 export interface PortalUserProfile {
+   portalName?: string;
    phone: string;
    roles?: string[];
    permissions?: Record<string, unknown>;
    capabilities?: string[];
    kyc_level?: 'registered' | 'verified' | null;
    attributes?: Record<string, string>;
+}
+
+export interface PortalSessionReference {
+   portalName: string;
+   phone: string;
+   csrf: string;
+   token: string;
 }

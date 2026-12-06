@@ -12,6 +12,11 @@ export type {
 export * from './context';
 export * from './registration';
 export * from '../constants/events';
+export * from '../constants/auth-session';
+export type {
+   WidgetAuthSessionAction,
+   WidgetAuthSessionResponse
+} from './auth-session.types';
 export type {
    WidgetLoadState,
    WidgetReadyEvent,

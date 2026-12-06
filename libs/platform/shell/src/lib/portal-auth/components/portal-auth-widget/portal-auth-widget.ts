@@ -6,10 +6,12 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { LayoutSlot } from '@bon3/portal-runtime/layout-slot';
+import type { WidgetAuthSessionAction } from '@bon3/widget-contracts';
 import { PortalAuthPresentationService } from '../../services/portal-auth-presentation.service';
 import { PortalBiometricIntents } from '../../services/portal-biometric-intents.service';
 import { PortalIntroStateService } from '../../../portal-intro/services/portal-intro-state.service';
 import { portalRouteParameters } from '../../../utils/portal-route-parameters';
+import { PortalWidgetSessionService } from '../../services/portal-widget-session.service';
 
 @Component({
    selector: 'lib-portal-auth-widget',
@@ -22,10 +24,31 @@ import { portalRouteParameters } from '../../../utils/portal-route-parameters';
 export class PortalAuthWidget {
    private readonly route = inject(ActivatedRoute);
    private readonly introState = inject(PortalIntroStateService);
+   private readonly auth = inject(PortalWidgetSessionService);
    readonly presentation = inject(PortalAuthPresentationService).presentation;
    private readonly biometricSourceId = computed(
       () => this.presentation().widget?.widgetId
    );
+   readonly authSession = computed(() => {
+      const releaseId = this.presentation().widget?.widgetId;
+      const portal = portalRouteParameters(this.route.snapshot).portalName;
+      return (
+         action: WidgetAuthSessionAction,
+         sourceId: string,
+         assertMounted: () => void
+      ) =>
+         this.auth.execute(action, portal, () => {
+            assertMounted();
+            if (
+               !portal ||
+               !releaseId ||
+               sourceId !== releaseId ||
+               this.presentation().widget?.widgetId !== releaseId ||
+               portalRouteParameters(this.route.snapshot).portalName !== portal
+            )
+               throw new Error('auth_session_source_forbidden');
+         });
+   });
 
    constructor() {
       inject(PortalBiometricIntents).start(this.biometricSourceId);

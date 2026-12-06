@@ -1,3 +1,4 @@
+import { portalAuthErrorCode } from '../utils/portal-auth-error-code';
 import type {
    PortalLoginChallenge,
    PortalPasswordResetChallenge,
@@ -25,12 +26,14 @@ import {
    ServiceCategoryService
 } from '@bon3/control-client';
 import {
+   readSessionCsrf,
    readSessionMarker,
    viewerKey,
    sessionCsrfHeaders,
    widgetPermissions
 } from '../utils/portal-viewer';
 import { firstValueFrom, timeout } from 'rxjs';
+import { PortalSessionReferenceService } from './portal-session-reference.service';
 
 export class PortalAuthError extends Error {
    constructor(readonly code: string) {
@@ -45,6 +48,7 @@ export class PortalAuthService {
    private readonly pages = inject(Bon3PageService);
    private readonly menu = inject(PortalMenuService);
    private readonly services = inject(ServiceCategoryService);
+   private readonly references = inject(PortalSessionReferenceService);
    /** Session marker (see readSessionMarker) when the profile last loaded. */
    private loadedSessionMarker: string | null | undefined;
    private readonly challengeState = signal<PortalLoginChallenge | null>(null);
@@ -85,7 +89,7 @@ export class PortalAuthService {
             otpLength: payload.otpLength ?? 5
          });
       } catch (error) {
-         throw new PortalAuthError(this.errorCode(error));
+         throw new PortalAuthError(portalAuthErrorCode(error));
       }
    }
 
@@ -106,7 +110,7 @@ export class PortalAuthService {
          this.setProfile(null);
          this.clearChallenge();
       } catch (error) {
-         throw new PortalAuthError(this.errorCode(error));
+         throw new PortalAuthError(portalAuthErrorCode(error));
       }
    }
 
@@ -135,7 +139,7 @@ export class PortalAuthService {
             otpLength: payload.otpLength ?? 5
          });
       } catch (error) {
-         throw new PortalAuthError(this.errorCode(error));
+         throw new PortalAuthError(portalAuthErrorCode(error));
       }
    }
 
@@ -162,7 +166,7 @@ export class PortalAuthService {
             otpLength: payload.otpLength ?? 5
          });
       } catch (error) {
-         throw new PortalAuthError(this.errorCode(error));
+         throw new PortalAuthError(portalAuthErrorCode(error));
       }
    }
 
@@ -182,7 +186,7 @@ export class PortalAuthService {
          );
          this.registrationState.set(null);
       } catch (error) {
-         throw new PortalAuthError(this.errorCode(error));
+         throw new PortalAuthError(portalAuthErrorCode(error));
       }
    }
 
@@ -201,7 +205,7 @@ export class PortalAuthService {
             )
          );
       } catch (error) {
-         throw new PortalAuthError(this.errorCode(error));
+         throw new PortalAuthError(portalAuthErrorCode(error));
       }
    }
 
@@ -224,7 +228,7 @@ export class PortalAuthService {
             )
          );
       } catch (error) {
-         throw new PortalAuthError(this.errorCode(error));
+         throw new PortalAuthError(portalAuthErrorCode(error));
       }
    }
 
@@ -243,7 +247,7 @@ export class PortalAuthService {
             )
          );
       } catch (error) {
-         throw new PortalAuthError(this.errorCode(error));
+         throw new PortalAuthError(portalAuthErrorCode(error));
       }
    }
 
@@ -263,7 +267,7 @@ export class PortalAuthService {
          );
          this.passwordResetState.set(null);
       } catch (error) {
-         throw new PortalAuthError(this.errorCode(error));
+         throw new PortalAuthError(portalAuthErrorCode(error));
       }
    }
 
@@ -293,18 +297,24 @@ export class PortalAuthService {
       }
    }
 
-   /**
-    * Whether the BFF confirms a signed-in session right now, ignoring the
-    * cached profile (it may be stale, e.g. signed in or out in another tab,
-    * or an expired token that sent the viewer to login). Without a session
-    * cookie this answers false without a request.
-    */
-   async hasVerifiedSession(navigationId?: number): Promise<boolean> {
+   /** Recheck the current BFF session, or answer immediately if its cookie is absent. */
+   async hasVerifiedSession(
+      navigationId?: number,
+      requireAvailable = false
+   ): Promise<boolean> {
       if (readSessionMarker() === null) {
          await this.syncSession(navigationId);
          return false;
       }
-      return this.refreshSession(navigationId);
+      return requireAvailable
+         ? this.requestSessionRefresh()
+         : this.refreshSession(navigationId);
+   }
+
+   clearSession(): void {
+      this.navigationSessionRequest = undefined;
+      this.loadedSessionMarker = undefined;
+      this.setProfile(null);
    }
 
    /** Reload server-owned authorization, once per router navigation. */
@@ -313,14 +323,15 @@ export class PortalAuthService {
          if (this.navigationSessionRequest?.navigationId === navigationId) {
             return this.navigationSessionRequest.request;
          }
-         const request = this.requestSessionRefresh();
+         const request = this.requestSessionRefresh().catch(() => false);
          this.navigationSessionRequest = { navigationId, request };
          return request;
       }
-      return this.requestSessionRefresh();
+      return this.requestSessionRefresh().catch(() => false);
    }
 
    private requestSessionRefresh(): Promise<boolean> {
+      this.references.invalidateChangedSession();
       if (!this.sessionRequest) {
          this.sessionRequest = this.loadSession().finally(() => {
             this.sessionRequest = null;
@@ -330,8 +341,14 @@ export class PortalAuthService {
    }
 
    private async loadSession(): Promise<boolean> {
+      const initialCsrf = readSessionCsrf();
       try {
-         return await this.loadSessionProfile();
+         const verified = await this.loadSessionProfile();
+         // A login or cookie rotation may have occurred while /me was in flight.
+         const csrf = readSessionCsrf();
+         if (!verified && csrf && csrf !== initialCsrf)
+            return await this.loadSessionProfile();
+         return verified;
       } finally {
          // Read after a possible refresh, which may rotate the cookie.
          this.loadedSessionMarker = readSessionMarker();
@@ -340,17 +357,21 @@ export class PortalAuthService {
 
    private async loadSessionProfile(): Promise<boolean> {
       this.sessionUnavailableState.set(false);
+      const csrfBeforeRequest = readSessionCsrf();
       try {
-         this.setProfile(await this.me());
-         return true;
+         return await this.loadVerifiedProfile();
       } catch (error) {
          // Only an expired access token (401) is worth a refresh attempt -
          // any other failure means there's nothing to recover here. The
          // profile is kept until the refresh settles so the viewer does not
          // flip to anonymous and back (and refetch everything twice).
-         if (!(error instanceof HttpErrorResponse) || error.status !== 401) {
+         if (readSessionCsrf() !== csrfBeforeRequest) {
             this.setProfile(null);
             return false;
+         }
+         if (!(error instanceof HttpErrorResponse) || error.status !== 401) {
+            this.setProfile(null);
+            throw error;
          }
       }
       // No CSRF cookie means no session: there is nothing to refresh.
@@ -377,12 +398,21 @@ export class PortalAuthService {
                )
                .pipe(timeout({ first: 10000 }))
          );
-         this.setProfile(await this.me());
-         return true;
-      } catch {
+         return await this.loadVerifiedProfile();
+      } catch (error) {
          this.setProfile(null);
-         return false;
+         if (error instanceof HttpErrorResponse && error.status === 401)
+            return false;
+         throw error;
       }
+   }
+
+   private async loadVerifiedProfile(): Promise<boolean> {
+      const csrf = readSessionCsrf();
+      const profile = await this.me();
+      const current = readSessionCsrf() === csrf;
+      this.setProfile(current ? profile : null, csrf);
+      return current;
    }
 
    /**
@@ -426,7 +456,7 @@ export class PortalAuthService {
             )
          );
       } catch (error) {
-         throw new PortalAuthError(this.errorCode(error));
+         throw new PortalAuthError(portalAuthErrorCode(error));
       }
    }
 
@@ -442,12 +472,12 @@ export class PortalAuthService {
       return bon3ApiUrl('auth');
    }
 
-   /**
-    * Publishes the viewer identity and, when it changed, refetches every
-    * per-user response already on screen (menu, service catalog, pages) so
-    * widgets gated by sign-in or KYC level appear without a page reload.
-    */
-   private setProfile(profile: PortalUserProfile | null): void {
+   /** Update per-user data when sign-in or KYC changes the viewer. */
+   private setProfile(
+      profile: PortalUserProfile | null,
+      csrf: string | null = null
+   ): void {
+      this.references.update(profile, csrf);
       this.profileState.set(profile);
       this.runtime.setWidgetPermissions(widgetPermissions(profile));
       const viewer = profile ? viewerKey(profile) : ANONYMOUS_VIEWER;
@@ -465,30 +495,5 @@ export class PortalAuthService {
          'data' in response
          ? response.data
          : response;
-   }
-
-   private errorCode(error: unknown): string {
-      if (!(error instanceof HttpErrorResponse)) return 'error.unexpected';
-      const responseCode =
-         typeof error.error === 'object' &&
-         error.error !== null &&
-         typeof (error.error as { code?: unknown }).code === 'string'
-            ? (error.error as { code: string }).code
-            : '';
-      if (
-         responseCode === 'missing_password_reset_challenge' ||
-         responseCode === 'invalid_password_reset_challenge' ||
-         responseCode === 'missing_registration_challenge' ||
-         responseCode === 'invalid_registration_challenge'
-      )
-         return 'auth.challenge_missing';
-      if (responseCode === 'keycloak_auth_conflict')
-         return 'auth.registration.exists';
-      if (responseCode === 'keycloak_request_rejected')
-         return 'auth.registration.identity-invalid';
-      if (error.status === 401) return 'auth.credentials_invalid';
-      if (error.status === 429) return 'auth.too_many_attempts';
-      if (error.status >= 500) return 'auth.service_unavailable';
-      return 'auth.request_failed';
    }
 }

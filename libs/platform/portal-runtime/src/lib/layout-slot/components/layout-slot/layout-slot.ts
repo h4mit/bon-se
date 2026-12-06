@@ -1,5 +1,8 @@
 import { createWidgetHost } from '../../utils/create-widget-host';
-import type { MountedWidgetHost } from '../../types/layout-slot.types';
+import type {
+   AuthWidgetSessionHandler,
+   MountedWidgetHost
+} from '../../types/layout-slot.types';
 import { NgComponentOutlet } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import {
@@ -62,6 +65,7 @@ export class LayoutSlot {
    readonly widgetElementTag = input<string | null>(null);
    readonly widgetIntegrity = input<string | null>(null);
    readonly widgetConfig = input<Record<string, unknown> | null>(null);
+   readonly authSession = input<AuthWidgetSessionHandler>();
    readonly resolutionPending = input(false);
    /** Single-widget pages: center loading and unavailable states in the viewport. */
    readonly fillViewportState = input(false);
@@ -130,6 +134,7 @@ export class LayoutSlot {
          this.widgetElementTag();
          this.widgetBuildUrl();
          this.widgetIntegrity();
+         this.authSession();
          const widgetId = this.remoteWidgetId();
          const host = this.host()?.nativeElement;
 
@@ -197,8 +202,11 @@ export class LayoutSlot {
 
    private createHost(): MountedWidgetHost {
       const sourceServiceId = this.widgetId() ?? '';
-      return createWidgetHost(sourceServiceId, this.intentBus, request =>
-         this.requestService(request, sourceServiceId)
+      return createWidgetHost(
+         sourceServiceId,
+         this.intentBus,
+         request => this.requestService(request, sourceServiceId),
+         this.authSession()
       );
    }
 

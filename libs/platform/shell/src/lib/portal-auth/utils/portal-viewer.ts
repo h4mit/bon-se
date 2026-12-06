@@ -9,13 +9,17 @@ import type { PortalUserProfile } from '../types/portal-auth.service.types';
  * profile and per-user data without a request. Null when signed out.
  */
 export function readSessionMarker(): string | null {
-   const csrf = readCookie('b3_csrf');
+   const csrf = readSessionCsrf();
    return csrf ? `${csrf}|${readCookie('b3_viewer') ?? ''}` : null;
+}
+
+export function readSessionCsrf(): string | null {
+   return readCookie('b3_csrf');
 }
 
 /** Undefined without the cookie, which also means there is no session. */
 export function sessionCsrfHeaders(): HttpHeaders | undefined {
-   const token = readCookie('b3_csrf');
+   const token = readSessionCsrf();
    return token
       ? new HttpHeaders({ 'x-csrf-token': decodeURIComponent(token) })
       : undefined;

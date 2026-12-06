@@ -1,24 +1,80 @@
 import type { IntentBus } from '@bon3/core';
 import {
    WIDGET_COMMUNICATION_ACTIONS as actions,
+   WIDGET_AUTH_SESSION_ACTIONS as sessionActions,
    type WidgetIntent
 } from '@bon3/widget-contracts';
 import { Subject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { createWidgetHost } from './create-widget-host';
+import type { AuthWidgetSessionHandler } from '../types/layout-slot.types';
 
-function setup(source: string) {
+function setup(source: string, authSession?: AuthWidgetSessionHandler) {
    const intents$ = new Subject<{ action: string; payload: unknown }>();
    const dispatch = vi.fn().mockResolvedValue([]);
    const request = vi.fn().mockResolvedValue({});
    const bus = { intents$, dispatch } as unknown as IntentBus;
    return {
-      host: createWidgetHost(source, bus, request),
+      host: createWidgetHost(source, bus, request, authSession),
       intents$,
       dispatch,
       request
    };
 }
+
+describe('mounted authentication widget session', () => {
+   it('withholds session actions from ordinary slots even for the same release id', async () => {
+      const { host, dispatch } = setup('team-login-1.0.0');
+      for (const action of Object.values(sessionActions))
+         await expect(host.api.execute({ action })).rejects.toThrow(
+            'auth_session_source_forbidden'
+         );
+      expect(() => host.api.subscribe(sessionActions.current, vi.fn())).toThrow(
+         'auth_session_source_forbidden'
+      );
+      expect(dispatch).not.toHaveBeenCalled();
+      await expect(
+         host.api.request({
+            serviceKey: 'AUTH',
+            version: 'portal',
+            path: 'logout'
+         })
+      ).rejects.toThrow('widget_service_request_invalid');
+   });
+
+   it('calls only the mounted private handler and rejects widget-supplied tokens', async () => {
+      const handle = vi.fn().mockResolvedValue({ token: 'display' });
+      const { host, dispatch } = setup('independent-login-2.0.0', handle);
+      await expect(
+         host.api.execute({ action: sessionActions.current })
+      ).resolves.toEqual([{ token: 'display' }]);
+      expect(handle).toHaveBeenCalledExactlyOnceWith(
+         sessionActions.current,
+         'independent-login-2.0.0',
+         expect.any(Function)
+      );
+      await expect(
+         host.api.execute({
+            action: sessionActions.rotate,
+            payload: { token: 'supplied' }
+         })
+      ).rejects.toThrow('auth_session_payload_invalid');
+      expect(dispatch).not.toHaveBeenCalled();
+      host.cleanup();
+      await expect(
+         host.api.execute({ action: sessionActions.signOut })
+      ).rejects.toThrow('widget_host_unmounted');
+   });
+
+   it('revokes in-flight reference reads when the release unmounts', async () => {
+      const { host } = setup('team-login-1.0.0', async () => ({
+         token: 'display'
+      }));
+      const result = host.api.execute({ action: sessionActions.current });
+      host.cleanup();
+      await expect(result).rejects.toThrow('widget_host_unmounted');
+   });
+});
 
 describe('mounted widget communication authorization', () => {
    it.each([

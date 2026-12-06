@@ -202,6 +202,24 @@ Native values are bounded to `WIDGET_STORAGE_MAX_VALUE_BYTES`; owners may
 write/remove/clear their allowlisted keys and approved consumers are read-only.
 See [`widget-secure-storage.md`](../architecture/widget-secure-storage.md).
 
+### Authentication widget sessions
+
+Assigning an active authentication release grants only its mounted host API three versioned actions. Each accepts no payload and resolves to a single result in the usual host result array.
+
+| Action                            | Result                                                               |
+| --------------------------------- | -------------------------------------------------------------------- |
+| `portal.auth.session.current.v1`  | Read the display reference for this tab's verified portal session.   |
+| `portal.auth.session.rotate.v1`   | Generate a new display reference for the same authenticated session. |
+| `portal.auth.session.sign-out.v1` | End that portal's BFF session and clear its display reference.       |
+
+```ts
+const [session] = await widgetHost.execute<WidgetAuthSessionResponse>({
+   action: WIDGET_AUTH_SESSION_ACTIONS.current
+});
+```
+
+`session.token` is a random display string or `null`. The host reads the assigned portal from the mount and checks its session with the BFF. Content slots and retained handles from a previous mount cannot execute these actions. The reference stays in memory and has no authority at an API boundary. Use cookie-authenticated relative BFF requests for login and OTP. Individual widget releases run as trusted JavaScript in the host page.
+
 #### Backend service requests
 
 Widgets use Angular `HttpClient` with a relative Bon3 URL. They never call

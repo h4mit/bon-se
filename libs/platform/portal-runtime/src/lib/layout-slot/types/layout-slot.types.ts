@@ -1,8 +1,16 @@
 import type {
+   WidgetAuthSessionAction,
+   WidgetAuthSessionResponse,
    WidgetContext,
    WidgetHostApi,
    WidgetHostEvent
 } from '@bon3/widget-contracts';
+
+export type AuthWidgetSessionHandler = (
+   action: WidgetAuthSessionAction,
+   sourceServiceId: string,
+   assertMounted: () => void
+) => Promise<WidgetAuthSessionResponse>;
 
 export interface WidgetRouteChangeDetail {
    route: string;

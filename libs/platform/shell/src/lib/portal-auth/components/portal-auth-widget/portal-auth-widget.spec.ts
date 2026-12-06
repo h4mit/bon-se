@@ -5,17 +5,27 @@ import { PortalIntroStateService } from '../../../portal-intro/services/portal-i
 import { PortalAuthPresentationService } from '../../services/portal-auth-presentation.service';
 import { PortalAuthWidget } from './portal-auth-widget';
 import { PortalBiometricIntents } from '../../services/portal-biometric-intents.service';
+import { PortalWidgetSessionService } from '../../services/portal-widget-session.service';
 
 describe('PortalAuthWidget', () => {
    const markSeen = jest.fn();
    const biometricIntents = { start: jest.fn() };
+   const widgetSession = jest.fn(async (_action, _portal, assertMounted) => {
+      assertMounted();
+      return { token: null };
+   });
 
    beforeEach(() => {
       markSeen.mockClear();
       biometricIntents.start.mockClear();
+      widgetSession.mockClear();
       TestBed.configureTestingModule({
          imports: [PortalAuthWidget],
          providers: [
+            {
+               provide: PortalWidgetSessionService,
+               useValue: { execute: widgetSession }
+            },
             {
                provide: ActivatedRoute,
                useValue: {
@@ -95,5 +105,23 @@ describe('PortalAuthWidget', () => {
       const sourceId = biometricIntents.start.mock.calls[0]?.[0] as
          (() => string | undefined) | undefined;
       expect(sourceId?.()).toBe('portal-auth-widget');
+   });
+
+   it('binds session management to the assigned release and portal', async () => {
+      const widget =
+         TestBed.createComponent(PortalAuthWidget).componentInstance;
+      const handle = widget.authSession();
+      const action = 'portal.auth.session.current.v1';
+      await expect(handle(action, 'page-widget', jest.fn())).rejects.toThrow(
+         'auth_session_source_forbidden'
+      );
+      await expect(
+         handle(action, 'portal-auth-widget', jest.fn())
+      ).resolves.toEqual({ token: null });
+      expect(widgetSession).toHaveBeenLastCalledWith(
+         action,
+         'bon3',
+         expect.any(Function)
+      );
    });
 });
