@@ -30,7 +30,7 @@ Control Portal     -> internal route -> bon3-control
 - Input: username/password for portal login. Registration carries username and
   mobile separately. Control Portal internal login remains phone/password.
 - Source of truth: MongoDB `control_users`.
-- No Metapod, Keycloak, OTP, registration, reset, or refresh flow.
+- No Keycloak, OTP, registration, reset, or refresh flow.
 - First Super Admin: one-time setup only while the collection is empty.
 - Credential bootstrap in env/source is forbidden.
 - Admin sees users; only Super Admin manages users.
@@ -51,7 +51,7 @@ Control Portal     -> internal route -> bon3-control
   `widget-profile-*` content releases; it never exposes login. Enabling storage
   requires a server-verified session bound to the same portal after
   username/password plus OTP succeeds.
-- Source of truth: Metapod.
+- Source of truth: Keycloak.
 - Login and registration have separate verify endpoints.
 - BFF seals challenge in HttpOnly cookie.
 - BFF encrypts upstream access/refresh tokens server-side.
@@ -77,7 +77,7 @@ Control Portal     -> internal route -> bon3-control
 
 - Backend permission enforcement is authoritative.
 - Frontend guards/hidden buttons are UX only.
-- Portal resources/scopes come from Metapod `/me` and are normalized to capabilities.
+- Portal resources/scopes come from Keycloak `/me` and are normalized to capabilities.
 - KYC is optional per portal and independently enabled for route, layout, and proxy boundaries.
 - Page and item KYC visibility is explicit: `all`, exact `registered`, or exact `verified`.
 - Legacy `allowWithoutKyc: true` maps to `all`; false/missing maps to `verified`.
@@ -93,7 +93,7 @@ Control Portal     -> internal route -> bon3-control
 - Authentication production artifacts: `.fa.js`, `.en.js`, `.release.json`.
 - Per-locale authentication bundle limit: 100 KiB.
 - Authentication images are bundled; no extra object release is created.
-- Shared runtime owns Angular/RxJS/Teyf.
+- Shared runtime owns Angular/RxJS/Bon3 elements.
 - Preserve SRI, URL deduplication, multi-instance safety, timeout, and cleanup.
 
 ## 6. Storage and data ownership
@@ -103,12 +103,12 @@ Control Portal     -> internal route -> bon3-control
 | Portal catalog, pages, releases, control users | MongoDB/control plane |
 | Per-user portal theme preference | MongoDB/control plane |
 | Cache, distributed limiter/state | Redis |
-| Portal identity and authorization | Metapod |
-| Object keys/files and storage credentials | Metadoc |
+| Portal identity and authorization | Keycloak |
+| Object keys/files and storage credentials | S3 |
 | Financial/business authorization | Destination backend |
 | Native widget state | Portal Shell policy + device Keychain/Keystore |
 
-bon3-control does not connect directly to MinIO/S3, Keycloak, PostgreSQL, Kafka, or Elastic. Startup does not create business data.
+bon3-control does not connect directly to PostgreSQL, Kafka, or Elastic. Startup does not create business data.
 
 Native widget state is user-scoped from the verified Portal Shell profile and
 release-scoped from the mounted host identity. A widget cannot supply either
@@ -125,8 +125,8 @@ when the session or plugin is unavailable and never fall back to web storage.
 ## 8. Forbidden shortcuts
 
 - Hard-coded `bon3` redirects/config.
-- Direct browser call to Metapod/Metadoc.
-- Direct MinIO/S3 SDK in bon3-control.
+- Direct browser call to Keycloak/S3.
+- S3 endpoints, credentials or SDKs in browser or widget code.
 - Token in Local Storage or response body.
 - `/me` call hidden inside OTP verify.
 - Auth flow embedded permanently in Portal Shell.

@@ -63,7 +63,7 @@
 
 - [ ] Control vs Portal realm remains separate.
 - [ ] portal login uses username/password; registration maps username and
-  phone to Metapod username/mobile without exposing project or challenge IDs.
+  phone to Keycloak username/mobile without exposing project or challenge IDs.
 - [ ] OTP length is five.
 - [ ] challenge/token remains server/cookie-owned.
 - [ ] login/register verify endpoints are not mixed.
@@ -91,7 +91,7 @@
 - [ ] Authentication vs content assignment is correct.
 - [ ] Authentication release has exactly three artifacts.
 - [ ] Authentication bundles remain at or under 100 KiB.
-- [ ] Angular/RxJS/Teyf are externalized.
+- [ ] Angular/RxJS/Bon3 elements are externalized.
 - [ ] Multiple instances and repeated navigation clean up correctly.
 - [ ] Widget uses host API or relative `/api` only.
 
@@ -102,7 +102,7 @@
 - [ ] Key and UTF-8 value size are allowlisted in Host and native code.
 - [ ] Native storage has no browser fallback; remove is idempotent and clear is scoped.
 - [ ] Logout/account switch cleanup and Android/iOS device persistence are tested.
-- [ ] Metadoc is the only object-storage boundary.
+- [ ] S3 is the only object-storage boundary.
 - [ ] Prefix/key/path traversal and MIME/size are validated.
 - [ ] Delete behavior is idempotent and reference-safe.
 - [ ] Proxy target is allowlisted and protected from SSRF.

@@ -1,6 +1,6 @@
 ---
 name: bon3-workspace-engineer
-description: Safely design, implement, review, debug, document, or productionize changes in the Bon3 Nx workspace. Use for work involving portal-shell, Capacitor native mobile, bon3-control, bon3-control-portal, portal/page/layout authoring, internal or Metapod authentication, authorization/KYC, remote widgets and widget-kit, Metadoc storage, proxy/service registry, Angular/NestJS boundaries, environment/deployment configuration, migrations, production readiness, or repository architecture and documentation.
+description: Safely design, implement, review, debug, document, or productionize changes in the Bon3 Nx workspace. Use for work involving portal-shell, Capacitor native mobile, bon3-control, bon3-control-portal, portal/page/layout authoring, internal or Keycloak authentication, authorization/KYC, remote widgets and widget-kit, S3 storage, proxy/service registry, Angular/NestJS boundaries, environment/deployment configuration, migrations, production readiness, or repository architecture and documentation.
 ---
 
 # Bon3 Workspace Engineer
@@ -40,15 +40,15 @@ State the invariant being protected and make the smallest coherent change.
 ## Enforce the platform boundaries
 
 - Browser applications call only `bon3-control` through relative `/api` URLs.
-- Portal identity belongs to Metapod behind the BFF. Control Portal identity is internal and MongoDB-backed.
+- Portal identity belongs to Keycloak behind the BFF. Control Portal identity is internal and MongoDB-backed.
 - Keep challenge/access/refresh tokens out of browser-visible bodies and storage.
 - Keep `/me` separate from OTP verification and call it when the protected portal starts.
 - Treat authentication as an optional portal-assigned widget. A portal without it is public.
 - Resolve portal/locale/channel dynamically. Resolve the portal slug dynamically.
-- Reach object storage only through Metadoc.
-- Do not add direct Keycloak, PostgreSQL, MinIO/S3, Kafka, or domain-level Elastic integrations. Observability uses the approved RUM/OTLP -> Collector -> Elastic boundary only.
+- Use the BFF S3 adapter for private object storage.
+- Do not add direct PostgreSQL, Kafka, or domain-level Elastic integrations. Observability uses the approved RUM/OTLP -> Collector -> Elastic boundary only.
 - Never create business data during startup.
-- Preserve the `reference_coordination` MongoDB write-conflict boundary when changing page/widget reference writers or deletion. Keep Metadoc and cache calls outside its transactions; widget deletion payload is durable and resumable.
+- Preserve the `reference_coordination` MongoDB write-conflict boundary when changing page/widget reference writers or deletion. Keep S3 and cache calls outside its transactions; widget deletion payload is durable and resumable.
 
 ## Choose the owning layer
 
@@ -57,7 +57,7 @@ State the invariant being protected and make the smallest coherent change.
 | HTTP shape/validation | Nest DTO/controller boundary |
 | Use-case orchestration | Nest service/facade |
 | MongoDB query/update | Owning repository |
-| Metapod/Metadoc/upstream call | Integration adapter |
+| Keycloak/S3/upstream call | Integration adapter |
 | Framework-free shared shape | `libs/control/contracts` or widget contracts |
 | Pure reusable validation | `libs/control/validators` |
 | Angular transport | `libs/control/client` / established host service |
@@ -122,7 +122,7 @@ For auth, authorization, channel/domain, proxy, upload, cookie, or session chang
 ## Protect widget delivery
 
 - Use the versioned custom-element/browser contract.
-- Keep Angular/RxJS/Teyf externalized into the shared runtime.
+- Keep Angular/RxJS/Bon3 elements externalized into the shared runtime.
 - Preserve localized artifact resolution, SRI, script deduplication, element verification, multi-instance behavior, and unmount cleanup.
 - Keep authentication releases separate from page-slot content releases.
 - Enforce the three authentication artifacts and the 100 KiB per-locale bundle limit.
@@ -135,7 +135,7 @@ For auth, authorization, channel/domain, proxy, upload, cookie, or session chang
 - Apply the same language and UI constraints to native tests, examples, generators, and templates. Review mobile sync/scaffolding output so it cannot silently restore Java or UIKit UI.
 - Treat existing Java application code and UIKit-built UI as migration debt: do not grow it, and migrate any portion touched by the current task.
 
-Native receipt export stays Teyf-owned: the `TeyfReceipt` Capacitor plugin accepts bounded PNG/text only, saves through Photos add-only or Android MediaStore/system picker, and opens the system share sheet. Never pass URLs, credentials or user identities to it, or report native persistence from a browser blob download. See `docs/operations/README.md` for the coordinated app/Teyf rollout.
+Native receipt export stays Bon3-owned: the `Bon3Receipt` Capacitor plugin accepts bounded PNG/text only, saves through Photos add-only or Android MediaStore/system picker, and opens the system share sheet. Never pass URLs, credentials or user identities to it, or report native persistence from a browser blob download. See `docs/operations/README.md` for the coordinated native/web rollout.
 
 Native widget state is a separate Host capability: remote widgets use only
 `device.storage.*`; `ServiceIntentContext.sourceServiceId` selects the
@@ -145,23 +145,9 @@ fallback. Keep Android storage in Kotlin with AES-GCM/Keystore and iOS storage
 in Swift with Keychain, bounded and free of sensitive logging. The canonical
 contract is `docs/architecture/widget-secure-storage.md`.
 
-## Keep the palette token contract in step with Teyf
+## Bon3 design system and portal palettes
 
-- The colour tokens are one contract shared by Portal Shell, widgets and Teyf: `BON3_BRAND_TOKENS` and `DARK_MODE_TOKENS` (`libs/platform/core`), the control portal brandbook (`portal-manager/utils/portal-brandbook.ts`), and Teyf's shared token definitions and `provideTayf`. Add or rename a token on every side in one change; Teyf maps it to `--teyf-*`.
-- Every token has a Persian "where it is used" note in `portal-manager/utils/portal-token-descriptions.ts` (shown in the palette editor, and checked by its spec for every default token) and a row in the widget-kit `bon3-widget-developer` skill table. Update both with the token.
-- Dark mode replaces surface, text and border tokens and inverts the neutral scale; brand and status palettes (primary … success, each `-50` … `-900`) stay the same. Fixed white and black are `--text-on-primary` and `--color-scrim`, identical in both modes.
-- The palette editor exports the active palette as JSON (`{ palette, tokens }`, sorted) for designers and other repositories.
-- Naming: a theme is the light/dark/system mode (`data-theme`); a palette is a brand colour set (`data-palette`). Say palette in UI, docs and new code; the stored `themes` / `defaultTheme` fields keep their API names.
-
-## Upgrade Teyf
-
-Bon3 ships Teyf to every deployed widget (`Bon3WidgetRuntime.modules.teyf`), so upgrading it here upgrades widgets; only new Teyf APIs need widget changes. Widget-kit pins the same version, never newer than Bon3.
-
-1. Set `@teyf/angular` and `@teyf/design-system` to the same exact version in the root `package.json`, and the `@teyf/angular` peer range in `libs/platform/portal-runtime/package.json` (`^<version>`); `pnpm install`. Find leftovers with `grep -rn '"@teyf' --include=package.json apps libs`.
-2. In `pnpm-lock.yaml` both `@teyf/*` entries keep only `integrity`. Delete any `tarball: https://repo.fam724.ir/repository/npm-hosted/...` line: CI resolves through `npm-group` and fails with `ERR_PNPM_TARBALL_URL_MISMATCH`. Confirm the hash with `pnpm view @teyf/angular@<version> dist --json --registry=https://repo.fam724.ir/repository/npm-group/`. `pnpm run check:lockfile` (also in `verify` and the pre-commit hook for `pnpm-lock.yaml`) rejects any npm-hosted tarball URL; never bypass it.
-3. Keep `minimumReleaseAgeExclude: ['@teyf/*']` in `pnpm-workspace.yaml` so a release younger than pnpm's minimum age installs.
-4. `pnpm install --frozen-lockfile`, then lint/test/build the projects that render Teyf (`portal-shell`, `shell`, `portal-runtime`, `widget-runtime`, `bon3-control-portal`).
-5. Sync `tools/widget-kit/angular-routing-template` from widget-kit `main` with `git subtree pull --prefix=tools/widget-kit/angular-routing-template widget-kit-remote main --squash` once the kit has the same version.
+Use the Lit elements in `libs/platform/design-system` through their Angular adapters or the shared widget runtime. Keep the control portal palette editor, settings, and semantic CSS tokens in step. Verify the light and dark palettes, both writing directions, and built artifacts using the interactive catalog and browser tests. Use per-element imports for lazy surfaces. Preserve native inputs and label associations in forms.
 
 ## Keep portal navigation cheap
 
@@ -175,7 +161,7 @@ A page switch must not wait on requests whose answer did not change; every seria
 
 ## Keep the page action bar a host feature
 
-- The action bar (`schema.actionBar`) is rendered by `PageActionBar` in `libs/platform/portal-runtime` on Teyf `app-header`; the control portal edits it in `page-action-bar-preview` (a live copy with the same 64px / 24px logo (as tall as the portal logo) / 40px shortcut metrics) and its dialogs. Keep both sides visually in step.
+- The action bar (`schema.actionBar`) is rendered by `PageActionBar` in `libs/platform/portal-runtime` using `bon3-app-header`; the control portal edits it in `page-action-bar-preview` (a live copy with the same 64px / 24px logo (as tall as the portal logo) / 40px shortcut metrics) and its dialogs. Keep both sides visually in step.
 - The logo and both shortcuts may be an image or a `.lottie` (`iconType`). Lottie loads through `LogoAnimationLoader` only when shown, keeps the animation's own aspect ratio, honours reduced motion and replays every `replayIntervalSeconds` while the tab is visible.
 - A shortcut badge (`count` or `dot`) has two sources. `intent`: widgets send `portal.action-bar.badge` `{ key, value }` (`WIDGET_HOST_INTENTS.actionBarBadge`); `ActionBarBadges` is created by the shell at start-up, validates the payload and keeps values per viewer. `service`: one GET field through the BFF, read on show, on tab return and at most every `ACTION_BAR_BADGE_MIN_REFRESH_SECONDS`, silently (no toast, no progress bar).
 - Proxy authorization: besides widget assignment, `ProxyAccessService` allows **GET of the exact service path** a published, live page's action-bar badge reads (`actionBarProxyAccess`, `helper/portal-proxy-access.utils.ts`), with the page audience and KYC rules. Never widen it to other methods or paths.

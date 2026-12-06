@@ -77,7 +77,7 @@ with `AGENTS.md`.
   needs.
 - The runtime integration point is a browser-loadable custom element/script
   contract, even when the widget project itself is Angular.
-- Teyf web components are used as a UI dependency inside Angular widgets.
+- Bon3 Lit elements are used as a UI dependency inside Angular widgets.
 - Widget-to-widget communication should use public host APIs such as intents,
   not direct workspace imports.
 - The widget kit template ships `AGENTS.md`, `README.md`, skills and
@@ -116,7 +116,7 @@ with `AGENTS.md`.
   (never plain `100dvh`) and parents must not fix a height. Error-page back
   uses `goBackOrHome`.
 - Never add a blocking `<script>` to the shell `index.html`: the widget runtime
-  is preloaded and run by `WidgetRuntimePreloader` when idle; list Teyf elements
+  is preloaded and run by `WidgetRuntimePreloader` when idle; list deferred elements
   used in shell templates in `styles.scss` (`:not(:defined)` hidden).
 - CSP/clickjacking/CORP headers: `tools/nginx/render-security-headers.sh`
   (SPA) and `bon3-control` `config/security-headers.ts` (API). No inline
@@ -182,4 +182,4 @@ with `AGENTS.md`.
 - Browser applications are client-only. Do not add SSR entrypoints, hydration, `@angular/ssr`, `@angular/platform-server` or `PLATFORM_ID`/`isPlatformBrowser` guards. Retain real browser capability detection, native channel support and widget-kit compatibility.
 - Deployment configuration has no built-in env/config defaults. Missing or malformed required configuration fails with a clear error. Hosts explicitly provide `CONTROL_CLIENT_RUNTIME`; runtime configuration must load before it is read. Optional user preferences are validated before overriding configured settings.
 - Never edit `env/*.env` or `docs/operations/*.env.example` during agent work. Report required variables and obsolete variables to operations instead.
-- No commit, push or merge without an explicit new user instruction. Merge into `dev` only with `--no-ff`; do not rebase or squash.
+- Follow the small local commit workflow in `AGENTS.md` for each implementation task. Push or merge only on explicit request. Merge into `dev` only with `--no-ff`. Do not rebase or squash.

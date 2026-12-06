@@ -34,13 +34,13 @@ The architecture overview is [`docs/architecture/README.md`](docs/architecture/R
 ## Non-negotiable architecture
 
 - `portal-shell` and `bon3-control-portal` call only `bon3-control` from the browser.
-- Portal user identity belongs to Metapod; Control Portal identity belongs to the internal MongoDB-backed control auth.
+- Portal user identity belongs to Keycloak; Control Portal identity belongs to the internal MongoDB-backed control auth.
 - A portal user's selected theme is Bon3-owned preference data keyed by the internal user reference and portal; browser input never supplies the owner identity.
-- Control Portal never uses Metapod, Keycloak, OTP, registration, or password-reset flows.
-- Browser code never stores or transmits Metapod challenge/access/refresh tokens. The BFF owns token custody and cookies.
+- Control Portal never uses Keycloak, OTP, registration, or password-reset flows.
+- Browser code never stores or transmits Keycloak challenge/access/refresh tokens. The BFF owns token custody and cookies.
 - `/api/auth/portal/me` is a separate call after successful login and is not embedded in OTP verification.
-- Object storage always goes through Metadoc. Do not add direct MinIO/S3 SDKs, endpoints, buckets, or credentials.
-- Do not add direct Keycloak, PostgreSQL, Kafka, or domain-level Elastic integrations. Observability uses the approved RUM/OTLP -> Collector -> Elastic boundary only.
+- Object storage is a private S3-compatible bucket. Only the BFF storage adapter and reviewed migration tooling may use its endpoint and credentials.
+- Do not add direct PostgreSQL, Kafka, or domain-level Elastic integrations. Observability uses the approved RUM/OTLP -> Collector -> Elastic boundary only.
 - Startup must not seed portals, pages, widgets, or users. Use explicit APIs and reviewed migrations.
 - A portal may be public. Absence of an active authentication widget must not block the portal.
 - Never hard-code `bon3`; portal identity comes from `/:portalName/:lang` and backend context.
@@ -72,7 +72,7 @@ The architecture overview is [`docs/architecture/README.md`](docs/architecture/R
 ### Tooling
 
 - `tools/widget-kit`: independent widget repository templates and artifact validation/publishing.
-- `tools/widget-runtime`: shared widget runtime (`bon3-angular@2.0.0`, an ES module: Angular, RxJS, Angular forms, Teyf's page theme and one lazy chunk per Teyf component).
+- `tools/widget-runtime`: shared widget runtime (`bon3-angular@3.0.0`) for Angular, forms, RxJS and lazy Bon3 Lit elements.
 - `tools/workspace-tools`: local Nx plugin/generators.
 - `tools/mobile`, `tools/i18n` and `tools/dev`: focused operational tooling. There are no manual database migrations; production MongoDB indexes are owned by the database team (`docs/operations/mongodb-indexes.md`).
 
@@ -90,7 +90,7 @@ The architecture overview is [`docs/architecture/README.md`](docs/architecture/R
 - Keep RxJS at async boundaries; use `toSignal()` for UI-facing observable state and `takeUntilDestroyed()` for subscriptions.
 - Use `HttpClient` with relative `/api` URLs and host interceptors. Do not duplicate transport/envelope/error handling in widgets.
 - Preserve `@angular/localize`/XLIFF. `fa` is RTL and `en` is LTR; document direction and layout must update together.
-- Use Teyf through its Angular adapters: every component lists the ones it renders (`imports: [TeyfMenuItem]` from `@teyf/angular/menu-item`); no `CUSTOM_ELEMENTS_SCHEMA` and never the `@teyf/design-system` root. Bon3 provides one version of Teyf per page. Widgets load Teyf components lazily from `Bon3WidgetRuntime.modules.teyf`. The runtime also provides Teyf's page theme when the page does not load it, while Portal Shell loads it from `index.html`.
+- Import Bon3 Lit elements through typed, per-element Angular adapters from `@bon3/ui/design-system/*`. Widgets declare the elements they render when registering with the v3 runtime. Share the Bon3 theme and respect `data-theme` and document direction.
 - Route/menu/button permission checks improve UX but never replace backend authorization.
 
 ## Native mobile rules
@@ -99,7 +99,7 @@ The architecture overview is [`docs/architecture/README.md`](docs/architecture/R
 - All native iOS UI is SwiftUI. Do not build screens, states, or reusable views with UIKit or storyboards. Keep UIKit only as the minimal Capacitor/lifecycle hosting boundary when the platform requires it, and host SwiftUI content from that boundary.
 - Apply these rules to production code, tests, examples, generators, and mobile tooling templates so regenerated native projects do not reintroduce Java or UIKit UI.
 
-Native receipt export stays Teyf-owned: the `TeyfReceipt` Capacitor plugin accepts bounded PNG/text only, saves through Photos add-only or Android MediaStore/system picker, and opens the system share sheet. Never pass URLs, credentials or user identities to it, or report native persistence from a browser blob download. See `docs/operations/README.md` for the coordinated app/Teyf rollout.
+The native `Bon3Receipt` Capacitor plugin accepts bounded PNG/text only, saves through Photos add-only or Android MediaStore/system picker, and opens the system share sheet. Never pass URLs, credentials or user identities to it, or report native persistence from a browser blob download. See `docs/operations/README.md` for the coordinated native/web rollout.
 
 Native widget state uses only the versioned `device.storage.*` host intents.
 The Shell derives user scope from its verified profile and authorizes the
@@ -118,7 +118,7 @@ See `docs/architecture/widget-secure-storage.md`.
 - Bound remote calls with timeout and size limits. Retry only idempotent operations with bounded policy.
 - Do not hold database transactions across network calls.
 - Page/widget reference writers and deletes use the MongoDB `reference_coordination` transaction boundary. Every competitor writes the same resource key; Redis and process-local locks are not substitutes.
-- Widget artifact cleanup starts only after the deleting state commits. Its retry payload remains durable before Metadoc is called, and MongoDB metadata is finalized in a later transaction.
+- Widget artifact cleanup starts only after the deleting state commits. Its retry payload remains durable before S3 is called, and MongoDB metadata is finalized in a later transaction.
 - Do not leak stack traces, upstream bodies, storage internals, passwords, OTPs, cookies, tokens, or PII.
 - Include request/correlation context and dependency identity in structured errors and logs.
 - Avoid `forwardRef()` as a cycle workaround; move genuine cross-domain orchestration to a facade/composition root.
@@ -145,7 +145,7 @@ See `docs/architecture/widget-secure-storage.md`.
   separate settings contract (`status`, `enable`, `forget`), never `login`.
   Enabling storage requires a server-verified session for the same portal and
   happens only after the normal username/password plus OTP flow succeeds.
-- Login verify and registration verify use their distinct Metapod endpoints.
+- Login verify and registration verify use their distinct Keycloak endpoints.
 - Challenge IDs are read from the upstream body by the backend and sealed in HttpOnly cookies; they are absent from browser request bodies.
 - Portal access/refresh tokens remain encrypted server-side.
 - Control setup is enabled only while `control_users` is empty and has no env/bootstrap credential.
@@ -165,12 +165,12 @@ See `docs/architecture/widget-secure-storage.md`.
 - Page widget slots are `@defer (on viewport)` with spinner placeholders; only fetch the service catalog when a section needs it. Lazy behavior must be checked on a production build (HMR loads `@defer` eagerly).
 - Schema `padding` is normalized (`"16"` -> `16px`, invalid dropped). Keep bottom-navigation clearance (`--shell-bottom-clearance`) and iOS safe-area insets when changing page/shell layout; regular pages use `min-height: calc(100dvh - var(--shell-bottom-clearance, 0px))` (never plain `100dvh`) and their parents must not fix a height.
 - Error pages must not rely on `location.back()`; use `goBackOrHome` with `NavigationHistory`.
-- Never add a blocking `<script>` to `apps/portal-shell/src/index.html`. The shared widget runtime is preloaded there and executed by `WidgetRuntimePreloader` when idle; Teyf elements used in shell templates must be listed in `styles.scss` (`:not(:defined)` hidden) and kept off the critical path: render them in lazy routes or inside `@defer` so their adapters load in a separate chunk. Measure load changes with a throttled run (see `docs/architecture/README.md`).
+- Preload the versioned runtime in `apps/portal-shell/src/index.html` and let `WidgetRuntimePreloader` execute it when idle. Keep page-specific elements in lazy routes or deferred sections. Measure changes on a production build.
 - Per-user BFF responses cached on the client (menu, service catalog, rendered pages) must be keyed by `RuntimeConfigService.viewer()`. The auth widget signs in/out directly against the BFF; `PortalAuthService.syncSession` (run by `portalAuthGuard` on public and protected portals) detects that via the `b3_csrf` cookie and refreshes those caches, so sign-in never needs a page reload. KYC changes are server-driven: a successful change through a service flagged `refreshesSession` makes the BFF reissue the access token and the readable `b3_viewer` cookie, which `readSessionMarker` includes, so the portal reloads per-user data (instantly via `cookieStore` in `PortalSessionTriggers`, else on the next navigation). `/me` is also reloaded when entering or returning to the dashboard (`dashboardRefreshGuard`, which runs for `dashboard/**` widget routes too), on the optional `portal.session-changed` widget intent and when the tab becomes visible; never poll the session by time. `PageLayout` tracks widgets by the viewer of the shown page, so a new viewer remounts them.
 - KYC denials never fall to `/not-found`: `kyc_required` and `kycGuard` (menu routes) go to `kyc-required`; `kyc_level_forbidden` goes to `kyc-level-forbidden`.
 - CSP/clickjacking/CORP headers come from `tools/nginx/render-security-headers.sh` (SPA) and `apps/bon3-control/src/config/security-headers.ts` (API); see `docs/operations/README.md`. No inline scripts, inline event handlers or `eval` in the shells, and keep `inlineCritical: false` in optimized builds. External origins are added through `BON3_CSP_*` env, never by loosening the policy; `'self'` already covers every portal domain.
 - SPA images precompress text files for nginx `gzip_static`; keep `/config` out of it because deployments may replace those files.
-- Dependency calls (Metapod, MetaTi, proxy) send the resolved client via `client-forwarding.ts` (`X-Forwarded-For`, `X-Real-IP`, `Forwarded`, `User-Agent`); never forward browser-supplied `X-Forwarded-*`.
+- Dependency calls (Keycloak, MetaTi, proxy) send the resolved client via `client-forwarding.ts` (`X-Forwarded-For`, `X-Real-IP`, `Forwarded`, `User-Agent`); never forward browser-supplied `X-Forwarded-*`.
 
 ## Widget rules
 
@@ -181,8 +181,8 @@ See `docs/architecture/widget-secure-storage.md`.
 - Each authentication bundle has a 100 KiB production target. The temporary
   Rive exception is warning-only and the upload transport ceiling is 20 MiB;
   restoring the strict gate remains tracked in `docs/roadmap.md`.
-- Authentication images/assets are embedded in the widget bundles; do not create separate MinIO/Metadoc release files for them.
-- Do not duplicate Angular, RxJS, Angular forms or Teyf in feature or widget bundles; they come from the shared runtime.
+- Authentication images/assets are embedded in the widget bundles; do not create separate S3 release files for them.
+- Do not duplicate Angular, RxJS, Angular forms or Bon3 design elements in feature or widget bundles; they come from the shared runtime.
 - Preserve SRI, script URL deduplication, element verification, multi-instance safety, timeout handling, and unmount cleanup.
 - Widget-to-widget communication goes through public host events/intents.
 - Shared native widget state goes through `device.storage.*`; write/delete/clear
@@ -198,7 +198,7 @@ See `docs/architecture/widget-secure-storage.md`.
 - Exact proxy hop count, CORS origins, cookie flags, CSRF, SSRF allowlists, upload MIME/size, and log redaction are security boundaries.
 - Stage uses production security validation; Swagger may be internal. Production disables Swagger.
 - Secrets live in a secret manager/environment injection, never Git, images, frontend bundles, or examples.
-- MongoDB production indexes are migrations; Redis is not a source of truth; Metadoc owns storage credentials and retention.
+- MongoDB production indexes are migrations; Redis is not a source of truth; operations owns S3 credentials and retention.
 
 ## Quality gate
 
@@ -230,7 +230,7 @@ Do not weaken lint/test/budget/security rules to make a change pass. Diagnose an
 
 - Preserve unrelated user changes in a dirty worktree.
 - Resolve merge conflicts by preserving both feature intents, then test both contract sides.
-- For every implementation task, automatically use [bon3-small-commits](.agents/skills/bon3-small-commits/SKILL.md) to make a focused local commit after each independently verified change and at handoff for any remaining verified edits. This is standing authorization for the active task only. Honor requests to leave changes uncommitted and preserve unrelated staged or unstaged work.
+- For every implementation task, automatically use [bon3-small-commits](.agents/skills/bon3-small-commits/SKILL.md) to make a focused local commit after each independently verified change and at handoff for any remaining verified edits. The user authorizes local commits for this and future implementation tasks. Keep each commit within the task that produced it. Honor requests to leave changes uncommitted and preserve unrelated staged or unstaged work.
 - Never use destructive reset/checkout against broad paths without explicit authorization.
 
 ## graphify
