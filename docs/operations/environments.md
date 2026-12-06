@@ -51,13 +51,15 @@ Backend از `BON3_ENVIRONMENT` استفاده می‌کند:
 برای نصب تازه سه فایل `env/bon3-control.env`، `env/bon3-control-portal.env` و
 `env/portal-shell.env` را با تنظیمات همان محیط بسازید. نمونه‌های زیر قالب
 مقادیر را نشان می‌دهند. هنگام استفاده از آن‌ها پیشوند کلیدهای محصول را از
-`Bon3_` به `BON3_` تبدیل کنید و secretها را از secret manager بگیرید.
+`METABASE_` به `BON3_` تبدیل کنید و secretها را از secret manager بگیرید.
 برای MongoDB یک دیتابیس تازه انتخاب کنید و ایندکس‌های عملیاتی را پیش از شروع
 به کار بسازید.
 
 - `metabase-control.development.env.example`
 - `metabase-control.stage.env.example`
 - `metabase-control.production.env.example`
+
+برای متغیرهای جایگزین احراز هویت و ذخیره‌سازی در هر سه محیط، [تنظیمات providerها](../keycloak/README.md) و [قرارداد S3](../metadoc/README.md) را روی فایل‌های مدیریت‌شدهٔ عملیات اعمال کنید.
 
 در stage و production مقدار `NODE_ENV=production` باقی می‌ماند تا dependencyها
 در حالت production اجرا شوند؛ تمایز deployment با `BON3_ENVIRONMENT` است.
@@ -66,9 +68,9 @@ Backend از `BON3_ENVIRONMENT` استفاده می‌کند:
 APISIX باید ورودی‌های اعتمادپذیر را پاک و هدرهای `X-Bon3-Channel` و
 `X-Bon3-Gateway-Secret` را از تنظیمات درگاه تزریق کند. پورتال‌ها و اتصال
 ویجت‌ها از API ثبت می‌شوند. برای هر پورتال دارای ورود، همان شناسهٔ پورتال را
-در Metapod هم پیکربندی کنید. اگر نام پروژهٔ ارائه‌دهنده متفاوت است، نگاشت
+در realm و allowlist کلاینت Keycloak هم پیکربندی کنید. اگر نام پروژهٔ ارائه‌دهنده متفاوت است، نگاشت
 شناسهٔ پورتال بن سه به نام پروژهٔ ارائه‌دهنده را به‌صورت یک شیء JSON در
-`BON3_METAPOD_PROJECT_MAP` تنظیم کنید. اگر بخش شخصیت فعال است، سرویس
+`BON3_KEYCLOAK_PROJECT_MAP` تنظیم کنید. اگر بخش شخصیت فعال است، سرویس
 `personality` و قرارداد نسخهٔ `v1` را در رجیستری به سرویس مربوط وصل کنید.
 
 برای ساخت موبایل، `APP_PORTAL` را روی `bon3` یا `bon3-partner` و

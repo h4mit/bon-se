@@ -65,6 +65,8 @@ services:
 
       image: ${IMAGE_REGISTRY_PREFIX:?IMAGE_REGISTRY_PREFIX is required}/bon3-control:${BON3_CONTROL_IMAGE_TAG:?BON3_CONTROL_IMAGE_TAG is required}
 
+      # Operations injects the Keycloak realm client and private S3 bucket settings here.
+      # Provider installation and key names: docs/keycloak/README.md
       env_file:
          - env/bon3-control.env
 
