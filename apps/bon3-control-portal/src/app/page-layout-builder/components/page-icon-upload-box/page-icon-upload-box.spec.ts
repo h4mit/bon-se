@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockBehavior, TestBed } from '@angular/core/testing';
 import { PageIconUploadBox } from './page-icon-upload-box';
 
 describe('PageIconUploadBox', () => {
@@ -6,6 +6,9 @@ describe('PageIconUploadBox', () => {
       previewUrl: string | null,
       previewType: 'static' | 'lottie'
    ) {
+      TestBed.configureTestingModule({
+         deferBlockBehavior: DeferBlockBehavior.Manual
+      });
       const fixture = TestBed.createComponent(PageIconUploadBox);
       fixture.componentRef.setInput('label', 'Page icon');
       fixture.componentRef.setInput('uploadText', 'Upload');

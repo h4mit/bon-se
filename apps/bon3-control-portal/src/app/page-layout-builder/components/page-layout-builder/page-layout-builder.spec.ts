@@ -6,6 +6,7 @@ import {
 } from '@bon3/core';
 import {
    ComponentFixture,
+   DeferBlockBehavior,
    DeferBlockState,
    TestBed
 } from '@angular/core/testing';
@@ -48,6 +49,7 @@ describe('PageLayoutBuilder', () => {
       portal.set('');
       locale.set('fa');
       await TestBed.configureTestingModule({
+         deferBlockBehavior: DeferBlockBehavior.Manual,
          imports: [PageLayoutBuilder],
          providers: [
             {

@@ -1,6 +1,7 @@
 import { RuntimeConfigService } from '@bon3/core';
 import {
    ComponentFixture,
+   DeferBlockBehavior,
    DeferBlockState,
    TestBed
 } from '@angular/core/testing';
@@ -22,6 +23,7 @@ describe('PageCatalog', () => {
    beforeEach(async () => {
       portal.set('');
       await TestBed.configureTestingModule({
+         deferBlockBehavior: DeferBlockBehavior.Manual,
          imports: [PageCatalog],
          providers: [
             {
