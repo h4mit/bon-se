@@ -6,9 +6,11 @@ import type { PortalSessionRepository } from '../repository/portal-session.repos
 import { PortalSessionService } from '../service/portal-session.service';
 
 describe('PortalSessionService credential verification', () => {
-   const keycloak = { checkCredentials: jest.fn() };
+   const keycloak = { checkCredentials: jest.fn(), logout: jest.fn() };
    const sessions = {
       portalName: jest.fn(),
+      refreshToken: jest.fn(),
+      revoke: jest.fn(),
       keycloakAccessToken: jest.fn()
    };
 
@@ -54,5 +56,17 @@ describe('PortalSessionService credential verification', () => {
       ).rejects.toBeInstanceOf(UnauthorizedException);
       expect(sessions.keycloakAccessToken).not.toHaveBeenCalled();
       expect(keycloak.checkCredentials).not.toHaveBeenCalled();
+   });
+
+   it('calls Keycloak logout only after the matching portal session has been revoked', async () => {
+      sessions.refreshToken.mockResolvedValue('provider-refresh');
+      sessions.revoke.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+      await expect(
+         service().logoutFromPortal('s', 'access', 'other')
+      ).rejects.toThrow('invalid_session');
+      expect(keycloak.logout).not.toHaveBeenCalled();
+      await service().logoutFromPortal('s', 'access', 'retail');
+      expect(sessions.revoke).toHaveBeenCalledWith('s', 'access', 'retail');
+      expect(keycloak.logout).toHaveBeenCalledWith('provider-refresh');
    });
 });

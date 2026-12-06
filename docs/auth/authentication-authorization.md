@@ -96,6 +96,7 @@ browser حق ارسال user ID یا portal name در body این API را ند�
 | تم جاری کاربر    | `GET /api/auth/portal/theme`       | بدون body                                                      |
 | انتخاب تم        | `PUT /api/auth/portal/theme`       | `{ "name": "sport" }`                                          |
 | refresh          | `POST /api/auth/portal/refresh`    | `{}` + CSRF header                                             |
+| خروج ویجت منتخب  | `POST /api/auth/portal/logout`     | کوکی‌های نشست پورتال همراه `X-Bon3-Portal` و `X-CSRF-Token`    |
 | logout           | `POST /api/auth/logout`            | `{}`؛ بدون CSRF header برای قرارداد ثابت authentication widget |
 
 Browser نباید `challenge_id`، password در verify، access token یا refresh token
@@ -413,12 +414,15 @@ Resource types:
 | `page`   | `dashboard`, `loans-dashboard`           | حداقل `view`                    | `page:<resource>:<scope>`   |
 | `widget` | `account-balance`, `loan-approve-widget` | `view`, در صورت نیاز `interact` | `widget:<resource>:<scope>` |
 
+پاسخ `/me` شامل `portalName` ذخیره‌شده در نشست تأییدشده است. شل پس از تطابق پورتال، شناسهٔ نمایشی تصادفی را در حافظهٔ همان تب نگه می‌دارد. در خروج ویجت، BFF پورتال، توکن داخلی وابسته به نشست و CSRF را بررسی می‌کند. توکن‌های Keycloak در اختیار BFF هستند.
+
 نمونه `/me` برای portal-shell:
 
 ```json
 {
    "success": true,
    "data": {
+      "portalName": "retail",
       "subject": "stable-user-id",
       "phone": "09121234567",
       "username": "09121234567",

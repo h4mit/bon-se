@@ -6,6 +6,7 @@ import type { PortalSessionService } from '../service/portal-session.service';
 
 function setup() {
    const sessions = {
+      logoutFromPortal: jest.fn().mockResolvedValue(undefined),
       recoverSessionId: jest.fn().mockResolvedValue('session-1'),
       profile: jest.fn().mockResolvedValue({
          body: { phone: '09124587573' },
@@ -21,6 +22,7 @@ function setup() {
       setFirstPassword: jest.fn().mockResolvedValue(undefined)
    };
    const cookies = {
+      clearAuth: jest.fn(),
       preventCaching: jest.fn(),
       loginChallenge: jest.fn().mockReturnValue({
          challengeId: 'login-challenge',
@@ -55,6 +57,43 @@ const portalUser = {
 };
 
 describe('PortalAuthController', () => {
+   it('clears cookies only after revoking the verified portal session', async () => {
+      const { controller, sessions, cookies } = setup();
+      const request = {
+         user: portalUser,
+         cookies: { b3_session: 'session-1', b3_access: 'bound' }
+      } as unknown as Request;
+      const response = {} as Response;
+      sessions.logoutFromPortal.mockRejectedValueOnce(
+         new Error('invalid_session')
+      );
+      await expect(
+         controller.logout('other', request, response)
+      ).rejects.toThrow('invalid_session');
+      expect(cookies.clearAuth).not.toHaveBeenCalled();
+      await expect(
+         controller.logout('retail', request, response)
+      ).resolves.toEqual({ ok: true });
+      expect(sessions.logoutFromPortal).toHaveBeenCalledWith(
+         'session-1',
+         'bound',
+         'retail'
+      );
+      expect(cookies.clearAuth).toHaveBeenCalledWith(response);
+   });
+
+   it('keeps a Control Portal login outside widget logout', async () => {
+      const { controller, sessions, cookies } = setup();
+      const request = {
+         user: { authSource: 'control' },
+         cookies: { b3_access: 'control' }
+      } as unknown as Request;
+      await expect(
+         controller.logout('retail', request, {} as Response)
+      ).rejects.toThrow('invalid_session');
+      expect(sessions.logoutFromPortal).not.toHaveBeenCalled();
+      expect(cookies.clearAuth).not.toHaveBeenCalled();
+   });
    it('recovers a portal session when only its access cookie remains', async () => {
       const { controller, sessions, cookies } = setup();
       const request = {

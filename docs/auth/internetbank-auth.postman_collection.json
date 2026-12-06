@@ -950,6 +950,7 @@
                            "const data = pm.response.json().data;",
                            "pm.test('profile', function () {",
                            "  pm.expect(data.id).to.be.a('string');",
+                           "  pm.expect(data.portalName).to.equal(pm.collectionVariables.get('portal'));",
                            "});"
                         ]
                      }
@@ -1016,7 +1017,7 @@
                         }
                      ],
                      "cookie": [],
-                     "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": {\n    \"fa\": \"عملیات با موفقیت انجام شد.\",\n    \"en\": \"Operation completed successfully.\"\n  },\n  \"data\": {\n    \"id\": \"8f14e45f-ceea-4d4b-9c8b-9b8f5b6e6f1a\",\n    \"username\": \"0099000016\",\n    \"attributes\": {\n      \"mobile\": \"09121234567\",\n      \"national_code\": \"0099000016\",\n      \"customer_id\": \"900000001\",\n      \"registered_branch\": \"0113\"\n    },\n    \"firstName\": \"علی\",\n    \"lastName\": \"احمدی\",\n    \"phone\": \"09121234567\",\n    \"roles\": [\n      \"customer\"\n    ],\n    \"capabilities\": [],\n    \"kyc_level\": null\n  },\n  \"meta\": {\n    \"timestamp\": \"2026-10-31T10:30:00.000Z\",\n    \"path\": \"...\",\n    \"method\": \"POST\",\n    \"requestId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\"\n  }\n}"
+                     "body": "{\n  \"success\": true,\n  \"statusCode\": 200,\n  \"message\": {\n    \"fa\": \"عملیات با موفقیت انجام شد.\",\n    \"en\": \"Operation completed successfully.\"\n  },\n  \"data\": {\n    \"id\": \"8f14e45f-ceea-4d4b-9c8b-9b8f5b6e6f1a\",\n    \"username\": \"0099000016\",\n    \"attributes\": {\n      \"mobile\": \"09121234567\",\n      \"national_code\": \"0099000016\",\n      \"customer_id\": \"900000001\",\n      \"registered_branch\": \"0113\"\n    },\n    \"firstName\": \"علی\",\n    \"lastName\": \"احمدی\",\n    \"phone\": \"09121234567\",\n    \"roles\": [\n      \"customer\"\n    ],\n    \"capabilities\": [],\n    \"kyc_level\": null,\n    \"portalName\": \"internetbank\"\n  },\n  \"meta\": {\n    \"timestamp\": \"2026-10-31T10:30:00.000Z\",\n    \"path\": \"...\",\n    \"method\": \"POST\",\n    \"requestId\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\"\n  }\n}"
                   }
                ]
             },
@@ -1034,7 +1035,8 @@
                            "pm.test('not cached', function () {",
                            "  pm.expect(pm.response.headers.get('Cache-Control')).to.equal('no-store');",
                            "});",
-                           "const data = pm.response.json().data;"
+                           "const data = pm.response.json().data;",
+                           "pm.collectionVariables.set('csrf', pm.cookies.get('b3_csrf'));"
                         ]
                      }
                   }
@@ -1139,7 +1141,7 @@
                ]
             },
             {
-               "name": "Logout",
+               "name": "Sign out of the current portal",
                "event": [
                   {
                      "listen": "test",
@@ -1175,12 +1177,20 @@
                      {
                         "key": "X-Request-ID",
                         "value": "{{$guid}}"
+                     },
+                     {
+                        "key": "X-Bon3-Portal",
+                        "value": "{{portal}}"
+                     },
+                     {
+                        "key": "X-CSRF-Token",
+                        "value": "{{csrf}}"
                      }
                   ],
                   "url": {
-                     "raw": "{{base_url}}/api/auth/logout",
+                     "raw": "{{base_url}}/api/auth/portal/logout",
                      "host": ["{{base_url}}"],
-                     "path": ["api", "auth", "logout"]
+                     "path": ["api", "auth", "portal", "logout"]
                   },
                   "body": {
                      "mode": "raw",
@@ -1213,12 +1223,20 @@
                            {
                               "key": "X-Request-ID",
                               "value": "{{$guid}}"
+                           },
+                           {
+                              "key": "X-Bon3-Portal",
+                              "value": "{{portal}}"
+                           },
+                           {
+                              "key": "X-CSRF-Token",
+                              "value": "{{csrf}}"
                            }
                         ],
                         "url": {
-                           "raw": "{{base_url}}/api/auth/logout",
+                           "raw": "{{base_url}}/api/auth/portal/logout",
                            "host": ["{{base_url}}"],
-                           "path": ["api", "auth", "logout"]
+                           "path": ["api", "auth", "portal", "logout"]
                         },
                         "body": {
                            "mode": "raw",

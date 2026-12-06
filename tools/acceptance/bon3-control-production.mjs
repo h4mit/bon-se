@@ -87,6 +87,8 @@ async function checkLoginWhenConfigured() {
       );
    const me = await expectStatus('/api/auth/portal/me', 200);
    const identity = assertData(me, 'portal me');
+   if (identity.portalName !== portal)
+      throw new Error('portal me returned a different session portal');
    if (!['registered', 'verified'].includes(identity.kyc_level)) {
       throw new Error('portal me returned an unsupported kyc_level');
    }
@@ -96,10 +98,18 @@ async function checkLoginWhenConfigured() {
       method: 'POST',
       csrf
    });
-   await expectStatus('/api/auth/logout', 201, {
+   await expectStatus('/api/auth/portal/logout', 403, { method: 'POST', portal });
+   await expectStatus('/api/auth/portal/logout', 401, {
       method: 'POST',
+      portal: portal === 'other-portal' ? 'second-portal' : 'other-portal',
       csrf: jar.get('b3_csrf') ?? csrf
    });
+   await expectStatus('/api/auth/portal/logout', 201, {
+      method: 'POST',
+      portal,
+      csrf: jar.get('b3_csrf') ?? csrf
+   });
+   await expectStatus('/api/auth/portal/me', 401);
 }
 
 async function checkMutatingIdentityFlowsWhenExplicitlyEnabled() {

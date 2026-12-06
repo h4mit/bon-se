@@ -237,12 +237,17 @@ export class PortalSessionRepositoryImpl implements PortalSessionRepository {
       return result.matchedCount === 1;
    }
 
-   async revoke(sessionId: string, appAccessToken?: string): Promise<boolean> {
+   async revoke(
+      sessionId: string,
+      appAccessToken?: string,
+      portalName?: string
+   ): Promise<boolean> {
       const result = await this.sessionModel.updateOne(
          {
             sessionId,
             ...providerBinding(),
             active: true,
+            ...(portalName ? { portalName, authorizationHydrated: true } : {}),
             ...(appAccessToken
                ? { appAccessToken: this.tokenVault.digest(appAccessToken) }
                : {})

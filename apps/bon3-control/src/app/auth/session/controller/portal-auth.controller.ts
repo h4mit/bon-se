@@ -9,7 +9,7 @@ import {
    Res,
    UnauthorizedException
 } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { Public } from '../../access/decorator/public.decorator';
 import { AuthCookieService } from '../service/auth-cookie.service';
@@ -165,6 +165,11 @@ export class PortalAuthController {
 
    @Get('me')
    @ApiOperation({ summary: 'اطلاعات و دسترسی‌های نشست جاری پورتال' })
+   @ApiResponse({
+      status: 200,
+      description:
+         'The profile includes portalName from the verified Bon3 session.'
+   })
    async me(
       @Req() req: AuthRequest,
       @Res({ passthrough: true }) res: Response
@@ -175,6 +180,33 @@ export class PortalAuthController {
       const { body, accessToken } = await this.sessions.profile(sessionId);
       this.cookies.setAccess(res, accessToken);
       return body;
+   }
+
+   @Post('logout')
+   @ApiOperation({ summary: 'خروج ویجت ورود از نشست پورتال جاری' })
+   @ApiHeader({ name: 'X-Bon3-Portal', required: true, example: 'retail' })
+   @ApiHeader({
+      name: 'X-CSRF-Token',
+      required: true,
+      description: 'Current b3_csrf cookie value'
+   })
+   @ApiResponse({
+      status: 201,
+      description: 'The matching portal session was revoked.'
+   })
+   async logout(
+      @Headers('x-bon3-portal') projectHeader: string | undefined,
+      @Req() req: AuthRequest,
+      @Res({ passthrough: true }) res: Response
+   ): Promise<{ ok: true }> {
+      this.cookies.preventCaching(res);
+      const project = this.portalProject.transform(projectHeader);
+      const { b3_session, b3_access } = req.cookies ?? {};
+      if (!b3_session || !b3_access || req.user?.authSource !== 'portal')
+         throw new UnauthorizedException('invalid_session');
+      await this.sessions.logoutFromPortal(b3_session, b3_access, project);
+      this.cookies.clearAuth(res);
+      return { ok: true };
    }
 
    @Post('change-password')

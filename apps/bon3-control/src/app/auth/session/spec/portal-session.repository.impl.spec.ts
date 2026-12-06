@@ -5,6 +5,28 @@ import type { AuthTokenVaultService } from '../service/auth-token-vault.service'
 import { PortalSessionRepositoryImpl } from '../repository/portal-session.repository.impl';
 
 describe('PortalSessionRepositoryImpl session recovery', () => {
+   it('revokes a widget session only when its portal and bound token both match', async () => {
+      const updateOne = jest.fn().mockResolvedValue({ modifiedCount: 0 });
+      const repository = new PortalSessionRepositoryImpl(
+         {} as Model<UserEntity>,
+         { updateOne } as unknown as Model<AuthSessionEntity>,
+         { digest: () => 'bound-digest' } as unknown as AuthTokenVaultService
+      );
+      await expect(
+         repository.revoke('session', 'access', 'retail')
+      ).resolves.toBe(false);
+      expect(updateOne).toHaveBeenCalledWith(
+         expect.objectContaining({
+            portalName: 'retail',
+            active: true,
+            authorizationHydrated: true,
+            appAccessToken: 'bound-digest'
+         }),
+         expect.objectContaining({
+            $set: expect.objectContaining({ active: false })
+         })
+      );
+   });
    it('matches an active user session by the access token digest', async () => {
       const sessionLean = jest
          .fn()

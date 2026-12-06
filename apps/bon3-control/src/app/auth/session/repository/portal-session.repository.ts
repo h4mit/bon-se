@@ -79,6 +79,7 @@ export abstract class PortalSessionRepository {
    /** With an app token, only the session bound to it is revoked. */
    abstract revoke(
       sessionId: string,
-      appAccessToken?: string
+      appAccessToken?: string,
+      portalName?: string
    ): Promise<boolean>;
 }

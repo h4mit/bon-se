@@ -189,6 +189,7 @@ export class PortalSessionService {
          accessToken,
          body: {
             ...profile,
+            portalName,
             phone: claims.phone,
             roles: identity.roles,
             capabilities: claims.permissions,
@@ -239,6 +240,17 @@ export class PortalSessionService {
             await this.sessions.revoke(sessionId, appAccessToken);
          }
       }
+   }
+
+   async logoutFromPortal(
+      sessionId: string,
+      appAccessToken: string,
+      portalName: string
+   ): Promise<void> {
+      const refreshToken = await this.sessions.refreshToken(sessionId);
+      if (!(await this.sessions.revoke(sessionId, appAccessToken, portalName)))
+         throw new UnauthorizedException('invalid_session');
+      if (refreshToken) await this.keycloak.logout(refreshToken);
    }
 
    private async providerToken(sessionId: string): Promise<string> {
