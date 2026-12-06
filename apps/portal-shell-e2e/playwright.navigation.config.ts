@@ -1,9 +1,9 @@
 import { defineConfig } from '@playwright/test';
 
-// Isolated browser coverage for the installed Teyf element; no API or Docker.
+// Isolated browser coverage for the Bon3 navigation elements; no API or Docker.
 export default defineConfig({
-   testDir: './teyf',
-   outputDir: '../../dist/.playwright/teyf-navigation/test-output',
+   testDir: './navigation',
+   outputDir: '../../dist/.playwright/design-system-navigation/test-output',
    workers: 1,
    reporter: 'list',
    use: {

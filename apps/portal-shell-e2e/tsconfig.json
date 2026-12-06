@@ -7,13 +7,12 @@
       "lib": ["es2022", "dom"],
       "strict": true,
       "noEmit": true,
-      "types": ["node"],
-      "ignoreDeprecations": "6.0"
+      "types": ["node"]
    },
    "include": [
       "playwright.config.ts",
-      "playwright.teyf.config.ts",
+      "playwright.navigation.config.ts",
       "src/**/*.ts",
-      "teyf/**/*.ts"
+      "navigation/**/*.ts"
    ]
 }

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const RUNTIME_PATH = '/widget-runtime/bon3-angular-2.0.0.js';
+const RUNTIME_PATH = '/widget-runtime/bon3-angular-3.0.0.js';
 
 /** Collects uncaught page errors; console noise from the backend is allowed. */
 function trackPageErrors(page: Page): string[] {
@@ -145,7 +145,7 @@ test.describe('portal shell (production build)', () => {
       });
    });
 
-   test.describe('Metapod permissions', () => {
+   test.describe('Keycloak permissions', () => {
       test.use({ serviceWorkers: 'block' });
 
       test('shows a no-access state for a forbidden widget slot', async ({
@@ -202,18 +202,20 @@ test.describe('portal shell (production build)', () => {
       });
    });
 
-   test('runs zoneless and applies the Teyf page theme', async ({ page }) => {
+   test('runs zoneless and applies the Bon3 design system theme', async ({
+      page
+   }) => {
       await page.goto('/');
       await expect(page).toHaveURL(/\/bon3\/fa(\/|$)/);
 
       const state = await page.evaluate(() => ({
          zone: 'Zone' in window,
-         radius: getComputedStyle(document.documentElement)
-            .getPropertyValue('--teyf-borders-radius-base')
+         surface: getComputedStyle(document.documentElement)
+            .getPropertyValue('--b3-surface')
             .trim()
       }));
       expect(state.zone).toBe(false);
-      expect(state.radius).not.toBe('');
+      expect(state.surface).not.toBe('');
    });
 
    test('serves the versioned shared widget runtime', async ({ request }) => {
