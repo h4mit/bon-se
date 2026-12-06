@@ -24,6 +24,7 @@
          "inputs": [
             "default",
             "{workspaceRoot}/tools/widget-runtime/**/*",
+            "{workspaceRoot}/libs/platform/design-system/**/*",
             {
                "externalDependencies": [
                   "@angular/core",
@@ -32,8 +33,6 @@
                   "@angular/elements",
                   "@angular/platform-browser",
                   "@angular/router",
-                  "@teyf/angular",
-                  "@teyf/design-system",
                   "rxjs",
                   "vite",
                   "@analogjs/vite-plugin-angular"

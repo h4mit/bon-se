@@ -78,6 +78,7 @@ runtime_dependencies() {
       exit 1
    fi
    cp package.json pnpm-lock.yaml pnpm-workspace.yaml "$scratch/"
+   cp -R patches "$scratch/"
    cp tools/workspace-tools/package.json "$scratch/tools/workspace-tools/"
    (
       cd "$scratch"

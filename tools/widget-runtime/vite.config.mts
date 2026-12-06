@@ -7,9 +7,7 @@ const outputDirectory = fileURLToPath(
    new URL('../../dist/widget-runtime', import.meta.url)
 );
 
-// Shared widget runtime: an ES module with Angular, RxJS, Angular forms and
-// Teyf's theme. Every Teyf component is a separate content-hashed chunk that is
-// downloaded only when a widget that renders it is loaded.
+// Angular and RxJS are shared. Design-system elements load when requested.
 export default defineConfig({
    // The shared runtime is a production artifact loaded before Angular's app
    // bundle, so it must not depend on globals normally emitted by Angular CLI.
@@ -18,10 +16,11 @@ export default defineConfig({
       ngJitMode: 'false',
       'process.env.NODE_ENV': JSON.stringify('production')
    },
-   // Lit exports a `development` build (dev-mode and multiple-version warnings)
-   // that Vite picks whenever the build environment is not production. The
-   // runtime always ships the production build, wherever it is built.
    resolve: {
+      alias: [{
+         find: /^@bon3\/design-system\/(.+)$/,
+         replacement: fileURLToPath(new URL('../../libs/platform/design-system/src/', import.meta.url)) + '$1.ts'
+      }],
       conditions: ['module', 'browser', 'production']
    },
    plugins: [

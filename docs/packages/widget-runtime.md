@@ -2,7 +2,7 @@
 
 Angular library that executes widgets inside a portal shell. It resolves installed and remote widgets, loads their scripts on demand, mounts their custom elements, injects context and configuration, and bridges DOM events back to Angular outputs.
 
-The shared browser runtime owns the Angular, RxJS, and Teyf dependencies used
+The shared browser runtime owns the Angular, RxJS, and Bon3 Lit elements used
 by remote widgets so feature bundles can externalize those packages.
 
 ## Overview

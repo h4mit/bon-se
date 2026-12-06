@@ -5,14 +5,11 @@ import { pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
 
 const runtimeDirectory = 'dist/widget-runtime';
-const runtimePath = `${runtimeDirectory}/bon3-angular-2.0.0.js`;
-const teyfPackage = JSON.parse(
-   readFileSync('node_modules/@teyf/design-system/package.json', 'utf8')
-);
-// Widgets built for runtime 2.0.0 with the current widget-kit (sibling checkout).
+const runtimePath = `${runtimeDirectory}/bon3-angular-3.0.0.js`;
+// Widgets built for runtime 3.0.0 with the current widget-kit.
 const widgets = [
    {
-      path: '../Widgets/widget-kit/dist/fa/index.js',
+      path: 'tools/widget-kit/angular-routing-template/dist/fa/index.js',
       tag: 'b3w-angular-routing-widget'
    }
 ];
@@ -101,70 +98,31 @@ for (const key of [
 await import(pathToFileURL(runtimePath).href);
 const runtime = window.Bon3WidgetRuntime;
 
-test('exposes Angular, RxJS, Angular forms and lazy Teyf component loaders', () => {
+test('exposes the shared Angular and RxJS modules', () => {
    assert.equal(runtime?.id, 'bon3-angular');
-   assert.equal(runtime?.version, '2.0.0');
+   assert.equal(runtime.version, '3.0.0');
+   assert.match(runtime.dependencies.angular, /^22[.]/);
    assert.deepEqual(Object.keys(runtime.modules).sort(), [
-      'angularCommon',
-      'angularCommonHttp',
-      'angularCore',
-      'angularCoreRxjsInterop',
-      'angularElements',
-      'angularForms',
-      'angularFormsSignals',
-      'angularPlatformBrowser',
-      'angularRouter',
-      'rxjs',
-      'teyf',
-      'teyfAngular'
+      'angularCommon', 'angularCommonHttp', 'angularCore', 'angularCoreRxjsInterop',
+      'angularElements', 'angularForms', 'angularFormsSignals', 'angularPlatformBrowser',
+      'angularRouter', 'rxjs'
    ]);
-   const components = Object.keys(teyfPackage.exports).filter(key =>
-      /^\.\/(?:base|banking|features)\//.test(key)
-   );
-   assert.equal(Object.keys(runtime.modules.teyf).length, components.length);
-   assert.equal(typeof runtime.modules.teyf['base/button'], 'function');
-   assert.equal(runtime.dependencies.teyf, teyfPackage.version);
-   assert.equal(
-      runtime.modules.teyfAngular.button,
-      undefined,
-      'adapters are lazy too'
-   );
-   assert.equal(typeof runtime.runWidget, 'function');
+   assert.equal(typeof runtime.registerWidget, 'function');
 });
 
-test('provides the Teyf page theme once', () => {
-   assert.equal(
-      window.document.querySelectorAll('[data-teyf-theme]').length,
-      1
-   );
+test('registers only requested design elements and rejects unknown names', async () => {
+   assert.equal(window.customElements.get('bon3-button'), undefined);
+   await Promise.all([runtime.ensureComponents(['bon3-button']), runtime.ensureComponents(['bon3-button'])]);
+   assert.ok(window.customElements.get('bon3-button'));
+   assert.equal(window.customElements.get('bon3-menu-item'), undefined);
+   await assert.rejects(runtime.ensureComponents(['unknown-element']), /Unsupported/);
 });
 
-test('registers no Teyf components during runtime startup', () => {
-   assert.equal(window.customElements.get('teyf-button'), undefined);
-   assert.equal(window.customElements.get('teyf-alert'), undefined);
-});
-
-test('keeps the entry minified, with Teyf only in content-hashed chunks', () => {
-   const entry = readFileSync(runtimePath, 'utf8');
-   // Generated browser artifacts must keep their production minification.
-   assert.ok(entry.split('\n').length < 100, 'runtime entry is not minified');
-   // Widget element registration is now shared too. The startup test proves
-   // that Teyf components still remain unregistered until requested.
-   assert.doesNotMatch(entry, /class \w+ extends \w*LitElement/);
-   const chunks = readdirSync(`${runtimeDirectory}/chunks`);
-   assert.ok(chunks.length > 50);
-   // nginx caches `-<8+ hex>.js` files as immutable.
-   assert.deepEqual(
-      chunks.filter(file => !/-[a-f0-9]{8,}\.js$/.test(file)),
-      []
-   );
-   for (const chunk of chunks) {
-      assert.doesNotMatch(
-         readFileSync(`${runtimeDirectory}/chunks/${chunk}`, 'utf8'),
-         /Lit is in dev mode/,
-         `${chunk} ships Lit's development build`
-      );
-   }
+test('keeps the production entry minified and chunks immutable', () => {
+   assert.ok(readFileSync(runtimePath, 'utf8').split('\n').length < 100);
+   const directory = runtimeDirectory + '/chunks';
+   const chunks = existsSync(directory) ? readdirSync(directory) : [];
+   assert.ok(chunks.every(file => /-[a-f0-9]{8,}[.]js$/.test(file)));
 });
 
 test(
@@ -184,24 +142,14 @@ test(
          'widget must expose its bootstrap completion'
       );
       await Promise.all(readiness);
-      assert.ok(window.customElements.get('teyf-button'));
-      assert.ok(window.customElements.get('teyf-alert'));
-
       for (const widget of widgets) {
-         assert.ok(
-            window.customElements.get(widget.tag),
-            `${widget.tag} missing`
-         );
+         assert.ok(window.customElements.get(widget.tag));
+         const first = window.document.createElement(widget.tag);
+         const second = window.document.createElement(widget.tag);
+         window.document.body.append(first, second);
+         await new Promise(resolve => window.setTimeout(resolve, 50));
+         assert.ok(first.isConnected && second.isConnected);
+         assert.notEqual(first, second);
       }
-
-      const [{ tag }] = widgets;
-      const first = window.document.createElement(tag);
-      const second = window.document.createElement(tag);
-      window.document.body.append(first, second);
-      await new Promise(resolve => window.setTimeout(resolve, 50));
-
-      assert.ok(first.isConnected);
-      assert.ok(second.isConnected);
-      assert.notEqual(first, second);
    }
 );

@@ -8,24 +8,18 @@ import type * as angularFormsSignals from '@angular/forms/signals';
 import type * as angularPlatformBrowser from '@angular/platform-browser';
 import type * as angularRouter from '@angular/router';
 import type * as rxjs from 'rxjs';
-import type { teyfComponentLoaders } from '@teyf/design-system/loaders';
 import { RUNTIME_ID, RUNTIME_VERSION } from '../../runtime-version.mts';
 export type Runtime = Readonly<{
    id: typeof RUNTIME_ID;
    version: typeof RUNTIME_VERSION;
-   dependencies: Readonly<{ angular: '21.2'; rxjs: '7.8'; teyf: string }>;
-   /** Consumes component imports requested synchronously by one widget bundle. */
-   whenTeyfReady: () => Promise<void>;
-   runWidget: (
-      widgetId: string,
-      adapters: readonly string[],
-      initialize: () => unknown
-   ) => void;
+   dependencies: Readonly<{ angular: string; rxjs: '7.8' }>;
+   ensureComponents(tags: readonly string[]): Promise<void>;
    registerWidget: (
       widgetId: string,
       tag: string,
       component: angularCore.Type<unknown>,
-      config: angularCore.ApplicationConfig
+      config: angularCore.ApplicationConfig,
+      tags?: readonly string[]
    ) => Promise<void>;
    modules: Readonly<{
       angularCommon: typeof angularCommon;
@@ -38,9 +32,6 @@ export type Runtime = Readonly<{
       angularPlatformBrowser: typeof angularPlatformBrowser;
       angularRouter: typeof angularRouter;
       rxjs: typeof rxjs;
-      /** One lazy loader per Teyf component subpath (e.g. `base/button`). */
-      teyf: typeof teyfComponentLoaders;
-      teyfAngular: Readonly<Record<string, unknown>>;
    }>;
 }>;
 declare global {
