@@ -1,148 +1,130 @@
-:host {
-   --navy: #2f4264;
-   --ink: #0f1c34;
-   --steel: #4f6a8c;
-   --mist: #f3f6fb;
-   --line: #d7dfec;
-   --mint: #0f8b8d;
-   display: block;
-   min-height: 100vh;
-   background: linear-gradient(180deg, #f8fafe 0%, #edf2fa 100%);
-   color: var(--ink);
-}
-
-.panel-shell {
+.overview {
    display: grid;
-   grid-template-columns: 300px 1fr;
-   min-height: 100vh;
+   gap: clamp(18px, 2.4vw, 32px);
 }
 
-.sidebar {
+.overview-hero {
    display: grid;
-   grid-template-rows: auto 1fr auto auto;
-   gap: 20px;
-   padding: 24px 18px;
-   border-inline-end: 1px solid var(--line);
-   background: linear-gradient(165deg, #fff 0%, var(--mist) 100%);
+   grid-template-columns: minmax(0, 1.5fr) minmax(210px, 1fr);
+   align-items: end;
+   gap: clamp(24px, 4vw, 60px);
+   padding: clamp(24px, 4vw, 58px);
+   border: 1px solid #252b44;
+   border-radius: 20px;
+   background:
+      radial-gradient(ellipse at 93% -30%, #39427d 0%, transparent 64%),
+      linear-gradient(#b8c6ff12 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, #b8c6ff0b 1px, transparent 1px) 0 0 / 32px 32px,
+      #101425;
+   color: #f7f8ff;
 }
 
-.brand {
-   display: grid;
-   gap: 6px;
+.hero-copy h1 {
+   margin: 0;
+   font-size: clamp(1.7rem, 3.8vw, 3.6rem);
+   font-weight: 780;
+   line-height: 1.25;
+   text-wrap: balance;
 }
 
-.brand img {
-   width: 72px;
-   height: 72px;
+.hero-copy p {
+   max-inline-size: 46ch;
+   margin: 14px 0 0;
+   color: #c7cee5;
+   line-height: 1.75;
 }
 
-.brand strong {
-   font-size: 1.04rem;
-}
-.brand small {
-   color: #5f6c84;
-}
-
-nav {
-   display: grid;
-   gap: 8px;
-   align-content: start;
-}
-
-nav button {
-   display: grid;
-   grid-template-columns: 26px 1fr;
+.pages-link {
+   display: inline-flex;
    align-items: center;
-   gap: 10px;
-   height: 44px;
-   border: 0;
-   width: 100%;
-   text-align: start;
+   justify-content: space-between;
+   gap: 20px;
+   min-height: 46px;
+   margin-block-start: 24px;
+   padding-inline: 16px;
    border-radius: 10px;
-   padding: 0 10px;
-   background: transparent;
-   color: #2f4264;
-   cursor: pointer;
-}
-
-nav button.active {
-   background: linear-gradient(90deg, #2f426412, #2f426424);
-   color: #1f3050;
+   background: #394bd1;
+   color: #fff;
    font-weight: 700;
 }
 
-.icon {
-   font-size: 1rem;
+.pages-link:hover {
+   background: #495bdf;
 }
 
-.profile {
-   display: grid;
-   gap: 6px;
-   padding: 12px;
+.pages-link:focus-visible,
+.tool-card:focus-visible {
+   outline: 2px solid #7487ff;
+   outline-offset: 3px;
+}
+
+.portal-context {
+   display: flex;
+   align-items: flex-start;
+   gap: 14px;
+   min-width: 0;
+   padding: clamp(14px, 2vw, 22px);
+   border: 1px solid #7785c16e;
+   border-radius: 14px;
+   background: #131b34ec;
+}
+
+.portal-context img {
+   flex-shrink: 0;
    border-radius: 12px;
-   border: 1px solid var(--line);
-   background: #ffffff;
 }
 
-.profile small {
-   color: #6c7892;
-   font-size: 0.76rem;
+.portal-context > div {
+   min-width: 0;
+   flex: 1;
 }
 
-.profile strong {
-   color: #1f3050;
-}
-
-.sidebar button {
-   height: 44px;
-   border: 0;
-   border-radius: 10px;
-   background: var(--navy);
-   color: #fff;
-   font-weight: 800;
-   cursor: pointer;
-}
-
-.sidebar button:disabled {
-   opacity: 0.62;
-   cursor: not-allowed;
-}
-
-.workspace {
-   display: grid;
-   align-content: start;
-   gap: 22px;
-   padding: clamp(20px, 3vw, 34px);
-}
-
-header {
-   display: grid;
-   gap: 10px;
-}
-header span {
-   color: var(--steel);
-   font-weight: 800;
-   letter-spacing: 0.08em;
-   font-size: 0.78rem;
-}
-h1,
-p {
+.portal-context h2,
+.portal-context p,
+.portal-context dl,
+.portal-context dd {
    margin: 0;
 }
-h1 {
-   font-size: clamp(1.35rem, 3.2vw, 2.55rem);
-}
-p {
-   color: #5f6f88;
-   line-height: 1.9;
-   max-width: 760px;
+
+.portal-context h2 {
+   color: #c7cee5;
+   font-size: 0.875rem;
+   font-weight: 600;
 }
 
-@media (max-width: 980px) {
-   .panel-shell {
-      grid-template-columns: 1fr;
-   }
-   .sidebar {
-      grid-template-rows: auto auto auto;
+.portal-context strong {
+   display: block;
+   margin-block-start: 4px;
+   font-size: 1.2rem;
+   overflow-wrap: anywhere;
+}
+
+.portal-context dl {
+   display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(98px, 1fr));
+   gap: 8px 14px;
+   margin-block-start: 12px;
+   font-size: 0.875rem;
+}
+
+.portal-context dt,
+.portal-context p {
+   color: #c7cee5;
+}
+
+.portal-context dd {
+   margin-block-start: 3px;
+   font-weight: 700;
+}
+
+.portal-context p {
+   margin-block-start: 6px;
+   line-height: 1.6;
+}
+
+@media (max-width: 1100px) {
+   .overview-hero {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
    }
 }

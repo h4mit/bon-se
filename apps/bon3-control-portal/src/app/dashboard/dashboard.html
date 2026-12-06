@@ -1,26 +1,58 @@
-<section class="overview">
-   @if (!hasPortal()) {
-   <div class="no-portal-banner" role="alert">
-      <span class="no-portal-banner-icon" aria-hidden="true">⚠</span>
-      <p>{{ text('control.portals.no_portal_selected') }}</p>
-   </div>
-   }
+<section class="overview" [attr.aria-label]="text('control.dashboard.aria')">
+   <header class="overview-hero">
+      <div class="hero-copy">
+         <h1>{{ text('control.dashboard.title') }}</h1>
+         <p>{{ text('control.dashboard.subtitle') }}</p>
+         @if (canOpenPages()) {
+         <a class="pages-link" routerLink="/services/pages">
+            {{ text('control.nav.pages') }}
+            <span class="link-arrow" aria-hidden="true">→</span>
+         </a>
+         }
+      </div>
 
-   <header>
-      <span>{{ text('control.dashboard.eyebrow') }}</span>
-      <h1>{{ text('control.dashboard.title') }}</h1>
-      <p>{{ text('control.dashboard.subtitle') }}</p>
+      <section
+         class="portal-context"
+         [attr.aria-label]="text('control.portals.selector')"
+      >
+         <img src="/bon3-logo.svg" width="48" height="48" alt="" />
+         <div>
+            <h2>{{ text('control.portals.selector') }}</h2>
+            @if (portalName()) {
+            <strong><bdi>{{ portalLabel() }}</bdi></strong>
+            @if (portal(); as selected) {
+            <dl>
+               <div>
+                  <dt>{{ text('control.portals.status') }}</dt>
+                  <dd>
+                     {{ text('control.portals.status.' + selected.status) }}
+                  </dd>
+               </div>
+               <div>
+                  <dt>{{ text('control.portals.lang') }}</dt>
+                  <dd>
+                     {{ text('control.portals.lang.' + selected.defaultLang) }}
+                  </dd>
+               </div>
+            </dl>
+            } } @else {
+            <p>{{ text('control.portals.no_portal_selected') }}</p>
+            }
+         </div>
+      </section>
    </header>
 
-   <section
-      class="metrics"
-      [attr.aria-label]="text('control.dashboard.metrics_aria')"
-   >
-      @for (metric of metricCards; track metric.titleKey) {
-      <article class="metric-card" [class]="'metric-card ' + metric.tone">
-         <h2>{{ text(metric.titleKey) }}</h2>
-         <strong>{{ metric.value }}</strong>
-      </article>
+   @if (tools().length) {
+   <nav class="tool-grid" [attr.aria-label]="text('control.dashboard.tools')">
+      @for (tool of tools(); track tool.route) {
+      <a class="tool-card" [routerLink]="tool.route">
+         <span>
+            <strong>{{ text(tool.title) }}</strong>
+            <span class="tool-description">{{ text(tool.description) }}</span>
+         </span>
+         <span class="link-arrow" aria-hidden="true">→</span>
+      </a>
       }
-   </section>
+   </nav>
+   }
 </section>

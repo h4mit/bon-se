@@ -1,41 +1,74 @@
 import {
+   ChangeDetectionStrategy,
    Component,
    computed,
-   inject,
-   ChangeDetectionStrategy
+   inject
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { LocalizationService } from '@bon3/core';
+import { ControlAuthService } from '../auth/services/control-auth.service';
 import { ControlPortalSelectionService } from '../services/control-portal-selection.service';
+
+const DASHBOARD_TOOLS = [
+   {
+      route: '/services/layouts',
+      title: 'control.nav.layouts',
+      description: 'control.nav.layouts_hint',
+      permission: 'pages.write',
+      requiresPortal: true
+   },
+   {
+      route: '/services/registry',
+      title: 'control.nav.service_registry',
+      description: 'control.nav.service_registry_hint',
+      permission: 'admin.manage',
+      requiresPortal: false
+   },
+   {
+      route: '/services/releases',
+      title: 'control.nav.widget_releases',
+      description: 'control.nav.widget_releases_hint',
+      permission: 'widgets.write',
+      requiresPortal: false
+   },
+   {
+      route: '/services/docs',
+      title: 'control.nav.widget_docs',
+      description: 'control.nav.widget_docs_hint',
+      permission: 'pages.read',
+      requiresPortal: false
+   }
+] as const;
 
 @Component({
    selector: 'mcp-dashboard',
+   imports: [RouterLink],
    templateUrl: './dashboard.html',
    changeDetection: ChangeDetectionStrategy.OnPush,
-   styleUrl: './dashboard.widgets.scss'
+   styleUrls: ['./dashboard.layout.scss', './dashboard.widgets.scss']
 })
 export class Dashboard {
    private readonly i18n = inject(LocalizationService);
+   private readonly auth = inject(ControlAuthService);
    private readonly portalSelection = inject(ControlPortalSelectionService);
-   readonly hasPortal = computed(
-      () => !!this.portalSelection.selectedPortalName()
+   readonly portalName = this.portalSelection.selectedPortalName;
+   readonly portal = computed(() => this.portalSelection.selectedPortal());
+   readonly portalLabel = computed(
+      () =>
+         this.portal()?.branding?.displayName ||
+         this.portal()?.displayName ||
+         this.portalName()
    );
-   readonly metricCards = [
-      {
-         titleKey: 'control.dashboard.metric_uptime',
-         value: '99.98%',
-         tone: 'mint'
-      },
-      {
-         titleKey: 'control.dashboard.metric_sessions',
-         value: '12.4k',
-         tone: 'navy'
-      },
-      {
-         titleKey: 'control.dashboard.metric_latency',
-         value: '84ms',
-         tone: 'sky'
-      }
-   ];
+   readonly canOpenPages = computed(
+      () => !!this.portalName() && this.auth.hasPermission('pages.read')
+   );
+   readonly tools = computed(() =>
+      DASHBOARD_TOOLS.filter(
+         tool =>
+            (!tool.requiresPortal || this.portalName()) &&
+            this.auth.hasPermission(tool.permission)
+      )
+   );
 
    text(key: string): string {
       return this.i18n.t(key);

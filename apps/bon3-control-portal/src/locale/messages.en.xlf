@@ -284,8 +284,8 @@
       </trans-unit>
 
       <trans-unit id="control.dashboard.subtitle" datatype="html">
-        <source>پایش لحظه‌ای امنیت، نشست‌ها و عملکرد سرویس‌های کنترل بن سه.</source>
-        <target state="translated">Monitor security, sessions, and service performance in Bon3 Control.</target>
+        <source>صفحات پورتال، سرویس‌های متصل و انتشار ویجت‌ها را از یک میز کار مدیریت کنید.</source>
+        <target state="translated">Manage portal pages, connected services, and widget releases from one workspace.</target>
       </trans-unit>
 
       <trans-unit id="control.services.title" datatype="html">
@@ -306,6 +306,101 @@
       <trans-unit id="control.docs.title" datatype="html">
         <source>ساخت ویجت برای بن سه</source>
         <target state="translated">Build a widget for Bon3</target>
+      </trans-unit>
+
+      <trans-unit id="control.dashboard.tools" datatype="html">
+        <source>ابزارهای مدیریت پورتال</source>
+        <target state="translated">Portal management tools</target>
+      </trans-unit>
+
+      <trans-unit id="control.nav.pages" datatype="html">
+        <source>صفحات</source>
+        <target state="translated">Pages</target>
+      </trans-unit>
+
+      <trans-unit id="control.nav.layouts" datatype="html">
+        <source>صفحه‌ساز</source>
+        <target state="translated">Page builder</target>
+      </trans-unit>
+
+      <trans-unit id="control.nav.layouts_hint" datatype="html">
+        <source>مدیریت layout صفحه‌ها و اسلات ویجت‌ها</source>
+        <target state="translated">Arrange page layouts and widget slots.</target>
+      </trans-unit>
+
+      <trans-unit id="control.nav.service_registry" datatype="html">
+        <source>رجیستری سرویس‌ها</source>
+        <target state="translated">Service registry</target>
+      </trans-unit>
+
+      <trans-unit id="control.nav.widget_releases" datatype="html">
+        <source>ریلیز ویجت‌ها</source>
+        <target state="translated">Widget releases</target>
+      </trans-unit>
+
+      <trans-unit id="control.nav.widget_releases_hint" datatype="html">
+        <source>مدیریت artifact و rollout ویجت‌ها</source>
+        <target state="translated">Manage widget artifacts and rollouts.</target>
+      </trans-unit>
+
+      <trans-unit id="control.nav.widget_docs" datatype="html">
+        <source>راهنمای ویجت</source>
+        <target state="translated">Widget guide</target>
+      </trans-unit>
+
+      <trans-unit id="control.nav.widget_docs_hint" datatype="html">
+        <source>راهنمای ساخت و اتصال ویجت</source>
+        <target state="translated">Build and connect widgets.</target>
+      </trans-unit>
+
+      <trans-unit id="control.portals.selector" datatype="html">
+        <source>پورتال فعال</source>
+        <target state="translated">Active portal</target>
+      </trans-unit>
+
+      <trans-unit id="control.portals.no_portal_selected" datatype="html">
+        <source>لطفاً از منوی سمت راست، پورتال مورد نظر خود را انتخاب کنید</source>
+        <target state="translated">Select a portal to manage its pages.</target>
+      </trans-unit>
+
+      <trans-unit id="control.portals.status" datatype="html">
+        <source>وضعیت</source>
+        <target state="translated">Status</target>
+      </trans-unit>
+
+      <trans-unit id="control.portals.status.active" datatype="html">
+        <source>فعال</source>
+        <target state="translated">Active</target>
+      </trans-unit>
+
+      <trans-unit id="control.portals.status.inactive" datatype="html">
+        <source>غیرفعال</source>
+        <target state="translated">Inactive</target>
+      </trans-unit>
+
+      <trans-unit id="control.portals.status.paused" datatype="html">
+        <source>متوقف</source>
+        <target state="translated">Paused</target>
+      </trans-unit>
+
+      <trans-unit id="control.portals.status.archived" datatype="html">
+        <source>آرشیو</source>
+        <target state="translated">Archived</target>
+      </trans-unit>
+
+      <trans-unit id="control.portals.lang" datatype="html">
+        <source>زبان پیش‌فرض</source>
+        <target state="translated">Default language</target>
+      </trans-unit>
+
+      <trans-unit id="control.portals.lang.fa" datatype="html">
+        <source>فارسی</source>
+        <target state="translated">Persian</target>
+      </trans-unit>
+
+      <trans-unit id="control.portals.lang.en" datatype="html">
+        <source>انگلیسی</source>
+        <target state="translated">English</target>
       </trans-unit>
     </body>
   </file>

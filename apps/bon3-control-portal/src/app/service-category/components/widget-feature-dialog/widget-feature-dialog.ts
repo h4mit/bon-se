@@ -8,6 +8,7 @@ import {
    signal
 } from '@angular/core';
 import {
+   type AbstractControl,
    NonNullableFormBuilder,
    ReactiveFormsModule,
    Validators
@@ -84,13 +85,11 @@ export class WidgetFeatureDialog {
          '',
          [
             Validators.required,
-            control => {
+            (control: AbstractControl<string>) => {
                const pattern = this.editingService()
                   ? SERVICE_ROUTE
                   : FEATURE_ROUTE;
-               return pattern.test(control.value as string)
-                  ? null
-                  : { route: true };
+               return pattern.test(control.value) ? null : { route: true };
             }
          ]
       ],

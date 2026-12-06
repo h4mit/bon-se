@@ -1,5 +1,22 @@
-import type { LottieAnimation } from '../../lottie-logo/types/lottie-logo.types';
+import type { AnimationConfigWithData, AnimationItem } from 'lottie-web';
+
+type PageIconAnimation = Pick<
+   AnimationItem,
+   | 'addEventListener'
+   | 'removeEventListener'
+   | 'goToAndPlay'
+   | 'setSpeed'
+   | 'destroy'
+>;
 
 export interface PageIconPreview {
-   animation: LottieAnimation;
+   animation: PageIconAnimation;
+}
+
+declare global {
+   interface Window {
+      lottie?: {
+         loadAnimation(config: AnimationConfigWithData): PageIconAnimation;
+      };
+   }
 }

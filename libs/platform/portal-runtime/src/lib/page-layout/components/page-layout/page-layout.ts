@@ -60,7 +60,7 @@ function isPreviewRequest(): boolean {
    ],
    templateUrl: './page-layout.html',
    changeDetection: ChangeDetectionStrategy.OnPush,
-   styleUrl: './page-layout.scss'
+   styleUrls: ['./page-layout.scss', './page-layout-dashboard.scss']
 })
 export class PageLayout {
    protected readonly i18n = inject(LocalizationService);

@@ -1,121 +1,51 @@
-.overview {
+.tool-grid {
    display: grid;
-   gap: 22px;
+   grid-template-columns: repeat(auto-fit, minmax(min(100%, 238px), 1fr));
+   gap: clamp(12px, 1.5vw, 18px);
 }
 
-header {
-   display: grid;
-   gap: 10px;
-}
-
-header span {
-   color: #4f6a8c;
-   font-size: 0.78rem;
-   font-weight: 800;
-}
-
-h1,
-h2,
-p {
-   margin: 0;
-}
-h1 {
-   font-size: clamp(1.35rem, 3.2vw, 2.3rem);
-}
-p {
-   color: #5f6f88;
-   line-height: 1.9;
-   max-width: 760px;
-}
-
-.metrics {
-   display: grid;
-   grid-template-columns: repeat(3, minmax(0, 1fr));
-   gap: 14px;
-}
-
-.metric-card {
-   display: grid;
-   gap: 10px;
-   padding: 18px;
-   border-radius: 16px;
-   border: 1px solid #dbe4f2;
-   background: #ffffff;
-   box-shadow: 0 16px 36px #1c2c450d;
-}
-
-.metric-card h2 {
-   margin: 0;
-   font-size: 0.92rem;
-   color: #43516c;
-}
-
-.metric-card strong {
-   font-size: 1.95rem;
-   letter-spacing: 0.01em;
-}
-
-.metric-card.mint strong {
-   color: #0f8b8d;
-}
-.metric-card.navy strong {
-   color: #2f4264;
-}
-.metric-card.sky strong {
-   color: #4f6a8c;
-}
-
-@media (max-width: 980px) {
-   .metrics {
-      grid-template-columns: 1fr;
-   }
-}
-
-.no-portal-banner {
+.tool-card {
    display: flex;
    align-items: flex-start;
+   justify-content: space-between;
    gap: 14px;
-   padding: 18px 22px;
+   min-height: 106px;
+   padding: 18px;
+   border: 1px solid #dfe3ef;
    border-radius: 14px;
-   border: 1.5px solid #f87171;
-   background: linear-gradient(135deg, #fff5f5 0%, #fef2f2 100%);
-   color: #991b1b;
-   font-size: 0.95rem;
-   font-weight: 600;
-   line-height: 1.6;
-   box-shadow: 0 4px 20px #ef444418;
-   animation: banner-in 0.35s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+   background: #fff;
+   color: #1d2341;
 }
 
-.no-portal-banner-icon {
-   font-size: 1.4rem;
-   flex-shrink: 0;
-   margin-top: 1px;
-   animation: pulse-icon 1.8s ease-in-out infinite;
+.tool-card:hover {
+   border-color: #9daaf1;
+   background: #f9faff;
 }
 
-.no-portal-banner p {
-   margin: 0;
-   color: #991b1b;
+.tool-description {
+   display: block;
+   margin-block-start: 5px;
+   color: #535e7a;
+   font-size: 0.9rem;
+   line-height: 1.65;
 }
 
-@keyframes banner-in {
-   from {
-      opacity: 0;
-      transform: translateY(-10px);
-   }
-   to {
-      opacity: 1;
-      transform: translateY(0);
-   }
+.link-arrow {
+   display: inline-grid;
+   flex: none;
+   place-items: center;
+   font-size: 1.2rem;
+   line-height: 1;
 }
 
-@keyframes pulse-icon {
-   0%,
-   100% {
-      transform: scale(1);
-   }
-   50% {
-      transform: scale(1.12);
-   }
+.tool-card .link-arrow {
+   width: 32px;
+   height: 32px;
+   border-radius: 8px;
+   background: #eef0ff;
+   color: #394bd1;
+}
+
+.link-arrow:dir(rtl) {
+   transform: scaleX(-1);
 }

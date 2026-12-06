@@ -156,7 +156,7 @@
          <span class="detail-label"
             >{{ text('control.services.service_key') }}</span
          >
-         <code>{{ d.serviceKeys.join(', ') }}</code>
+         <code>{{ d.serviceKeys?.join(', ') }}</code>
          } @if (d.serviceRoutes) {
          <span class="detail-label"
             >{{ text('control.release.service_routes') }}</span

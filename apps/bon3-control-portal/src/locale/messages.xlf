@@ -2572,11 +2572,14 @@
         </context-group>
       </trans-unit>
       <trans-unit id="control.dashboard.subtitle" datatype="html">
-        <source>پایش لحظه‌ای امنیت، نشست‌ها و عملکرد سرویس‌های کنترل بن سه.</source>
+        <source>صفحات پورتال، سرویس‌های متصل و انتشار ویجت‌ها را از یک میز کار مدیریت کنید.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control.ts</context>
           <context context-type="linenumber">118</context>
         </context-group>
+      </trans-unit>
+      <trans-unit id="control.dashboard.tools" datatype="html">
+        <source>ابزارهای مدیریت پورتال</source>
       </trans-unit>
       <trans-unit id="control.dashboard.logout" datatype="html">
         <source>خروج امن</source>
