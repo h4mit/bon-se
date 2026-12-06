@@ -24,7 +24,7 @@ test('commits selected releases atomically with file concurrency guards; retry i
    try {
       const names = ['bon3-control', 'bon3-portal'];
       for (const name of names) writeFileSync(join(directory, `${name}.json`), JSON.stringify({ image: `registry/meta/${name}`, version: '1.2.4' }));
-      const env = { NEXUS_IMAGE_PREFIX: 'registry/meta', GITOPS_TOKEN: 'test', GITOPS_PROJECT: 'devops/applications', GITOPS_BRANCH: 'main', CI_API_V4_URL: 'https://gitlab.example/api/v4' };
+      const env = { IMAGE_REGISTRY_PREFIX: 'registry/meta', GITOPS_TOKEN: 'test', GITOPS_PROJECT: 'devops/applications', GITOPS_BRANCH: 'main', CI_API_V4_URL: 'https://gitlab.example/api/v4' };
       let committed = false;
       let writes = 0;
       const request = async (url, options) => {

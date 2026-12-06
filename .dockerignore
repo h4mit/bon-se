@@ -18,3 +18,9 @@ env/*.env
 **/coverage
 **/*.log
 .ci-artifacts
+
+# Mount registry settings with BuildKit secrets.
+**/.npmrc
+.docker
+.release-input
+.release-output

@@ -38,7 +38,7 @@ export async function updateGitops(env = process.env, request = fetch, directory
       const artifact = `${directory}/${name}.json`;
       if (!existsSync(artifact)) return [];
       const release = JSON.parse(readFileSync(artifact, 'utf8'));
-      if (release.image !== `${env.NEXUS_IMAGE_PREFIX}/${name}`) throw new Error('Unexpected release image');
+      if (release.image !== `${env.IMAGE_REGISTRY_PREFIX}/${name}`) throw new Error('Unexpected release image');
       return [{ ...release, file }];
    });
    for (const key of ['GITOPS_TOKEN', 'GITOPS_PROJECT', 'GITOPS_BRANCH', 'CI_API_V4_URL']) {

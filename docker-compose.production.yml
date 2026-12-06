@@ -3,12 +3,10 @@ services:
       build:
          context: .
          dockerfile: apps/portal-shell/Dockerfile
-         extra_hosts:
-            - 'repo.fam724.ir:10.17.60.1'
          args:
             BUILD_CONFIGURATION: production
 
-      image: ${NEXUS_IMAGE_PREFIX:?NEXUS_IMAGE_PREFIX is required}/bon3-portal:${PORTAL_SHELL_IMAGE_TAG:?PORTAL_SHELL_IMAGE_TAG is required}
+      image: ${IMAGE_REGISTRY_PREFIX:?IMAGE_REGISTRY_PREFIX is required}/bon3-portal:${PORTAL_SHELL_IMAGE_TAG:?PORTAL_SHELL_IMAGE_TAG is required}
 
       env_file:
          - env/portal-shell.env
@@ -34,12 +32,10 @@ services:
       build:
          context: .
          dockerfile: apps/bon3-control-portal/Dockerfile
-         extra_hosts:
-            - 'repo.fam724.ir:10.17.60.1'
          args:
             BUILD_CONFIGURATION: production
 
-      image: ${NEXUS_IMAGE_PREFIX:?NEXUS_IMAGE_PREFIX is required}/bon3-control-portal:${BON3_CONTROL_PORTAL_IMAGE_TAG:?BON3_CONTROL_PORTAL_IMAGE_TAG is required}
+      image: ${IMAGE_REGISTRY_PREFIX:?IMAGE_REGISTRY_PREFIX is required}/bon3-control-portal:${BON3_CONTROL_PORTAL_IMAGE_TAG:?BON3_CONTROL_PORTAL_IMAGE_TAG is required}
 
       env_file:
          - env/bon3-control-portal.env
@@ -66,10 +62,8 @@ services:
       build:
          context: .
          dockerfile: apps/bon3-control/Dockerfile
-         extra_hosts:
-            - 'repo.fam724.ir:10.17.60.1'
 
-      image: ${NEXUS_IMAGE_PREFIX:?NEXUS_IMAGE_PREFIX is required}/bon3-control:${BON3_CONTROL_IMAGE_TAG:?BON3_CONTROL_IMAGE_TAG is required}
+      image: ${IMAGE_REGISTRY_PREFIX:?IMAGE_REGISTRY_PREFIX is required}/bon3-control:${BON3_CONTROL_IMAGE_TAG:?BON3_CONTROL_IMAGE_TAG is required}
 
       env_file:
          - env/bon3-control.env

@@ -72,13 +72,12 @@ runtime_dependencies() {
 
    require_store
    scratch="$(mktemp -d)"
-   mkdir -p "$scratch/certificates" "$scratch/tools/workspace-tools" "$out/app"
+   mkdir -p "$scratch/tools/workspace-tools" "$out/app"
    if [[ -e "$out/app/node_modules" ]]; then
       echo "$out/app/node_modules already exists" >&2
       exit 1
    fi
-   cp package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc "$scratch/"
-   cp certificates/fam-root-ca.crt "$scratch/certificates/"
+   cp package.json pnpm-lock.yaml pnpm-workspace.yaml "$scratch/"
    cp tools/workspace-tools/package.json "$scratch/tools/workspace-tools/"
    (
       cd "$scratch"
@@ -94,8 +93,7 @@ ci() {
    local pnpm_version
 
    require_store
-   # Exactly the pnpm of package.json#packageManager: never "latest", which
-   # Nexus can list before it serves the tarball.
+   # Use the same pnpm version in all build stages.
    pnpm_version="$(node -p "require('./package.json').packageManager.split('@')[1]")"
    npm install --prefix /tmp/pnpm --prefer-offline --no-audit --no-fund "pnpm@${pnpm_version}" >/dev/null
    export PATH="/tmp/pnpm/node_modules/.bin:$PATH"

@@ -1,38 +1,36 @@
 # Keep in step with package.json#packageManager when pnpm is upgraded.
 ARG PNPM_BOOTSTRAP_VERSION=12.9.1
+ARG NODE_IMAGE=node:24-bookworm-slim
 
-FROM repo.fam724.ir/container-group/node:24-bookworm-slim AS build
+FROM ${NODE_IMAGE} AS build
 
 WORKDIR /workspace
 
 ENV HUSKY=0 \
     NX_DAEMON=false \
     NX_ISOLATE_PLUGINS=false \
-    NPM_CONFIG_REGISTRY=https://repo.fam724.ir/repository/npm-group/ \
     NPM_CONFIG_FETCH_RETRIES=5 \
     NPM_CONFIG_FETCH_RETRY_MINTIMEOUT=10000 \
     NPM_CONFIG_FETCH_RETRY_MAXTIMEOUT=120000 \
     NPM_CONFIG_FETCH_TIMEOUT=300000
 
-COPY certificates/fam-root-ca.crt \
-    /usr/local/share/ca-certificates/fam-root-ca.crt
-
-ENV NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/fam-root-ca.crt \
-    NPM_CONFIG_CAFILE=/usr/local/share/ca-certificates/fam-root-ca.crt
-
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
-COPY certificates/fam-root-ca.crt certificates/fam-root-ca.crt
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY tools/workspace-tools/package.json tools/workspace-tools/package.json
 
 # Bootstrap a fixed pnpm; it then switches itself to package.json#packageManager.
-# Never install "latest": Nexus can list a version before it serves the tarball.
 ARG PNPM_BOOTSTRAP_VERSION
-RUN npm install --global --no-audit --no-fund "pnpm@${PNPM_BOOTSTRAP_VERSION}"
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc \
+    --mount=type=secret,id=npm_ca,target=/run/secrets/npm_ca \
+    if [ -f /run/secrets/npm_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/npm_ca; fi; \
+    npm install --global --no-audit --no-fund "pnpm@${PNPM_BOOTSTRAP_VERSION}"
 
 # Install scripts are skipped like the other images: the CI runner has no
 # GitHub access (sharp from @capacitor/assets downloads libvips there) and
 # the backend build needs no native postinstall step.
-RUN --mount=type=cache,id=bon3-pnpm-store,target=/pnpm/store,sharing=locked \
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc \
+    --mount=type=secret,id=npm_ca,target=/run/secrets/npm_ca \
+    --mount=type=cache,id=bon3-pnpm-store,target=/pnpm/store,sharing=locked \
+    if [ -f /run/secrets/npm_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/npm_ca; fi; \
     pnpm install --frozen-lockfile --ignore-scripts --store-dir /pnpm/store
 
 COPY . .
@@ -43,35 +41,32 @@ RUN bash tools/release/build-image-artifacts.sh \
     build bon3-control "${BUILD_CONFIGURATION}" /artifacts
 
 
-FROM repo.fam724.ir/container-group/node:24-bookworm-slim AS runtime-dependencies
+FROM ${NODE_IMAGE} AS runtime-dependencies
 
 WORKDIR /workspace
 
 ENV HUSKY=0 \
-    NPM_CONFIG_REGISTRY=https://repo.fam724.ir/repository/npm-group/ \
     NPM_CONFIG_FETCH_RETRIES=5 \
     NPM_CONFIG_FETCH_RETRY_MINTIMEOUT=10000 \
     NPM_CONFIG_FETCH_RETRY_MAXTIMEOUT=120000 \
     NPM_CONFIG_FETCH_TIMEOUT=300000
 
-COPY certificates/fam-root-ca.crt \
-    /usr/local/share/ca-certificates/fam-root-ca.crt
-
-ENV NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/fam-root-ca.crt \
-    NPM_CONFIG_CAFILE=/usr/local/share/ca-certificates/fam-root-ca.crt
-
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
-COPY certificates/fam-root-ca.crt certificates/fam-root-ca.crt
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY tools/workspace-tools/package.json tools/workspace-tools/package.json
 
 # Bootstrap a fixed pnpm; it then switches itself to package.json#packageManager.
-# Never install "latest": Nexus can list a version before it serves the tarball.
 ARG PNPM_BOOTSTRAP_VERSION
-RUN npm install --global --no-audit --no-fund "pnpm@${PNPM_BOOTSTRAP_VERSION}"
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc \
+    --mount=type=secret,id=npm_ca,target=/run/secrets/npm_ca \
+    if [ -f /run/secrets/npm_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/npm_ca; fi; \
+    npm install --global --no-audit --no-fund "pnpm@${PNPM_BOOTSTRAP_VERSION}"
 
 COPY tools/release/build-image-artifacts.sh tools/release/build-image-artifacts.sh
 
-RUN --mount=type=cache,id=bon3-pnpm-store,target=/pnpm/store,sharing=locked \
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc \
+    --mount=type=secret,id=npm_ca,target=/run/secrets/npm_ca \
+    --mount=type=cache,id=bon3-pnpm-store,target=/pnpm/store,sharing=locked \
+    if [ -f /run/secrets/npm_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/npm_ca; fi; \
     PNPM_STORE_DIR=/pnpm/store \
     bash tools/release/build-image-artifacts.sh runtime-dependencies /artifacts
 
@@ -85,7 +80,7 @@ COPY --from=runtime-dependencies /artifacts/ /
 COPY --from=build /artifacts/ /
 
 
-FROM repo.fam724.ir/container-group/node:24-bookworm-slim AS runtime
+FROM ${NODE_IMAGE} AS runtime
 
 ENV NODE_ENV=production \
     BON3_ADMIN_HOST=0.0.0.0 \
