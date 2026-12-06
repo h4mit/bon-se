@@ -104,16 +104,16 @@ describe('API error response', () => {
          request(),
          new UpstreamHttpException(
             HttpStatus.UNPROCESSABLE_ENTITY,
-            'metapod_request_rejected',
+            'keycloak_request_rejected',
             1042,
             {
                fa: 'اطلاعات کاربر معتبر نیست.',
                en: 'The user data is invalid.'
             },
             {
-               source: 'metapod',
+               source: 'keycloak',
                statusCode: 422,
-               requestId: 'metapod-request-1'
+               requestId: 'keycloak-request-1'
             }
          )
       );
@@ -126,21 +126,21 @@ describe('API error response', () => {
             en: 'The user data is invalid.'
          },
          details: {
-            source: 'metapod',
+            source: 'keycloak',
             statusCode: 422,
-            requestId: 'metapod-request-1'
+            requestId: 'keycloak-request-1'
          }
       });
    });
 
-   it('reports the Metadoc boundary while keeping its internal cause private', () => {
+   it('reports the S3 boundary while keeping its internal cause private', () => {
       const response = buildErrorResponse(
          request(),
-         new ApplicationError('metadoc_connection_failed', 'unavailable', {
+         new ApplicationError('s3_connection_failed', 'unavailable', {
             cause: new Error('connect ECONNREFUSED 10.0.0.5:4400'),
             details: {
                boundary: 'dependency',
-               dependency: 'metadoc',
+               dependency: 's3',
                operation: 'upload',
                reason: 'network',
                retryable: true
@@ -150,14 +150,14 @@ describe('API error response', () => {
 
       expect(response).toMatchObject({
          statusCode: HttpStatus.SERVICE_UNAVAILABLE,
-         code: 'metadoc_connection_failed',
+         code: 's3_connection_failed',
          message: {
             fa: 'فعلاً نمی‌توانیم فایل را ذخیره یا باز کنیم. چند لحظه بعد دوباره امتحان کنید.',
             en: 'We cannot save or open files right now. Try again in a moment.'
          },
          details: {
             boundary: 'dependency',
-            dependency: 'metadoc',
+            dependency: 's3',
             operation: 'upload',
             reason: 'network',
             retryable: true

@@ -64,9 +64,13 @@ export const ERROR_MESSAGES: Record<string, LocalizedMessage> = {
       fa: 'لطفاً دوباره وارد حساب کاربری خود شوید.',
       en: 'Please sign in again.'
    },
-   metapod_auth_failed: {
-      fa: 'نام کاربری یا رمز عبور درست نیست.',
-      en: 'The username or password is not correct.'
+   keycloak_auth_failed: {
+      fa: 'احراز هویت ناموفق بود. اطلاعات ورود یا کد تأیید را بررسی کنید.',
+      en: 'Authentication failed. Check your credentials or verification code.'
+   },
+   keycloak_auth_conflict: {
+      fa: 'این تغییر با اطلاعات حساب تداخل دارد.',
+      en: 'This change conflicts with an existing account.'
    },
    control_login_failed: {
       fa: 'شماره موبایل یا رمز عبور درست نیست.',
@@ -88,7 +92,7 @@ export const ERROR_MESSAGES: Record<string, LocalizedMessage> = {
       fa: 'زمان ورود تمام شد. دوباره از اول وارد شوید.',
       en: 'Your sign-in timed out. Please start again.'
    },
-   metapod_rate_limited: {
+   keycloak_rate_limited: {
       fa: 'چند بار پشت سر هم تلاش کردید. چند دقیقه صبر کنید و دوباره امتحان کنید.',
       en: 'You tried several times in a row. Wait a few minutes and try again.'
    },
@@ -116,7 +120,7 @@ export const ERROR_MESSAGES: Record<string, LocalizedMessage> = {
       fa: 'رمز عبور و تکرار آن یکی نیستند. دوباره وارد کنید.',
       en: 'The two passwords are not the same. Please type them again.'
    },
-   metapod_request_rejected: {
+   keycloak_request_rejected: {
       fa: 'اطلاعات وارد شده پذیرفته نشد. آن را بررسی کنید و دوباره امتحان کنید.',
       en: 'The information you entered was not accepted. Check it and try again.'
    },
@@ -140,7 +144,7 @@ export const ERROR_MESSAGES: Record<string, LocalizedMessage> = {
       fa: 'زمان بازیابی رمز عبور تمام شد. دوباره از اول شروع کنید.',
       en: 'Your password reset timed out. Please start again.'
    },
-   metapod_reset_token_missing: {
+   keycloak_reset_token_missing: {
       fa: 'بازیابی رمز عبور کامل نشد. دوباره از اول شروع کنید.',
       en: 'Your password reset could not be finished. Please start again.'
    },
@@ -168,15 +172,15 @@ export const ERROR_MESSAGES: Record<string, LocalizedMessage> = {
       fa: 'سرویس فعلاً در دسترس نیست. کمی بعد دوباره امتحان کنید.',
       en: 'The service is unavailable right now. Please try again shortly.'
    },
-   metapod_token_missing: {
+   keycloak_token_missing: {
       fa: 'ورود کامل نشد. دوباره امتحان کنید.',
       en: 'Signing in could not be finished. Please try again.'
    },
-   metapod_not_configured: {
+   keycloak_not_configured: {
       fa: 'ورود فعلاً ممکن نیست. با پشتیبانی تماس بگیرید.',
       en: 'Signing in is not possible right now. Please contact support.'
    },
-   invalid_metapod_token: {
+   invalid_keycloak_token: {
       fa: 'لطفاً دوباره وارد حساب کاربری خود شوید.',
       en: 'Please sign in again.'
    },

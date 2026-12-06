@@ -2,10 +2,7 @@ import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import type { ViewerClaims } from '@bon3/control-contracts';
 import { isPortalName, normalizePortalName } from '@bon3/control-validators';
 import { PortalSessionRepository } from '../../auth/session/repository/portal-session.repository';
-import {
-   currentRequestId,
-   setMetapodToken
-} from '../../observability/request-context/middleware/request-context.middleware';
+import { currentRequestId } from '../../observability/request-context/middleware/request-context.middleware';
 import { PortalAccessService } from '../../portal/catalog/service/portal-access.service';
 import { PortalLayoutRepository } from '../../portal/pages/repository/portal-layout.repository';
 import type { ProxyRequest, ServiceProxyTarget } from '../types/proxy.types';
@@ -36,7 +33,7 @@ export class ProxyAccessService {
       if (!access.allowed) {
          if (!req.user) {
             throw new HttpException(
-               'metapod_token_missing',
+               'keycloak_token_missing',
                HttpStatus.UNAUTHORIZED
             );
          }
@@ -51,14 +48,14 @@ export class ProxyAccessService {
          throw new HttpException('permission_denied', HttpStatus.FORBIDDEN);
       }
 
-      const token = await this.optionalMetapodToken(req);
+      const token = await this.optionalKeycloakToken(req);
       if (!access.anonymousAllowed && !token) {
          throw new HttpException(
-            'metapod_token_missing',
+            'keycloak_token_missing',
             HttpStatus.UNAUTHORIZED
          );
       }
-      if (token) this.recordAttachedToken(route.microserviceKey, token);
+      if (token) this.recordAttachedToken(route.microserviceKey);
       return token;
    }
 
@@ -168,18 +165,20 @@ export class ProxyAccessService {
       }
    }
 
-   private async optionalMetapodToken(
+   private async optionalKeycloakToken(
       req: ProxyRequest
    ): Promise<string | undefined> {
       if (!req.user) return undefined;
       const sessionId = req.cookies?.b3_session;
       const appAccessToken = req.cookies?.b3_access;
       if (!sessionId || !appAccessToken) return undefined;
-      return (await this.sessions.metapodAccessToken(sessionId)) ?? undefined;
+      return (
+         (await this.sessions.keycloakAccessToken(sessionId, appAccessToken)) ??
+         undefined
+      );
    }
 
-   private recordAttachedToken(microserviceKey: string, token: string): void {
-      setMetapodToken(token);
+   private recordAttachedToken(microserviceKey: string): void {
       this.logger.debug({
          event: 'proxy.authorization.attached',
          ...(currentRequestId() ? { requestId: currentRequestId() } : {}),

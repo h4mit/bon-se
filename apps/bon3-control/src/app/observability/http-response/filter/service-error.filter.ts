@@ -99,9 +99,9 @@ function dependencyDiagnostics(
    return {
       boundary: 'dependency',
       component:
-         dependency === 'metapod'
+         dependency === 'keycloak' || dependency === 'metati'
             ? 'authentication'
-            : dependency === 'metadoc'
+            : dependency === 's3'
               ? 'object-storage'
               : 'proxy',
       dependency,
@@ -114,15 +114,19 @@ function dependencyDiagnostics(
 }
 
 function knownDependency(value: string | undefined): string | undefined {
-   return value === 'metapod' || value === 'metadoc' || value === 'proxy'
+   return value === 'keycloak' ||
+      value === 'metati' ||
+      value === 's3' ||
+      value === 'proxy'
       ? value
       : undefined;
 }
 
 function dependencyFromCode(code: string): string | undefined {
-   if (code.startsWith('metapod_')) return 'metapod';
-   if (code.startsWith('metadoc_') || code.startsWith('object_storage_'))
-      return 'metadoc';
+   if (code.startsWith('metati_')) return 'metati';
+   if (code.startsWith('keycloak_')) return 'keycloak';
+   if (code.startsWith('s3_') || code.startsWith('object_storage_'))
+      return 's3';
    if (code.startsWith('proxy_')) return 'proxy';
    return undefined;
 }

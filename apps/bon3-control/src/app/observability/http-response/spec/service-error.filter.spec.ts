@@ -29,13 +29,13 @@ describe('ServiceErrorFilter', () => {
          })
       } as unknown as ArgumentsHost;
       const error = new ApplicationError(
-         'metadoc_connection_failed',
+         's3_connection_failed',
          'unavailable',
          {
-            cause: new Error('Bearer secret-token at http://metadoc.internal'),
+            cause: new Error('Bearer secret-token at http://s3.internal'),
             details: {
                boundary: 'dependency',
-               dependency: 'metadoc',
+               dependency: 's3',
                operation: 'upload',
                reason: 'network',
                retryable: true
@@ -43,7 +43,7 @@ describe('ServiceErrorFilter', () => {
             diagnostics: {
                boundary: 'dependency',
                component: 'object-storage',
-               dependency: 'metadoc',
+               dependency: 's3',
                operation: 'upload',
                failureKind: 'network',
                causeCode: 'ECONNREFUSED',
@@ -61,7 +61,7 @@ describe('ServiceErrorFilter', () => {
       expect(enqueue).toHaveBeenCalledWith(
          expect.objectContaining({
             type: 'service_error',
-            message: 'metadoc_connection_failed',
+            message: 's3_connection_failed',
             status: 503,
             payload: expect.objectContaining({
                requestId: 'control-request-id',
@@ -73,10 +73,10 @@ describe('ServiceErrorFilter', () => {
                   }
                }),
                error: {
-                  code: 'metadoc_connection_failed',
+                  code: 's3_connection_failed',
                   boundary: 'dependency',
                   component: 'object-storage',
-                  dependency: 'metadoc',
+                  dependency: 's3',
                   operation: 'upload',
                   failureKind: 'network',
                   causeCode: 'ECONNREFUSED',
@@ -92,12 +92,10 @@ describe('ServiceErrorFilter', () => {
       expect(JSON.stringify(enqueue.mock.calls)).not.toContain(
          'private-file-content'
       );
-      expect(JSON.stringify(enqueue.mock.calls)).not.toContain(
-         'metadoc.internal'
-      );
+      expect(JSON.stringify(enqueue.mock.calls)).not.toContain('s3.internal');
    });
 
-   it('keeps the boundary visible for existing Metapod HTTP exceptions', () => {
+   it('keeps the boundary visible for existing Keycloak HTTP exceptions', () => {
       const enqueue = jest.fn();
       const json = jest.fn();
       const request = {
@@ -116,11 +114,11 @@ describe('ServiceErrorFilter', () => {
 
       new ServiceErrorFilter({ enqueue } as unknown as AsyncLogService).catch(
          new BadGatewayException({
-            code: 'metapod_upstream_failed',
+            code: 'keycloak_upstream_failed',
             details: {
-               source: 'metapod',
+               source: 'keycloak',
                statusCode: 503,
-               requestId: 'metapod-request-id'
+               requestId: 'keycloak-request-id'
             }
          }),
          host
@@ -133,11 +131,11 @@ describe('ServiceErrorFilter', () => {
                error: expect.objectContaining({
                   boundary: 'dependency',
                   component: 'authentication',
-                  dependency: 'metapod',
+                  dependency: 'keycloak',
                   operation: '/api/auth/portal/start',
                   failureKind: 'upstream_error',
                   upstreamStatus: 503,
-                  upstreamRequestId: 'metapod-request-id'
+                  upstreamRequestId: 'keycloak-request-id'
                })
             })
          })

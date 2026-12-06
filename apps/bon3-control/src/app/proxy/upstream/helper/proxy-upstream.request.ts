@@ -60,11 +60,11 @@ export function upstreamUrl(
 /**
  * Allow-listed client headers, the resolved end-user identity (IP, proto,
  * host, user agent) for per-client rate limiting and auditing, the user's
- * Metapod token, and the active trace context.
+ * Keycloak token, and the active trace context.
  */
 export function upstreamHeaders(
    req: ProxyRequest,
-   metapodToken?: string
+   keycloakToken?: string
 ): Headers {
    const headers = new Headers(
       clientForwardingHeaders(clientContextFromRequest(req))
@@ -78,7 +78,7 @@ export function upstreamHeaders(
       }
       headers.set(name, Array.isArray(value) ? value.join(',') : value);
    }
-   if (metapodToken) headers.set('authorization', `Bearer ${metapodToken}`);
+   if (keycloakToken) headers.set('authorization', `Bearer ${keycloakToken}`);
    propagation.inject(context.active(), headers, {
       set(carrier, key, value) {
          carrier.set(key, value);

@@ -1,7 +1,7 @@
 import type { Request } from 'express';
 
 /**
- * Client facts bon3-control forwards to its dependencies (Metapod and
+ * Client facts bon3-control forwards to its dependencies (Keycloak and
  * proxied microservices) so they can rate-limit, audit and detect fraud per
  * end user instead of seeing every request as coming from the BFF.
  *

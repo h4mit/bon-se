@@ -28,7 +28,7 @@ import {
    nameRequest,
    withUpstreamService
 } from '../../../observability/tracing/helper/request-span';
-import { metapodUserLabels } from '../../../observability/tracing/helper/user-labels';
+import { keycloakUserLabels } from '../../../observability/tracing/helper/user-labels';
 
 /**
  * Forwards an authorized proxy request to its microservice and relays the
@@ -44,17 +44,17 @@ export class ProxyUpstreamService {
       route: ServiceProxyTarget,
       req: ProxyRequest,
       res: Response,
-      metapodToken?: string,
+      keycloakToken?: string,
       beforeSuccess?: () => Promise<void>
    ): Promise<void> {
       const call: Omit<UpstreamCall, 'durationMs'> = {
          microserviceKey: route.microserviceKey,
          req,
-         requestHeaders: upstreamHeaders(req, metapodToken),
+         requestHeaders: upstreamHeaders(req, keycloakToken),
          targetUrl: upstreamUrl(route, req)
       };
       nameRequest(req, `${req.method} /api/${route.microserviceKey}/*path`);
-      if (metapodToken) labelRequest(req, metapodUserLabels(metapodToken));
+      if (keycloakToken) labelRequest(req, keycloakUserLabels(keycloakToken));
       const startedAt = Date.now();
       const response = await this.fetchUpstream(call);
 

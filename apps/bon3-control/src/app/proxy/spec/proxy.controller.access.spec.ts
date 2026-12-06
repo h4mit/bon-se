@@ -200,7 +200,7 @@ describe('ProxyController service access', () => {
             {} as Response
          )
       ).rejects.toMatchObject({
-         response: 'metapod_token_missing',
+         response: 'keycloak_token_missing',
          status: 401
       });
       expect(canInvokeForKyc).not.toHaveBeenCalled();
@@ -213,14 +213,14 @@ describe('ProxyController service access', () => {
 
       await expect(
          controller({
-            auth: { metapodAccessToken: tokenLookup }
+            auth: { keycloakAccessToken: tokenLookup }
          }).forward(
             { microserviceKey: 'payments', version: 'v1', path: 'transfers' },
             serviceRequest,
             {} as Response
          )
       ).rejects.toMatchObject({
-         response: 'metapod_token_missing',
+         response: 'keycloak_token_missing',
          status: 401
       });
       expect(tokenLookup).not.toHaveBeenCalled();
@@ -303,7 +303,9 @@ describe('ProxyController service access', () => {
       try {
          await controller({
             auth: {
-               metapodAccessToken: jest.fn().mockResolvedValue('upstream-token')
+               keycloakAccessToken: jest
+                  .fn()
+                  .mockResolvedValue('upstream-token')
             },
             contracts: {
                activePolicyForService: jest.fn().mockResolvedValue({

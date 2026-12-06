@@ -37,7 +37,9 @@ export class PortalBrandingDto {
    @IsOptional()
    @IsString()
    slogan?: string;
-   @ApiPropertyOptional({ example: 'پورتال نمونه | خدمات آنلاین' })
+   @ApiPropertyOptional({
+      example: 'پورتال نمونه | خدمات آنلاین'
+   })
    @IsOptional()
    @IsString()
    @MaxLength(120)
@@ -66,7 +68,7 @@ export class PortalBrandingDto {
    @MaxLength(512)
    shareImage?: string;
    @ApiPropertyOptional({
-      description: 'Metadoc asset ID used as this portal favicon',
+      description: 'Bon3 asset ID used as this portal favicon',
       example: '0192f184-8b4c-7a86-94c8-23f01bf91d2a'
    })
    @IsOptional()
@@ -130,7 +132,13 @@ export class PortalThemeDto {
 
 export class PortalProfilePolicyDto {
    @IsString()
-   @Matches(/^\/api\/metapod\/v1\/[a-z0-9/_-]+$/)
+   @Transform(({ value }: { value: unknown }) =>
+      typeof value === 'string' &&
+      /^\/api\/metapod\/v1\/[a-z0-9/_-]+$/.test(value)
+         ? '/bon3/me'
+         : value
+   )
+   @IsIn(['/bon3/me'])
    endpointPath!: string;
 
    @IsString()

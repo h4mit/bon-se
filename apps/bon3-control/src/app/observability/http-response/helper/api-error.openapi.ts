@@ -70,11 +70,11 @@ export function documentApiErrors(document: OpenAPIObject): void {
       internal: new Error('Unexpected failure'),
       upstream: new UpstreamHttpException(
          422,
-         'metapod_request_rejected',
-         1042,
-         { fa: 'اطلاعات کاربر معتبر نیست.', en: 'The user data is invalid.' },
+         'keycloak_request_rejected',
+         undefined,
+         undefined,
          {
-            source: 'metapod',
+            source: 'keycloak',
             statusCode: 422,
             requestId: 'upstream-request-id'
          }

@@ -229,7 +229,7 @@ export class LayoutItemDto {
       type: [String],
       example: ['widget:bon3-widget-loan:VIEW'],
       description:
-         'Slot only: Metapod widget permissions the viewer must all hold, from the portal permission catalog. Without them the slot renders as forbidden and its services answer 403.'
+         'Slot only: Keycloak widget permissions the viewer must all hold, from the portal permission catalog. Without them the slot renders as forbidden and its services answer 403.'
    })
    @ValidateIf(
       (item: LayoutItemDto) =>

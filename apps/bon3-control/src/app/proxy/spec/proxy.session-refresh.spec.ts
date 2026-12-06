@@ -40,7 +40,7 @@ describe('ProxyController session refresh', () => {
          send: jest.fn(() => order.push('send'))
       } as unknown as Response;
       await controller({
-         auth: { metapodAccessToken: jest.fn().mockResolvedValue('token') },
+         auth: { keycloakAccessToken: jest.fn().mockResolvedValue('token') },
          layouts: {
             widgetProxyAccess: jest.fn().mockResolvedValue({
                assigned: true,

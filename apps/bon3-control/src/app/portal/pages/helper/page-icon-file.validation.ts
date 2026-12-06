@@ -15,7 +15,7 @@ const LOTTIE_MIME_TYPES = new Set([
    'application/octet-stream'
 ]);
 const SAFE_ID = /^[A-Za-z0-9._ -]+$/;
-// Teyf 1.5.2 reads only the archive's animation JSON, so packaged image or
+// The portal decodes only the archive's animation JSON, so packaged image or
 // font files would never reach the runtime icon even if the preview showed them.
 const PACKAGED_ASSET_PATH = /^(?:images|i|fonts|f)\//i;
 
@@ -66,7 +66,7 @@ function validateContents(
    }
    const version = manifest['version'];
    const animations = manifest['animations'];
-   // One animation keeps the stored icon unambiguous: Teyf 1.5.2 ignores the
+   // One animation keeps the stored icon unambiguous. The navigation loader does not use
    // v1 `activeAnimationId`, so a multi-animation archive could play another one.
    if ((version !== '1' && version !== '2') || animations.length !== 1) {
       return false;
@@ -125,7 +125,7 @@ function isLottieAnimation(bytes: Uint8Array | undefined): boolean {
    );
 }
 
-/** Image assets must be inline data URIs; Teyf does not resolve archive or remote paths. */
+/** Image assets must be inline data URIs; the renderer does not resolve archive or remote paths. */
 function isEmbeddedAsset(asset: unknown): boolean {
    return (
       isRecord(asset) &&

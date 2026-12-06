@@ -50,7 +50,7 @@ describe('OpenAPI error contract', () => {
             }
          });
          expect(media?.examples?.['upstream']).toMatchObject({
-            value: { statusCode: 422, code: 1042 }
+            value: { statusCode: 422, code: 'keycloak_request_rejected' }
          });
          expect(media?.examples?.['internal']).toMatchObject({
             value: { code: 'internal_server_error' }

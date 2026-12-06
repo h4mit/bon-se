@@ -6,6 +6,5 @@ export interface RequestContext {
    requestId: string;
    traceId?: string;
    language: RequestLanguage;
-   metapodToken?: string;
    client?: ClientContext;
 }

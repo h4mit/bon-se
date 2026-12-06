@@ -39,7 +39,7 @@ describe('ProxyAccessService', () => {
       const service = new ProxyAccessService(
          {
             portalName: jest.fn().mockResolvedValue(sessionPortal),
-            metapodAccessToken: token
+            keycloakAccessToken: token
          } as unknown as PortalSessionRepository,
          {
             resolveDomain: jest
@@ -96,7 +96,7 @@ describe('ProxyAccessService', () => {
       await expect(service.authorize(route, req)).resolves.toBe(
          'upstream-token'
       );
-      expect(token).toHaveBeenCalledWith('session-1');
+      expect(token).toHaveBeenCalledWith('session-1', 'app-token');
    });
 
    it('returns a stable KYC error for a mismatched exact level', async () => {
@@ -138,7 +138,7 @@ describe('ProxyAccessService', () => {
       } as unknown as ProxyRequest;
 
       await expect(service.authorize(route, req)).rejects.toMatchObject({
-         response: 'metapod_token_missing',
+         response: 'keycloak_token_missing',
          status: 401
       });
       expect(token).not.toHaveBeenCalled();

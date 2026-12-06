@@ -162,7 +162,7 @@ describe('page icon upload', () => {
          }
       },
       {
-         name: 'more than one animation, which Teyf cannot select',
+         name: 'more than one animation, with an ambiguous selection',
          files: {
             'manifest.json': manifest(['first', 'second']),
             'a/first.json': animationJson(),
@@ -170,7 +170,7 @@ describe('page icon upload', () => {
          }
       },
       {
-         name: 'packaged image files, which Teyf does not load',
+         name: 'packaged image files, which the renderer does not load',
          files: {
             'manifest.json': manifest(['main']),
             'a/main.json': animationJson({

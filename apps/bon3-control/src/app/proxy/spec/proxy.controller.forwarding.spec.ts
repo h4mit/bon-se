@@ -39,7 +39,7 @@ describe('ProxyController upstream forwarding', () => {
       try {
          await controller({
             auth: {
-               metapodAccessToken: tokenLookup
+               keycloakAccessToken: tokenLookup
             },
             logger: { debug, log }
          }).forward(
@@ -56,7 +56,7 @@ describe('ProxyController upstream forwarding', () => {
          expect(headers.has('cookie')).toBe(false);
          expect(headers.has('x-bon3-widget')).toBe(false);
          expect(headers.has('x-bon3-service')).toBe(false);
-         expect(tokenLookup).toHaveBeenCalledWith('session-1');
+         expect(tokenLookup).toHaveBeenCalledWith('session-1', 'app-token');
          expect(debug).toHaveBeenCalledWith({
             event: 'proxy.authorization.attached',
             microserviceKey: 'payments',
@@ -124,7 +124,9 @@ describe('ProxyController upstream forwarding', () => {
       try {
          await controller({
             auth: {
-               metapodAccessToken: jest.fn().mockResolvedValue('upstream-token')
+               keycloakAccessToken: jest
+                  .fn()
+                  .mockResolvedValue('upstream-token')
             }
          }).forward(
             { microserviceKey: 'payments', version: 'v1', path: 'cards/bank' },
@@ -185,7 +187,9 @@ describe('ProxyController upstream forwarding', () => {
       try {
          await controller({
             auth: {
-               metapodAccessToken: jest.fn().mockResolvedValue('upstream-token')
+               keycloakAccessToken: jest
+                  .fn()
+                  .mockResolvedValue('upstream-token')
             }
          }).forward(
             { microserviceKey: 'payments', version: 'v1', path: 'cards/bank' },
@@ -260,7 +264,7 @@ describe('ProxyController upstream forwarding', () => {
 
       try {
          await controller({
-            auth: { metapodAccessToken: jest.fn().mockResolvedValue('token') },
+            auth: { keycloakAccessToken: jest.fn().mockResolvedValue('token') },
             logger: { debug: jest.fn(), log: jest.fn(), warn: jest.fn() }
          }).forward(
             { microserviceKey: 'payments', version: 'v1', path: 'transfers' },
@@ -323,7 +327,9 @@ describe('ProxyController upstream forwarding', () => {
       try {
          await controller({
             auth: {
-               metapodAccessToken: jest.fn().mockResolvedValue('upstream-token')
+               keycloakAccessToken: jest
+                  .fn()
+                  .mockResolvedValue('upstream-token')
             },
             contracts: {
                activePolicyForService: jest.fn().mockResolvedValue({

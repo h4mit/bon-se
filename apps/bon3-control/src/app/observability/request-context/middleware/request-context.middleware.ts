@@ -31,18 +31,9 @@ export function currentRequestLanguage(): RequestLanguage {
    return requestContext.getStore()?.language ?? 'fa';
 }
 
-export function currentMetapodToken(): string | undefined {
-   return requestContext.getStore()?.metapodToken;
-}
-
 /** Resolved end-user facts for dependency calls; see client-forwarding.ts. */
 export function currentClientForwardingHeaders(): Record<string, string> {
    return clientForwardingHeaders(requestContext.getStore()?.client);
-}
-
-export function setMetapodToken(token: string): void {
-   const store = requestContext.getStore();
-   if (store) store.metapodToken = token;
 }
 
 export function requestContextMiddleware(

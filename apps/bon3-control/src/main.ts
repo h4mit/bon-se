@@ -46,7 +46,7 @@ function setupSwagger(
             'Speed, Stability, Integration',
             'Interactive API documentation for Bon3 Control.',
             'Control Portal flow: run GET/POST /api/auth/control/setup only on an empty database, then change the initial password and use the issued cookies.',
-            'Portal authentication requires X-Bon3-Portal and depends on Metapod. Object uploads depend on Metadoc.',
+            'Portal authentication requires X-Bon3-Portal and depends on Keycloak. Object uploads use the configured S3 bucket.',
             'Swagger UI sends cookies and the readable CSRF cookie automatically for mutation requests.'
          ].join('\n\n')
       )

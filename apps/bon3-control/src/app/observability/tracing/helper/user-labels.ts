@@ -1,10 +1,10 @@
 import { isRecord } from '@bon3/control-validators';
 
 /**
- * The viewer as Metapod names them, from a token Control already holds. For
+ * The viewer as Keycloak names them, from a token Control already holds. For
  * transaction labels only: it is not verified here, so never authorize with it.
  */
-export function metapodUserLabels(token: string): Record<string, string> {
+export function keycloakUserLabels(token: string): Record<string, string> {
    const payload = tokenPayload(token);
    return {
       ...label('bon3.user.username', payload['preferred_username']),
