@@ -1,0 +1,21 @@
+diff --git a/lib/runAll.js b/lib/runAll.js
+--- a/lib/runAll.js
++++ b/lib/runAll.js
+@@ -302,1 +302,3 @@
++  // Limit hook updates to the files this run actually received.
++  ctx.originallyStagedPaths = new Set(stagedFiles.map(({ filepath }) => normalizePath(filepath)))
+   await git.prepare(ctx)
+diff --git a/lib/gitWorkflow.js b/lib/gitWorkflow.js
+--- a/lib/gitWorkflow.js
++++ b/lib/gitWorkflow.js
+@@ -376,7 +376,8 @@
+       /** @type {Set<string>} */
+       const addableFiles = new Set()
+       for (const file of new Set([...before.keys(), ...after.keys()])) {
+-        if (before.get(file) !== after.get(file)) {
+-          addableFiles.add(normalizePath(path.resolve(this.topLevelDir, file)))
++        const absolutePath = normalizePath(path.resolve(this.topLevelDir, file))
++        if (ctx.originallyStagedPaths.has(absolutePath) && before.get(file) !== after.get(file)) {
++          addableFiles.add(absolutePath)
+         }
+       }

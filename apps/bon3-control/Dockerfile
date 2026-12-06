@@ -15,6 +15,7 @@ ENV HUSKY=0 \
     NPM_CONFIG_FETCH_TIMEOUT=300000
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches/ patches/
 COPY tools/workspace-tools/package.json tools/workspace-tools/package.json
 
 # Bootstrap a fixed pnpm; it then switches itself to package.json#packageManager.
@@ -52,6 +53,7 @@ ENV HUSKY=0 \
     NPM_CONFIG_FETCH_TIMEOUT=300000
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches/ patches/
 COPY tools/workspace-tools/package.json tools/workspace-tools/package.json
 
 # Bootstrap a fixed pnpm; it then switches itself to package.json#packageManager.

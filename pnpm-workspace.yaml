@@ -48,3 +48,7 @@ fetchRetries: 5
 fetchRetryMintimeout: 10000
 fetchRetryMaxtimeout: 120000
 fetchTimeout: 300000
+
+# Keep simultaneous editor changes out of an unrelated local commit.
+patchedDependencies:
+   lint-staged@17.6.0: patches/lint-staged-17.6.0.patch

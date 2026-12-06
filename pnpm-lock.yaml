@@ -165,6 +165,9 @@ settings:
 overrides:
   '@capacitor/assets>sharp': ^0.35.5
 
+patchedDependencies:
+  lint-staged@17.6.0: 714ad36b1d7969bc70ff4f6ed9888ba4987087185cf5d09dc5cd13352c4a6a9c
+
 importers:
 
   .:
@@ -508,7 +511,7 @@ importers:
         version: 2.4.2
       lint-staged:
         specifier: ^17.0.7
-        version: 17.6.0
+        version: 17.6.0(patch_hash=714ad36b1d7969bc70ff4f6ed9888ba4987087185cf5d09dc5cd13352c4a6a9c)
       ng-packagr:
         specifier: ~22.2.4
         version: 22.2.4(@angular/compiler-cli@22.2.1(@angular/compiler@22.2.1)(typescript@6.0.3))(oxc-resolver@11.24.2)(supports-color@10.2.2)(tslib@2.8.1)(typescript@6.0.3)
@@ -20956,7 +20959,7 @@ snapshots:
 
   lines-and-columns@2.0.3: {}
 
-  lint-staged@17.6.0:
+  lint-staged@17.6.0(patch_hash=714ad36b1d7969bc70ff4f6ed9888ba4987087185cf5d09dc5cd13352c4a6a9c):
     dependencies:
       picomatch: 4.0.7
       string-argv: 0.3.2
