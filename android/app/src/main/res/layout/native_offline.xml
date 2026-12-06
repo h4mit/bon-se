@@ -54,13 +54,15 @@
                 android:layout_width="wrap_content"
                 android:layout_height="36dp"
                 android:background="@drawable/offline_brand_badge"
+                android:drawableStart="@drawable/bon3_symbol"
+                android:drawablePadding="8dp"
                 app:fontFamily="@font/yekan_bakh_fa_num_semibold"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
                 android:text="@string/offline_brand"
-                android:textColor="#26619C"
+                android:textColor="@color/bon3_symbol_ink"
                 android:textDirection="rtl"
                 android:textSize="14sp" />
 

@@ -113,7 +113,7 @@ describe('PortalBrandingService', () => {
                ? `${location.origin}/api/assets/portal-a`
                : value === '/api/assets/portal-b'
                  ? `${location.origin}/api/assets/portal-b`
-                 : '/favicon.ico?v=3'
+                 : '/favicon.ico?v=4'
          );
       }
    });
@@ -137,7 +137,7 @@ describe('PortalBrandingService', () => {
          document.head.querySelector<HTMLLinkElement>(
             'link[rel="apple-touch-icon"]'
          )?.href
-      ).toContain('/icons/icon-192.png?v=3');
+      ).toContain('/icons/icon-192.png?v=4');
       expect(
          document.head.querySelector<HTMLLinkElement>('link[rel="manifest"]')
             ?.href

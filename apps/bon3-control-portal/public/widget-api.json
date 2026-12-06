@@ -4,7 +4,7 @@
       "title": "Bon3 Widget Platform",
       "version": "1.0.0",
       "x-logo": {
-         "url": "/bon3-logo.svg",
+         "url": "/logos/Bon3-Persian.svg",
          "altText": "بن سه | Bon3"
       },
       "description": "سرعت، پایداری، یکپارچگی\n\n## راهنمای توسعهٔ ویجت‌های بن سه\n\nویجت‌های بن سه، **Web Component** های مستقل هستند که در قالب فایل‌های JavaScript استاتیک بسته‌بندی می‌شوند و توسط پورتال نئوبانک بارگذاری می‌شوند.\n\n### چرخه عمر یک ویجت\n\n```\n1. توسعه  → ساخت Web Component + manifest\n2. انتشار  → آپلود در Widget Release Registry\n3. اتصال  → Widget Binding به پورتال\n4. اجرا    → بارگذاری خودکار توسط پورتال\n```\n\n### ساختار یک ویجت\n\n```js\n// widget.ts\nclass MyWidget extends HTMLElement {\n  connectedCallback() {\n    const root = this.attachShadow({ mode: 'open' });\n    root.innerHTML = `<section class=\"widget\">محتوا</section>`;\n  }\n}\n\ncustomElements.define('b3w-my-widget', MyWidget);\n\nwindow.Bon3Widgets ??= { widgets: {} };\nwindow.Bon3Widgets.widgets['widget.my_widget'] = 'b3w-my-widget';\n```\n\n### دسترسی به سرویس‌های بانکی\n\nویجت‌ها برای فراخوانی API از **Proxy** استفاده می‌کنند. هر درخواست به‌صورت خودکار با توکن کاربر احراز هویت می‌شود:\n\n```js\nconst res = await fetch('/api/banking/v1/accounts');\nconst data = await res.json();\n```"

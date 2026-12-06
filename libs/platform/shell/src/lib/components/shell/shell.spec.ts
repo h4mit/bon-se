@@ -117,10 +117,44 @@ describe('Shell', () => {
       expect(fixture.componentInstance).toBeTruthy();
    });
 
-   it('should render sidebar', () => {
+   it.each([
+      ['fa', 'Persian'],
+      ['en', 'Latin']
+   ] as const)(
+      'uses the default %s wordmark for an unbranded portal',
+      (locale, wordmark) => {
+         jest.spyOn(runtimeMock, 'config').mockReturnValue({
+            ...runtimeMock.config(),
+            locale
+         });
+         const fixture = TestBed.createComponent(Shell);
+         fixture.detectChanges();
+         const brand = fixture.nativeElement.querySelector('.sidebar .brand');
+         expect(brand.querySelector('.brand-logo').getAttribute('src')).toBe(
+            'logos/Bon3-Symbol.svg'
+         );
+         expect(
+            brand.querySelector('.brand-wordmark').getAttribute('src')
+         ).toBe(`logos/Bon3-${wordmark}.svg`);
+      }
+   );
+
+   it('keeps the configured portal name and logo', () => {
+      jest.spyOn(runtimeMock, 'config').mockReturnValue({
+         ...runtimeMock.config(),
+         branding: {
+            displayName: 'Demo',
+            logoUrls: { app: '/api/assets/demo' }
+         }
+      });
       const fixture = TestBed.createComponent(Shell);
       fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('.sidebar')).toBeTruthy();
+      const brand = fixture.nativeElement.querySelector('.sidebar .brand');
+      expect(brand.querySelector('.brand-logo').getAttribute('src')).toBe(
+         '/api/assets/demo'
+      );
+      expect(brand.querySelector('strong').textContent).toBe('Demo');
+      expect(brand.querySelector('.brand-wordmark')).toBeNull();
    });
 
    it('should reflect tenantId from runtime config', () => {

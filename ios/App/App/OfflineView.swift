@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct OfflineView: View {
+    @Environment(\.colorScheme) private var colorScheme
     let retryAction: () -> Void
     let debuggingBlocked: Bool
 
@@ -52,12 +53,19 @@ struct OfflineView: View {
 
             VStack {
                 VStack(spacing: 0) {
-                    Text(brandKey)
-                        .font(.custom("YekanBakhFaNum-SemiBold", size: 14, relativeTo: .subheadline))
-                        .foregroundStyle(primary)
-                        .padding(.horizontal, 18)
-                        .frame(height: 36)
-                        .background(primary.opacity(0.1), in: Capsule())
+                    HStack(spacing: 8) {
+                        Image("Bon3Symbol")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 30, height: 20)
+                            .accessibilityHidden(true)
+                        Text(brandKey)
+                            .font(.custom("YekanBakhFaNum-SemiBold", size: 14, relativeTo: .subheadline))
+                            .foregroundStyle(colorScheme == .dark ? .white : primary)
+                    }
+                    .padding(.horizontal, 18)
+                    .frame(height: 36)
+                    .background(colorScheme == .dark ? primaryDark : primary.opacity(0.1), in: Capsule())
 
                     ZStack {
                         Circle()

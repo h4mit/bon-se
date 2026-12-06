@@ -31,6 +31,7 @@
             "files": [
                "/assets/**",
                "/icons/**",
+               "/logos/*.svg",
                "/widget-runtime/*.wasm",
                "/manifest.webmanifest"
             ]

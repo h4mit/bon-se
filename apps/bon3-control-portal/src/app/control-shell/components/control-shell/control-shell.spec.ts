@@ -58,7 +58,7 @@ describe('ControlShell', () => {
       expect(brand.textContent).toContain('Bon3 Control');
       expect(brand.textContent).toContain('Bon3');
       expect(brand.querySelector('img')?.getAttribute('src')).toBe(
-         '/bon3-logo.svg'
+         '/logos/Bon3-Symbol.svg'
       );
    });
 

@@ -8,7 +8,7 @@ import {
 } from '../utils/portal-branding-urls';
 import { PortalHead } from '../utils/portal-head';
 
-const DEFAULT_FAVICON = '/favicon.ico?v=3';
+const DEFAULT_FAVICON = '/favicon.ico?v=4';
 
 @Injectable({ providedIn: 'root' })
 export class PortalBrandingService {
@@ -131,7 +131,7 @@ export class PortalBrandingService {
          inLanguage: config.locale
       });
       this.applyFavicon(branding.favicon);
-      this.head.link('apple-touch-icon', '/icons/icon-192.png?v=3');
+      this.head.link('apple-touch-icon', '/icons/icon-192.png?v=4');
       this.head.link('manifest', '/manifest.webmanifest');
    }
 }

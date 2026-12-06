@@ -8,7 +8,7 @@ export function createPortalManifest(
       options.origin
    ).href;
    const icon = (name: string): string =>
-      new URL(`/icons/${name}`, options.origin).href;
+      new URL(`/icons/${name}?v=4`, options.origin).href;
 
    return {
       id: portalRoot,

@@ -23,25 +23,25 @@ describe('createPortalManifest', () => {
          lang: 'fa',
          icons: [
             {
-               src: 'https://example.test/icons/icon-192.png',
+               src: 'https://example.test/icons/icon-192.png?v=4',
                sizes: '192x192',
                type: 'image/png',
                purpose: 'any'
             },
             {
-               src: 'https://example.test/icons/icon-512.png',
+               src: 'https://example.test/icons/icon-512.png?v=4',
                sizes: '512x512',
                type: 'image/png',
                purpose: 'any'
             },
             {
-               src: 'https://example.test/icons/icon-maskable-192.png',
+               src: 'https://example.test/icons/icon-maskable-192.png?v=4',
                sizes: '192x192',
                type: 'image/png',
                purpose: 'maskable'
             },
             {
-               src: 'https://example.test/icons/icon-maskable-512.png',
+               src: 'https://example.test/icons/icon-maskable-512.png?v=4',
                sizes: '512x512',
                type: 'image/png',
                purpose: 'maskable'

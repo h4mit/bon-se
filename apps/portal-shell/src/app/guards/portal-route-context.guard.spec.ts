@@ -90,7 +90,7 @@ describe('portal route viewport policy', () => {
          expect(
             document.head.querySelector<HTMLLinkElement>('link[rel~="icon"]')
                ?.href
-         ).toContain('/favicon.ico?v=3');
+         ).toContain('/favicon.ico?v=4');
          expect(
             document.head.querySelectorAll('link[rel~="icon"]')
          ).toHaveLength(1);

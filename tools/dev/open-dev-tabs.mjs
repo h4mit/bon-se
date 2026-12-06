@@ -1,10 +1,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { platform } from 'node:os';
 
-const DEFAULT_URLS = [
-   'http://127.0.0.1:4200/bon3/fa/dashboard',
-   'http://127.0.0.1:4303/login'
-];
+const DEFAULT_URLS = ['http://127.0.0.1:4200/', 'http://127.0.0.1:4303/login'];
 
 const urls = (process.env.BON3_DEV_URLS ?? DEFAULT_URLS.join(','))
    .split(',')
@@ -12,7 +9,7 @@ const urls = (process.env.BON3_DEV_URLS ?? DEFAULT_URLS.join(','))
    .filter(Boolean);
 const readyUrls = (
    process.env.BON3_DEV_READY_URLS ??
-   [...urls, 'http://127.0.0.1:4301/api/fa/bon3/config'].join(',')
+   [...urls, 'http://127.0.0.1:4301/api/readyz'].join(',')
 )
    .split(',')
    .map(url => url.trim())
@@ -25,24 +22,22 @@ await Promise.all(readyUrls.map(waitForUrl));
 openUrls(urls);
 
 async function waitForUrl(url) {
-   while (Date.now() - startedAt < timeoutMs) {
+   let ready = false;
+   while (!ready && Date.now() - startedAt < timeoutMs) {
       try {
-         const controller = new AbortController();
-         const timeout = setTimeout(() => controller.abort(), 2000);
-         const response = await fetch(url, { signal: controller.signal });
-         clearTimeout(timeout);
-
-         if (response.ok || response.status < 500) {
-            return;
-         }
+         const response = await fetch(url, {
+            signal: AbortSignal.timeout(2000)
+         });
+         ready = response.ok;
+         await response.body?.cancel();
       } catch {
          // Dev servers are still booting.
       }
 
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      if (!ready) await new Promise(resolve => setTimeout(resolve, 1000));
    }
 
-   throw new Error(`Timed out waiting for dev URL: ${url}`);
+   if (!ready) throw new Error(`Timed out waiting for dev URL: ${url}`);
 }
 
 function openUrls(targetUrls) {

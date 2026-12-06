@@ -312,25 +312,17 @@ build independent widget
 
 ## اجرای محلی
 
-پیش‌نیازها:
+برای اجرای کامل از Node.js نسخهٔ ۲۴٫۱۵٫۰ یا بالاتر در شاخهٔ ۲۴، نسخهٔ pnpm ثبت‌شده در `packageManager` و Docker با کانتینرهای لینوکسی و Compose دارای گزینهٔ `--wait-timeout` استفاده کنید. نصب وابستگی‌ها به رجیستری داخلی بسته‌های Teyf دسترسی می‌خواهد.
 
-- Node.js سازگار با toolchain repository؛
-- pnpm (نسخه `packageManager`) و lockfile همین repository؛
-- MongoDB و Redis محلی یا endpoint قابل دسترس؛
-- در صورت تست flow واقعی، Metapod و Metadoc قابل دسترس.
-
-نصب و اجرا:
+تنظیمات backend را در `.env/.local/.backend` یا محیط پردازش قرار دهید. [راهنمای اجرای محلی](docs/operations/README.md#اجرای-development-محلی) پورت‌ها، اتصال دیتابیس و مرجع متغیرهای الزامی را مشخص می‌کند.
 
 ```bash
-pnpm install --frozen-lockfile
-docker compose up -d --build
-pnpm run start:all
+pnpm run dev
 ```
 
-ابتدا MongoDB و Redis را با Docker Compose اجرا کنید؛ MongoDB محلی با replica set
-تک‌عضوی `rs0` شروع می‌شود. پس از پایان موفق `mongo-init` و healthy شدن MongoDB،
-`start:all` API و دو frontend را بالا می‌آورد. برای
-مدیریت مستقل زیرساخت development:
+این دستور پیش‌نیازها را بررسی و وابستگی‌ها را از lockfile نصب می‌کند. بعد از آماده‌شدن replica set و Redis، هر سه برنامه اجرا می‌شوند و با آماده‌شدن API و دو رابط وب، صفحه‌ها در مرورگر باز می‌شوند. برای بررسی پیش‌نیازها به‌تنهایی `pnpm run dev:check` را اجرا کنید. اگر MongoDB و Redis را جداگانه مدیریت می‌کنید، `pnpm run start:all` فقط برنامه‌ها را اجرا می‌کند.
+
+برای مدیریت مستقل زیرساخت development:
 
 ```bash
 docker compose up -d --build

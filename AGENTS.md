@@ -230,7 +230,7 @@ Do not weaken lint/test/budget/security rules to make a change pass. Diagnose an
 
 - Preserve unrelated user changes in a dirty worktree.
 - Resolve merge conflicts by preserving both feature intents, then test both contract sides.
-- Use task-based conventional commits. Push only when explicitly requested.
+- When asked to commit, use the project skill [bon3-small-commits](.agents/skills/bon3-small-commits/SKILL.md) for task-based conventional commits. Push only when explicitly requested.
 - Never use destructive reset/checkout against broad paths without explicit authorization.
 
 ## graphify

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bon3_symbol_ink">#FFFFFF</color>
+    <color name="bon3_symbol_accent">#70A7FF</color>
+    <color name="bon3_badge_background">#031940</color>
+    <color name="bon3_launch_background">#031940</color>
+</resources>

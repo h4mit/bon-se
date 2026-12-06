@@ -224,7 +224,7 @@ export class Shell {
       );
    }
 
-   private readonly portalBrandName = computed(() => {
+   readonly portalBrandName = computed(() => {
       const { branding } = this.runtime.config();
       return branding?.displayName?.trim() || branding?.shortName?.trim();
    });
@@ -232,10 +232,9 @@ export class Shell {
       () => this.portalBrandName() || this.i18n.t('shell.brand.name')
    );
    readonly brandLogo = computed(() => {
-      const url = this.runtime.config().branding?.logoUrls?.['sidebar'];
-      if (!url) {
-         return this.portalBrandName() ? '' : '/icons/bon3-logo.svg';
-      }
+      const logos = this.runtime.config().branding?.logoUrls;
+      const url = logos?.['sidebar'] || logos?.['app'];
+      if (!url) return undefined;
       if (url.startsWith('data:')) return url;
       if (url.startsWith('http://') || url.startsWith('https://')) return url;
       if (url.startsWith('/api/')) {

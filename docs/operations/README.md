@@ -466,19 +466,18 @@ JWT داخلی با issuer، audience و algorithm ثابت `HS256` verify می�
 
 `docker-compose.yml` MongoDB، راه‌انداز replica set و Redis محیط development را
 اجرا می‌کند و پورت‌های دیتابیس را صرفاً روی loopback میزبان publish می‌کند.
-ابتدا `docker compose up -d --build` را اجرا کنید و تا پایان موفق `mongo-init`
-و healthy شدن MongoDB منتظر بمانید؛ سپس applicationها را اجرا کنید. تنظیم backend از فایل ignored
-`.env/.local/.backend` خوانده می‌شود و نباید secret محلی به فایل‌های نمونه منتقل
-شود.
+تنظیمات توسعه را در فایل محلی `.env/.local/.backend`، فایل معمولی `.env` در ریشهٔ مخزن یا محیط پردازش فراهم کنید. متغیرهای پردازش اولویت دارند. [فهرست الزامی backend](../../apps/bon3-control/src/config/required-runtime-variables.json) نام‌های جاری را مشخص می‌کند. برای کلیدهای قدیمی `METABASE_*` در فایل نمونه، نام متناظر `BON3_*` را از همین فهرست بردارید. اطلاعات اتصال و کلیدهای توسعهٔ Metapod و Metadoc را از محیط خودتان تأمین کنید.
+
+برای استفاده از Compose محلی، `MONGODB_HOSTS=127.0.0.1:27017`، `MONGODB_REPLICA_SET=rs0` و `REDIS_URL=redis://127.0.0.1:6379` را تنظیم کنید. دو frontend درخواست‌ها را به API روی پورت ۴۳۰۱ می‌فرستند. `BON3_ENVIRONMENT=development`، `BON3_ADMIN_HOST=127.0.0.1` و `BON3_ADMIN_PORT=4301` را تنظیم کنید.
 
 ```bash
-docker compose up -d --build
-docker compose ps
-pnpm run start:all
+pnpm run dev:check
+pnpm run dev
 ```
 
-`docker compose down` container و network را حذف می‌کند اما volume داده‌ها را
-نگه می‌دارد.
+دستور اول Docker Engine، Compose، Node و pnpm، وجود تنظیمات backend و آزاد بودن پورت‌های ۴۲۰۰، ۴۳۰۱ و ۴۳۰۳ را بررسی می‌کند. دستور دوم همین بررسی‌ها را انجام می‌دهد، وابستگی‌ها را با lockfile نصب می‌کند و MongoDB و Redis را بالا می‌آورد. پس از موفقیت `mongo-init` و healthcheck هر دو سرویس، API و دو frontend در ترمینال اجرا می‌شوند. API هنگام شروع مقادیر تنظیمات را نیز اعتبارسنجی می‌کند. مسیر `/api/readyz` آمادگی API را اعلام می‌کند.
+
+با `Ctrl+C` برنامه‌ها متوقف می‌شوند. برای دیدن وضعیت زیرساخت `docker compose ps` و برای متوقف‌کردن آن `docker compose down` را اجرا کنید. داده‌ها در volumeها حفظ می‌شوند.
 
 فایل نمونه قابل تحویل:
 

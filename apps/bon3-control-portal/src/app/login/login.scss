@@ -16,10 +16,16 @@
    background: linear-gradient(135deg, #171229, #201a38 54%, #382953);
    color: #f8f3ff;
 }
-.brand-mark {
-   display: block;
-   outline: 1px solid #f8f3ff33;
-   border-radius: 22%;
+.brand-panel::before {
+   content: '';
+   width: min(200px, 100%);
+   aspect-ratio: 548 / 165;
+   color-scheme: dark;
+   background: url('/logos/Bon3-Persian.svg') center / contain no-repeat;
+}
+.brand-panel:lang(en)::before {
+   aspect-ratio: 544 / 124;
+   background-image: url('/logos/Bon3-Latin.svg');
 }
 h1,
 h2,

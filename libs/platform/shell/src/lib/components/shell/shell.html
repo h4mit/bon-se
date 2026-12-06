@@ -7,10 +7,11 @@
       [attr.aria-label]="i18n.t('shell.sidebar.aria-label')"
    >
       <a class="brand" [routerLink]="homeRoute()">
-         @if (brandLogo()) {
+         @let logo = brandLogo(); @let defaultBrand = !logo &&
+         !portalBrandName(); @if (logo || defaultBrand) {
          <img
             class="brand-logo"
-            [src]="brandLogo()"
+            [src]="logo || 'logos/Bon3-Symbol.svg'"
             width="44"
             height="44"
             alt=""
@@ -19,7 +20,15 @@
          <span class="brand-mark" aria-hidden="true">{{ brandInitial() }}</span>
          }
          <span>
+            @if (defaultBrand) {
+            <img
+               class="brand-wordmark"
+               [src]="currentLang() === 'fa' ? 'logos/Bon3-Persian.svg' : 'logos/Bon3-Latin.svg'"
+               [alt]="brandName()"
+            />
+            } @else {
             <strong>{{ brandName() }}</strong>
+            }
             <small>{{ brandSlogan() }}</small>
          </span>
       </a>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Native vector of logos/Bon3-Symbol.svg. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="30dp" android:height="20dp"
+    android:viewportWidth="272" android:viewportHeight="182">
+    <group android:translateX="-217" android:translateY="-690">
+        <path
+            android:fillColor="@color/bon3_symbol_ink"
+            android:pathData="M224.5 787L314 708Q325 697.5 341 697.5Q364 696 392 700.5Q396 701 399 703.5L424 726.5Q426 728.5 430 728.5L452.5 730.5L422 758.5L388.5 762.5L407.5 782L373 797.5Q364 802 351 802H345Q338 802 332 799L308 787Z" />
+        <path
+            android:fillColor="@color/bon3_symbol_ink"
+            android:pathData="M224 800H293C315 800 320 814 343 814H357C378 814 385 800 407 800H471L458 818.5H410C390 818.5 380 833 357 833H343C323 833 315 818.5 293 818.5H240Z" />
+        <path
+            android:fillColor="@color/bon3_symbol_ink"
+            android:pathData="M248 831H294C310 831 323 845.5 342 845.5H357C378 845.5 387 831 409 831H449L435 849.5H410C389 849.5 380 864 357 864H342C322 864 310 849.5 294 849.5H262Z" />
+        <path
+            android:fillColor="@color/bon3_symbol_accent"
+            android:pathData="M466.5 715.5l15 15 -15 15 -15 -15Z" />
+    </group>
+</vector>
