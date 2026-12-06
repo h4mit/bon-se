@@ -246,6 +246,9 @@ test.describe('portal shell (production build)', () => {
       await page.goto('/not-found');
       await expect(page).toHaveURL(/\/not-found$/);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.locator('script[src*="/widget-runtime/"]')).toHaveCount(
+         0
+      );
       expect(errors).toEqual([]);
    });
 });

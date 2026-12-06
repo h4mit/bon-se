@@ -1,7 +1,9 @@
+import { WidgetRuntimePreloader } from '@bon3/widget-runtime';
 import { PortalRealtime } from '../../realtime/portal-realtime.service';
 import type { MenuGroup } from '../../types/shell.types';
 import {
    Component,
+   afterNextRender,
    computed,
    effect,
    inject,
@@ -272,6 +274,8 @@ export class Shell {
    readonly settingsDropdownOpen = signal(false);
 
    constructor() {
+      const widgetRuntime = inject(WidgetRuntimePreloader);
+      afterNextRender(() => widgetRuntime.start());
       // Reload the session when a widget reports a change or the tab returns.
       inject(PortalSessionTriggers);
       // Widgets may set action-bar badges before any page header renders.

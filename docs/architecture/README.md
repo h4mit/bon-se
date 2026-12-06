@@ -130,7 +130,7 @@ S3 آپلود می‌شود و Portal Shell آن را هنگام bootstrap رو�
 - runtime با `<script defer>` در `<head>` نیست، چون تا دانلود و اجرای کامل آن Angular
   بوت نمی‌شد (حدود ۳.۵ ثانیه روی slow-4G). `index.html` فقط با
   `<link rel="modulepreload" fetchpriority="low">` آن را پیش‌دانلود می‌کند و
-  `WidgetRuntimePreloader` وقتی main thread بیکار شد (`requestIdleCallback`) آن را از
+  `WidgetRuntimePreloader` پس از اولین رندر Shell و وقتی main thread بیکار شد (`requestIdleCallback`) آن را از
   cache اجرا می‌کند (`ScriptLoaderService` با `type="module"`). ویجتی که زودتر mount
   شود همان بار در حال انجام را می‌گیرد؛ ترتیب مهم نیست. نشانی preload باید دقیقاً همان
   `BON3_WIDGET_RUNTIME.scriptUrl` باشد.

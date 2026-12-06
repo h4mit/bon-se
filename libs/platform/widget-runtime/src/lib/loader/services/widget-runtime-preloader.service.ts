@@ -8,7 +8,7 @@ import { ScriptLoaderService } from './script-loader.service';
  * `<script defer>` in index.html.
  *
  * index.html only preloads the file with low priority; this service executes
- * it from the cache as soon as the main thread is free. A widget that mounts
+ * it from the cache when the mounted portal shell has rendered and the main thread is free. A widget that mounts
  * earlier calls `ScriptLoaderService.loadRuntime` itself and shares the same
  * in-flight load, so nothing depends on the order.
  */

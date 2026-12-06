@@ -17,6 +17,7 @@ import {
 import { of } from 'rxjs';
 import { PortalBiometricService } from '../../portal-auth/services/portal-biometric.service';
 import { Shell } from './shell';
+import { WidgetRuntimePreloader } from '@bon3/widget-runtime';
 
 const runtimeMock = {
    config: () => ({
@@ -80,6 +81,7 @@ describe('Shell', () => {
       await TestBed.configureTestingModule({
          imports: [Shell, RouterModule.forRoot([])],
          providers: [
+            { provide: WidgetRuntimePreloader, useValue: { start: jest.fn() } },
             {
                provide: CONTROL_CLIENT_RUNTIME,
                useExisting: RuntimeConfigService
