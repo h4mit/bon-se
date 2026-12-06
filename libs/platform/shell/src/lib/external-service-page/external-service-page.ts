@@ -6,7 +6,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LocalizationService } from '@bon3/core';
-import { LayoutSlot } from '@bon3/portal-runtime';
+import { LayoutSlot } from '@bon3/portal-runtime/layout-slot';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { combineLatest, map } from 'rxjs';
 import {

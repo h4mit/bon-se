@@ -5,7 +5,7 @@ import {
    inject
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { LayoutSlot } from '@bon3/portal-runtime';
+import { LayoutSlot } from '@bon3/portal-runtime/layout-slot';
 import { PortalAuthPresentationService } from '../../services/portal-auth-presentation.service';
 import { PortalBiometricIntents } from '../../services/portal-biometric-intents.service';
 import { PortalIntroStateService } from '../../../portal-intro/services/portal-intro-state.service';

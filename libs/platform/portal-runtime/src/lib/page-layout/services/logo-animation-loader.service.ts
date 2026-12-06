@@ -67,7 +67,7 @@ async function readAnimation(bytes: Uint8Array): Promise<unknown> {
       ? (JSON.parse(strFromU8(files['manifest.json'])) as DotLottieManifest)
       : undefined;
    const id = manifest?.initial?.animation ?? manifest?.animations?.[0]?.id;
-   // Same selection as Teyf's loader, so the logo matches the builder preview.
+   // Use the manifest animation shared with the builder preview.
    const path =
       Object.keys(files).find(
          name =>

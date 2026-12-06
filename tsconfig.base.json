@@ -21,6 +21,12 @@
          "@bon3/widget-contracts": [
             "./libs/platform/widget-contracts/src/index.ts"
          ],
+         "@bon3/portal-runtime/layout-slot": [
+            "./libs/platform/portal-runtime/layout-slot/index.ts"
+         ],
+         "@bon3/portal-runtime/bootstrap": [
+            "./libs/platform/portal-runtime/bootstrap/index.ts"
+         ],
          "@bon3/portal-runtime": [
             "./libs/platform/portal-runtime/src/index.ts"
          ],

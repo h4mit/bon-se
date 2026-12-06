@@ -44,3 +44,24 @@
    align-items: center;
    gap: 4px;
 }
+
+.portal-header {
+   background: var(--color-surface);
+   color: var(--color-text);
+}
+:host {
+   transition: transform 180ms ease;
+}
+:host(.bar-hidden):not(:focus-within) {
+   transform: translateY(-110%);
+}
+:host(.bar-elevated) .portal-header {
+   background: color-mix(in srgb, var(--color-surface) 86%, transparent);
+   backdrop-filter: blur(12px);
+   box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
+}
+@media (prefers-reduced-motion: reduce) {
+   :host {
+      transition: none;
+   }
+}

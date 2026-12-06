@@ -7,10 +7,10 @@
       "@angular/router": "^22.2.1",
       "@bon3/control-client": "0.0.1",
       "@bon3/core": "0.0.1",
+      "@bon3/design-system": "0.0.1",
       "@bon3/widget-contracts": "0.0.1",
       "@bon3/widget-runtime": "0.0.1",
       "rxjs": "~7.8.2",
-      "@teyf/angular": "^1.5.9",
       "fflate": "^0.8.3",
       "lottie-web": "^5.12.2",
       "@bon3/control-validators": "0.0.1"

@@ -6,7 +6,7 @@ import {
    PortalRouteContextService,
    RuntimeConfigService
 } from '@bon3/core';
-import { PortalBrandingService } from '@bon3/portal-runtime';
+import { PortalBrandingService } from '@bon3/portal-runtime/bootstrap';
 import {
    isPortalViewportAllowed,
    portalViewportDeniedError

@@ -79,19 +79,15 @@
                libDetectScroll
                #detector="scrollDetector"
             >
-               @for (service of group.services; track service.key) { @if
-               (hasNoWidgets()) {
+               @for (service of group.services; track service.key) {
                <a
                   [routerLink]="service.route"
-                  class="service-hub__item service-hub__item--compact"
+                  class="service-hub__item"
+                  [attr.aria-label]="service.label"
                >
-                  <teyf-menu-item
-                     class="service-hub__item-teyf--compact"
-                     [title]="service.label"
-                     iconBgColor="color-mix(in srgb, var(--color-primary, #0ea5e9) 12%, transparent)"
-                     borderColor="transparent"
-                     titlePosition="left"
-                     full-width
+                  <bon3-menu-item
+                     [attr.label]="service.label"
+                     [attr.compact]="hasNoWidgets() ? '' : null"
                   >
                      @if (service.iconType !== 'lottie' &&
                      isImageAsset(service.icon)) {
@@ -100,53 +96,16 @@
                         class="service-hub__icon-img"
                         [src]="service.icon | assetUrl"
                         alt=""
-                        aria-hidden="true"
                      />
                      } @else {
-                     <teyf-icon
+                     <bon3-icon
                         slot="icon"
-                        class="service-hub__icon--compact"
-                        [name]="
-                           service.iconType === 'lottie'
-                              ? 'famicons_grid'
-                              : service.icon || 'famicons_grid'
-                        "
-                        aria-hidden="true"
+                        [attr.name]="service.iconType === 'lottie' ? 'grid' : service.icon || 'grid'"
                      />
                      }
-                  </teyf-menu-item>
+                  </bon3-menu-item>
                </a>
-               } @else {
-               <a [routerLink]="service.route" class="service-hub__item">
-                  <teyf-menu-item
-                     [title]="service.label"
-                     iconBgColor="var(--teyf-color-info-50)"
-                     borderColor="transparent"
-                  >
-                     <div slot="icon" class="service-hub__icon-container">
-                        @if (service.iconType !== 'lottie' &&
-                        isImageAsset(service.icon)) {
-                        <img
-                           class="service-hub__icon-img"
-                           [src]="service.icon | assetUrl"
-                           alt=""
-                           aria-hidden="true"
-                        />
-                        } @else {
-                        <teyf-icon
-                           class="service-hub__icon"
-                           [name]="
-                              service.iconType === 'lottie'
-                                 ? 'famicons_grid'
-                                 : service.icon || 'famicons_grid'
-                           "
-                           aria-hidden="true"
-                        />
-                        }
-                     </div>
-                  </teyf-menu-item>
-               </a>
-               } }
+               }
             </div>
          </article>
          } } @else if (item.access === 'forbidden') {

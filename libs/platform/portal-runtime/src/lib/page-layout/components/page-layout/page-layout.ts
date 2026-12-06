@@ -12,8 +12,6 @@ import {
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { TeyfIcon } from '@teyf/angular/icon';
-import { TeyfMenuItem } from '@teyf/angular/menu-item';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { catchError, map, of } from 'rxjs';
 import {
@@ -32,10 +30,12 @@ import {
    VisibleServiceItem
 } from '@bon3/control-client';
 
-import { LayoutSlot } from '../../../layout-slot/components/layout-slot/layout-slot';
+import { LayoutSlot } from '@bon3/portal-runtime/layout-slot';
 import { PageUnavailable } from '../../../page-unavailable/page-unavailable';
 import { WidgetForbidden } from '../../../widget-forbidden/widget-forbidden';
 import { normalizeCssPadding } from '../../utils/css-padding';
+import { Bon3MenuItem } from '@bon3/design-system/angular/menu-item';
+import { Bon3Icon } from '@bon3/design-system/angular/icon';
 import { PageActionBar } from '../page-action-bar/page-action-bar';
 
 function isPreviewRequest(): boolean {
@@ -50,13 +50,13 @@ function isPreviewRequest(): boolean {
    imports: [
       LayoutSlot,
       PageActionBar,
+      Bon3MenuItem,
+      Bon3Icon,
       PageUnavailable,
       WidgetForbidden,
       RouterLink,
       AssetUrlPipe,
-      ScrollDetectorDirective,
-      TeyfIcon,
-      TeyfMenuItem
+      ScrollDetectorDirective
    ],
    templateUrl: './page-layout.html',
    changeDetection: ChangeDetectionStrategy.OnPush,

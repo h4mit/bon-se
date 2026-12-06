@@ -1,30 +1,33 @@
-<teyf-app-header [heading]="title()" [scrollMode]="scrollMode()">
-   @if (logo(); as logo) { @if (logo.pageName) {
-   <a
-      slot="start"
-      class="logo-link"
-      [routerLink]="['../', logo.pageName]"
-      [attr.aria-label]="logo.pageName"
-   >
+<bon3-app-header class="portal-header" [attr.heading]="title()">
+   <div slot="start">
+      @if (logo(); as logo) { @if (logo.pageName) {
+      <a
+         data-header-logo
+         class="logo-link"
+         [routerLink]="['../', logo.pageName]"
+         [attr.aria-label]="logo.pageName"
+      >
+         <lib-action-bar-media
+            [media]="logo"
+            [label]="brand()?.name || title() || ''"
+         />
+      </a>
+      } @else {
       <lib-action-bar-media
+         data-header-logo
          [media]="logo"
          [label]="brand()?.name || title() || ''"
       />
-   </a>
-   } @else {
-   <lib-action-bar-media
-      slot="start"
-      [media]="logo"
-      [label]="brand()?.name || title() || ''"
-   />
-   } } @else if (brand(); as brand) {
-   <img
-      slot="start"
-      class="brand-logo"
-      [src]="brand.logo | assetUrl"
-      [alt]="brand.name"
-   />
-   } @if (actions().length) {
+      } } @else if (brand(); as brand) {
+      <img
+         data-header-logo
+         class="brand-logo"
+         [src]="brand.logo | assetUrl"
+         [alt]="brand.name"
+      />
+      }
+   </div>
+   @if (actions().length) {
    <span slot="end" class="actions">
       @for (action of actions(); track action.pageName) {
       <a
@@ -40,4 +43,4 @@
       }
    </span>
    }
-</teyf-app-header>
+</bon3-app-header>

@@ -5,7 +5,7 @@ import { AppSettingsService, CONTROL_LOCALIZATION_MESSAGES, AUTH_API_BASE, AUTH_
 
 import { appRoutes } from './app.routes';
 import { ADMIN_CONTROL_API_BASE } from '@bon3/control-client';
-import { provideWidgetI18nBridge } from '@bon3/portal-runtime';
+import { provideWidgetI18nBridge } from '@bon3/portal-runtime/bootstrap';
 
 export const appConfig: ApplicationConfig = {
   providers: [

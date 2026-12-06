@@ -5,7 +5,7 @@ import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/
 import { provideServiceWorker } from '@angular/service-worker';
 import { AUTH_API_BASE, AUTH_REFRESH_WITH_COOKIE, authInterceptor, apiResponseInterceptor, disableNativeViewportZoom, errorInterceptor, loadingInterceptor, bon3ControlInterceptor, provideBon3LocaleData, requestIdInterceptor, requestManagerInterceptor, RuntimeConfigService, THEME_MODE_ENABLED, TOAST_CONFIG } from '@bon3/core';
 import { featureProviders } from './providers/feature.providers';
-import { PORTAL_RUNTIME_PROVIDERS, provideWidgetI18nBridge } from '@bon3/portal-runtime';
+import { PORTAL_RUNTIME_PROVIDERS, provideWidgetI18nBridge } from '@bon3/portal-runtime/bootstrap';
 import { WidgetRuntimePreloader } from '@bon3/widget-runtime';
 import { portalErrorNavigationInterceptor } from './interceptors/portal-error-navigation.interceptor';
 import { NavigationHistory } from './services/navigation-history.service';

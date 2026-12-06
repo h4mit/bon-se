@@ -5,7 +5,7 @@ import {
 } from '@angular/core';
 import { CanActivateFn, GuardResult } from '@angular/router';
 import { AppSettingsService, RuntimeConfigService } from '@bon3/core';
-import { PortalBrandingService } from '@bon3/portal-runtime';
+import { PortalBrandingService } from '@bon3/portal-runtime/bootstrap';
 import { firstValueFrom, isObservable } from 'rxjs';
 import { PortalThemePreferenceService } from '../theme/services/portal-theme-preference.service';
 

@@ -104,7 +104,7 @@ export class PageIconLottiePreview {
             new Uint8Array(await response.arrayBuffer()),
             abortSignal
          );
-         // Same selection as the Teyf 1.5.2 navigation loader, so the preview
+         // Same selection as the shell navigation loader, so the preview
          // never shows an animation the portal would not play.
          const manifest = JSON.parse(strFromU8(files['manifest.json'])) as {
             animations?: { id: string }[];

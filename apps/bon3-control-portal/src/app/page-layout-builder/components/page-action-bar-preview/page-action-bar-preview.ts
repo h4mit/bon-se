@@ -17,7 +17,7 @@ import { PageActionBarLogoDialog } from '../page-action-bar-logo-dialog/page-act
 import { PageIconLottiePreview } from '../page-icon-lottie-preview/page-icon-lottie-preview';
 
 /**
- * A live copy of the portal's page header (Teyf `app-header`): logo at the
+ * A live copy of the portal's page header: logo at the
  * start, title in the middle, shortcuts together at the end, with the same
  * height and spacing. Every part opens its own editor.
  */

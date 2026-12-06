@@ -1,30 +1,29 @@
 import {
+   afterNextRender,
    ChangeDetectionStrategy,
+   DestroyRef,
+   ElementRef,
+   signal,
    Component,
    computed,
    inject,
    input
 } from '@angular/core';
+import { Bon3AppHeader } from '@bon3/design-system/angular/app-header';
 import { RouterLink } from '@angular/router';
-import { TeyfAppHeader } from '@teyf/angular/app-header';
 import { ActionBarBadge } from '../action-bar-badge/action-bar-badge';
 import { ActionBarMedia } from '../action-bar-media/action-bar-media';
 import type { Bon3PageActionBar } from '@bon3/control-client';
 import { AssetUrlPipe, RuntimeConfigService } from '@bon3/core';
 
-/**
- * The page header configured in Control (`schema.actionBar`), laid out like
- * the other portal pages: the page logo (or else the portal logo) at the start, the title in the
- * middle and the page actions together at the end. A fixed bar stays visible
- * and turns to glass over scrolled content; otherwise it slides away while
- * scrolling down and returns on the first scroll up. Teyf finds the shell's
- * scrolling container itself and owns the bar's surface, so `backgroundColor`
- * is not applied.
- */
 @Component({
    selector: 'lib-page-action-bar',
+   host: {
+      '[class.bar-hidden]': 'hidden() && !actionBar().fixed',
+      '[class.bar-elevated]': 'scrolled() && actionBar().fixed'
+   },
    imports: [
-      TeyfAppHeader,
+      Bon3AppHeader,
       RouterLink,
       AssetUrlPipe,
       ActionBarBadge,
@@ -67,7 +66,36 @@ export class PageActionBar {
       )
    );
 
-   readonly scrollMode = computed(() =>
-      this.actionBar().fixed ? 'elevate' : 'hide'
-   );
+   private readonly scrollHidden = signal(false);
+   protected readonly hidden = this.scrollHidden.asReadonly();
+   private readonly hasScrolled = signal(false);
+   protected readonly scrolled = this.hasScrolled.asReadonly();
+
+   constructor() {
+      const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+      const cleanup = inject(DestroyRef);
+      afterNextRender(() => {
+         let parent = host.parentElement;
+         while (
+            parent &&
+            !/^(auto|scroll|overlay)$/.test(getComputedStyle(parent).overflowY)
+         ) {
+            parent = parent.parentElement;
+         }
+         const scroller = parent ?? document.scrollingElement;
+         const target = parent ?? window;
+         let previous = scroller?.scrollTop ?? 0;
+         this.hasScrolled.set(previous > 0);
+         const update = () => {
+            const top = Math.max(0, scroller?.scrollTop ?? 0);
+            if (previous !== top) {
+               this.scrollHidden.set(top > host.offsetHeight && top > previous);
+               this.hasScrolled.set(top > 0);
+               previous = top;
+            }
+         };
+         target.addEventListener('scroll', update, { passive: true });
+         cleanup.onDestroy(() => target.removeEventListener('scroll', update));
+      });
+   }
 }
