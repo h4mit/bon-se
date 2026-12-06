@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { BON3_WIDGET_RUNTIME } from '@bon3/widget-contracts';
 import { ScriptLoaderService } from './script-loader.service';
 
 describe('ScriptLoaderService', () => {
@@ -28,7 +29,7 @@ describe('ScriptLoaderService', () => {
    it('loads an ES module runtime as a module script', async () => {
       const service = TestBed.inject(ScriptLoaderService);
       const result = service.load(
-         '/widget-runtime/runtime.js',
+         BON3_WIDGET_RUNTIME.scriptUrl,
          undefined,
          1_000,
          'module'
@@ -36,6 +37,9 @@ describe('ScriptLoaderService', () => {
 
       const script = appendedScript();
       expect(script.type).toBe('module');
+      expect(script.src).toBe(
+         new URL(BON3_WIDGET_RUNTIME.scriptUrl, document.baseURI).href
+      );
       script.dispatchEvent(new Event('load'));
       await expect(result).resolves.toMatchObject({ success: true });
    });

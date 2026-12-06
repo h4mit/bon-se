@@ -77,7 +77,7 @@ csp="$csp; style-src 'self' 'unsafe-inline'$widget_origins"
 csp="$csp; img-src 'self' data: blob: https:$widget_origins"
 csp="$csp; font-src 'self' data:$widget_origins"
 csp="$csp; media-src 'self' data: blob:"
-# data:/blob: only read content the page already holds (Teyf icons are inlined
+# data:/blob: only read content the page already holds (widget icons are inlined
 # as data: URLs in the widget runtime), so they cannot exfiltrate anything.
 csp="$csp; connect-src 'self' data: blob:$widget_origins$connect_origins$rum_origin"
 csp="$csp; frame-src 'self'$frame_origins"

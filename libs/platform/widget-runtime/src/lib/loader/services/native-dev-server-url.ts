@@ -36,7 +36,3 @@ export function nativeDevServerUrl(path: string): URL {
       url.hostname = devHost;
    return url;
 }
-
-export function isAndroidEmulatorHost(hostname: string): boolean {
-   return hostname === ANDROID_EMULATOR_HOST;
-}

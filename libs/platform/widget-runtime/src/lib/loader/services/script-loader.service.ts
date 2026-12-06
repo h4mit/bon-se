@@ -2,10 +2,7 @@ import type { ScriptLoadResult } from '../types/script-loader.service.types';
 import { inject, Injectable } from '@angular/core';
 import type { WidgetRuntimeRequirement } from '@bon3/widget-contracts';
 import { WidgetStyleScopeService } from './widget-style-scope.service';
-import {
-   isAndroidEmulatorHost,
-   nativeDevServerUrl
-} from './native-dev-server-url';
+import { nativeDevServerUrl } from './native-dev-server-url';
 
 /**
  * Manages dynamic `<script>` injection for remote widgets.
@@ -187,14 +184,6 @@ export class ScriptLoaderService {
       const url = devMode
          ? nativeDevServerUrl(path)
          : new URL(path, document.baseURI);
-      const localHosts = new Set(['127.0.0.1', 'localhost']);
-      if (
-         localHosts.has(location.hostname) &&
-         (localHosts.has(url.hostname) ||
-            (devMode && isAndroidEmulatorHost(url.hostname)))
-      ) {
-         url.searchParams.set('bon3-runtime', '2');
-      }
       return url.toString();
    }
 
