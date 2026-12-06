@@ -2,9 +2,7 @@
 
 نسخه قرارداد: `1.0.0`
 
-این سند برای پیاده‌سازی فلو Forgot Password در Metapod است. مسیرها و payloadها
-با integration فعلی `bon3-control` هماهنگ شده‌اند و تغییر نام آن‌ها بدون
-هماهنگی، breaking change محسوب می‌شود.
+این سند قرارداد بایگانی‌شدهٔ بازیابی رمز با Metapod را ثبت می‌کند. پورتال‌های فعلی از Keycloak و افزونهٔ Bon3 استفاده می‌کنند. [قرارداد فعلی احراز هویت](../auth/authentication-authorization.md) · [راهنمای Keycloak](../keycloak/README.md)
 
 ## مرز مسئولیت
 
