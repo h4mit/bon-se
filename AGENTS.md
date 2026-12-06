@@ -230,7 +230,7 @@ Do not weaken lint/test/budget/security rules to make a change pass. Diagnose an
 
 - Preserve unrelated user changes in a dirty worktree.
 - Resolve merge conflicts by preserving both feature intents, then test both contract sides.
-- When asked to commit, use the project skill [bon3-small-commits](.agents/skills/bon3-small-commits/SKILL.md) for task-based conventional commits. Push only when explicitly requested.
+- For every implementation task, automatically use [bon3-small-commits](.agents/skills/bon3-small-commits/SKILL.md) to make a focused local commit after each independently verified change and at handoff for any remaining verified edits. This is standing authorization for the active task only. Honor requests to leave changes uncommitted and preserve unrelated staged or unstaged work.
 - Never use destructive reset/checkout against broad paths without explicit authorization.
 
 ## graphify
@@ -259,7 +259,7 @@ Rules:
 - Browser applications are client-only. Do not add SSR entrypoints, hydration, `@angular/ssr`, `@angular/platform-server` or `PLATFORM_ID`/`isPlatformBrowser` guards. Retain real browser capability detection, native channel support and widget-kit compatibility.
 - Deployment configuration has no built-in env/config defaults. Missing or malformed required configuration fails with a clear error. Hosts explicitly provide `CONTROL_CLIENT_RUNTIME`; runtime configuration must load before it is read. Optional user preferences are validated before overriding configured settings.
 - Never edit `env/*.env` or `docs/operations/*.env.example` during agent work. Report required variables and obsolete variables to operations instead.
-- No commit, push or merge without an explicit new user instruction. Merge into `dev` only with `--no-ff`; do not rebase or squash.
+- Use the local commit workflow in the root `AGENTS.md` Git safety section. Push or merge only on explicit request. Merge into `dev` with `--no-ff`. Do not rebase or squash.
 
 ## Communications boundary
 

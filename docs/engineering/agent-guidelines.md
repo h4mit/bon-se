@@ -161,4 +161,4 @@ pnpm exec nx build <project> --configuration=production --skip-nx-cache
 - Browser applications are client-only. Do not add SSR entrypoints, hydration, `@angular/ssr`, `@angular/platform-server` or `PLATFORM_ID`/`isPlatformBrowser` guards. Retain real browser capability detection, native channel support and widget-kit compatibility.
 - Deployment configuration has no built-in env/config defaults. Missing or malformed required configuration fails with a clear error. Hosts explicitly provide `CONTROL_CLIENT_RUNTIME`; runtime configuration must load before it is read. Optional user preferences are validated before overriding configured settings.
 - Never edit `env/*.env` or `docs/operations/*.env.example` during agent work. Report required variables and obsolete variables to operations instead.
-- No commit, push or merge without an explicit new user instruction. Merge into `dev` only with `--no-ff`; do not rebase or squash.
+- Use the local commit workflow in the root `AGENTS.md` Git safety section. Push or merge only on explicit request. Merge into `dev` with `--no-ff`. Do not rebase or squash.

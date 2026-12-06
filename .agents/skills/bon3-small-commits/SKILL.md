@@ -1,11 +1,11 @@
 ---
 name: bon3-small-commits
-description: Create small, meaningful local Git commits in the Bon3 workspace when the user asks to commit a task or split its changes into commits. Preserve unrelated work and follow the repository’s commitlint rules.
+description: Automatically commit verified task-owned code, configuration, tests and documentation at each completed Bon3 milestone and final handoff. Also use when asked to split or commit changes. Preserve unrelated work and follow commitlint.
 ---
 
 # Bon3 small commits
 
-Follow the [workspace Git rules](../../../AGENTS.md#git-safety). An explicit request to commit a task covers its sequence of local commits. Complete each verified milestone without asking again. When the request is only for a plan, leave the index and history untouched. A push or merge requires its own instruction.
+Implementation tasks carry standing authorization for local commits under the [workspace Git rules](../../../AGENTS.md#git-safety). Make each commit as soon as its coherent change passes the applicable checks, then continue the task. Before handoff, check for any verified task-owned edits still awaiting a commit. Honor a request to leave changes uncommitted. Read-only work produces no commit. Push, merge and history rewrites require separate instructions.
 
 1. Inspect `git status --short`, `git diff`, `git diff --cached`, and relevant untracked files. Identify which edits belong to the request before staging. Preserve existing staged and unstaged work, including edits sharing a file with the task.
 2. Group changes by an outcome a reviewer can understand and revert independently. Keep behavior, its regression test, and any required contract, migration, or documentation together. A single complete fix may need just one commit.
