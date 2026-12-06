@@ -3,7 +3,11 @@ import './styles.scss';
 import { createApplication } from '@angular/platform-browser';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import {
+   HttpClient,
+   provideHttpClient,
+   withInterceptors
+} from '@angular/common/http';
 import { createCustomElement } from '@angular/elements';
 import manifest from '@widget-template/manifest';
 import {
@@ -19,6 +23,7 @@ import {
    PREVIEW_WIDGET_CONTEXT
 } from './preview-theme-host';
 import { installPreviewShell, isPreviewFullBleed } from './preview-shell';
+import { createPreviewAuthSession } from './preview-auth-session';
 
 const elements = ['bon3-button', 'bon3-alert'] as const;
 
@@ -33,7 +38,9 @@ const applicationConfig = {
       provideHttpClient(
          withInterceptors([
             widgetApiErrorInterceptor,
-            ...(import.meta.env.DEV && import.meta.env.VITE_DEV_BEARER_TOKEN
+            ...(import.meta.env.DEV &&
+            manifest.kind !== 'authentication' &&
+            import.meta.env.VITE_DEV_BEARER_TOKEN
                ? [
                     createWidgetDevAuthInterceptor(
                        import.meta.env.VITE_DEV_BEARER_TOKEN
@@ -45,7 +52,10 @@ const applicationConfig = {
    ]
 };
 
-if (import.meta.env.PROD && window.Bon3WidgetRuntime.version !== manifest.runtime.version)
+if (
+   import.meta.env.PROD &&
+   window.Bon3WidgetRuntime.version !== manifest.runtime.version
+)
    throw new Error('Incompatible widget runtime');
 
 export const ready = import.meta.env.PROD
@@ -91,9 +101,21 @@ async function bootstrapPreview(): Promise<void> {
       });
       const router = app.injector.get(Router);
       if (previewElement) {
+         const portalName =
+            import.meta.env.VITE_PREVIEW_PORTAL_NAME?.trim() ??
+            PREVIEW_WIDGET_CONTEXT.portalName;
          Object.assign(previewElement, {
-            widgetContext: PREVIEW_WIDGET_CONTEXT,
-            widgetHost: createPreviewThemeHost(previewElement)
+            widgetContext: { ...PREVIEW_WIDGET_CONTEXT, portalName },
+            widgetHost: createPreviewThemeHost(
+               previewElement,
+               manifest.kind === 'authentication'
+                  ? createPreviewAuthSession(
+                       app.injector.get(HttpClient),
+                       previewElement,
+                       portalName
+                    )
+                  : undefined
+            )
          });
       }
 

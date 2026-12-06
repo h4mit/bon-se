@@ -12,7 +12,11 @@ export function createWidgetDevAuthInterceptor(
    token: string
 ): HttpInterceptorFn {
    return (request, next) => {
-      if (!request.url.startsWith('/api')) return next(request);
+      if (
+         !request.url.startsWith('/api/') ||
+         /^\/api\/auth(?:[/?#]|$)/.test(request.url)
+      )
+         return next(request);
       return next(
          request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
       );

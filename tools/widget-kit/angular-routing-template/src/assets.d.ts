@@ -24,6 +24,7 @@ interface ImportMetaEnv {
    readonly PROD: boolean;
    readonly VITE_DEV_BEARER_TOKEN?: string;
    readonly VITE_WIDGET_RUNTIME_URL?: string;
+   readonly VITE_PREVIEW_PORTAL_NAME?: string;
 }
 
 interface ImportMeta {

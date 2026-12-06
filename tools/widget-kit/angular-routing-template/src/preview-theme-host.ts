@@ -4,6 +4,7 @@ import {
    type WidgetHostApi,
    type WidgetThemeMode
 } from '@widget-template/library';
+import type { PreviewAuthSession } from './preview-auth-session';
 
 export const PREVIEW_THEMES = {
    default: {} as Record<string, string>,
@@ -50,7 +51,7 @@ function isThemeMode(mode: unknown): mode is WidgetThemeMode {
    return THEME_MODES.some(item => item === mode);
 }
 
-export const PREVIEW_WIDGET_CONTEXT: WidgetContext = {
+export const PREVIEW_WIDGET_CONTEXT: WidgetContext & { portalName: string } = {
    locale: 'fa',
    dir: 'rtl',
    portalName: 'widget-preview',
@@ -63,17 +64,21 @@ export const PREVIEW_WIDGET_CONTEXT: WidgetContext = {
    }
 };
 
-export function createPreviewThemeHost(element: HTMLElement): WidgetHostApi {
+export function createPreviewThemeHost(
+   element: HTMLElement,
+   authSession?: PreviewAuthSession
+): WidgetHostApi {
    return {
       version: '1',
-      // A throw inside the executor rejects the promise, like a failed host intent.
-      execute: <TResult>(intent: {
+      execute: async <TResult>(intent: {
          action: string;
          payload?: Record<string, unknown>;
-      }) =>
-         new Promise<TResult[]>(resolve => {
-            resolve([runPreviewIntent(element, intent) as TResult]);
-         }),
+      }) => {
+         const result =
+            authSession?.(intent.action, intent.payload) ??
+            runPreviewIntent(element, intent);
+         return [(await result) as TResult];
+      },
       request: () =>
          Promise.reject(new Error('preview_service_request_not_configured')),
       subscribe: () => () => undefined

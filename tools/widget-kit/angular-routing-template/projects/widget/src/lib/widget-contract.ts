@@ -28,6 +28,17 @@ export const WIDGET_THEME_ACTIONS = {
    setMode: 'portal.theme-mode.set'
 } as const;
 
+export const WIDGET_AUTH_SESSION_ACTIONS = {
+   current: 'portal.auth.session.current.v1',
+   rotate: 'portal.auth.session.rotate.v1',
+   signOut: 'portal.auth.session.sign-out.v1'
+} as const;
+
+export interface WidgetAuthSessionResponse {
+   /** Display reference for this tab. Only the BFF authenticates requests. */
+   token: string | null;
+}
+
 export const WIDGET_BIOMETRIC_ACTIONS = {
    status: 'portal.auth.biometric.status.v1',
    enable: 'portal.auth.biometric.enable.v1',
