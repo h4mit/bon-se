@@ -4,9 +4,9 @@
     {
       "type": "node",
       "request": "launch",
-      "name": "Debug metabase-control with Nx",
+      "name": "Debug bon3-control with Nx",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["exec", "nx", "serve", "metabase-control"],
+      "runtimeArgs": ["exec", "nx", "serve", "bon3-control"],
       "env": {
         "NODE_OPTIONS": "--inspect=9229"
       },
@@ -15,7 +15,7 @@
       "skipFiles": ["<node_internals>/**"],
       "sourceMaps": true,
       "outFiles": [
-        "${workspaceFolder}/apps/metabase-control/dist/**/*.(m|c|)js",
+        "${workspaceFolder}/apps/bon3-control/dist/**/*.(m|c|)js",
         "!**/node_modules/**"
       ]
     }

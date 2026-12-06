@@ -22,7 +22,7 @@ import { RUNTIME_ID, RUNTIME_VERSION } from '../runtime-version.mts';
 const id = RUNTIME_ID;
 const version = RUNTIME_VERSION;
 
-const existing = window.MetaBaseWidgetRuntime;
+const existing = window.Bon3WidgetRuntime;
 if (existing && (existing.id !== id || existing.version !== version)) {
    throw new Error(
       `Bon3 widget runtime conflict: ${existing.id}@${existing.version}`
@@ -56,7 +56,7 @@ if (!existing) {
    provideTeyfTheme(teyfTheme);
    const teyf = createTeyfLoaders(teyfComponentLoaders);
    const adapters = createAngularAdapterRuntime();
-   window.MetaBaseWidgetRuntime = Object.freeze<Runtime>({
+   window.Bon3WidgetRuntime = Object.freeze<Runtime>({
       id,
       version,
       whenTeyfReady: teyf.whenReady,
@@ -66,12 +66,12 @@ if (!existing) {
          initialize: () => unknown
       ) => {
          const registry = window as Window & {
-            MetaBaseWidgets?: { ready?: Record<string, Promise<void>> };
+            Bon3Widgets?: { ready?: Record<string, Promise<void>> };
          };
-         registry.MetaBaseWidgets ??= {};
-         registry.MetaBaseWidgets.ready ??= {};
+         registry.Bon3Widgets ??= {};
+         registry.Bon3Widgets.ready ??= {};
          const ready = adapters.prepare(names, initialize);
-         registry.MetaBaseWidgets.ready[widgetId] = ready;
+         registry.Bon3Widgets.ready[widgetId] = ready;
          void ready.catch(() => undefined);
       },
       registerWidget: async (
@@ -92,11 +92,11 @@ if (!existing) {
          }
          await pending;
          const registry = window as Window & {
-            MetaBaseWidgets?: { widgets?: Record<string, string> };
+            Bon3Widgets?: { widgets?: Record<string, string> };
          };
-         registry.MetaBaseWidgets ??= {};
-         registry.MetaBaseWidgets.widgets ??= {};
-         registry.MetaBaseWidgets.widgets[widgetId] = tag;
+         registry.Bon3Widgets ??= {};
+         registry.Bon3Widgets.widgets ??= {};
+         registry.Bon3Widgets.widgets[widgetId] = tag;
       },
       dependencies: Object.freeze({
          angular: '21.2',

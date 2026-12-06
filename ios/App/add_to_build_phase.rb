@@ -1,6 +1,6 @@
 require 'xcodeproj'
 
-project_path = '/Users/amin/metabase/metabase-workspace/ios/App/App.xcodeproj'
+project_path = File.join(__dir__, 'App.xcodeproj')
 project = Xcodeproj::Project.open(project_path)
 target = project.targets.first
 

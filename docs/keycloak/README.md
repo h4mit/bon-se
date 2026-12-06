@@ -1,15 +1,15 @@
 # Keycloak boundary
 
 این workspace هیچ اتصال مستقیم به Keycloak ندارد. به‌خصوص
-`metabase-control-portal` نه client، نه realm، نه redirect URI، نه SDK و نه flow
+`bon3-control-portal` نه client، نه realm، نه redirect URI، نه SDK و نه flow
 ورود Keycloak دارد.
 
 ## مرزبندی نهایی
 
 ```text
-metabase-control-portal -> metabase-control -> MongoDB control_users
+bon3-control-portal -> bon3-control -> MongoDB control_users
 
-portal-shell -> metabase-control -> APISIX -> Metapod -> identity provider
+portal-shell -> bon3-control -> APISIX -> Metapod -> identity provider
 ```
 
 - احراز هویت Control Portal کاملاً داخلی و با کاربران دیتابیسی
@@ -24,7 +24,7 @@ portal-shell -> metabase-control -> APISIX -> Metapod -> identity provider
 
 ## مجوزهای داخلی Control Portal
 
-مجوزها در `metabase-control` از role دیتابیسی استخراج می‌شوند و از payload ورود
+مجوزها در `bon3-control` از role دیتابیسی استخراج می‌شوند و از payload ورود
 کاربر دریافت نمی‌شوند:
 
 | Role          | Permissions                                                                                  |

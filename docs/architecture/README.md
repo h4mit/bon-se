@@ -18,7 +18,7 @@
                          │ internal Angular UI │
                          └──────────┬──────────┘
                                     │
-Browser/PWA/Native ── APISIX ───────┼──────> metabase-control
+Browser/PWA/Native ── APISIX ───────┼──────> bon3-control
         │                           │              │
         │                           │              ├── MongoDB
         │                           │              ├── Redis
@@ -32,7 +32,7 @@ Browser/PWA/Native ── APISIX ───────┼──────> met
 
 ## ۳. مسئولیت اجزا
 
-### metabase-control
+### bon3-control
 
 - مرز HTTP و BFF هر دو frontend؛
 - catalog پورتال، صفحات، layout، channel و service registry؛
@@ -51,7 +51,7 @@ transaction به `revision_conflict` تبدیل می‌شود. actor فقط از
 phone، secret و payload آزاد ذخیره نمی‌شوند. محیطی که این عملیات را اجرا می‌کند
 باید MongoDB replica set یا sharded cluster با پشتیبانی transaction داشته باشد.
 
-### metabase-control-portal
+### bon3-control-portal
 
 - application داخلی authoring و عملیات؛
 - login دیتابیسی بدون OTP/Metapod/Keycloak؛
@@ -72,7 +72,7 @@ Metadoc آپلود می‌شود و Portal Shell آن را هنگام bootstrap 
 - resolve `portalName`، locale و channel؛
 - render پورتال public یا protected؛
 - host کردن authentication/content widget؛
-- دریافت context/config/rendered schema فقط از metabase-control؛
+- دریافت context/config/rendered schema فقط از bon3-control؛
 - مدیریت direction، i18n، menu، layout و widget lifecycle.
 - بارگذاری و اعمال تم ذخیره‌شده‌ی کاربر بعد از احراز session و پیش از mount ویجت‌ها.
 
@@ -126,14 +126,14 @@ Metadoc آپلود می‌شود و Portal Shell آن را هنگام bootstrap 
 
 #### عملکرد بارگذاری اولیه
 
-- runtime مشترک ویجت‌ها (`metabase-angular-2.0.0.js`) یک ES module است: Angular،
+- runtime مشترک ویجت‌ها (`bon3-angular-2.0.0.js`) یک ES module است: Angular،
   RxJS، Angular forms، تم صفحهٔ Teyf و map ‏`teyfComponentLoaders` از
   `@teyf/design-system/loaders` (حدود ۲۱۳KB gzip). هر کامپوننت Teyf یک chunk جدا با
   hash هگز در `widget-runtime/chunks/` است و فقط وقتی ویجتی که رندرش می‌کند لود شود
   دانلود می‌شود (مثلاً button و alert با Lit و Shoelace لازم حدود ۳۵KB gzip، یک بار در
   صفحه). روی صفحه فقط نسخهٔ Teyf بن سه هست؛ ارتقای minor آن همهٔ ویجت‌ها را بدون
   rebuild به‌روز می‌کند. bootstrap قالب منتظر chunkهای درخواست‌شدهٔ همان ویجت
-  می‌ماند و promise پایان آن در `MetaBaseWidgets.ready[widgetId]` قرار می‌گیرد؛
+  می‌ماند و promise پایان آن در `Bon3Widgets.ready[widgetId]` قرار می‌گیرد؛
   loader میزبان پیش از mount با timeout آن را بررسی می‌کند. خطای دانلود یا
   bootstrap به شکست resolve تبدیل می‌شود و script قابل retry می‌ماند.
   SRI ورودی ویجت به chunkهای پویای runtime تعمیم ندارد؛ نام hashدار برای cache
@@ -146,7 +146,7 @@ Metadoc آپلود می‌شود و Portal Shell آن را هنگام bootstrap 
   `WidgetRuntimePreloader` وقتی main thread بیکار شد (`requestIdleCallback`) آن را از
   cache اجرا می‌کند (`ScriptLoaderService` با `type="module"`). ویجتی که زودتر mount
   شود همان بار در حال انجام را می‌گیرد؛ ترتیب مهم نیست. نشانی preload باید دقیقاً همان
-  `METABASE_WIDGET_RUNTIME.scriptUrl` باشد.
+  `BON3_WIDGET_RUNTIME.scriptUrl` باشد.
 - تم صفحهٔ Teyf در Portal Shell bundle جدای `teyf-theme.css` (`inject: false`) است و
   در `index.html` بدون مسدود کردن اولین رندر لود می‌شود (`data-teyf-theme`)؛ runtime
   فقط وقتی صفحه آن را ندارد (Control Portal هنگام پیش‌نمایش ویجت) تم را اضافه می‌کند.
@@ -160,7 +160,7 @@ Metadoc آپلود می‌شود و Portal Shell آن را هنگام bootstrap 
   به‌صورت lazy cache می‌کند تا ویجت‌ها آفلاین هم بالا بیایند. chunkها hash هگز دارند
   و nginx آن‌ها را `immutable` cache می‌کند.
   هر المان Teyf جدید در قالب‌های shell را به همان فهرست اضافه کنید.
-- `PortalBootstrapWarmup` chunk lazy مربوط به `@metabase-workspace/shell` و درخواست
+- `PortalBootstrapWarmup` chunk lazy مربوط به `@bon3/shell` و درخواست
   context پورتال را (از روی URL) همزمان با initializerها شروع می‌کند، چون router تا
   تمام‌شدن آن‌ها شروع نمی‌شود. رفتار guardها عوض نمی‌شود:
   `PortalRouteContextService.load` نتیجه را برای هر پورتال/زبان کش می‌کند.
@@ -184,7 +184,7 @@ Metadoc آپلود می‌شود و Portal Shell آن را هنگام bootstrap 
 
 #### محدودیت‌های شناخته‌شده
 
-- `MetabasePageService.rendered()` هر خطا (timeout، 5xx، قطع شبکه) را `null` می‌کند و
+- `Bon3PageService.rendered()` هر خطا (timeout، 5xx، قطع شبکه) را `null` می‌کند و
   `portalPageAccessGuard` آن را `not-found` می‌فهمد؛ خطای موقتی از «صفحه‌ی ناموجود» جدا نیست.
 - ویجتی که ارتفاع خودش را `100dvh` می‌گیرد، روی صفحه‌ی دارای منوی پایین حدود ۱۰۰px اسکرول
   اضافه دارد؛ Host نمی‌تواند بدون بریدن ته ویجت آن را جبران کند. ویجت باید `100%` استفاده کند.
@@ -237,7 +237,7 @@ policy کانال نیست: وجود `authWidgetId` روی خود پورتال،
 | Control users | MongoDB `control_users` | phone/password، internal cookie، CSRF                 |
 | Portal users  | Metapod                 | username/password، OTP، register/reset، token و `/me` |
 
-Control Portal به Metapod یا Keycloak متصل نمی‌شود. Portal Shell نیز Metapod را مستقیم صدا نمی‌زند؛ metabase-control نقش BFF را دارد.
+Control Portal به Metapod یا Keycloak متصل نمی‌شود. Portal Shell نیز Metapod را مستقیم صدا نمی‌زند؛ bon3-control نقش BFF را دارد.
 
 ### Portal token custody
 
@@ -350,7 +350,7 @@ release metadata
   -> cleanup on unmount (styles disabled again)
 ```
 
-CSS سراسری ویجت (`<style id="metabase-widget-style-*">` که bundle در `head` می‌گذارد) توسط
+CSS سراسری ویجت (`<style id="bon3-widget-style-*">` که bundle در `head` می‌گذارد) توسط
 `WidgetStyleScopeService` مدیریت می‌شود: استایل هر اسکریپت فقط تا وقتی حداقل یک نمونه‌ی
 آن ویجت mount است فعال می‌ماند و هنگام mount سلکتورهای سراسری `*`، `html`، `body` و
 `:root` به خودِ المان ویجت محدود می‌شوند (مثلاً `body { padding }` → `w-x { padding }`)،
@@ -361,7 +361,7 @@ Authentication widget به portal assign می‌شود و در page slots ظاه
 
 ## ۸. Service registry و backend proxy
 
-هر backend مقصد مانند `metapay`، `metafin` یا `metaloan` یک `serviceKey` پایدار
+هر backend مقصد مانند `payments`، `accounts` یا `metaloan` یک `serviceKey` پایدار
 دارد و فقط یک‌بار با base URL دامنه‌ای و methodهای کلی مجاز ثبت می‌شود. `port`
 فقط override اختیاری برای پورت غیر استاندارد است؛ در حالت عادی پورت URL یا مقدار
 پیش‌فرض protocol (`443` برای HTTPS و `80` برای HTTP) استفاده می‌شود. سپس service
@@ -372,7 +372,7 @@ Authentication widget به portal assign می‌شود و در page slots ظاه
 widget HttpClient -> /api/:serviceKey/:version/:path
   -> same-origin dev/Nginx proxy
   -> /api/:microserviceKey/:version/:path
-  -> metabase-control validates session/portal/service/method/path/KYC/host
+  -> bon3-control validates session/portal/service/method/path/KYC/host
   -> registered base URL + unchanged /api/:microserviceKey/:version/:path
   -> server retrieves encrypted Metapod token from session vault
   -> destination backend receives Authorization: Bearer <Metapod token>
@@ -384,7 +384,7 @@ upstream منتقل نمی‌شوند. فقط headerهای کاربردی allowl
 همچنان مسئول authorization نهایی عملیات مالی است.
 
 Bearer واقعی مستقیماً از cookie خوانده نمی‌شود: BFF با cookieهای HttpOnly
-`mb_session` و `mb_access`، session را در MongoDB bind می‌کند، token رمز‌شده
+`b3_session` و `b3_access`، session را در MongoDB bind می‌کند، token رمز‌شده
 Metapod را از vault بازیابی می‌کند و سپس `Authorization: Bearer ...` را می‌سازد.
 log فقط `scheme=Bearer` و `source=session-vault` را ثبت می‌کند و هرگز مقدار
 Authorization، cookie یا token را نمایش نمی‌دهد.
@@ -394,7 +394,7 @@ Proxy سه خانواده response را در مرز BFF تشخیص می‌دهد
 پاسخ موفق بدون تغییر عبور می‌کند؛ business failure که upstream با HTTP 200
 برگرداند به error response قابل‌مصرف frontend تبدیل می‌شود، اما `message` و
 `code` آن مستقیماً از `errorDetail.message/exceptionCode` یا `error/code` upstream
-می‌آید. `metabase-control` فقط وقتی هیچ پیام یا کد امنی از upstream نباشد
+می‌آید. `bon3-control` فقط وقتی هیچ پیام یا کد امنی از upstream نباشد
 fallback خودش را تولید می‌کند. در سایر حالت‌ها هیچ کد ساختگی
 `proxy_business_error` جایگزین کد backend نمی‌شود. همچنین
 `details.upstream` شامل status، request ID و code/responseCode امن upstream است.
@@ -418,10 +418,10 @@ upstream، متد، مسیر، status، duration و code upstream است. header
 ## ۹. Object storage
 
 ```text
-metabase-control -> Metadoc -> MinIO/S3
+bon3-control -> Metadoc -> MinIO/S3
 ```
 
-metabase-control فقط object key و public/proxy URL را می‌شناسد. bucket، storage credential، malware scanning و retention متعلق به Metadoc است. حذف artifact باید idempotent باشد و referenceهای صفحه قبل از حذف release پاک یا رد شوند.
+bon3-control فقط object key و public/proxy URL را می‌شناسد. bucket، storage credential، malware scanning و retention متعلق به Metadoc است. حذف artifact باید idempotent باشد و referenceهای صفحه قبل از حذف release پاک یا رد شوند.
 
 ## ۱۰. Data ownership
 
@@ -489,7 +489,7 @@ dependencyهای مشترک، namespaceها و سرو کردن خروجی را �
 
 Portal Shell فقط CSR است؛ ورودی server، hydration و وابستگی‌های SSR حذف شده‌اند. تشخیص قابلیت واقعی مرورگر و channel بومی حفظ می‌شود. `RuntimeConfigService` مالک state است؛ دریافت HTTP در `RuntimeConfigApiService`، اعتبارسنجی و تشخیص context/channel در utilityها و tokenها در پوشهٔ مستقل قرار دارند. تنظیمات deployment پیش‌فرض داخلی ندارند؛ config لازم باید بارگذاری و معتبر باشد. host باید `CONTROL_CLIENT_RUNTIME` را صریحاً تأمین کند. تنظیمات ذخیره‌شدهٔ کاربر پیش از اعمال اعتبارسنجی می‌شوند؛ فونت قدیمی `vazirmatn` تنظیم معتبر `yekan-bakh` را بازنویسی نمی‌کند.
 
-متغیرهای جدیداً الزامی برای عملیات: `METABASE_ENVIRONMENT` و `METABASE_ADMIN_HOST`؛ هنگام فعال بودن OTel، `OTEL_SERVICE_NAME` و `OTEL_SERVICE_VERSION` نیز باید تأمین شوند و collector با `OTEL_EXPORTER_OTLP_ENDPOINT` مشخص می‌شود. مسیرهای Metapod اکنون ثابت‌های قرارداد هستند و envهای مسیر خوانده نمی‌شوند؛ `METABASE_PROXY_REDIS_KEY` نیز مصرف نمی‌شود. فایل‌های env و env example در این بازآرایی تغییر نمی‌کنند.
+متغیرهای جدیداً الزامی برای عملیات: `BON3_ENVIRONMENT` و `BON3_ADMIN_HOST`؛ هنگام فعال بودن OTel، `OTEL_SERVICE_NAME` و `OTEL_SERVICE_VERSION` نیز باید تأمین شوند و collector با `OTEL_EXPORTER_OTLP_ENDPOINT` مشخص می‌شود. مسیرهای Metapod اکنون ثابت‌های قرارداد هستند و envهای مسیر خوانده نمی‌شوند؛ `BON3_PROXY_REDIS_KEY` نیز مصرف نمی‌شود. فایل‌های env و env example در این بازآرایی تغییر نمی‌کنند.
 
 پیش از درخواست domain-context، config معتبر deployment در state ثبت می‌شود تا interceptor بتواند زبان و channel را بخواند؛ این درخواست با `SKIP_PORTAL_CONTEXT` ارسال می‌شود تا نام پورتالِ هنوز resolve نشده را حمل نکند. تست bootstrap با interceptorهای واقعی این ترتیب را بررسی می‌کند.
 

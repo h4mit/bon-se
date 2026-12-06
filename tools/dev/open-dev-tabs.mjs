@@ -2,23 +2,23 @@ import { execFileSync, spawn } from 'node:child_process';
 import { platform } from 'node:os';
 
 const DEFAULT_URLS = [
-   'http://127.0.0.1:4200/metabank/fa/dashboard',
+   'http://127.0.0.1:4200/bon3/fa/dashboard',
    'http://127.0.0.1:4303/login'
 ];
 
-const urls = (process.env.METABASE_DEV_URLS ?? DEFAULT_URLS.join(','))
+const urls = (process.env.BON3_DEV_URLS ?? DEFAULT_URLS.join(','))
    .split(',')
    .map(url => url.trim())
    .filter(Boolean);
 const readyUrls = (
-   process.env.METABASE_DEV_READY_URLS ??
-   [...urls, 'http://127.0.0.1:4301/api/fa/metabank/config'].join(',')
+   process.env.BON3_DEV_READY_URLS ??
+   [...urls, 'http://127.0.0.1:4301/api/fa/bon3/config'].join(',')
 )
    .split(',')
    .map(url => url.trim())
    .filter(Boolean);
 
-const timeoutMs = Number(process.env.METABASE_DEV_OPEN_TIMEOUT_MS ?? 120000);
+const timeoutMs = Number(process.env.BON3_DEV_OPEN_TIMEOUT_MS ?? 120000);
 const startedAt = Date.now();
 
 await Promise.all(readyUrls.map(waitForUrl));
@@ -46,7 +46,7 @@ async function waitForUrl(url) {
 }
 
 function openUrls(targetUrls) {
-   const browser = process.env.METABASE_DEV_BROWSER ?? 'auto';
+   const browser = process.env.BON3_DEV_BROWSER ?? 'auto';
    const candidates =
       browser === 'auto'
          ? browserCandidates()

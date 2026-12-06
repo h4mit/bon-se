@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
 
 const runtimeDirectory = 'dist/widget-runtime';
-const runtimePath = `${runtimeDirectory}/metabase-angular-2.0.0.js`;
+const runtimePath = `${runtimeDirectory}/bon3-angular-2.0.0.js`;
 const teyfPackage = JSON.parse(
    readFileSync('node_modules/@teyf/design-system/package.json', 'utf8')
 );
@@ -13,7 +13,7 @@ const teyfPackage = JSON.parse(
 const widgets = [
    {
       path: '../Widgets/widget-kit/dist/fa/index.js',
-      tag: 'mbw-angular-routing-widget'
+      tag: 'b3w-angular-routing-widget'
    }
 ];
 
@@ -99,10 +99,10 @@ for (const key of [
    });
 }
 await import(pathToFileURL(runtimePath).href);
-const runtime = window.MetaBaseWidgetRuntime;
+const runtime = window.Bon3WidgetRuntime;
 
 test('exposes Angular, RxJS, Angular forms and lazy Teyf component loaders', () => {
-   assert.equal(runtime?.id, 'metabase-angular');
+   assert.equal(runtime?.id, 'bon3-angular');
    assert.equal(runtime?.version, '2.0.0');
    assert.deepEqual(Object.keys(runtime.modules).sort(), [
       'angularCommon',
@@ -178,7 +178,7 @@ test(
       for (const widget of widgets) {
          window.eval(readFileSync(widget.path, 'utf8'));
       }
-      const readiness = Object.values(window.MetaBaseWidgets?.ready ?? {});
+      const readiness = Object.values(window.Bon3Widgets?.ready ?? {});
       assert.ok(
          readiness.length > 0,
          'widget must expose its bootstrap completion'

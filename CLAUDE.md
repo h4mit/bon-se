@@ -41,22 +41,22 @@ with `AGENTS.md`.
 ## Project Map
 
 - `apps/portal-shell`: customer portal for tenant/locale routes like
-  `/metabank/fa/dashboard`; renders backend page schemas and hosts remote
+  `/bon3/fa/dashboard`; renders backend page schemas and hosts remote
   widgets.
-- `apps/metabase-control`: NestJS 11 control-plane API for portals, pages,
+- `apps/bon3-control`: NestJS 11 control-plane API for portals, pages,
   menus, widget releases, proxying, auth, and observability. Startup never
   creates business data; all records are managed explicitly through APIs.
-- `apps/metabase-control-portal`: Angular admin/control portal for page builder,
+- `apps/bon3-control-portal`: Angular admin/control portal for page builder,
   page catalog, portal manager, widget registry, and service/layout management.
 - `apps/widget-preview`: development preview host for widgets.
-- `libs/meta/core`: shared frontend core for localization, app settings, theme,
+- `libs/platform/core`: shared frontend core for localization, app settings, theme,
   loading, intents, runtime config, pipes, and public utilities.
-- `libs/meta/shell`: shell UI/features including menu, admin access, settings,
+- `libs/platform/shell`: shell UI/features including menu, admin access, settings,
   and shell layout.
-- `libs/meta/portal-runtime`: page layout rendering and widget i18n bridge.
-- `libs/meta/widget-runtime`: remote widget script loading, registry, and host
+- `libs/platform/portal-runtime`: page layout rendering and widget i18n bridge.
+- `libs/platform/widget-runtime`: remote widget script loading, registry, and host
   component. Preserve CORS/SRI/runtime cleanup behavior.
-- `libs/meta/widget-contracts`: public contracts for independent remote widgets.
+- `libs/platform/widget-contracts`: public contracts for independent remote widgets.
 - `libs/control/contracts`: framework-free API/domain contracts. Do not add
   NestJS, Mongoose, persistence schemas, or decorators here.
 - `libs/control/client`: typed frontend client for control APIs.
@@ -84,7 +84,7 @@ with `AGENTS.md`.
   `check:rules`; widget repositories cannot see this workspace, so update them
   with any host contract or layout change.
 
-## Backend Conventions (metabase-control)
+## Backend Conventions (bon3-control)
 
 - Feature folders per module, each split into type subfolders (`controller/`,
   `service/`, `repository/`, `dto/`, `helper/`, `spec/`, ...); repositories are abstract classes
@@ -119,16 +119,16 @@ with `AGENTS.md`.
   is preloaded and run by `WidgetRuntimePreloader` when idle; list Teyf elements
   used in shell templates in `styles.scss` (`:not(:defined)` hidden).
 - CSP/clickjacking/CORP headers: `tools/nginx/render-security-headers.sh`
-  (SPA) and `metabase-control` `config/security-headers.ts` (API). No inline
+  (SPA) and `bon3-control` `config/security-headers.ts` (API). No inline
   scripts/handlers or `eval`; keep `inlineCritical: false`; add external
-  origins via `METABASE_CSP_*` env, never by loosening the policy.
+  origins via `BON3_CSP_*` env, never by loosening the policy.
 - Dependency calls forward the resolved client through
   `observability/client-forwarding.ts`, never browser `X-Forwarded-*`.
 - Client caches of per-user BFF responses (menu, service catalog, pages) are
   keyed by `RuntimeConfigService.viewer()`; `PortalAuthService.syncSession`
-  (in `portalAuthGuard`) detects widget sign-in/out via the `mb_csrf` cookie.
+  (in `portalAuthGuard`) detects widget sign-in/out via the `b3_csrf` cookie.
   KYC changes are server-driven: a change through a service flagged
-  `refreshesSession` reissues the token and the readable `mb_viewer` cookie,
+  `refreshesSession` reissues the token and the readable `b3_viewer` cookie,
   which the session marker includes (`PortalSessionTriggers` also listens to
   `cookieStore`, the `portal.session-changed` intent and tab visibility);
   never poll the session by time.
@@ -164,7 +164,7 @@ with `AGENTS.md`.
   needs CORS for `http://127.0.0.1:4200` and `http://localhost:4200`.
 - SRI must match the exact served widget file. Regenerate `.release.json` when
   widget bundles change.
-- `apps/metabase-control/.env` is local-only and should stay gitignored.
+- `apps/bon3-control/.env` is local-only and should stay gitignored.
 - Prefer targeted Nx commands:
   `pnpm exec nx lint <project>`,
   `pnpm exec nx test <project>`,

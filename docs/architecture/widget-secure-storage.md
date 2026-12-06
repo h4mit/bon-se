@@ -38,7 +38,7 @@ payload با field اضافه، key ناشناخته یا value غیر string ر
 ## policy مالکیت
 
 policy در
-`libs/meta/widget-contracts/src/lib/policy/storage.policy.ts` منبع واحد مجوز است
+`libs/platform/widget-contracts/src/lib/policy/storage.policy.ts` منبع واحد مجوز است
 و release ID باید versioned باشد.
 
 | key                      | مالک فعلی                                 | مصرف‌کننده read-only |

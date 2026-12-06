@@ -1,6 +1,6 @@
 import './styles.scss';
 
-// In production the MetaBase host page provides Teyf's page theme and the
+// In production the Bon3 host page provides Teyf's page theme and the
 // Persian font; the standalone dev preview has no host, so it loads Teyf's own
 // copies. `theme.css` only names the font (`--app-font-family`), `font.css`
 // declares it. Teyf components register through the `@teyf/angular` adapters
@@ -54,7 +54,7 @@ const applicationConfig = {
 };
 
 export const ready = import.meta.env.PROD
-   ? window.MetaBaseWidgetRuntime.registerWidget(
+   ? window.Bon3WidgetRuntime.registerWidget(
         manifest.widgetId,
         manifest.elementTag,
         WidgetComponent,
@@ -73,7 +73,7 @@ async function bootstrapPreview(): Promise<void> {
       customElements.define(manifest.elementTag, element);
    }
 
-   const widgetRegistry = (window.MetaBaseWidgets ??= {});
+   const widgetRegistry = (window.Bon3Widgets ??= {});
    widgetRegistry.widgets ??= {};
    widgetRegistry.widgets[manifest.widgetId] = manifest.elementTag;
 

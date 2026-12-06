@@ -6,11 +6,7 @@ import {
 } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import {
-   RuntimeConfigService,
-   SKIP_AUTH,
-   SKIP_ERROR_TOAST
-} from '@metabase-workspace/meta/core';
+import { RuntimeConfigService, SKIP_AUTH, SKIP_ERROR_TOAST } from '@bon3/core';
 import { firstValueFrom, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import {

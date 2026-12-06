@@ -11,7 +11,7 @@ export function adminWriteOptions(): {
    withCredentials: boolean;
    headers?: HttpHeaders;
 } {
-   const csrf = cookieValue('mb_csrf');
+   const csrf = cookieValue('b3_csrf');
    const headers = csrf ? new HttpHeaders({ 'x-csrf-token': csrf }) : undefined;
    return { withCredentials: true, headers };
 }

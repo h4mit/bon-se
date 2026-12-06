@@ -14,7 +14,7 @@ export interface WidgetContext {
 export type WidgetThemeMode = 'light' | 'dark' | 'system';
 
 export interface WidgetThemeContext {
-   /** The portal palette (brand colours) configured in MetaBase. */
+   /** The portal palette (brand colours) configured in Bon3. */
    name: string;
    tokens: Record<string, string>;
    /** The user's light/dark preference; missing on older hosts. */
@@ -127,7 +127,7 @@ export interface WidgetHostApi {
    subscribe(action: string, callback: (payload: unknown) => void): () => void;
 }
 
-export interface MetaBaseWidgetsGlobal {
+export interface Bon3WidgetsGlobal {
    widgets?: Record<string, string>;
    /** Bootstrap completion, including the widget's lazy Teyf component imports. */
    ready?: Record<string, Promise<void>>;
@@ -137,6 +137,6 @@ export interface MetaBaseWidgetsGlobal {
 
 declare global {
    interface Window {
-      MetaBaseWidgets?: MetaBaseWidgetsGlobal;
+      Bon3Widgets?: Bon3WidgetsGlobal;
    }
 }

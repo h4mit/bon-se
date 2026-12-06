@@ -2,7 +2,7 @@ import { Location } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { NavigationHistory } from '../services/navigation-history.service';
-import { RuntimeConfigService } from '@metabase-workspace/meta/core';
+import { RuntimeConfigService } from '@bon3/core';
 import { NotFound } from './not-found';
 
 describe('NotFound', () => {
@@ -15,7 +15,7 @@ describe('NotFound', () => {
       parseUrl: vi.fn(() => ({ queryParams: {} })),
       navigateByUrl: vi.fn()
    };
-   const runtime = { portalRoute: vi.fn(() => '/metabank/fa/dashboard') };
+   const runtime = { portalRoute: vi.fn(() => '/bon3/fa/dashboard') };
 
    beforeEach(async () => {
       await TestBed.configureTestingModule({
@@ -64,10 +64,9 @@ describe('NotFound', () => {
       component.goBack();
 
       expect(location.back).not.toHaveBeenCalled();
-      expect(router.navigateByUrl).toHaveBeenCalledWith(
-         '/metabank/fa/dashboard',
-         { replaceUrl: true }
-      );
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/bon3/fa/dashboard', {
+         replaceUrl: true
+      });
    });
 
    it('restarts from the default portal when the portal is unknown', () => {

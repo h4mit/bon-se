@@ -8,7 +8,7 @@ import { firstValueFrom, isObservable } from 'rxjs';
 
 export const lazyPortalIntroGuard: CanActivateFn = (route, state) => {
    const environmentInjector = inject(EnvironmentInjector);
-   return import('@metabase-workspace/shell').then(async module => {
+   return import('@bon3/shell').then(async module => {
       const result = runInInjectionContext(environmentInjector, () =>
          module.portalIntroGuard(route, state)
       );

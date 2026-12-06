@@ -3,25 +3,25 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 const releases = {
-   'metabase-control': {
-      changelog: 'docs/releases/metabase-control.md',
-      tagPrefix: 'metabase-control-v',
+   'bon3-control': {
+      changelog: 'docs/releases/bon3-control.md',
+      tagPrefix: 'bon3-control-v',
       title: 'Bon3 Control'
    },
-   'metabase-control-portal': {
-      changelog: 'docs/releases/metabase-control-portal.md',
-      tagPrefix: 'metabase-control-portal-v',
+   'bon3-control-portal': {
+      changelog: 'docs/releases/bon3-control-portal.md',
+      tagPrefix: 'bon3-control-portal-v',
       title: 'Bon3 Control Portal'
    },
-   'metabase-portal': {
-      changelog: 'docs/releases/metabase-portal.md',
-      tagPrefix: 'metabase-portal-v',
+   'bon3-portal': {
+      changelog: 'docs/releases/bon3-portal.md',
+      tagPrefix: 'bon3-portal-v',
       title: 'Bon3 Portal'
    }
 };
 
 const usage = `Usage: node tools/release/generate-changelog.mjs \\
-  --app <metabase-control|metabase-control-portal|metabase-portal> \\
+  --app <bon3-control|bon3-control-portal|bon3-portal> \\
   --version <major.minor.patch> [--write|--check]`;
 
 const args = new Map();
@@ -121,7 +121,7 @@ if (!previousTag) {
    lines.push(
       '### Added',
       '',
-      '- First Git-tagged release after the manually published Nexus baseline.',
+      '- First Git-tagged Bon3 release.',
       ''
    );
 } else {

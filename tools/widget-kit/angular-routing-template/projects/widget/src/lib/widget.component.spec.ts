@@ -119,7 +119,7 @@ describe('host route synchronization', () => {
 describe('publishable Angular routing widget library', () => {
    it('matches the widget name and version in its id', () => {
       expect(manifest.widgetId).toBe(
-         `${manifest.elementTag.replace(/^mbw-/, '')}-${manifest.version}`
+         `${manifest.elementTag.replace(/^b3w-/, '')}-${manifest.version}`
       );
    });
 

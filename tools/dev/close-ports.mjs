@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 
 const defaults = ['4200', '4301', '4303', '4304'];
-const ports = (process.env.METABASE_DEV_PORTS ?? defaults.join(','))
+const ports = (process.env.BON3_DEV_PORTS ?? defaults.join(','))
    .split(',')
    .map(port => port.trim())
    .filter(Boolean);

@@ -27,7 +27,7 @@ COPY tools/workspace-tools/package.json tools/workspace-tools/package.json
 ARG PNPM_BOOTSTRAP_VERSION
 RUN npm install --global --no-audit --no-fund "pnpm@${PNPM_BOOTSTRAP_VERSION}"
 
-RUN --mount=type=cache,id=metabase-pnpm-store,target=/pnpm/store,sharing=locked \
+RUN --mount=type=cache,id=bon3-pnpm-store,target=/pnpm/store,sharing=locked \
     pnpm install --frozen-lockfile --ignore-scripts --store-dir /pnpm/store
 
 COPY . .
@@ -48,7 +48,7 @@ COPY --from=build /artifacts/ /
 
 FROM repo.fam724.ir/container-group/nginxinc/nginx-unprivileged:1.28-alpine AS runtime
 
-ENV API_BASE_URL=http://metabase-control:4301 \
+ENV API_BASE_URL=http://bon3-control:4301 \
     ELASTIC_RUM_ENABLED=false \
     ELASTIC_RUM_SERVICE_NAME=portal-shell \
     ELASTIC_RUM_SERVICE_VERSION=unknown \
@@ -62,17 +62,17 @@ COPY nginx.conf \
 
 # Extra CSP sources are comma-separated scheme://host[:port] origins; see
 # docs/operations/README.md. Empty means same-origin only.
-ENV METABASE_CSP_PROFILE=portal \
-    METABASE_CSP_WIDGET_ORIGINS= \
-    METABASE_CSP_CONNECT_ORIGINS= \
-    METABASE_CSP_FRAME_ORIGINS= \
-    METABASE_CSP_FRAME_ANCESTORS=
+ENV BON3_CSP_PROFILE=portal \
+    BON3_CSP_WIDGET_ORIGINS= \
+    BON3_CSP_CONNECT_ORIGINS= \
+    BON3_CSP_FRAME_ORIGINS= \
+    BON3_CSP_FRAME_ANCESTORS=
 
 COPY --chmod=755 tools/nginx/render-security-headers.sh \
     /docker-entrypoint.d/25-render-security-headers.sh
 
 COPY apps/portal-shell/observability.json.template \
-    /opt/metabase/observability.json.template
+    /opt/bon3/observability.json.template
 
 COPY --chmod=755 apps/portal-shell/render-observability-config.sh \
     /docker-entrypoint.d/20-render-observability-config.sh

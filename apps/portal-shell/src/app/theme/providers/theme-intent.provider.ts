@@ -3,12 +3,12 @@ import {
    INTENT_HANDLERS,
    IntentHandler,
    RuntimeConfigService
-} from '@metabase-workspace/meta/core';
+} from '@bon3/core';
 import {
    WIDGET_THEME_ACTIONS,
    WidgetThemeSetRequest,
    WidgetThemeSetResponse
-} from '@metabase-workspace/meta/widget-contracts';
+} from '@bon3/widget-contracts';
 import { PortalThemePreferenceService } from '../services/portal-theme-preference.service';
 
 export function provideThemeIntent(): Provider {

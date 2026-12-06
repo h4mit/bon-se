@@ -10,9 +10,9 @@ import {
    AppSettingsService,
    PortalRouteContextService,
    RuntimeConfigService
-} from '@metabase-workspace/meta/core';
-import type { RuntimeChannel } from '@metabase-workspace/meta/core';
-import { PortalBrandingService } from '@metabase-workspace/meta/portal-runtime';
+} from '@bon3/core';
+import type { RuntimeChannel } from '@bon3/core';
+import { PortalBrandingService } from '@bon3/portal-runtime';
 import { portalRouteContextGuard } from './portal-route-context.guard';
 import {
    isPortalViewportAllowed,
@@ -135,12 +135,12 @@ describe('portal route viewport policy', () => {
       });
       vi.stubGlobal('innerWidth', MAX_TABLET_VIEWPORT_WIDTH + 1);
       const route = {
-         paramMap: convertToParamMap({ portalName: 'metabank', lang: 'fa' })
+         paramMap: convertToParamMap({ portalName: 'bon3', lang: 'fa' })
       } as ActivatedRouteSnapshot;
 
       const result = await TestBed.runInInjectionContext(() =>
          portalRouteContextGuard(route, {
-            url: '/metabank/fa/dashboard'
+            url: '/bon3/fa/dashboard'
          } as RouterStateSnapshot)
       );
 
@@ -154,7 +154,7 @@ describe('portal route viewport policy', () => {
          })
       );
       expect(router.createUrlTree).toHaveBeenCalledWith(['/forbidden'], {
-         queryParams: { returnUrl: '/metabank/fa/dashboard' }
+         queryParams: { returnUrl: '/bon3/fa/dashboard' }
       });
       vi.unstubAllGlobals();
    });

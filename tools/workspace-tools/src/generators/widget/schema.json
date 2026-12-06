@@ -24,11 +24,11 @@
             "items": [
                {
                   "value": "dashboard",
-                  "label": "dashboard  - libs/meta/features/dashboard"
+                  "label": "dashboard  - libs/platform/features/dashboard"
                },
                {
                   "value": "transfers",
-                  "label": "transfers  - libs/meta/features/transfers"
+                  "label": "transfers  - libs/platform/features/transfers"
                }
             ]
          }
@@ -54,7 +54,7 @@
       },
       "skipRegister": {
          "type": "boolean",
-         "description": "Deprecated. Layout binding is managed by metabase-control page schemas.",
+         "description": "Deprecated. Layout binding is managed by bon3-control page schemas.",
          "default": false
       }
    },

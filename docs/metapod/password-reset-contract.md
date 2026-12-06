@@ -3,17 +3,17 @@
 نسخه قرارداد: `1.0.0`
 
 این سند برای پیاده‌سازی فلو Forgot Password در Metapod است. مسیرها و payloadها
-با integration فعلی `metabase-control` هماهنگ شده‌اند و تغییر نام آن‌ها بدون
+با integration فعلی `bon3-control` هماهنگ شده‌اند و تغییر نام آن‌ها بدون
 هماهنگی، breaking change محسوب می‌شود.
 
 ## مرز مسئولیت
 
 ```text
-portal-shell / metabase-control-portal
+portal-shell / bon3-control-portal
                  |
                  | cookie-based HTTPS requests
                  v
-          metabase-control (BFF)
+          bon3-control (BFF)
                  |
                  | server-to-server JSON requests
                  v
@@ -23,9 +23,9 @@ portal-shell / metabase-control-portal
                Metapod
 ```
 
-- Browser فقط endpointهای `metabase-control` را فراخوانی می‌کند.
+- Browser فقط endpointهای `bon3-control` را فراخوانی می‌کند.
 - Browser هرگز `challenge_id` یا `reset_token` را دریافت یا ارسال نمی‌کند.
-- `metabase-control` مقدار `challenge_id` و سپس `reset_token` را از پاسخ
+- `bon3-control` مقدار `challenge_id` و سپس `reset_token` را از پاسخ
   Metapod خوانده و داخل cookie رمز‌شده، `HttpOnly`، محدود به مسیر password
   reset نگه می‌دارد.
 - وجود `challenge_id` و `reset_token` در body این سند و Postman فقط مربوط به

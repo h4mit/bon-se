@@ -1,0 +1,184 @@
+{
+   "info": {
+      "name": "Bon3 Control - Internal Auth",
+      "description": "Internal-only, database-backed Control Portal authentication. The first super admin is created once through the setup service while control_users is empty; later users are managed through authenticated APIs. Cookies are managed by Postman. This flow never calls Metapod or Keycloak.",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+   },
+   "item": [
+      {
+         "name": "0.1 Setup status (empty database only)",
+         "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/auth/control/setup"
+         }
+      },
+      {
+         "name": "0.2 Create first super admin (run once)",
+         "event": [
+            {
+               "listen": "test",
+               "script": {
+                  "exec": [
+                     "pm.test('super admin created', () => pm.response.to.have.status(201));",
+                     "const body = pm.response.json();",
+                     "const data = body.data || body;",
+                     "pm.environment.set('csrf_token', data.csrfToken);",
+                     "pm.test('password change is required', () => pm.expect(data.mustChangePassword).to.eql(true));",
+                     "pm.test('tokens are not exposed', () => pm.expect(data).not.to.have.property('accessToken'));"
+                  ]
+               }
+            }
+         ],
+         "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+               "mode": "raw",
+               "raw": "{\n  \"phone\": \"{{control_phone}}\",\n  \"password\": \"{{control_password}}\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/control/setup"
+         }
+      },
+      {
+         "name": "1. Internal login",
+         "event": [
+            {
+               "listen": "test",
+               "script": {
+                  "exec": [
+                     "pm.test('login succeeded', () => pm.response.to.have.status(201));",
+                     "const body = pm.response.json();",
+                     "const data = body.data || body;",
+                     "pm.environment.set('csrf_token', data.csrfToken);",
+                     "pm.test('tokens are not exposed', () => pm.expect(data).not.to.have.property('accessToken'));"
+                  ]
+               }
+            }
+         ],
+         "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+               "mode": "raw",
+               "raw": "{\n  \"phone\": \"{{control_phone}}\",\n  \"password\": \"{{control_password}}\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/control/login"
+         }
+      },
+      {
+         "name": "2. Current control profile",
+         "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/auth/control/me"
+         }
+      },
+      {
+         "name": "3. Change own password",
+         "request": {
+            "method": "PUT",
+            "header": [
+               { "key": "Content-Type", "value": "application/json" },
+               { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "body": {
+               "mode": "raw",
+               "raw": "{\n  \"currentPassword\": \"{{control_password}}\",\n  \"newPassword\": \"{{new_control_password}}\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/control/password"
+         }
+      },
+      {
+         "name": "4. List control users (admin/super-admin)",
+         "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/admin/control-users"
+         }
+      },
+      {
+         "name": "5. Create control user (super-admin only)",
+         "event": [
+            {
+               "listen": "test",
+               "script": {
+                  "exec": [
+                     "pm.test('user created', () => pm.response.to.have.status(201));",
+                     "const body = pm.response.json();",
+                     "const data = body.data || body;",
+                     "pm.environment.set('control_user_id', data.id);"
+                  ]
+               }
+            }
+         ],
+         "request": {
+            "method": "POST",
+            "header": [
+               { "key": "Content-Type", "value": "application/json" },
+               { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "body": {
+               "mode": "raw",
+               "raw": "{\n  \"phone\": \"{{new_user_phone}}\",\n  \"password\": \"{{new_user_password}}\",\n  \"role\": \"viewer\"\n}"
+            },
+            "url": "{{base_url}}/api/admin/control-users"
+         }
+      },
+      {
+         "name": "6. Change role or active state (super-admin only)",
+         "request": {
+            "method": "PATCH",
+            "header": [
+               { "key": "Content-Type", "value": "application/json" },
+               { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "body": {
+               "mode": "raw",
+               "raw": "{\n  \"role\": \"editor\",\n  \"active\": true\n}"
+            },
+            "url": "{{base_url}}/api/admin/control-users/{{control_user_id}}"
+         }
+      },
+      {
+         "name": "7. Reset user password (super-admin only)",
+         "request": {
+            "method": "PUT",
+            "header": [
+               { "key": "Content-Type", "value": "application/json" },
+               { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "body": {
+               "mode": "raw",
+               "raw": "{\n  \"password\": \"{{new_user_password}}\"\n}"
+            },
+            "url": "{{base_url}}/api/admin/control-users/{{control_user_id}}/password"
+         }
+      },
+      {
+         "name": "8. Protected admin endpoint",
+         "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/admin/portal-catalog"
+         }
+      },
+      {
+         "name": "8.1 Portal permission catalog",
+         "request": {
+            "method": "GET",
+            "description": "Page and widget permission keys (`type:resource:scope`) of the portal's Metapod project, used by the page builder multi-selects. Requires `pages.read`.",
+            "url": "{{base_url}}/api/admin/portal-catalog/{{portal_name}}/permissions"
+         }
+      },
+      {
+         "name": "9. Logout",
+         "request": {
+            "method": "POST",
+            "header": [
+               { "key": "Content-Type", "value": "application/json" },
+               { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{base_url}}/api/auth/logout"
+         }
+      }
+   ],
+   "variable": [{ "key": "portal_name", "value": "bon3" }]
+}

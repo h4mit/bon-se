@@ -4,7 +4,7 @@ import {
    isSupportedLocale,
    PortalRouteContextService,
    RuntimeConfigService
-} from '@metabase-workspace/meta/core';
+} from '@bon3/core';
 
 /**
  * The router only starts after every app initializer has resolved, so the lazy
@@ -26,7 +26,7 @@ export class PortalBootstrapWarmup {
       const portalName = this.decode(rawPortal);
       const lang = this.decode(rawLang);
       if (portalName && lang && isSupportedLocale(lang)) {
-         void import('@metabase-workspace/shell').catch(() => undefined);
+         void import('@bon3/shell').catch(() => undefined);
          void this.runtime
             .initializeRouteContext()
             .then(() => this.routeContext.load(portalName, lang))

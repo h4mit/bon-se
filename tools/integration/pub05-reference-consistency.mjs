@@ -4,13 +4,13 @@ import mongoose, { Schema } from 'mongoose';
 
 const require = createRequire(import.meta.url);
 const { ReferenceConsistencyRepositoryImpl } = require(
-   '../../dist/apps/metabase-control/src/app/shared/reference-consistency/repository/reference-consistency.repository.impl.js'
+   '../../dist/apps/bon3-control/src/app/shared/reference-consistency/repository/reference-consistency.repository.impl.js'
 );
 const {
    ReferenceCoordinationEntity,
    ReferenceCoordinationSchema
 } = require(
-   '../../dist/apps/metabase-control/src/app/shared/reference-consistency/schema/reference-coordination.schema.js'
+   '../../dist/apps/bon3-control/src/app/shared/reference-consistency/schema/reference-coordination.schema.js'
 );
 
 const uri = process.env.PUB05_TEST_MONGODB_URI;

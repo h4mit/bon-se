@@ -3,10 +3,10 @@
    "files": [],
    "references": [
       {
-         "path": "./apps/metabase-control/tsconfig.app.json"
+         "path": "./apps/bon3-control/tsconfig.app.json"
       },
       {
-         "path": "./apps/metabase-control-portal/tsconfig.app.json"
+         "path": "./apps/bon3-control-portal/tsconfig.app.json"
       },
       {
          "path": "./apps/portal-shell/tsconfig.app.json"
@@ -21,13 +21,13 @@
          "path": "./libs/control/client/tsconfig.lib.json"
       },
       {
-         "path": "./libs/meta/portal-runtime/tsconfig.lib.json"
+         "path": "./libs/platform/portal-runtime/tsconfig.lib.json"
       },
       {
-         "path": "./libs/meta/widget-contracts/tsconfig.lib.json"
+         "path": "./libs/platform/widget-contracts/tsconfig.lib.json"
       },
       {
-         "path": "./libs/meta/widget-runtime/tsconfig.lib.json"
+         "path": "./libs/platform/widget-runtime/tsconfig.lib.json"
       },
       {
          "path": "./tools/workspace-tools/tsconfig.lib.json"

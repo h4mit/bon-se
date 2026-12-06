@@ -25,7 +25,7 @@ const manifest = JSON.parse(
    runtime: { id: string; version: string };
 };
 // Same proxyConfig format and file used by apps/portal-shell and
-// apps/metabase-control-portal; override the target for a non-default local
+// apps/bon3-control-portal; override the target for a non-default local
 // Control port with WIDGET_DEV_API_PROXY_TARGET.
 // proxy.local.conf.json is a gitignored per-developer override that wins
 // over proxy.conf.json when present.
@@ -52,27 +52,27 @@ if (apiProxy && process.env.WIDGET_DEV_API_PROXY_TARGET) {
 }
 
 const sharedRuntimeGlobals: Record<string, string> = {
-   '@angular/common': 'MetaBaseWidgetRuntime.modules.angularCommon',
-   '@angular/common/http': 'MetaBaseWidgetRuntime.modules.angularCommonHttp',
-   '@angular/core': 'MetaBaseWidgetRuntime.modules.angularCore',
+   '@angular/common': 'Bon3WidgetRuntime.modules.angularCommon',
+   '@angular/common/http': 'Bon3WidgetRuntime.modules.angularCommonHttp',
+   '@angular/core': 'Bon3WidgetRuntime.modules.angularCore',
    '@angular/core/rxjs-interop':
-      'MetaBaseWidgetRuntime.modules.angularCoreRxjsInterop',
-   '@angular/elements': 'MetaBaseWidgetRuntime.modules.angularElements',
-   '@angular/forms': 'MetaBaseWidgetRuntime.modules.angularForms',
+      'Bon3WidgetRuntime.modules.angularCoreRxjsInterop',
+   '@angular/elements': 'Bon3WidgetRuntime.modules.angularElements',
+   '@angular/forms': 'Bon3WidgetRuntime.modules.angularForms',
    '@angular/forms/signals':
-      'MetaBaseWidgetRuntime.modules.angularFormsSignals',
-   '@angular/localize/init': 'MetaBaseWidgetRuntime',
+      'Bon3WidgetRuntime.modules.angularFormsSignals',
+   '@angular/localize/init': 'Bon3WidgetRuntime',
    '@angular/platform-browser':
-      'MetaBaseWidgetRuntime.modules.angularPlatformBrowser',
-   '@angular/router': 'MetaBaseWidgetRuntime.modules.angularRouter',
-   rxjs: 'MetaBaseWidgetRuntime.modules.rxjs',
-   'rxjs/operators': 'MetaBaseWidgetRuntime.modules.rxjs'
+      'Bon3WidgetRuntime.modules.angularPlatformBrowser',
+   '@angular/router': 'Bon3WidgetRuntime.modules.angularRouter',
+   rxjs: 'Bon3WidgetRuntime.modules.rxjs',
+   'rxjs/operators': 'Bon3WidgetRuntime.modules.rxjs'
 };
 
 const teyf = createTeyfExternals({
-   adapters: 'MetaBaseWidgetRuntime.modules.teyfAngular',
-   components: 'MetaBaseWidgetRuntime.modules.teyf',
-   prepare: 'MetaBaseWidgetRuntime.runWidget',
+   adapters: 'Bon3WidgetRuntime.modules.teyfAngular',
+   components: 'Bon3WidgetRuntime.modules.teyf',
+   prepare: 'Bon3WidgetRuntime.runWidget',
    widgetId: manifest.widgetId,
    globalName: manifest.globalName
 });
@@ -290,7 +290,7 @@ function injectCssIntoJsPlugin(): Plugin {
          const entry = inlinePublicAssetReferences(
             readFileSync(entryPath, 'utf8')
          );
-         const styleLoader = `(function(){var id='metabase-widget-style-${manifest.globalName}';if(typeof document==='undefined'||document.getElementById(id))return;var style=document.createElement('style');style.id=id;style.textContent=${JSON.stringify(css)};document.head.appendChild(style);})();\n`;
+         const styleLoader = `(function(){var id='bon3-widget-style-${manifest.globalName}';if(typeof document==='undefined'||document.getElementById(id))return;var style=document.createElement('style');style.id=id;style.textContent=${JSON.stringify(css)};document.head.appendChild(style);})();\n`;
 
          writeFileSync(entryPath, `${styleLoader}${entry}`, 'utf8');
 
@@ -413,7 +413,7 @@ export default defineConfig(({ command, mode }) => ({
          scss: {
             // The widget root is its own custom element; styles.scss scopes every
             // global rule to it so it cannot affect the portal page.
-            additionalData: `$mbw-widget-tag: ${manifest.elementTag};\n`
+            additionalData: `$b3w-widget-tag: ${manifest.elementTag};\n`
          }
       }
    },

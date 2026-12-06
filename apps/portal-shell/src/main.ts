@@ -16,6 +16,6 @@ bootstrapApplication(App, appConfig)
       });
    })
    .catch(err => {
-      window.MetaBaseTelemetry?.captureError(err, { boundary: 'bootstrap' });
+      window.Bon3Telemetry?.captureError(err, { boundary: 'bootstrap' });
       console.error(err);
    });

@@ -20,7 +20,7 @@ function isPreviewTheme(name: unknown): name is PreviewThemeName {
    return typeof name === 'string' && Object.hasOwn(PREVIEW_THEMES, name);
 }
 
-/** Page colours MetaBase paints in dark mode, for previewing widgets. */
+/** Bon3 page colours for previewing widgets in dark mode. */
 export const PREVIEW_DARK_TOKENS: Record<string, string> = {
    '--color-bg': '#0b1117',
    '--color-surface': '#151d26',

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bon3 Workspace Engineer"
+  short_description: "Safely evolve the Bon3 portal platform"
+  default_prompt: "Use $bon3-workspace-engineer to implement this change within the platform architecture and verify it through Nx."

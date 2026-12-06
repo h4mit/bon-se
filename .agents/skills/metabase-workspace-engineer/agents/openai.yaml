@@ -1,4 +1,0 @@
-interface:
-  display_name: "MetaBase Workspace Engineer"
-  short_description: "Safely evolve the MetaBase portal platform"
-  default_prompt: "Use $metabase-workspace-engineer to implement this change within the platform architecture and verify it through Nx."

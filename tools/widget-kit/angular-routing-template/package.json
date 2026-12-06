@@ -1,5 +1,5 @@
 {
-   "name": "@metabank/angular-routing-widget-template",
+   "name": "@bon3/angular-routing-widget-template",
    "version": "1.0.1",
    "private": true,
    "type": "module",
@@ -7,7 +7,7 @@
       "init": "node scripts/init-widget.mjs",
       "dev": "vite --host 0.0.0.0",
       "test": "vitest run",
-      "check:rules": "node scripts/check-metabase-rules.mjs",
+      "check:rules": "node scripts/check-bon3-rules.mjs",
       "check:template-size": "node scripts/check-template-size.mjs",
       "verify:kit": "node scripts/verify-kit-files.mjs && node scripts/check-dependencies.mjs",
       "build": "pnpm run check:rules && ng build widget && tsc -p tsconfig.vite.json && vite build && node scripts/localize-widget.mjs && node scripts/validate-widget.mjs && pnpm run check:template-size && node scripts/publish-widget.mjs pack",

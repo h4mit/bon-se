@@ -106,7 +106,7 @@ manifest_field() {
 }
 VERSION="$(manifest_field version)"
 WIDGET_NAME="$(manifest_field elementTag)"
-WIDGET_NAME="${WIDGET_NAME#mbw-}"
+WIDGET_NAME="${WIDGET_NAME#b3w-}"
 if [[ -z "$VERSION" || -z "$WIDGET_NAME" ]]; then
    echo "Could not read version/elementTag from widget.manifest.json" >&2
    exit 1

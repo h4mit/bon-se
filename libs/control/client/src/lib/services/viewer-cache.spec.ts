@@ -22,9 +22,9 @@ describe('per-viewer caches', () => {
             {
                provide: CONTROL_CLIENT_RUNTIME,
                useValue: {
-                  config: () => ({ tenantId: 'metabank', locale: 'fa' }),
+                  config: () => ({ tenantId: 'bon3', locale: 'fa' }),
                   channel: () => 'web',
-                  portalRoute: (path: string) => `/metabank/fa/${path}`,
+                  portalRoute: (path: string) => `/bon3/fa/${path}`,
                   viewer: () => viewer
                }
             }
@@ -40,7 +40,7 @@ describe('per-viewer caches', () => {
       const anonymous = firstValueFrom(services.listVisible());
       http
          .expectOne(value =>
-            value.url.endsWith('/portal/metabank/service-category')
+            value.url.endsWith('/portal/bon3/service-category')
          )
          .flush({ data: [] });
       expect(await anonymous).toEqual([]);
@@ -48,14 +48,14 @@ describe('per-viewer caches', () => {
       // Same viewer: cached, no request.
       await firstValueFrom(services.listVisible());
       http.expectNone(value =>
-         value.url.endsWith('/portal/metabank/service-category')
+         value.url.endsWith('/portal/bon3/service-category')
       );
 
       viewer = 'user:0912:verified::';
       const signedIn = firstValueFrom(services.listVisible());
       http
          .expectOne(value =>
-            value.url.endsWith('/portal/metabank/service-category')
+            value.url.endsWith('/portal/bon3/service-category')
          )
          .flush({
             data: [
@@ -75,14 +75,14 @@ describe('per-viewer caches', () => {
       const menus = TestBed.inject(PortalMenuService);
       const anonymous = firstValueFrom(menus.listVisible());
       http
-         .expectOne(value => value.url.endsWith('/api/fa/metabank/menus'))
+         .expectOne(value => value.url.endsWith('/api/fa/bon3/menus'))
          .flush({ data: [] });
       await anonymous;
 
       viewer = 'user:0912:registered::';
       const signedIn = firstValueFrom(menus.listVisible());
       http
-         .expectOne(value => value.url.endsWith('/api/fa/metabank/menus'))
+         .expectOne(value => value.url.endsWith('/api/fa/bon3/menus'))
          .flush({ data: [] });
       await signedIn;
    });
@@ -91,7 +91,7 @@ describe('per-viewer caches', () => {
       const services = TestBed.inject(ServiceCategoryService);
       const failed = firstValueFrom(services.listVisible());
       const url = (value: { url: string }) =>
-         value.url.endsWith('/portal/metabank/service-category');
+         value.url.endsWith('/portal/bon3/service-category');
       http.expectOne(url).flush(null, { status: 503, statusText: 'down' });
       await new Promise(resolve => setTimeout(resolve, 300));
       http.expectOne(url).flush(null, { status: 503, statusText: 'down' });

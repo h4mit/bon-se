@@ -1,0 +1,102 @@
+{
+   "name": "bon3-control",
+   "$schema": "../../node_modules/nx/schemas/project-schema.json",
+   "projectType": "application",
+   "sourceRoot": "apps/bon3-control/src",
+   "tags": [
+      "scope:backend",
+      "type:app",
+      "platform:backend",
+      "distribution:workspace"
+   ],
+   "targets": {
+      "build": {
+         "executor": "@nx/js:tsc",
+         "outputs": ["{options.outputPath}"],
+         "defaultConfiguration": "production",
+         "options": {
+            "outputPath": "dist/apps/bon3-control",
+            "main": "apps/bon3-control/src/main.ts",
+            "tsConfig": "apps/bon3-control/tsconfig.app.json",
+            "assets": []
+         },
+         "configurations": {
+            "development": {
+               "tsConfig": "apps/bon3-control/tsconfig.app.json"
+            },
+            "stage": {
+               "tsConfig": "apps/bon3-control/tsconfig.stage.json"
+            },
+            "production": {
+               "tsConfig": "apps/bon3-control/tsconfig.prod.json"
+            }
+         }
+      },
+      "serve": {
+         "executor": "@nx/js:node",
+         "defaultConfiguration": "development",
+         "options": {
+            "buildTarget": "bon3-control:build"
+         },
+         "configurations": {
+            "development": {
+               "buildTarget": "bon3-control:build:development"
+            },
+            "stage": {
+               "buildTarget": "bon3-control:build:stage"
+            },
+            "production": {
+               "buildTarget": "bon3-control:build:production"
+            }
+         }
+      },
+      "lint": {
+         "inputs": [
+            "default",
+            "^default",
+            "{workspaceRoot}/.eslintrc.json",
+            "{workspaceRoot}/.eslintignore",
+            "{workspaceRoot}/eslint.config.mjs",
+            "{workspaceRoot}/tools/eslint-rules/**/*",
+            {
+               "externalDependencies": ["eslint"]
+            }
+         ]
+      },
+      "e2e": {
+         "executor": "nx:run-commands",
+         "options": {
+            "command": "jest --config apps/bon3-control/jest.e2e.config.cts --runInBand",
+            "cwd": "{workspaceRoot}"
+         }
+      },
+      "integration": {
+         "executor": "nx:run-commands",
+         "options": {
+            "command": "TS_NODE_PROJECT=apps/bon3-control/tsconfig.integration.json node -r ts-node/register apps/bon3-control/integration/administrative-operation.integration.ts",
+            "cwd": "{workspaceRoot}"
+         }
+      },
+      "acceptance": {
+         "executor": "nx:run-commands",
+         "options": {
+            "command": "node tools/acceptance/bon3-control-production.mjs"
+         }
+      },
+      "communications-integration": {
+         "executor": "nx:run-commands",
+         "options": {
+            "command": "TS_NODE_PROJECT=apps/bon3-control/tsconfig.integration.json node -r ts-node/register apps/bon3-control/integration/communications.integration.ts",
+            "cwd": ""
+         }
+      },
+      "pub05-integration": {
+         "executor": "nx:run-commands",
+         "dependsOn": ["build"],
+         "options": {
+            "command": "node tools/integration/pub05-reference-consistency.mjs",
+            "cwd": "{workspaceRoot}"
+         }
+      }
+   }
+}

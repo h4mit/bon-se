@@ -8,7 +8,7 @@ services:
          args:
             BUILD_CONFIGURATION: production
 
-      image: ${NEXUS_IMAGE_PREFIX:?NEXUS_IMAGE_PREFIX is required}/metabase-portal:${PORTAL_SHELL_IMAGE_TAG:?PORTAL_SHELL_IMAGE_TAG is required}
+      image: ${NEXUS_IMAGE_PREFIX:?NEXUS_IMAGE_PREFIX is required}/bon3-portal:${PORTAL_SHELL_IMAGE_TAG:?PORTAL_SHELL_IMAGE_TAG is required}
 
       env_file:
          - env/portal-shell.env
@@ -30,19 +30,19 @@ services:
       cap_drop:
          - ALL
 
-   metabase-control-portal:
+   bon3-control-portal:
       build:
          context: .
-         dockerfile: apps/metabase-control-portal/Dockerfile
+         dockerfile: apps/bon3-control-portal/Dockerfile
          extra_hosts:
             - 'repo.fam724.ir:10.17.60.1'
          args:
             BUILD_CONFIGURATION: production
 
-      image: ${NEXUS_IMAGE_PREFIX:?NEXUS_IMAGE_PREFIX is required}/metabase-control-portal:${METABASE_CONTROL_PORTAL_IMAGE_TAG:?METABASE_CONTROL_PORTAL_IMAGE_TAG is required}
+      image: ${NEXUS_IMAGE_PREFIX:?NEXUS_IMAGE_PREFIX is required}/bon3-control-portal:${BON3_CONTROL_PORTAL_IMAGE_TAG:?BON3_CONTROL_PORTAL_IMAGE_TAG is required}
 
       env_file:
-         - env/metabase-control-portal.env
+         - env/bon3-control-portal.env
 
       init: true
       read_only: true
@@ -54,7 +54,7 @@ services:
          - /etc/nginx/conf.d:size=1m,uid=101,gid=101
 
       ports:
-         - '${METABASE_CONTROL_PORTAL_PORT:-4303}:8080'
+         - '${BON3_CONTROL_PORTAL_PORT:-4303}:8080'
 
       security_opt:
          - no-new-privileges:true
@@ -62,17 +62,17 @@ services:
       cap_drop:
          - ALL
 
-   metabase-control:
+   bon3-control:
       build:
          context: .
-         dockerfile: apps/metabase-control/Dockerfile
+         dockerfile: apps/bon3-control/Dockerfile
          extra_hosts:
             - 'repo.fam724.ir:10.17.60.1'
 
-      image: ${NEXUS_IMAGE_PREFIX:?NEXUS_IMAGE_PREFIX is required}/metabase-control:${METABASE_CONTROL_IMAGE_TAG:?METABASE_CONTROL_IMAGE_TAG is required}
+      image: ${NEXUS_IMAGE_PREFIX:?NEXUS_IMAGE_PREFIX is required}/bon3-control:${BON3_CONTROL_IMAGE_TAG:?BON3_CONTROL_IMAGE_TAG is required}
 
       env_file:
-         - env/metabase-control.env
+         - env/bon3-control.env
 
       init: true
       read_only: true
@@ -81,7 +81,7 @@ services:
          - /tmp:size=64m,mode=1777
 
       ports:
-         - '${METABASE_ADMIN_PORT:-4301}:4301'
+         - '${BON3_ADMIN_PORT:-4301}:4301'
 
       security_opt:
          - no-new-privileges:true

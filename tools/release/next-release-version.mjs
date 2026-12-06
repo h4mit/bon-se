@@ -18,9 +18,9 @@ const tagsFile = args.get('--tags-file');
 const messagesFile = args.get('--messages-file');
 const hasReleaseSnapshot = Boolean(tagsFile && messagesFile);
 const releases = {
-   'metabase-control': 'metabase-control-v',
-   'metabase-control-portal': 'metabase-control-portal-v',
-   'metabase-portal': 'metabase-portal-v'
+   'bon3-control': 'bon3-control-v',
+   'bon3-control-portal': 'bon3-control-portal-v',
+   'bon3-portal': 'bon3-portal-v'
 };
 
 if (!app || (!from && !hasReleaseSnapshot) || !releases[app]) {

@@ -8,7 +8,7 @@ class GreetingService {
 }
 
 @Component({
-   selector: 'mbw-greeting',
+   selector: 'b3w-greeting',
    template: '<p>{{ greeting.text }}</p>'
 })
 class GreetingComponent {

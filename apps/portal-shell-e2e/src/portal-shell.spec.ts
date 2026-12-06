@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const RUNTIME_PATH = '/widget-runtime/metabase-angular-2.0.0.js';
+const RUNTIME_PATH = '/widget-runtime/bon3-angular-2.0.0.js';
 
 /** Collects uncaught page errors; console noise from the backend is allowed. */
 function trackPageErrors(page: Page): string[] {
@@ -16,7 +16,7 @@ test.describe('portal shell (production build)', () => {
       const errors = trackPageErrors(page);
       await page.goto('/');
 
-      await expect(page).toHaveURL(/\/metabank\/fa\/dashboard$/);
+      await expect(page).toHaveURL(/\/bon3\/fa\/dashboard$/);
       await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
       await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
       // The shell and the published dashboard layout are mounted; the layout's
@@ -69,7 +69,7 @@ test.describe('portal shell (production build)', () => {
             })
          );
          await page.goto('/');
-         await expect(page.locator('.metabase-page .page-empty')).toBeVisible();
+         await expect(page.locator('.bon3-page .page-empty')).toBeVisible();
          await expect(
             page.getByRole('heading', {
                name: 'این صفحه بارگذاری نشده یا مشکلی دارد'
@@ -134,7 +134,7 @@ test.describe('portal shell (production build)', () => {
          await page.route('**/pages/dashboard/rendered', route =>
             route.fulfill({ json: { success: true, data: null } })
          );
-         await page.goto('/metabank/en/dashboard');
+         await page.goto('/bon3/en/dashboard');
          await expect(
             page.getByRole('heading', { name: 'This page could not be loaded' })
          ).toBeVisible();
@@ -194,8 +194,8 @@ test.describe('portal shell (production build)', () => {
                json: { success: false, code: 'page_forbidden' }
             })
          );
-         await page.goto('/metabank/fa/transfer');
-         await expect(page).toHaveURL(/\/metabank\/fa\/page-forbidden$/);
+         await page.goto('/bon3/fa/transfer');
+         await expect(page).toHaveURL(/\/bon3\/fa\/page-forbidden$/);
          await expect(
             page.getByRole('heading', { name: 'به این صفحه دسترسی ندارید' })
          ).toBeVisible();
@@ -204,7 +204,7 @@ test.describe('portal shell (production build)', () => {
 
    test('runs zoneless and applies the Teyf page theme', async ({ page }) => {
       await page.goto('/');
-      await expect(page).toHaveURL(/\/metabank\/fa(\/|$)/);
+      await expect(page).toHaveURL(/\/bon3\/fa(\/|$)/);
 
       const state = await page.evaluate(() => ({
          zone: 'Zone' in window,

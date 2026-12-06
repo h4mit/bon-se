@@ -2,9 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const manifests = {
-   'metabase-control': 'MetaBase-controll/aio.yaml',
-   'metabase-control-portal': 'MetaBase-controll-portal/aio.yaml',
-   'metabase-portal': 'MetaBase-portal/aio.yaml',
+   'bon3-control': 'bon3-control/aio.yaml',
+   'bon3-control-portal': 'bon3-control-portal/aio.yaml',
+   'bon3-portal': 'bon3-portal/aio.yaml',
 };
 
 // Preserve comments, quotes and unrelated documents without installing tools in CI.
@@ -87,7 +87,7 @@ export async function updateGitops(env = process.env, request = fetch, directory
    }
    await api('/commits', {
       branch: env.GITOPS_BRANCH,
-      commit_message: `chore(metabase): update released images\n\n${env.CI_PIPELINE_URL ?? ''}`,
+      commit_message: `chore(bon3): update released images\n\n${env.CI_PIPELINE_URL ?? ''}`,
       actions,
    });
    console.log(`Updated ${actions.length} aio manifest(s). Argo CD sync follows the Application policy.`);

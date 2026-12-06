@@ -12,14 +12,14 @@ const script = join(
 );
 
 function render(env = {}) {
-   const directory = mkdtempSync(join(tmpdir(), 'metabase-headers-'));
+   const directory = mkdtempSync(join(tmpdir(), 'bon3-headers-'));
    const output = join(directory, 'headers.inc');
    try {
       const result = spawnSync('sh', [script], {
          encoding: 'utf8',
          env: {
             PATH: process.env.PATH,
-            METABASE_SECURITY_HEADERS_OUTPUT: output,
+            BON3_SECURITY_HEADERS_OUTPUT: output,
             ...env
          }
       });
@@ -76,7 +76,7 @@ test('portal defaults to a same-origin policy that blocks clickjacking', () => {
 
 test('every header line is a single nginx directive', () => {
    const { config } = render({
-      METABASE_CSP_WIDGET_ORIGINS: 'https://cdn.example.com'
+      BON3_CSP_WIDGET_ORIGINS: 'https://cdn.example.com'
    });
    const lines = config.trim().split('\n');
    assert.equal(lines.length, 6);
@@ -87,8 +87,8 @@ test('every header line is a single nginx directive', () => {
 
 test('widget CDN origins are allowed for every resource a widget loads', () => {
    const { config } = render({
-      METABASE_CSP_WIDGET_ORIGINS:
-         'https://cdn.metabank.ir, https://*.widgets.example:8443/'
+      BON3_CSP_WIDGET_ORIGINS:
+         'https://widgets.example.test, https://*.widgets.example:8443/'
    });
    const policy = csp(config);
    for (const directive of [
@@ -98,33 +98,33 @@ test('widget CDN origins are allowed for every resource a widget loads', () => {
       'font-src',
       'connect-src'
    ]) {
-      assert.ok(policy.get(directive).includes('https://cdn.metabank.ir'), directive);
+      assert.ok(policy.get(directive).includes('https://widgets.example.test'), directive);
       assert.ok(
          policy.get(directive).includes('https://*.widgets.example:8443'),
          directive
       );
    }
-   assert.equal(policy.get('frame-ancestors').includes('https://cdn.metabank.ir'), false);
+   assert.equal(policy.get('frame-ancestors').includes('https://widgets.example.test'), false);
 });
 
 test('RUM intake origin is derived from the configured server URL', () => {
    const enabled = csp(
       render({
          ELASTIC_RUM_ENABLED: 'true',
-         ELASTIC_RUM_SERVER_URL: 'https://observe.metabank724.ir/apm/intake'
+         ELASTIC_RUM_SERVER_URL: 'https://observe.example.test/apm/intake'
       }).config
    );
    assert.deepEqual(enabled.get('connect-src'), [
       "'self'",
       'data:',
       'blob:',
-      'https://observe.metabank724.ir'
+      'https://observe.example.test'
    ]);
 
    const disabled = csp(
       render({
          ELASTIC_RUM_ENABLED: 'false',
-         ELASTIC_RUM_SERVER_URL: 'https://observe.metabank724.ir'
+         ELASTIC_RUM_SERVER_URL: 'https://observe.example.test'
       }).config
    );
    assert.deepEqual(disabled.get('connect-src'), ["'self'", 'data:', 'blob:']);
@@ -133,9 +133,9 @@ test('RUM intake origin is derived from the configured server URL', () => {
 test('explicit connect, frame and frame-ancestor origins are opt-in', () => {
    const policy = csp(
       render({
-         METABASE_CSP_CONNECT_ORIGINS: 'https://api.partner.example',
-         METABASE_CSP_FRAME_ORIGINS: 'https://maps.example',
-         METABASE_CSP_FRAME_ANCESTORS: 'https://control.metabank724.ir'
+         BON3_CSP_CONNECT_ORIGINS: 'https://api.partner.example',
+         BON3_CSP_FRAME_ORIGINS: 'https://maps.example',
+         BON3_CSP_FRAME_ANCESTORS: 'https://control.example.test'
       }).config
    );
    assert.deepEqual(policy.get('connect-src'), [
@@ -147,20 +147,20 @@ test('explicit connect, frame and frame-ancestor origins are opt-in', () => {
    assert.deepEqual(policy.get('frame-src'), ["'self'", 'https://maps.example']);
    assert.deepEqual(policy.get('frame-ancestors'), [
       "'self'",
-      'https://control.metabank724.ir'
+      'https://control.example.test'
    ]);
 });
 
 test('frame ancestors replace X-Frame-Options instead of contradicting it', () => {
    const { config } = render({
-      METABASE_CSP_FRAME_ANCESTORS: 'https://control.metabank724.ir'
+      BON3_CSP_FRAME_ANCESTORS: 'https://control.example.test'
    });
    assert.equal(headers(config).has('X-Frame-Options'), false);
    assert.equal(headers(render().config).get('X-Frame-Options'), 'SAMEORIGIN');
 });
 
 test('control profile allows the Redoc blob worker only', () => {
-   const policy = csp(render({ METABASE_CSP_PROFILE: 'control' }).config);
+   const policy = csp(render({ BON3_CSP_PROFILE: 'control' }).config);
    assert.deepEqual(policy.get('worker-src'), ["'self'", 'blob:']);
    assert.deepEqual(policy.get('script-src'), ["'self'"]);
 });
@@ -176,7 +176,7 @@ test('rejects values that could weaken the policy or inject directives', () => {
       'cdn.example.com',
       'https://cdn.example.com" always; add_header X-Test "1'
    ]) {
-      const result = render({ METABASE_CSP_WIDGET_ORIGINS: value });
+      const result = render({ BON3_CSP_WIDGET_ORIGINS: value });
       assert.notEqual(result.status, 0, value);
       assert.match(result.error, /invalid origin/, value);
    }
@@ -184,13 +184,13 @@ test('rejects values that could weaken the policy or inject directives', () => {
 
 test('rejects an unknown profile and a malformed RUM URL', () => {
    assert.match(
-      render({ METABASE_CSP_PROFILE: 'admin' }).error,
-      /METABASE_CSP_PROFILE/
+      render({ BON3_CSP_PROFILE: 'admin' }).error,
+      /BON3_CSP_PROFILE/
    );
    assert.match(
       render({
          ELASTIC_RUM_ENABLED: 'true',
-         ELASTIC_RUM_SERVER_URL: 'observe.metabank724.ir'
+         ELASTIC_RUM_SERVER_URL: 'observe.example.test'
       }).error,
       /ELASTIC_RUM_SERVER_URL/
    );

@@ -15,7 +15,7 @@ feature/
 
 Use this depth only when the feature warrants it. A small CRUD capability can remain flat if dependencies still point inward and tests stay clear.
 
-In the MetaBase workspace (`apps/metabase-control`) the agreed layout is one
+In the Bon3 workspace (`apps/bon3-control`) the agreed layout is one
 level of type subfolders inside each feature instead of the layered tree above:
 
 ```text

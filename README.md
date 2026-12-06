@@ -2,7 +2,7 @@
 
 > سرعت، پایداری، یکپارچگی
 
-بن سه یک platform workspace مبتنی بر Nx برای ساخت و اجرای پورتال‌های چندمستاجری، صفحه‌سازی پویا و انتشار widgetهای مستقل است. این workspace شامل control plane، portal runtime، قراردادها و ابزارهای موردنیاز برای پورتال‌هایی مانند MetaBank است.
+بن سه یک platform workspace مبتنی بر Nx برای ساخت و اجرای پورتال‌های چندمستاجری، صفحه‌سازی پویا و انتشار widgetهای مستقل است. این workspace شامل control plane، portal runtime، قراردادها و ابزارهای موردنیاز برای پورتال‌هایی مانند Bon3 است.
 
 این سند نقطه شروع توسعه‌دهنده است. جزئیات معماری، عملیات، امنیت و roadmap در [`docs/README.md`](docs/README.md) فهرست شده‌اند.
 
@@ -32,13 +32,13 @@
 ```text
                          شبکه داخلی
 ┌──────────────────────────────┐
-│ metabase-control-portal      │
+│ bon3-control-portal      │
 │ authoring + administration   │
 └──────────────┬───────────────┘
                │ /api، cookie، CSRF
                v
 ┌──────────────────────────────┐       ┌──────────────┐
-│ metabase-control             │──────>│ MongoDB      │
+│ bon3-control             │──────>│ MongoDB      │
 │ control plane + BFF + proxy  │──────>│ Redis │
 └───────┬──────────┬───────────┘       └──────────────┘
         │          │
@@ -65,15 +65,15 @@ Widgetها فقط از قرارداد عمومی host استفاده می‌کن
 
 ## مرزهای قطعی
 
-- `portal-shell` و `metabase-control-portal` فقط `metabase-control` را فراخوانی می‌کنند.
+- `portal-shell` و `bon3-control-portal` فقط `bon3-control` را فراخوانی می‌کنند.
 - Browser مستقیماً Metapod، Metadoc، MongoDB، Redis، Keycloak یا object storage را صدا نمی‌زند.
-- `metabase-control` مستقیماً به Keycloak، PostgreSQL، MinIO/S3، Kafka یا Elastic متصل نیست.
+- `bon3-control` مستقیماً به Keycloak، PostgreSQL، MinIO/S3، Kafka یا Elastic متصل نیست.
 - Control Portal احراز هویت داخلی دارد و به Metapod یا Keycloak وابسته نیست.
 - احراز هویت Portal Shell اختیاری است؛ نبود authentication widget نباید مانع ورود به پورتال public شود.
 - احراز هویت در سطح پورتال assign می‌شود و مستقل از channel است؛ انتخاب authentication widget آن را برای تمام channelهای همان پورتال فعال می‌کند.
 - تم انتخابی هر کاربر احرازشده با کلید مرکب کاربر و پورتال در MongoDB نگهداری می‌شود؛ پورتال دیگر preference مستقلی دارد و حذف یک تم، کاربر را به تم پیش‌فرض جاری همان پورتال برمی‌گرداند.
 - `challenge_id`، access token و refresh token متعلق به BFF هستند و در body یا storage مرورگر قرار نمی‌گیرند.
-- نام پورتال هرگز hard-code نمی‌شود؛ `metabank` فقط یک مقدار داده است.
+- نام پورتال هرگز hard-code نمی‌شود؛ `bon3` فقط یک مقدار داده است.
 - فایل‌های تصویری authentication widget داخل bundle همان widget قرار می‌گیرند و release مستقل object-storage ندارند.
 - startup هیچ portal، user، page یا widget پیش‌فرضی seed نمی‌کند.
 
@@ -83,27 +83,27 @@ Widgetها فقط از قرارداد عمومی host استفاده می‌کن
 
 ### Applicationها
 
-| Project                        | تکنولوژی                     | مسئولیت                                                                                     |
-| ------------------------------ | ---------------------------- | ------------------------------------------------------------------------------------------- |
-| `apps/metabase-control`        | NestJS 11                    | BFF، auth، authorization، portal catalog، page/layout، widget release، proxy، observability |
-| `apps/metabase-control-portal` | Angular 22                   | پنل داخلی، کاربران، portal manager، page builder، service registry و release registry       |
-| `apps/portal-shell`            | Angular 22 / PWA / Capacitor | host عمومی پورتال‌ها، route context، auth widget و runtime صفحات                            |
+| Project                    | تکنولوژی                     | مسئولیت                                                                                     |
+| -------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------- |
+| `apps/bon3-control`        | NestJS 11                    | BFF، auth، authorization، portal catalog، page/layout، widget release، proxy، observability |
+| `apps/bon3-control-portal` | Angular 22                   | پنل داخلی، کاربران، portal manager، page builder، service registry و release registry       |
+| `apps/portal-shell`        | Angular 22 / PWA / Capacitor | host عمومی پورتال‌ها، route context، auth widget و runtime صفحات                            |
 
 ### Libraryها
 
-| Project                        | مسئولیت و boundary                                                                |
-| ------------------------------ | --------------------------------------------------------------------------------- |
-| `libs/control/contracts`       | contractهای framework-free؛ بدون Angular، NestJS، Mongoose و HTTP                 |
-| `libs/control/validators`      | validatorهای pure و قابل استفاده در چند محیط؛ فعلاً backend نیز مصرف‌کننده آن است |
-| `libs/control/client`          | clientهای typed برای public/admin API؛ بدون state صفحه یا business rule           |
-| `libs/meta/core`               | i18n، settings، HTTP، loading، errors، theme، intent و زیرساخت frontend           |
-| `libs/meta/ui`                 | UI مشترک workspace روی primitives موجود                                           |
-| `libs/meta/shell`              | shell، menu، portal auth host و feature composition                               |
-| `libs/meta/portal-runtime`     | render صفحه/layout، slot، KYC filtering و bridge به widget runtime                |
-| `libs/meta/widget-contracts`   | قرارداد browser-level بین host و widget مستقل                                     |
-| `libs/meta/widget-runtime`     | script loading، SRI، custom-element lifecycle، context/config و event bridge      |
-| `libs/meta/features/dashboard` | feature نصب‌شده dashboard برای reference shell                                    |
-| `libs/meta/features/transfers` | feature نصب‌شده transfers برای reference shell                                    |
+| Project                            | مسئولیت و boundary                                                                |
+| ---------------------------------- | --------------------------------------------------------------------------------- |
+| `libs/control/contracts`           | contractهای framework-free؛ بدون Angular، NestJS، Mongoose و HTTP                 |
+| `libs/control/validators`          | validatorهای pure و قابل استفاده در چند محیط؛ فعلاً backend نیز مصرف‌کننده آن است |
+| `libs/control/client`              | clientهای typed برای public/admin API؛ بدون state صفحه یا business rule           |
+| `libs/platform/core`               | i18n، settings، HTTP، loading، errors، theme، intent و زیرساخت frontend           |
+| `libs/platform/ui`                 | UI مشترک workspace روی primitives موجود                                           |
+| `libs/platform/shell`              | shell، menu، portal auth host و feature composition                               |
+| `libs/platform/portal-runtime`     | render صفحه/layout، slot، KYC filtering و bridge به widget runtime                |
+| `libs/platform/widget-contracts`   | قرارداد browser-level بین host و widget مستقل                                     |
+| `libs/platform/widget-runtime`     | script loading، SRI، custom-element lifecycle، context/config و event bridge      |
+| `libs/platform/features/dashboard` | feature نصب‌شده dashboard برای reference shell                                    |
+| `libs/platform/features/transfers` | feature نصب‌شده transfers برای reference shell                                    |
 
 ذخیره/اشتراک رسید در اپ از پلاگین native `TeyfReceipt` عبور می‌کند: PNG در
 Photos/گالری ذخیره می‌شود و متن/تصویر با برگهٔ سیستم به اشتراک می‌روند.
@@ -174,7 +174,7 @@ routeهای auth فعلی:
 /:portalName/:lang/forgot-password
 ```
 
-فعال‌بودن هر route از auth configuration همان پورتال می‌آید. flow MetaBank نباید به‌صورت component ثابت داخل Portal Shell توسعه داده شود؛ آن flow یک release با `kind: authentication` است که در Control Portal به MetaBank assign می‌شود.
+فعال‌بودن هر route از auth configuration همان پورتال می‌آید. flow Bon3 نباید به‌صورت component ثابت داخل Portal Shell توسعه داده شود؛ آن flow یک release با `kind: authentication` است که در Control Portal به Bon3 assign می‌شود.
 
 ### ۳. runtime صفحه
 
@@ -213,7 +213,7 @@ Browser فقط endpointهای BFF را صدا می‌زند:
 ```text
 username + password
   -> POST /api/auth/portal/start
-  -> metabase-control calls Metapod
+  -> bon3-control calls Metapod
   -> challenge_id sealed in HttpOnly cookie
 
 OTP (5 digits)
@@ -289,8 +289,8 @@ pnpm run widget-kit:create
 ```text
 build independent widget
   -> import release metadata in Control Portal
-  -> upload localized artifacts through metabase-control
-  -> metabase-control stores via Metadoc
+  -> upload localized artifacts through bon3-control
+  -> bon3-control stores via Metadoc
   -> activate release
   -> assign content widget to page slot
      or assign authentication widget to portal
@@ -359,7 +359,7 @@ pnpm run start:control-portal
 در محیط‌هایی که Nx plugin worker محدود است:
 
 ```bash
-NX_DAEMON=false NX_ISOLATE_PLUGINS=false pnpm exec nx test metabase-control
+NX_DAEMON=false NX_ISOLATE_PLUGINS=false pnpm exec nx test bon3-control
 ```
 
 ## محیط‌ها و build
@@ -394,7 +394,7 @@ ESLint در production gate سخت‌گیر است:
 
 - هر target lint (چه `lint` و چه `eslint:lint` در Nx) با `--max-warnings=0` اجرا می‌شود؛ warning هم مثل error build را fail می‌کند.
 - `any`، non-null assertion (`!`)، `console.log`، `alert`، `debugger`، reassign پارامتر و فایل بیش از ۵۰۰ خط ممنوع است (در `*.spec.ts` و `*.test-helpers.ts` فقط `any`/`!`/طول فایل آزاد است).
-- در backend (`metabase-control`) قواعد type-aware (`no-unsafe-*`، `require-await`، `no-floating-promises`) و قواعد NestJS (DI، DTO validation، ترتیب metadata) error هستند و `console` کاملاً ممنوع است؛ از `Logger` استفاده کنید.
+- در backend (`bon3-control`) قواعد type-aware (`no-unsafe-*`، `require-await`، `no-floating-promises`) و قواعد NestJS (DI، DTO validation، ترتیب metadata) error هستند و `console` کاملاً ممنوع است؛ از `Logger` استفاده کنید.
 - templateهای Angular قواعد recommended و accessibility را دارند.
 - formatting فقط کار Prettier است (`pnpm run prettier:check`).
 - `tools/widget-kit/angular-routing-template` subtree مخزن widget-kit است و با config خودش در همان مخزن lint می‌شود.
@@ -436,8 +436,8 @@ GitHub workflow جزو این repository نیست. سیستم CI تیم عملی
 Backend image:
 
 ```bash
-docker build -f apps/metabase-control/Dockerfile -t metabase-control:<version> .
-docker compose --env-file /secure/path/metabase-control.production.env \
+docker build -f apps/bon3-control/Dockerfile -t bon3-control:<version> .
+docker compose --env-file /secure/path/bon3-control.production.env \
   -f docker-compose.production.yml up -d
 ```
 
@@ -469,7 +469,7 @@ Portal خاموش می‌شود.
 | فهرست کل مستندات       | [`docs/README.md`](docs/README.md)                                                         |
 | معماری و تصمیم‌ها      | [`docs/architecture/README.md`](docs/architecture/README.md)                               |
 | auth و authorization   | [Authentication and authorization](docs/auth/authentication-authorization.md)              |
-| Control Portal         | [Control Portal](docs/apps/metabase-control-portal.md)                                     |
+| Control Portal         | [Control Portal](docs/apps/bon3-control-portal.md)                                         |
 | Metapod password reset | [`docs/metapod/password-reset-contract.md`](docs/metapod/password-reset-contract.md)       |
 | Metadoc object storage | [`docs/metadoc/README.md`](docs/metadoc/README.md)                                         |
 | Native widget storage  | [`docs/architecture/widget-secure-storage.md`](docs/architecture/widget-secure-storage.md) |
@@ -492,7 +492,7 @@ Portal خاموش می‌شود.
 ## قواعد مشارکت
 
 - قبل از تغییر معماری، [`AGENTS.md`](AGENTS.md) و [`docs/engineering/agent-guidelines.md`](docs/engineering/agent-guidelines.md) را بخوانید.
-- برای کارهای این repository از skill پروژه‌ای [`metabase-workspace-engineer`](.agents/skills/metabase-workspace-engineer/SKILL.md) استفاده کنید.
+- برای کارهای این repository از skill پروژه‌ای [`bon3-workspace-engineer`](.agents/skills/bon3-workspace-engineer/SKILL.md) استفاده کنید.
 - قرارداد public را بدون migration/versioning تغییر ندهید.
 - secret، token، password، OTP، PII و internal stack trace را commit یا log نکنید.
 - تغییر business data با seed startup ممنوع است؛ داده از API/migration کنترل‌شده ساخته می‌شود.

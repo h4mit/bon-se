@@ -1,5 +1,5 @@
 {
-   "name": "@metabase-workspace/control/validators",
+   "name": "@bon3/control-validators",
    "version": "0.0.1",
    "type": "commonjs",
    "main": "./src/index.js",

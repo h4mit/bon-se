@@ -12,16 +12,16 @@
 
 ## Meta packages
 
-| Nx project         | Path                           | Targetهای اصلی          |
-| ------------------ | ------------------------------ | ----------------------- |
-| `core`             | `libs/meta/core`               | `lint`, `test`, `build` |
-| `ui`               | `libs/meta/ui`                 | `lint`, `test`, `build` |
-| `shell`            | `libs/meta/shell`              | `lint`, `test`          |
-| `portal-runtime`   | `libs/meta/portal-runtime`     | `lint`, `test`, `build` |
-| `widget-contracts` | `libs/meta/widget-contracts`   | `build`                 |
-| `widget-runtime`   | `libs/meta/widget-runtime`     | `lint`, `test`, `build` |
-| `dashboard`        | `libs/meta/features/dashboard` | `lint`, `test`, `build` |
-| `transfers`        | `libs/meta/features/transfers` | `lint`, `test`, `build` |
+| Nx project         | Path                               | Targetهای اصلی          |
+| ------------------ | ---------------------------------- | ----------------------- |
+| `core`             | `libs/platform/core`               | `lint`, `test`, `build` |
+| `ui`               | `libs/platform/ui`                 | `lint`, `test`, `build` |
+| `shell`            | `libs/platform/shell`              | `lint`, `test`          |
+| `portal-runtime`   | `libs/platform/portal-runtime`     | `lint`, `test`, `build` |
+| `widget-contracts` | `libs/platform/widget-contracts`   | `build`                 |
+| `widget-runtime`   | `libs/platform/widget-runtime`     | `lint`, `test`, `build` |
+| `dashboard`        | `libs/platform/features/dashboard` | `lint`, `test`, `build` |
+| `transfers`        | `libs/platform/features/transfers` | `lint`, `test`, `build` |
 
 مستندات عمومی widget packages:
 

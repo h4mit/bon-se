@@ -6,7 +6,7 @@ import type { ApmBase } from '@elastic/apm-rum';
 
 declare global {
    interface Window {
-      MetaBaseTelemetry?: {
+      Bon3Telemetry?: {
          captureError(error: unknown, context?: Record<string, unknown>): void;
       };
    }
@@ -70,7 +70,7 @@ async function loadConfig(): Promise<BrowserObservabilityConfig | null> {
 }
 
 function installTelemetryBridge(apm: ApmBase): void {
-   window.MetaBaseTelemetry = {
+   window.Bon3Telemetry = {
       captureError(error, context = {}) {
          apm.captureError(toError(error), {
             labels: sanitizeContext(context)

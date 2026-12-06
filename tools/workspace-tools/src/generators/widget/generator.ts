@@ -9,7 +9,7 @@ export async function widgetGenerator(
    const widgetNames = names(options.name);
    const featureName = options.feature;
 
-   const metaFeatureRoot = `libs/meta/features/${featureName}`;
+   const metaFeatureRoot = `libs/platform/features/${featureName}`;
    const legacyFeatureRoot = `libs/features/${featureName}`;
    const featureRoot = tree.exists(metaFeatureRoot)
       ? metaFeatureRoot
@@ -58,7 +58,7 @@ export async function widgetGenerator(
 
    if (!options.skipRegister) {
       logger.warn(
-         'Widget layout binding is managed by metabase-control page schemas. ' +
+         'Widget layout binding is managed by bon3-control page schemas. ' +
             'This generator only creates the source widget.'
       );
    }

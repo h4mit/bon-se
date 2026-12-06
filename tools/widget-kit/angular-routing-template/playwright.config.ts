@@ -30,7 +30,7 @@ const chromiumLaunch = chromiumExecutable
 /**
  * End-to-end checks against the standalone dev preview (`pnpm run dev`), which
  * renders the widget inside a stand-in portal shell. The production artifact
- * needs the MetaBase host runtime and is covered by the host's e2e suite.
+ * needs the Bon3 host runtime and is covered by the host's e2e suite.
  * Set E2E_WORKERS to limit parallel browsers on a small machine.
  */
 export default defineConfig({

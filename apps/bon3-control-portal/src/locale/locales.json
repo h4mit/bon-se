@@ -1,0 +1,9 @@
+{
+   "sourceLocale": "fa",
+   "locales": {
+      "en": {
+         "translation": "apps/bon3-control-portal/src/locale/messages.en.xlf",
+         "subPath": "en"
+      }
+   }
+}

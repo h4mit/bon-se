@@ -377,7 +377,7 @@ importers:
       '@lhci/cli':
         specifier: ^0.15.1
         version: 0.15.1(supports-color@10.2.2)
-      '@metabase-workspace/workspace-tools':
+      '@bon3/workspace-tools':
         specifier: workspace:*
         version: link:tools/workspace-tools
       '@nestjs/schematics':

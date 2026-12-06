@@ -102,7 +102,7 @@ public class WidgetSecureStoragePlugin: CAPPlugin, CAPBridgedPlugin {
         case failed
     }
 
-    private static let service = "com.metabase.widget-storage.v1"
+    private static let service = "com.bon3.widget-storage.v1"
     private static let maxScopeCharacters = 256
     private static let maxValueBytes = 64 * 1024
     private static let allowedKeys = Set(["digital_sign_state", "promissory_notes_state"])

@@ -1,0 +1,9 @@
+{
+   "name": "@bon3/widget-runtime",
+   "version": "0.0.1",
+   "peerDependencies": {
+      "@angular/core": "^22.2.1",
+      "@bon3/widget-contracts": "0.0.1"
+   },
+   "sideEffects": false
+}

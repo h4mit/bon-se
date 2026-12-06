@@ -45,6 +45,6 @@ export type Runtime = Readonly<{
 }>;
 declare global {
    interface Window {
-      MetaBaseWidgetRuntime?: Runtime;
+      Bon3WidgetRuntime?: Runtime;
    }
 }

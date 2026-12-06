@@ -6,7 +6,7 @@ import type {
    AdminServiceInput,
    AdminServiceUpdate,
    ServiceWritableStatus
-} from '@metabase-workspace/control/contracts';
+} from '@bon3/control-contracts';
 import { ADMIN_CONTROL_API_BASE } from './admin-control.service';
 import { adminWriteOptions, unwrapEnvelope } from '../utils/admin-http';
 import type { ApiEnvelope } from '../types/admin-http.types';

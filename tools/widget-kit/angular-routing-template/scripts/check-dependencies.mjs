@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Dependency and repository hygiene the MetaBase host relies on.
+ * Dependency and repository hygiene the Bon3 host relies on.
  *
  * The shared runtime provides Angular, RxJS and Teyf at the versions the kit
  * pins, so a widget must resolve exactly those versions; the package manager,

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { updateGitops, updateImage } from './update-gitops.mjs';
 
-const image = 'registry/meta/metabase-control';
+const image = 'registry/meta/bon3-control';
 
 test('updates exact images across documents while preserving quotes, comments and sidecars', () => {
    const input = `containers:\n  - image: "${image}:1.2.3" # app\n  - image: ${image}-sidecar:1.2.3\n---\nimage: '${image}@sha256:abc'\n`;
@@ -20,9 +20,9 @@ test('rejects missing images, invalid versions and stale pipelines', () => {
 });
 
 test('commits selected releases atomically with file concurrency guards; retry is a no-op', async () => {
-   const directory = mkdtempSync(join(tmpdir(), 'metabase-gitops-'));
+   const directory = mkdtempSync(join(tmpdir(), 'bon3-gitops-'));
    try {
-      const names = ['metabase-control', 'metabase-portal'];
+      const names = ['bon3-control', 'bon3-portal'];
       for (const name of names) writeFileSync(join(directory, `${name}.json`), JSON.stringify({ image: `registry/meta/${name}`, version: '1.2.4' }));
       const env = { NEXUS_IMAGE_PREFIX: 'registry/meta', GITOPS_TOKEN: 'test', GITOPS_PROJECT: 'devops/applications', GITOPS_BRANCH: 'main', CI_API_V4_URL: 'https://gitlab.example/api/v4' };
       let committed = false;
@@ -32,12 +32,12 @@ test('commits selected releases atomically with file concurrency guards; retry i
             writes++;
             const body = JSON.parse(options.body);
             assert.equal(body.actions.length, 2);
-            assert.deepEqual(body.actions.map((action) => action.file_path), ['MetaBase-controll/aio.yaml', 'MetaBase-portal/aio.yaml']);
+            assert.deepEqual(body.actions.map((action) => action.file_path), ['bon3-control/aio.yaml', 'bon3-portal/aio.yaml']);
             assert.ok(body.actions.every((action) => action.last_commit_id === 'file-head'));
             committed = true;
             return { ok: true, json: async () => ({ id: 'new-commit' }) };
          }
-         const name = url.includes('MetaBase-controll') ? names[0] : names[1];
+         const name = url.includes('bon3-control') ? names[0] : names[1];
          return { ok: true, json: async () => ({ encoding: 'base64', last_commit_id: 'file-head', content: Buffer.from(`image: registry/meta/${name}:${committed ? '1.2.4' : '1.2.3'}\n`).toString('base64') }) };
       };
       await updateGitops(env, request, directory);
@@ -56,7 +56,7 @@ test('commits selected releases atomically with file concurrency guards; retry i
 });
 
 test('checks live connectivity even when the pipeline has no image artifacts', async () => {
-   const directory = mkdtempSync(join(tmpdir(), 'metabase-gitops-empty-'));
+   const directory = mkdtempSync(join(tmpdir(), 'bon3-gitops-empty-'));
    const env = { GITOPS_TOKEN: 'test', GITOPS_PROJECT: 'devops/applications', GITOPS_BRANCH: 'main', CI_API_V4_URL: 'https://gitlab.example/api/v4' };
    try {
       let reads = 0;

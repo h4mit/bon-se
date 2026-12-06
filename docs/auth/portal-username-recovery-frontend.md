@@ -1,7 +1,7 @@
 # بازیابی نام کاربری (فراموشی نام کاربری) — قرارداد Frontend
 
-این سند برای تیم frontend ویجت احراز هویت متابانک و متاتی است. همه درخواست‌ها
-به `metabase-control` (BFF) و با آدرس نسبی `/api` فرستاده می‌شوند، نه مستقیم
+این سند برای تیم frontend ویجت احراز هویت بن سه و متاتی است. همه درخواست‌ها
+به `bon3-control` (BFF) و با آدرس نسبی `/api` فرستاده می‌شوند، نه مستقیم
 به متاپاد.
 
 Postman: `docs/auth/portal-username-recovery.postman_collection.json`
@@ -16,11 +16,11 @@ Postman: `docs/auth/portal-username-recovery.postman_collection.json`
 - اعتبارسنجی فیلدها و همه خطاهای کسب‌وکاری با **متاپاد** است. BFF خطای
   اختصاصی برای این flow نمی‌سازد و `code` و `message` متاپاد را همان‌طور که
   هست برمی‌گرداند. متن `message` را مستقیم به کاربر نشان دهید.
-- Header ‏`X-Metabase-Portal` برای درخواست `forgot` لازم است. مقدار را از
+- Header ‏`X-Bon3-Portal` برای درخواست `forgot` لازم است. مقدار را از
   پورتال جاری بخوانید و hard-code نکنید. challenge پروژه را به خاطر می‌سپارد و
   `verify` این header را لازم ندارد.
 - `challenge_id` هرگز به browser نمی‌رسد. BFF آن را در cookie ‏`HttpOnly`
-  به نام `mb_username_forgot` (path: ‏`/api/auth/portal/username/forgot`) نگه
+  به نام `b3_username_forgot` (path: ‏`/api/auth/portal/username/forgot`) نگه
   می‌دارد. همه درخواست‌ها باید `withCredentials: true` باشند.
 - envelope پاسخ‌ها مثل بقیه endpointهای auth است:
 
@@ -47,14 +47,14 @@ Postman: `docs/auth/portal-username-recovery.postman_collection.json`
 
 ### ۱. شروع بازیابی
 
-`POST /api/auth/portal/username/forgot` با header ‏`X-Metabase-Portal`
+`POST /api/auth/portal/username/forgot` با header ‏`X-Bon3-Portal`
 
 ```json
 { "phone": "09121234567" }
 ```
 
 قاعده متاپاد برای `phone`: ‏`^09[0-9]{9}$` (ارقام انگلیسی؛ ارقام فارسی را قبل از
-ارسال تبدیل کنید). پروژه‌های پشتیبانی‌شده در متاپاد: `metabank` و `metati`.
+ارسال تبدیل کنید). پروژه‌های پشتیبانی‌شده در متاپاد: `bon3` و `metati`.
 
 پاسخ موفق (`200`):
 

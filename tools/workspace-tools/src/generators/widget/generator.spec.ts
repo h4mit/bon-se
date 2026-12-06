@@ -4,7 +4,7 @@ import { type Tree, workspaceRoot } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { widgetGenerator } from './generator';
 
-const FEATURE_ROOT = 'libs/meta/features/dashboard';
+const FEATURE_ROOT = 'libs/platform/features/dashboard';
 const WIDGET_DIR = `${FEATURE_ROOT}/src/lib/widgets/account-balance`;
 const EXPORT_LINE =
    "export * from './lib/widgets/account-balance/account-balance.widget'";

@@ -12,7 +12,7 @@ Angular 22 workspace for a routable Bon3 remote widget.
 
 The widget is standalone, zoneless, and signal-first. Its Angular router is
 isolated from the host router. Internal routes are exposed as clean child paths
-such as `/metabank/fa/payments/detail`; no hash, widget name, or widget ID is
+such as `/bon3/fa/payments/detail`; no hash, widget name, or widget ID is
 added to the browser URL.
 
 ## Production Baseline
@@ -43,7 +43,7 @@ added to the browser URL.
 - The Jalali Date compatibility asset is loaded before widget bootstrap.
 - Vite embeds widget CSS and public assets into the final IIFE artifact.
 - Production builds externalize Angular, RxJS, and Teyf to the versioned
-  `metabase-angular` shared runtime. Development continues to resolve them from
+  `bon3-angular` shared runtime. Development continues to resolve them from
   the widget's local `node_modules`.
 
 The shared bootstrap is intentionally small:
@@ -126,7 +126,7 @@ local theme overrides so the portal remains the source of truth.
 ```json
 {
    "runtime": {
-      "id": "metabase-angular",
+      "id": "bon3-angular",
       "version": "1.0.0"
    }
 }
@@ -200,14 +200,14 @@ both compile them. `src/styles.scss` is the single global stylesheet and is
 embedded into the bundle.
 
 The bundle injects that stylesheet into the portal `<head>` as
-`<style id="metabase-widget-style-<globalName>">`. Portal Shell keeps it disabled
+`<style id="bon3-widget-style-<globalName>">`. Portal Shell keeps it disabled
 while no instance of the widget is mounted and, as a safety net, rewrites
 page-wide selectors (`*`, `html`, `body`, `:root`) to the widget element. The
 widget must not depend on that:
 
-- Every rule in `src/styles.scss` starts with `#{$mbw-widget-tag}`: the widget's
+- Every rule in `src/styles.scss` starts with `#{$b3w-widget-tag}`: the widget's
   own custom element, whose tag Vite injects from `elementTag` in
-  `widget.manifest.json`. (`mbw-widget-root` is only the Angular component
+  `widget.manifest.json`. (`b3w-widget-root` is only the Angular component
   selector and never appears in the DOM.) Never style `html`, `body`, `:root` or a bare `*`.
 - Put all other styling in component styles.
 - Keep the style id prefix; the host uses it to manage the stylesheet.
@@ -226,8 +226,8 @@ the space the shell leaves:
 }
 ```
 
-The template provides this as `--mbw-available-height` and the class
-`.mbw-fill-screen`. A raw `100dvh`/`100vh`, or a formula such as `95dvh - 6rem`,
+The template provides this as `--b3w-available-height` and the class
+`.b3w-fill-screen`. A raw `100dvh`/`100vh`, or a formula such as `95dvh - 6rem`,
 makes the portal scroll by the difference. Do not add bottom padding for the
 navigation. `pnpm run dev` draws a stand-in navigation bar of the same height and
 defines the variable (`src/preview-shell.ts`, development only), so the
@@ -235,7 +235,7 @@ constraint is visible while developing. Check 375x667 and 412x915.
 
 ## Bon3 rules checker
 
-`scripts/check-metabase-rules.mjs` (`pnpm run check:rules`, part of `pnpm run build`)
+`scripts/check-bon3-rules.mjs` (`pnpm run check:rules`, part of `pnpm run build`)
 fails the build on violations of the host contract and reports warnings:
 
 - page-wide or unscoped global CSS, raw `100dvh`/`100vh` heights;
@@ -261,7 +261,7 @@ kit therefore ships everything a developer or an AI agent needs:
   navigation, network and security, host API, lifecycle, localization, release,
   Angular 22 conventions, known browser issues, definition of done);
 - `.agents/skills/` and `.claude/skills/` (identical copies):
-  `metabase-widget-developer` for the Bon3 contract and `angular-developer`
+  `bon3-widget-developer` for the Bon3 contract and `angular-developer`
   for Angular;
 - `docs/`: this guide.
 

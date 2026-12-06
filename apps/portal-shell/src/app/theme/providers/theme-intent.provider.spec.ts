@@ -1,9 +1,6 @@
 import { Injector } from '@angular/core';
-import {
-   INTENT_HANDLERS,
-   RuntimeConfigService
-} from '@metabase-workspace/meta/core';
-import { WIDGET_THEME_ACTIONS } from '@metabase-workspace/meta/widget-contracts';
+import { INTENT_HANDLERS, RuntimeConfigService } from '@bon3/core';
+import { WIDGET_THEME_ACTIONS } from '@bon3/widget-contracts';
 import { describe, expect, it, vi } from 'vitest';
 import { provideThemeIntent } from './theme-intent.provider';
 import { PortalThemePreferenceService } from '../services/portal-theme-preference.service';

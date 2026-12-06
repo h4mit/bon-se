@@ -57,7 +57,7 @@ This capability is additive to host API v1 and does not change widget artifacts,
 
 ## Verification and operations
 
-See [communications operations](../operations/communications.md), [database indexes](../operations/mongodb-indexes.md) and [Postman requests](../auth/metabase-communications.postman_collection.json).
+See [communications operations](../operations/communications.md), [database indexes](../operations/mongodb-indexes.md) and [Postman requests](../auth/bon3-communications.postman_collection.json).
 
 ### Authorized communication widget sources
 

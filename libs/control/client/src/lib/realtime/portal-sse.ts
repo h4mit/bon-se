@@ -1,4 +1,4 @@
-import type { PortalEvent } from '@metabase-workspace/control/contracts';
+import type { PortalEvent } from '@bon3/control-contracts';
 
 /** The host owns this transport: fetch streams are not handled by Angular HTTP interceptors. */
 export async function readPortalEvents(

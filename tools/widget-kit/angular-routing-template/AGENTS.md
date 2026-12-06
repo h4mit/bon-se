@@ -11,14 +11,14 @@ file, in `docs/` and in `projects/widget/src/lib/widget-contract.ts`. If a rule
 is missing here, ask the Bon3 team instead of guessing from the portal.
 
 Rules marked **[checked]** fail `pnpm run build` through
-`scripts/check-metabase-rules.mjs`. The rest are review rules.
+`scripts/check-bon3-rules.mjs`. The rest are review rules.
 
 ## 1. What runs where
 
 - The widget is an Angular custom element (`elementTag` in
-  `widget.manifest.json`, always `mbw-*`). Portal Shell finds it by that tag.
+  `widget.manifest.json`, always `b3w-*`). Portal Shell finds it by that tag.
 - Angular, RxJS, Angular forms and Teyf are **not** in the bundle. Production
-  builds use the versioned shared runtime `metabase-angular@2.0.0`, loaded once
+  builds use the versioned shared runtime `bon3-angular@2.0.0`, loaded once
   by the portal. `pnpm run dev` resolves them locally.
 - Use Teyf through its standalone Angular adapters: each component lists the
   ones it renders, e.g. `imports: [TeyfButton]` from `@teyf/angular/button`.
@@ -30,7 +30,7 @@ Rules marked **[checked]** fail `pnpm run build` through
   `@teyf/design-system` and `@teyf/angular` on one exact version that is not
   newer than Bon3's. Never import the `@teyf/design-system` root.
 - Bootstrap waits for its requested Teyf chunks before defining the widget tag.
-  The runtime exposes `MetaBaseWidgets.ready[widgetId]` for the host's bounded wait and
+  The runtime exposes `Bon3Widgets.ready[widgetId]` for the host's bounded wait and
   error handling. Keep this in template infrastructure; pages only import
   their adapters. Failed downloads must not produce a partially mounted widget.
 - The host page provides Teyf's page theme (`@teyf/design-system/styles/theme.css`):
@@ -68,17 +68,17 @@ the content.
    min-height: calc(100dvh - var(--shell-bottom-clearance, 0px));
    ```
 
-   The template already provides this as `.mbw-fill-screen` and
-   `--mbw-available-height`. A raw `100dvh`/`100vh` makes the whole portal
+   The template already provides this as `.b3w-fill-screen` and
+   `--b3w-available-height`. A raw `100dvh`/`100vh` makes the whole portal
    scroll by the difference; `95dvh - 6rem` style formulas do the same on small
    phones. Do not add your own bottom padding for the navigation.
 
 2. **No global CSS. [checked]** The widget stylesheet is injected into the
    portal `<head>` and the portal page is not yours. Never style `html`,
    `body`, `:root` or an unscoped `*`. `src/styles.scss` may only contain rules
-   starting with `#{$mbw-widget-tag}`: the widget's own custom element, whose tag
+   starting with `#{$b3w-widget-tag}`: the widget's own custom element, whose tag
    Vite injects from `elementTag` in `widget.manifest.json`. (The Angular
-   component selector `mbw-widget-root` is never in the DOM, so it cannot be
+   component selector `b3w-widget-root` is never in the DOM, so it cannot be
    used as a scope.) Put everything else in component styles
    (Angular emulated encapsulation), each in a sibling `.scss` file referenced
    with `styleUrl`. The host is a safety net, not a licence:
@@ -88,7 +88,7 @@ the content.
    unless offset. If you need one, add `bottom: calc(var(--shell-bottom-clearance, 0px) + <gap>)`
    and respect `env(safe-area-inset-top)` at the top (iPhone Dynamic Island).
    A header pinned to the top with `inset-block-start: env(safe-area-inset-top, 0px)`
-   and `max-height: calc(var(--mbw-available-height) - env(safe-area-inset-top, 0px))`
+   and `max-height: calc(var(--b3w-available-height) - env(safe-area-inset-top, 0px))`
    cannot reach the navigation, so the rules check accepts it.
    Prefer the Teyf overlay components (`teyf-drawer`, `teyf-alert`) over
    hand-made ones, and check them against the preview bottom bar.
@@ -105,7 +105,7 @@ the content.
    no light-only values, and never define or override `--color-*`, `--teyf-*`
    or `--sl-*`. The token table (which token for which job, the same text the
    control portal shows next to each palette token) is in the
-   `metabase-widget-developer` skill. Palette tints `-50` … `-200` stay light in
+   `bon3-widget-developer` skill. Palette tints `-50` … `-200` stay light in
    widget styles (Teyf darkens them only inside its components), so tinted
    backgrounds come from Teyf components.
    The widget has **no background**: the root, pages and layout containers never
@@ -185,7 +185,7 @@ Host intents widgets may send with `execute`: `portal.session-changed` (the
 widget signed in or completed KYC) and `portal.action-bar.badge` with
 `{ key, value }`, where `value` is a count ≥ 0 or `true`/`false`, to set the
 badge of a page header shortcut configured in Control with that key (see the
-`metabase-widget-developer` skill).
+`bon3-widget-developer` skill).
 
 Every backend call goes through Bon3. Today widgets call team backends with
 `HttpClient` and relative `/api/<serviceKey>/<version>/...` URLs (section 4);
@@ -203,7 +203,7 @@ event `chat.message.created`) and `widget-notifications-<semver>` (actions
 `communication_source_forbidden`. Events are
 `{ version: 1, id, cursor, type, occurredAt, data }`. Never open your own
 `EventSource`/streaming `fetch`, and use the stream only when the backend
-contract defines push delivery. The `metabase-widget-developer` skill shows the
+contract defines push delivery. The `bon3-widget-developer` skill shows the
 exact usage.
 
 Widgets talk to each other only through intents on this API, never by importing
@@ -249,7 +249,7 @@ one `widgetHost` object per mount, so compare by identity only if you need to.
 - Do not rely on global state between instances or across page visits. The
   global stylesheet is disabled when the last instance unmounts and enabled
   again on the next mount.
-- Keep `metabase-widget-style-<globalName>` as the style id: the host uses that
+- Keep `bon3-widget-style-<globalName>` as the style id: the host uses that
   prefix to manage the stylesheet (the build plugin already sets it).
 
 ## 7. Localization
@@ -366,7 +366,7 @@ configuration (`vite.config.ts`, `eslint.config.mjs`, `tsconfig*.json`,
 `.npmrc`, `.gitattributes`, `pnpm-workspace.yaml`, `.husky/`,
 `.lintstagedrc.mjs`, `commitlint.config.mjs`, `.gitlab-ci.yml`), `scripts/`
 (the kit's scripts), the kit specs and dev bootstrap in `src/` (`test-setup`,
-`metabase-rules.spec.ts`, `dependency-boundary.spec.ts`, preview shell and
+`bon3-rules.spec.ts`, `dependency-boundary.spec.ts`, preview shell and
 theme host, memory location strategy, `vite-main.ts`, `assets.d.ts`), the host
 contract (`widget-contract.ts`, `widget-theme.service.ts`,
 `widget-dev-auth.interceptor.ts`), `certificates/`, the skills and this file.
@@ -428,5 +428,5 @@ host and preview shell), `scripts/` (localize, validate, publish, rules check), 
 `release/` (generated, ignored).
 
 Skills for AI agents live in `.agents/skills/` and `.claude/skills/`
-(identical copies; the checker enforces it): `metabase-widget-developer` for the
+(identical copies; the checker enforces it): `bon3-widget-developer` for the
 Bon3 contract and `angular-developer` for Angular.

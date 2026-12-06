@@ -5,18 +5,18 @@ services:
          dockerfile: compose/mongo/Dockerfile
          args:
             MONGO_VERSION: '7.0'
-      image: metabase_local_mongo
-      container_name: metabase-mongo
+      image: bon3_local_mongo
+      container_name: bon3-mongo
       restart: unless-stopped
       stop_grace_period: 30s
       command: ['mongod', '--replSet', 'rs0', '--bind_ip_all']
       ports:
          - '127.0.0.1:27017:27017'
       volumes:
-         - metabase_mongo_data:/data/db
+         - bon3_mongo_data:/data/db
 
    mongo-init:
-      image: metabase_local_mongo
+      image: bon3_local_mongo
       depends_on:
          mongo:
             condition: service_started
@@ -35,15 +35,15 @@ services:
          dockerfile: compose/redis/Dockerfile
          args:
             REDIS_VERSION: '7.4-alpine'
-      image: metabase_local_redis
-      container_name: metabase-redis
+      image: bon3_local_redis
+      container_name: bon3-redis
       restart: unless-stopped
       stop_grace_period: 10s
       ports:
          - '127.0.0.1:6379:6379'
       volumes:
-         - metabase_redis_data:/data
+         - bon3_redis_data:/data
 
 volumes:
-   metabase_mongo_data:
-   metabase_redis_data:
+   bon3_mongo_data:
+   bon3_redis_data:

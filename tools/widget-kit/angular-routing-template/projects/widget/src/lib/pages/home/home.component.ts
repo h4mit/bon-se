@@ -17,7 +17,7 @@ import type { WidgetNavigateEvent } from '../../widget-contract';
    standalone: true,
    changeDetection: ChangeDetectionStrategy.OnPush,
    imports: [RouterLink, TeyfButton],
-   selector: 'mbw-home',
+   selector: 'b3w-home',
    template: `
       <header>
          <span>{{ kindLabel }}</span>

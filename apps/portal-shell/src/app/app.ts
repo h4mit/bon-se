@@ -1,7 +1,7 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-import { PortalRouteContextService } from '@metabase-workspace/meta/core';
-import { GlobalProgressBar, ToastComponent } from '@metabase-workspace/meta/ui';
+import { PortalRouteContextService } from '@bon3/core';
+import { GlobalProgressBar, ToastComponent } from '@bon3/ui';
 import {
    isPortalViewportAllowed,
    portalViewportDeniedError,

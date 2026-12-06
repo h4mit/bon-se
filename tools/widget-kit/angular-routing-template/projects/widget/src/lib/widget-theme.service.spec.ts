@@ -14,7 +14,7 @@ describe('WidgetThemeService', () => {
          {
             locale: 'fa',
             dir: 'rtl',
-            portalName: 'metabank',
+            portalName: 'bon3',
             channel: 'web',
             theme: {
                name: 'night',

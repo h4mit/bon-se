@@ -18,19 +18,19 @@
         }
       }
     },
-    "MetaTi" : {
+    "Bon3 Partner" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MetaTi"
+            "value" : "Bon3 Partner"
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "متاتی"
+            "value" : "همکار بن سه"
           }
         }
       }

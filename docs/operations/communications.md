@@ -4,7 +4,7 @@
 
 - MongoDB must be a replica set (or sharded deployment supporting transactions). The existing standalone development MongoDB cannot execute communication writes. The API reports `communications_replica_set_required` for this condition; operators must provision a replica set before enabling the feature. Do not reconfigure an existing database automatically.
 - The database team creates the five indexes documented under communications in [mongodb-indexes.md](mongodb-indexes.md), including all three unique indexes, before traffic. Production `autoIndex` stays disabled.
-- Existing `REDIS_URL` and `METABASE_ENVIRONMENT` configuration supplies the bus and environment namespace. There are no new required environment variables and no env files/examples are changed.
+- Existing `REDIS_URL` and `BON3_ENVIRONMENT` configuration supplies the bus and environment namespace. There are no new required environment variables and no env files/examples are changed.
 - Configure `features.communications.enabled: true` in the portal's existing runtime/branding feature flags after the API and indexes are ready. It is off when absent. The backend API remains authenticated independently of this UI rollout flag.
 
 ## Gateway
@@ -19,13 +19,13 @@ Test a notification and an agent message through the internal API; observe their
 
 Run two Control instances and verify a write on one wakes a stream on the other. Restart one instance and resume from its cursor. Disconnect Redis temporarily in an isolated test environment: pending outbox records must remain, existing streams must recover from MongoDB at their next heartbeat, and new requests requiring the limiter fail closed. Reconnect Redis and verify outbox draining resumes. Check logout, session expiry, repeated navigation, background/foreground and slow/disconnected consumers. Confirm stream requests do not leave the progress bar running.
 
-The replica-set integration test creates and drops only a randomly named `metabase_communications_test_*` database; supply a disposable test server explicitly:
+The replica-set integration test creates and drops only a randomly named `bon3_communications_test_*` database; supply a disposable test server explicitly:
 
 ```bash
-COMMUNICATIONS_TEST_MONGO_URI='mongodb://127.0.0.1:27027/?directConnection=true'   NODE_OPTIONS=--max-old-space-size=2048   pnpm exec nx run metabase-control:communications-integration --parallel=1
+COMMUNICATIONS_TEST_MONGO_URI='mongodb://127.0.0.1:27027/?directConnection=true'   NODE_OPTIONS=--max-old-space-size=2048   pnpm exec nx run bon3-control:communications-integration --parallel=1
 # Optional: set COMMUNICATIONS_TEST_REDIS_URL to a disposable Redis server
 # to also verify fanout to two instances and durable outbox acknowledgement.
-pnpm exec nx e2e metabase-control --parallel=1
+pnpm exec nx e2e bon3-control --parallel=1
 ```
 
 Observe `communication_bus_unavailable`, `communication_bus_start_failed`, `communication_outbox_retry` and `communication_stream_closed` logs. Messages never include tokens, text or upstream exception bodies. Alert on repeated outbox retries and backlog growth in `portal_communications` with `published: false`; monitor connections, socket/file descriptors and database latency at the gateway/platform layer. Define data retention with operations before changing the append-only replay contract; no TTL cleanup is provisioned by this implementation.

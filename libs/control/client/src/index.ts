@@ -6,16 +6,16 @@ export type {
    ControlClientRuntimeConfig,
    ControlClientRuntime
 } from './lib/types/control-client-runtime.types';
-export * from './lib/services/metabase-page.service';
+export * from './lib/services/bon3-page.service';
 export type {
-   MetabasePageNode,
-   MetabasePageActionBarAction,
-   MetabasePageActionBarBadge,
-   MetabasePageActionBarLogo,
-   MetabasePageActionBar,
-   MetabasePageSchema,
-   RenderedMetabasePage
-} from './lib/types/metabase-page.service.types';
+   Bon3PageNode,
+   Bon3PageActionBarAction,
+   Bon3PageActionBarBadge,
+   Bon3PageActionBarLogo,
+   Bon3PageActionBar,
+   Bon3PageSchema,
+   RenderedBon3Page
+} from './lib/types/bon3-page.service.types';
 export * from './lib/services/service-category.service';
 export type {
    VisibleServiceItem,
@@ -33,6 +33,6 @@ export * from './lib/errors/utils/api-error-code';
 
 export * from './lib/widget-release/utils/release-zip.util';
 
-export { metabaseApiUrl } from '@metabase-workspace/meta/core';
+export { bon3ApiUrl } from '@bon3/core';
 
 export * from './lib/realtime/portal-communications.service';

@@ -1,9 +1,6 @@
 import { Injector } from '@angular/core';
-import {
-   AppSettingsService,
-   INTENT_HANDLERS
-} from '@metabase-workspace/meta/core';
-import { WIDGET_THEME_ACTIONS } from '@metabase-workspace/meta/widget-contracts';
+import { AppSettingsService, INTENT_HANDLERS } from '@bon3/core';
+import { WIDGET_THEME_ACTIONS } from '@bon3/widget-contracts';
 import { describe, expect, it, vi } from 'vitest';
 import { provideThemeModeIntent } from './theme-mode-intent.provider';
 

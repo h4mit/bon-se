@@ -3,6 +3,19 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+export const flavors = {
+   bon3: {
+      appId: 'com.bon3.portal',
+      appName: 'Bon3',
+      offlineBrand: 'بن سه'
+   },
+   'bon3-partner': {
+      appId: 'com.bon3.partner',
+      appName: 'Bon3 Partner',
+      offlineBrand: 'همکار بن سه'
+   }
+};
+
 const evaluateConfig = `
 import ts from 'typescript';
 import { readFileSync } from 'node:fs';
@@ -48,8 +61,8 @@ export function withNativeFixture(portal, check) {
          mkdirSync(join(dir, path), { recursive: true });
       }
       const config = JSON.stringify({
-         appId: `com.${portal}.portal`,
-         appName: portal === 'metabank' ? 'Bon3' : 'MetaTi',
+         appId: flavors[portal].appId,
+         appName: flavors[portal].appName,
          android: { versionName: '2.3.4', versionCode: 42 },
          ios: { versionName: '3.4.5', versionCode: 57 }
       });
@@ -64,7 +77,13 @@ export function withNativeFixture(portal, check) {
       );
       writeFileSync(
          join(dir, 'android/app/src/main/res/values/strings.xml'),
-         ['app_name', 'offline_brand', 'package_name', 'custom_url_scheme']
+         [
+            'app_name',
+            'title_activity_main',
+            'offline_brand',
+            'package_name',
+            'custom_url_scheme'
+         ]
             .map(name => `<string name="${name}">old</string>`)
             .join('\n')
       );

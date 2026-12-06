@@ -1,6 +1,6 @@
 # Production handbook
 
-این سند مرجع تحویل `metabase-workspace` به تیم عملیات، امنیت و SRE است. قرارداد
+این سند مرجع تحویل `bon3-workspace` به تیم عملیات، امنیت و SRE است. قرارداد
 محصولی احراز هویت در `docs/auth/authentication-authorization.md` و قرارداد
 ذخیره‌سازی در `docs/metadoc/README.md` قرار دارد. این سند روی deployment، مرزهای
 اعتماد، پایداری، پایش، backup و rollback تمرکز می‌کند.
@@ -13,11 +13,11 @@
 
 سه application اصلی داریم:
 
-| جزء                       | تکنولوژی                     | مسئولیت                                                                                     |
-| ------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------- |
-| `metabase-control`        | NestJS 11 / Node.js 24       | BFF، احراز هویت، authorization، پورتال‌ها، schema صفحه، release ویجت، proxy و observability |
-| `metabase-control-portal` | Angular 22                   | پنل ادمین و صفحه‌ساز؛ فقط با `metabase-control` حرف می‌زند                                  |
-| `portal-shell`            | Angular 22 / PWA / Capacitor | runtime پورتال‌های مشتری؛ فقط با `metabase-control` حرف می‌زند                              |
+| جزء                   | تکنولوژی                     | مسئولیت                                                                                     |
+| --------------------- | ---------------------------- | ------------------------------------------------------------------------------------------- |
+| `bon3-control`        | NestJS 11 / Node.js 24       | BFF، احراز هویت، authorization، پورتال‌ها، schema صفحه، release ویجت، proxy و observability |
+| `bon3-control-portal` | Angular 22                   | پنل ادمین و صفحه‌ساز؛ فقط با `bon3-control` حرف می‌زند                                      |
+| `portal-shell`        | Angular 22 / PWA / Capacitor | runtime پورتال‌های مشتری؛ فقط با `bon3-control` حرف می‌زند                                  |
 
 dependencyهای stateful و بیرونی:
 
@@ -29,7 +29,7 @@ dependencyهای stateful و بیرونی:
 | Metadoc    | object storage facade                                           | تیم Metadoc؛ credentialهای MinIO/S3 فقط آنجا |
 | APISIX     | TLS، routing، trusted headers، external rate limit و policy لبه | تیم عملیات/API gateway                       |
 
-`metabase-control` مستقیماً به Keycloak، PostgreSQL، MinIO، Kafka یا Elastic
+`bon3-control` مستقیماً به Keycloak، PostgreSQL، MinIO، Kafka یا Elastic
 وصل نمی‌شود.
 
 ## 2. چرا این تکنولوژی‌ها انتخاب شده‌اند
@@ -57,7 +57,7 @@ hostهای Capacitor در Android با Kotlin و در iOS با SwiftUI وضعی�
 لایه native پایش می‌کنند.
 وقتی اتصال اینترنت در دسترس نیست، Android به‌جای WebView و iOS به‌صورت یک لایه
 opaque روی WebView، صفحه محلی فارسی و راست‌به‌چپ و بدون اسکرول، مستقل از زبان دستگاه و با
-نام فارسی برنامه متناسب با تنظیمات بیلد («متابانک» یا «متاتی») نمایش می‌دهند؛ پس از
+نام فارسی برنامه متناسب با تنظیمات بیلد («بن سه» یا «شریک بن سه») نمایش می‌دهند. پس از
 برگشت اتصال، همان `server.url` معتبر تنظیم‌شده برای پورتال دوباره بارگذاری
 می‌شود. این fallback هیچ وابستگی‌ای به Angular، widget یا asset شبکه‌ای ندارد و
 خطای TLS را bypass نمی‌کند. در iOS، وضعیت `.satisfied` فقط وجود مسیر شبکه است؛
@@ -125,7 +125,7 @@ Back در صفحهٔ اول، ژست Back و جلوگیری از برگشت پش
 تست تاریخچه هنگام روشن‌بودن ADB به بیلد `APP_DEVELOPMENT_MODE=true` نیاز دارد.
 
 نسخه‌های موبایل در جدول `versions` در `capacitor.config.ts` تنظیم می‌شوند؛
-هر پورتال (`metabank` و `metati`) برای `android` و `ios` دو مقدار مستقل
+هر پورتال (`bon3` و `bon3-partner`) برای `android` و `ios` دو مقدار مستقل
 `versionName` و `versionCode` دارد.
 `versionName` باید به صورت `major.minor` یا `major.minor.patch` و `versionCode`
 عدد صحیح مثبت تا `2100000000` باشد؛ شمارهٔ هر انتشار جدید را افزایش دهید.
@@ -134,8 +134,8 @@ Back در صفحهٔ اول، ژست Back و جلوگیری از برگشت پش
 `cap sync` کافی نیست؛ از targetهای workspace استفاده کنید، برای مثال:
 
 ```bash
-APP_PORTAL=metabank pnpm exec nx run portal-shell:sync-android
-APP_PORTAL=metati pnpm exec nx run portal-shell:sync-ios
+APP_PORTAL=bon3 APP_SERVER_URL=https://portal.example.com pnpm exec nx run portal-shell:sync-android
+APP_PORTAL=bon3-partner APP_SERVER_URL=https://partner.example.com pnpm exec nx run portal-shell:sync-ios
 ```
 
 sync تک‌پلتفرم فقط فایل‌های همان پلتفرم را به‌روزرسانی می‌کند. پس از تغییر
@@ -150,7 +150,7 @@ ADB حین اجرای برنامه، خاموش‌کردن آن و بازیاب�
 را با Safari در هر دو حالت روی دستگاه بررسی کنید؛ اتصال LLDB در شروع و حین اجرا،
 قطع آن، اولویت خطا نسبت به آفلاین و بازیابی پس از health معتبر نیز بررسی شوند.
 
-برای پذیرش native، هر دو بیلد MetaBank و MetaTi را با زبان‌های فارسی و انگلیسی
+برای پذیرش native، هر دو بیلد Bon3 و Bon3 Partner را با زبان‌های فارسی و انگلیسی
 دستگاه بررسی کنید؛ صفحه‌های بومی خطای اینترنت و debugger در هر دو حالت باید فارسی و
 راست‌به‌چپ باشند: airplane mode، Wi-Fi بدون اینترنت/captive portal، قطع دسترسی BFF،
 TLS نامعتبر، بازیابی با تلاش دوباره و بازگشت از background. در iOS فقط health
@@ -228,7 +228,7 @@ schema صفحه و layout پورتال nested و versioned است و تغییر 
 Mongoose schema را در application enforce می‌کند و MongoDB مانند SQL جدول
 schemaدار ایجاد نمی‌کند؛ collectionها پس از نخستین write دیده می‌شوند. نام‌های
 فعلی collection از نام مدل Mongoose مشتق می‌شوند (برای نمونه
-`portalentities`) و database پیش‌فرض development برابر `metabase_control` است.
+`portalentities`) و database پیش‌فرض development برابر `bon3_control` است.
 در production `autoIndex=false` است و indexها باید با release/migration مدیریت
 شوند.
 
@@ -255,7 +255,7 @@ Browser / PWA / Native WebView
           |
           | trusted channel headers + request id
           v
-   metabase-control
+   bon3-control
       |          |
       |          +--> Metadoc --> object storage
       +--> Metapod --> identity provider
@@ -264,12 +264,12 @@ Browser / PWA / Native WebView
 
 APISIX باید headerهای زیر را از درخواست عمومی حذف و خودش مقداردهی کند:
 
-- `X-Metabase-Channel`
-- `X-Metabase-Gateway-Secret`
+- `X-Bon3-Channel`
+- `X-Bon3-Gateway-Secret`
 - `X-Forwarded-For`, `X-Forwarded-Proto`, `X-Forwarded-Host`
 
-backend در production فقط نام عمومی `X-Metabase-Channel` را می‌خواند. نام legacy
-`X-Metabank-Channel` صرفاً در development قابل استفاده است و مرز امنیتی نیست.
+backend در production فقط نام عمومی `X-Bon3-Channel` را می‌خواند. نام legacy
+`X-Bon3-Dev-Channel` صرفاً در development قابل استفاده است و مرز امنیتی نیست.
 `web` و `pwa` کانال‌های browser هستند؛ Portal Shell آن‌ها را بر اساس runtime و
 viewport اعلام می‌کند و backend همچنان domain پورتال را کنترل می‌کند. `pwa`
 در این معماری native channel نیست و همان mobile-web تا حداکثر اندازه tablet
@@ -293,8 +293,8 @@ plugins:
    proxy-rewrite:
       headers:
          set:
-            X-Metabase-Channel: web
-            X-Metabase-Gateway-Secret: $secret_from_vault
+            X-Bon3-Channel: web
+            X-Bon3-Gateway-Secret: $secret_from_vault
    request-id:
       header_name: X-Request-ID
    limit-req:
@@ -306,7 +306,7 @@ plugins:
 ```
 
 هدرهای trusted ورودی client باید قبل از `set` حذف شوند. تعداد
-`METABASE_TRUST_PROXY_HOPS` باید دقیقاً با topology gateway برابر باشد؛ مقدار
+`BON3_TRUST_PROXY_HOPS` باید دقیقاً با topology gateway برابر باشد؛ مقدار
 APISIX/Ingress نباید روی پاسخ‌های auth، `Domain` به `Set-Cookie` اضافه کند یا
 آن را به parent domain بازنویسی کند؛ cookieهای بن سه همگی host-only هستند.
 بیشتر باعث اعتماد به IP جعل‌شده می‌شود.
@@ -317,7 +317,7 @@ APISIX/Ingress نباید روی پاسخ‌های auth، `Domain` به `Set-Coo
 ضعیف‌تر (مثل `Cross-Origin-Resource-Policy: cross-origin` یا
 `X-Frame-Options: ALLOWALL`) بازنویسی کند:
 
-- **`metabase-control` برای `/api/*`:** helmet در stage/production
+- **`bon3-control` برای `/api/*`:** helmet در stage/production
   `Cross-Origin-Resource-Policy: same-origin`، `X-Frame-Options: SAMEORIGIN` و
   CSP با `frame-ancestors 'self'` می‌فرستد. همه سطوح مرورگر (دامنهٔ هر پورتال،
   WebView native که `server.url` را باز می‌کند و Control Portal) `/api` را روی
@@ -327,7 +327,7 @@ APISIX/Ingress نباید روی پاسخ‌های auth، `Domain` به `Set-Coo
   microserviceهای upstream در proxy عبور داده نمی‌شوند تا جایگزین سیاست BFF
   نشوند. PDFها فقط `frame-ancestors 'self'` می‌گیرند تا نمایشگر PDF مرورگر
   خالی نشود.
-- **nginx در imageهای `metabase-portal` و `metabase-control-portal`:** هنگام
+- **nginx در imageهای `bon3-portal` و `bon3-control-portal`:** هنگام
   start، اسکریپت `tools/nginx/render-security-headers.sh` روی همهٔ مسیرهای
   static (از جمله `index.html`) CSP، `X-Frame-Options: SAMEORIGIN`،
   `Cross-Origin-Resource-Policy: same-origin`، `nosniff` و `Referrer-Policy`
@@ -344,19 +344,19 @@ APISIX/Ingress نباید روی پاسخ‌های auth، `Domain` به `Set-Coo
 `scheme://host[:port]` (wildcard زیردامنه مجاز؛ path، keyword و `*` تنها رد
 می‌شوند و container start نمی‌شود) اضافه می‌شوند:
 
-| متغیر                          | کاربرد                                                                      |
-| ------------------------------ | --------------------------------------------------------------------------- |
-| `METABASE_CSP_WIDGET_ORIGINS`  | CDN خارجی artifact ویجت (script/style/img/font/connect)؛ Metadoc نیاز ندارد |
-| `METABASE_CSP_CONNECT_ORIGINS` | endpoint خارجی دیگری که مرورگر مستقیماً fetch می‌کند                        |
-| `METABASE_CSP_FRAME_ORIGINS`   | صفحهٔ خارجی که ویجت داخل iframe نمایش می‌دهد                                |
-| `METABASE_CSP_FRAME_ANCESTORS` | originی که اجازه دارد پورتال را frame کند؛ پیش‌فرض خالی (فقط همان origin)   |
+| متغیر                      | کاربرد                                                                      |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `BON3_CSP_WIDGET_ORIGINS`  | CDN خارجی artifact ویجت (script/style/img/font/connect)؛ Metadoc نیاز ندارد |
+| `BON3_CSP_CONNECT_ORIGINS` | endpoint خارجی دیگری که مرورگر مستقیماً fetch می‌کند                        |
+| `BON3_CSP_FRAME_ORIGINS`   | صفحهٔ خارجی که ویجت داخل iframe نمایش می‌دهد                                |
+| `BON3_CSP_FRAME_ANCESTORS` | originی که اجازه دارد پورتال را frame کند؛ پیش‌فرض خالی (فقط همان origin)   |
 
 **پیش‌نمایش صفحه در Control Portal:** پیش‌نمایش روی دامنه واقعی پورتال (اولین
 مقدار `domains` پورتال) داخل iframe باز می‌شود و draft را با توکن کوتاه‌عمر
 (۱۰ دقیقه، محدود به همان پورتال و صفحه) از
 `POST /api/admin/page-layout/portal/:portal/pages/:page/preview-token` مجاز
 می‌کند؛ cookie نشست مدیر به دامنه پورتال نمی‌رسد. برای کارکرد آن روی image
-پورتال مقدار `METABASE_CSP_FRAME_ANCESTORS=https://<دامنه Control Portal>`
+پورتال مقدار `BON3_CSP_FRAME_ANCESTORS=https://<دامنه Control Portal>`
 تنظیم شود؛ در این حالت `X-Frame-Options` حذف و فقط `frame-ancestors` اعمال
 می‌شود. پورتال بدون `domains` پیش‌نمایش production ندارد.
 
@@ -374,7 +374,7 @@ curl -sI https://app.example.com/api/healthz | grep -iE 'content-security|x-fram
 
 Shell در development روی hostname `localhost`/`127.0.0.1` مستقیماً
 `http://<host>:4301/api` را صدا می‌زند. اگر image پرتال را برای smoke محلی روی
-`localhost` باز می‌کنید، `METABASE_CSP_CONNECT_ORIGINS=http://localhost:4301`
+`localhost` باز می‌کنید، `BON3_CSP_CONNECT_ORIGINS=http://localhost:4301`
 بدهید؛ روی دامنهٔ واقعی درخواست‌ها relative هستند و نیازی نیست.
 
 nginx همچنین `server_tokens off` است، dotfileها (به‌جز `.well-known`) و
@@ -383,7 +383,7 @@ nginx همچنین `server_tokens off` است، dotfileها (به‌جز `.well-
 
 ### اطلاعات کلاینت برای سرویس‌های پشت BFF
 
-`metabase-control` در هر درخواست به Metapod/MetaTi و microserviceهای proxy
+`bon3-control` در هر درخواست به Metapod/MetaTi و microserviceهای proxy
 این هدرها را می‌فرستد تا rate limit، audit و تشخیص تقلب روی کاربر واقعی انجام
 شود، نه روی IP خود BFF:
 
@@ -396,13 +396,13 @@ nginx همچنین `server_tokens off` است، dotfileها (به‌جز `.well-
 | `User-Agent`                     | UA مرورگر/اپ، فقط ASCII و حداکثر ۵۱۲ کاراکتر                |
 | `X-Request-Id` (و `traceparent`) | مثل قبل برای correlation                                    |
 
-مقادیر بعد از `trust proxy` (`METABASE_TRUST_PROXY_HOPS`) محاسبه و validate
+مقادیر بعد از `trust proxy` (`BON3_TRUST_PROXY_HOPS`) محاسبه و validate
 می‌شوند. BFF مرز اعتماد سرویس‌های داخلی است؛ به‌جای append به زنجیرهٔ
 `X-Forwarded-For` که client می‌تواند جعل کند، فقط یک IP resolveشده می‌فرستد و
 هدرهای `X-Forwarded-*` ارسالی مرورگر هرگز عبور داده نمی‌شوند. سرویس‌ها باید
-این هدرها را فقط از شبکهٔ `metabase-control` قبول کنند (مثلاً trust یک hop) و
+این هدرها را فقط از شبکهٔ `bon3-control` قبول کنند (مثلاً trust یک hop) و
 برای rate limit از `X-Real-IP` یا اولین مقدار `X-Forwarded-For` استفاده کنند.
-اگر `METABASE_TRUST_PROXY_HOPS` با تعداد واقعی proxyها برابر نباشد، IP
+اگر `BON3_TRUST_PROXY_HOPS` با تعداد واقعی proxyها برابر نباشد، IP
 اشتباه (IP gateway یا مقدار جعلی) ارسال می‌شود.
 
 ### فشرده‌سازی static assetها
@@ -436,7 +436,7 @@ token واقعی Metapod هرگز به browser داده نمی‌شود. `challe
 - Admin فهرست کاربران را می‌بیند؛ فقط Super Admin ایجاد، تغییر نقش، reset رمز و
   فعال/غیرفعال‌سازی را انجام می‌دهد.
 - ورود: `POST /api/auth/control/login` و profile: `GET /api/auth/control/me`.
-- `METABASE_CONTROL_ALLOWED_IPS` مسیرهای control/admin/docs را به
+- `BON3_CONTROL_ALLOWED_IPS` مسیرهای control/admin/docs را به
   شبکه داخلی محدود می‌کند. APISIX نیز باید همان مرز را اعمال
   کند.
 - roleهای پشتیبانی‌شده: `super-admin`, `admin`, `editor`, `viewer`؛ enforcement
@@ -503,7 +503,7 @@ pnpm run start:all
    تزریق می‌شود و نباید در log، image یا فایل نمونه قرار گیرد.
 6. اولین Super Admin فقط از API/UI داخلی و یک‌بارمصرف setup ساخته شود؛ هیچ
    bootstrap secretای روی workload یا env قرار نگیرد.
-7. `METABASE_UPSTREAM_TLS_INSECURE=true` بررسی certificate را برای همهٔ
+7. `BON3_UPSTREAM_TLS_INSECURE=true` بررسی certificate را برای همهٔ
    فراخوانی‌های HTTP بک‌اند (proxy، Metapod و Metadoc) و همهٔ hostها خاموش
    می‌کند؛ مقدار پیش‌فرض خاموش است و مقدار غیر از `true`/`false` startup را متوقف
    می‌کند. در این حالت token کاربر و `METADOC_API_KEY` روی TLS بدون احراز هویت
@@ -527,24 +527,24 @@ Quality gate:
 
 ```bash
 pnpm install --frozen-lockfile --ignore-scripts
-NX_DAEMON=false NX_ISOLATE_PLUGINS=false pnpm exec nx lint metabase-control
-NX_DAEMON=false NX_ISOLATE_PLUGINS=false pnpm exec nx test metabase-control --runInBand
-NX_DAEMON=false NX_ISOLATE_PLUGINS=false pnpm exec nx e2e metabase-control
+NX_DAEMON=false NX_ISOLATE_PLUGINS=false pnpm exec nx lint bon3-control
+NX_DAEMON=false NX_ISOLATE_PLUGINS=false pnpm exec nx test bon3-control --runInBand
+NX_DAEMON=false NX_ISOLATE_PLUGINS=false pnpm exec nx e2e bon3-control
 NX_DAEMON=false NX_ISOLATE_PLUGINS=false pnpm exec nx test portal-shell
-NX_DAEMON=false NX_ISOLATE_PLUGINS=false pnpm exec nx build metabase-control --configuration=production
-NX_DAEMON=false NX_ISOLATE_PLUGINS=false pnpm exec nx build metabase-control-portal --configuration=production
+NX_DAEMON=false NX_ISOLATE_PLUGINS=false pnpm exec nx build bon3-control --configuration=production
+NX_DAEMON=false NX_ISOLATE_PLUGINS=false pnpm exec nx build bon3-control-portal --configuration=production
 NX_DAEMON=false NX_ISOLATE_PLUGINS=false pnpm exec nx build portal-shell --configuration=production
 docker build \
-  -f apps/metabase-control/Dockerfile \
-  -t metabase-control:$GIT_SHA .
+  -f apps/bon3-control/Dockerfile \
+  -t bon3-control:$GIT_SHA .
 
 docker build \
   -f apps/portal-shell/Dockerfile \
-  -t metabase-portal-shell:$GIT_SHA .
+  -t bon3-portal-shell:$GIT_SHA .
 
 docker build \
-  -f apps/metabase-control-portal/Dockerfile \
-  -t metabase-control-portal:$GIT_SHA .
+  -f apps/bon3-control-portal/Dockerfile \
+  -t bon3-control-portal:$GIT_SHA .
 ```
 
 ### Acceptance روی محیط مقصد
@@ -554,7 +554,7 @@ docker build \
 
 ```bash
 ACCEPTANCE_BASE_URL=https://api.example.com \
-ACCEPTANCE_PORTAL=metabank \
+ACCEPTANCE_PORTAL=bon3 \
 ACCEPTANCE_LOCALE=fa \
 pnpm run acceptance:production
 ```
@@ -571,7 +571,7 @@ pnpm run acceptance:production
 
 ثبت‌نام و تغییر رمز state بیرونی را تغییر می‌دهند و فقط روی identity تست و با
 `ACCEPTANCE_ENABLE_MUTATING_AUTH=true` اجرا می‌شوند. متغیرهای لازم در script
-`tools/acceptance/metabase-control-production.mjs` fail-fast بررسی می‌شوند.
+`tools/acceptance/bon3-control-production.mjs` fail-fast بررسی می‌شوند.
 تست resend به‌دلیل cooldown/rate-limit پیش‌فرض خاموش است و فقط با
 `ACCEPTANCE_TEST_RESEND=true` و پس از رعایت `resend_after` محیط مقصد اجرا شود.
 OTP ثابت فقط در محیط production-like مخصوص تست مجاز است. تست مستقیم Metadoc با
@@ -606,7 +606,7 @@ workspace-tooling و configuration ریشه عمداً هر سه image را rebu
 
 نصب dependencyها و build روی runner و داخل image `NODE_IMAGE` اجرا می‌شود، نه
 داخل `docker build`. pnpm store و npm cache در
-`/home/gitlab-runner/.cache/metabase-workspace` (مسیر cache تعیین‌شده توسط
+`/home/gitlab-runner/.cache/bon3-workspace` (مسیر cache تعیین‌شده توسط
 operations روی shell runnerها) بین jobها می‌ماند.
 `tools/release/build-image-artifacts.sh ci` خروجی را با همان چیدمانی که image
 کپی می‌کند در `.ci-artifacts` می‌سازد و `docker build` آن را با
@@ -618,27 +618,28 @@ compose بدون این context همان stageها را اجرا می‌کنند
 Tag قرارداد انتشار و نسخهٔ image است. الگوها دقیقاً این‌ها هستند:
 
 ```text
-metabase-control-v1.0.7
-metabase-control-portal-v1.0.6
-metabase-portal-v1.0.5
+bon3-control-v0.1.0
+bon3-control-portal-v0.1.0
+bon3-portal-v0.1.0
 ```
 
-هر job فقط یک image را publish می‌کند: به‌ترتیب `metabase-control`،
-`metabase-control-portal` و `metabase-portal`. Nexus برای هر release دو tag
-immutable دریافت می‌کند: نسخهٔ SemVer (`1.0.7`) و traceability tag
+هر job فقط یک image را publish می‌کند: به‌ترتیب `bon3-control`،
+`bon3-control-portal` و `bon3-portal`. Nexus برای هر release دو tag
+immutable دریافت می‌کند: نسخهٔ SemVer و traceability tag
 `sha-<full-commit-sha>`. `latest` و tag کانال mutable ساخته نمی‌شوند و نباید deploy
 شوند. پس از push موفق image، Git tag متناظر نیز ثبت می‌شود. branchهای دیگر، merge
 request، stage و development عمداً در CI فعلی job ندارند.
 
 پس از موفقیت همهٔ jobهای image انتخاب‌شده، job `gitops:update` نسخهٔ دقیق
-منتشرشده را از artifact همان pipeline می‌خواند و فایل‌های زیر را در branch
-`main` مخزن `devops/applications` با یک commit اتمیک به‌روزرسانی می‌کند:
+منتشرشده را از artifact همان pipeline می‌خواند و فایل‌های زیر را در
+`GITOPS_PROJECT` و `GITOPS_BRANCH` با یک commit اتمیک به‌روزرسانی می‌کند.
+در نصب تازه این manifestها را پیش از اولین انتشار بسازید:
 
-| Image                     | Manifest                            |
-| ------------------------- | ----------------------------------- |
-| `metabase-control`        | `MetaBase-controll/aio.yaml`        |
-| `metabase-control-portal` | `MetaBase-controll-portal/aio.yaml` |
-| `metabase-portal`         | `MetaBase-portal/aio.yaml`          |
+| Image                 | Manifest                       |
+| --------------------- | ------------------------------ |
+| `bon3-control`        | `bon3-control/aio.yaml`        |
+| `bon3-control-portal` | `bon3-control-portal/aio.yaml` |
+| `bon3-portal`         | `bon3-portal/aio.yaml`         |
 
 فقط فیلد block-style و literal `image:` با repository دقیق
 `NEXUS_IMAGE_PREFIX/<image>` تغییر می‌کند؛ quote، comment و سایر imageها حفظ
@@ -682,9 +683,9 @@ Sync در Argo انجام می‌شود؛ updater برای rollback عمدی ا�
 در merge به `main` مقدار پیش‌فرض input برابر `auto` است؛ بنابراین
 `rules:changes` فقط job applicationهای affected را به‌صورت خودکار فعال می‌کند.
 در اجرای دستی pipeline می‌توان input `project` را روی `all` یا یکی از
-`metabase-control`، `portal-shell` و `metabase-control-portal` گذاشت. همهٔ buildها
+`bon3-control`، `portal-shell` و `bon3-control-portal` گذاشت. همهٔ buildها
 با configuration production هستند. هر سه job از resource group مشترک
-`metabase-production-release` استفاده می‌کنند؛ بنابراین حتی در حالت `all` یا
+`bon3-production-release` استفاده می‌کنند؛ بنابراین حتی در حالت `all` یا
 affected شدن هم‌زمان چند application، build/push imageها یکی‌یکی اجرا می‌شود.
 
 ### Versioning و changelog
@@ -708,7 +709,7 @@ affected حداقل patch release دارد تا merge موفق هیچ‌وقت �
 
 job پس از build و push موفق، tag متناظر را مستقیماً ایجاد می‌کند. بنابراین برای
 نمونه یک merge دارای `fix(control): ...` پس از baseline فعلی، خودکار
-`metabase-control-v1.0.7` و image `metabase-control:1.0.7` را تولید می‌کند.
+`bon3-control-v1.0.7` و image `bon3-control:1.0.7` را تولید می‌کند.
 
 baselineهای دستی Nexus در `tools/release/release-baselines.json` ثبت شده‌اند؛ اولین
 release Git-tagged از این نسخه شروع می‌شود. ابزار changelog برای release note دستی
@@ -758,8 +759,8 @@ container build روی runner و مرحله‌های `RUN pnpm` داخل BuildKi
 resolve کنند. `RELEASE_TOKEN` باید
 یک Project Access Token با role حداقل Maintainer و scope فقط `write_repository`
 باشد؛ این token فقط release tag را push می‌کند. branch `main` و tag
-patternهای `metabase-control-v*`، `metabase-control-portal-v*` و
-`metabase-portal-v*` نیز باید protected باشند تا فقط pipeline مورد اعتماد بتواند
+patternهای `bon3-control-v*`، `bon3-control-portal-v*` و
+`bon3-portal-v*` نیز باید protected باشند تا فقط pipeline مورد اعتماد بتواند
 image production منتشر کند. برای تغییر password یا token فقط مقدار GitLab CI/CD
 Variable عوض می‌شود؛ هیچ secretای در repository، compose یا image قرار نمی‌گیرد.
 
@@ -796,7 +797,7 @@ release policy پیشنهادی:
 1. backup و ثبت restore point MongoDB.
 2. تیم دیتابیس indexهای محیط مقصد را طبق [ایندکس‌های MongoDB](mongodb-indexes.md)
    بررسی و در صورت نیاز می‌سازد (چک داده تکراری پیش از هر index unique).
-   برای rollout تم کاربر، بعد از migration ابتدا `metabase-control` و سپس
+   برای rollout تم کاربر، بعد از migration ابتدا `bon3-control` و سپس
    `portal-shell` منتشر شود. rollback هر دو binary سازگار است و collection و
    index افزایشی باید برای بازگشت دوباره نسخه جدید نگه داشته شوند.
 3. برای پورتالی که KYC مستقل دارد (مثلاً Metati)، پس از ایجاد Super Admin
@@ -808,9 +809,9 @@ release policy پیشنهادی:
 4. اگر collection کاربران خالی است، از شبکه داخلی `/setup` را باز و اولین
    Super Admin را ایجاد کنید. سرویس پس از اولین ایجاد fail-closed است.
 5. آماده بودن Redis، Metapod و Metadoc و عبور contract testها.
-6. upload و activate کردن هر سه فایل release ویجت authentication متابانک.
-7. assign کردن release فعال به `metabank.authWidgetId`؛ ترتیب معکوس رد می‌شود.
-8. deploy یک replica canary از `metabase-control`.
+6. upload و activate کردن هر سه فایل release ویجت authentication بن سه.
+7. assign کردن release فعال به `bon3.authWidgetId`؛ ترتیب معکوس رد می‌شود.
+8. deploy یک replica canary از `bon3-control`.
 9. بررسی `/api/healthz` و `/api/readyz`.
 10.   حذف secret-file/Job و سپس ورود Super Admin و تغییر اجباری رمز.
 11.   smoke login/OTP، `/me`، portal config، rendered dashboard و object
@@ -838,7 +839,7 @@ release policy پیشنهادی:
 
 ```bash
 docker compose down --volumes --remove-orphans
-docker volume ls --format '{{.Name}}' | grep -E 'metabase_(mongo|redis)_data'
+docker volume ls --format '{{.Name}}' | grep -E 'bon3_(mongo|redis)_data'
 ```
 
 خروجی دستور دوم باید خالی باشد. اگر نام project قدیمی Compose تغییر کرده، تیم
@@ -869,14 +870,14 @@ Metadoc است. MongoDB فقط object key/URL را نگه می‌دارد؛ حذ
 
 ## 9. Observability و alertها
 
-logهای `metabase-control` روی stdout/stderr به‌صورت یک خط JSON بدون رنگ با قالب
+logهای `bon3-control` روی stdout/stderr به‌صورت یک خط JSON بدون رنگ با قالب
 ECS نوشته می‌شوند و collector آن‌ها را از stdout پاد می‌خواند؛ برنامه هیچ وابستگی
 یا اتصال مستقیمی به Elastic ندارد. همهٔ `Logger`های Nest و `AsyncLogService` این
 قالب را دارند. فیلدهای اصلی: `@timestamp`، `log.level`، `log.logger`، `message`،
 `service.*`، `event.action`، `event.dataset`، `event.duration` (نانوثانیه)،
 `trace.id`، `span.id`، `http.request.id`، `http.request.method`،
 `http.response.status_code`، `url.path`، `user.name`، `labels.portal`،
-`labels.lang`، `tags` و `error.*`. فیلدهای اختصاصی برنامه فقط زیر `metabase.*`
+`labels.lang`، `tags` و `error.*`. فیلدهای اختصاصی برنامه فقط زیر `bon3.*`
 قرار می‌گیرند. مقدارهای `body` و `query` رشتهٔ JSON با سقف ۴۰۹۶ کاراکتر هستند و
 `code` و `responseCode` همیشه رشته‌اند تا mapping در Elasticsearch تداخل پیدا
 نکند.
@@ -895,30 +896,30 @@ response header، response body خطا، status، outcome و duration است. re
 هر درخواست در APM یک transaction است که برچسب‌هایش روی همان transaction و خطای آن
 ثبت می‌شود (`observability/tracing/helper/request-span.ts`):
 
-| برچسب در Elastic                                                              | معنی                                                                          |
-| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `labels.metabase_portal`, `_lang`, `_channel`                                 | پورتال، زبان و کانال درخواست                                                  |
-| `labels.metabase_client_os`, `labels.metabase_client_browser`                 | سیستم‌عامل و مرورگر کاربر (`android`، `ios`، `chrome`، ...)                   |
-| `labels.metabase_request_id`                                                  | همان `X-Request-Id` که به سرویس مقصد می‌رسد؛ برای رفتن از لاگ بک‌اند به trace |
-| `labels.metabase_error_code`                                                  | کد خطای API؛ پیام خطا در APM همین کد است                                      |
-| `labels.metabase_upstream_service`, `_host`, `_path`                          | سرویس مقصد proxy و مسیر آن                                                    |
-| `numeric_labels.metabase_upstream_status`, `labels.metabase_upstream_outcome` | پاسخ مقصد و نتیجه (`success`، `business_error`، ...)                          |
-| `labels.metabase_upstream_error_code`, `_request_id`                          | کد خطا و شناسهٔ درخواست مقصد                                                  |
-| `labels.metabase_upstream_failure`                                            | نوع خطای شبکه (`dns`، `timeout`، ...)                                         |
+| برچسب در Elastic                                                      | معنی                                                                          |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `labels.bon3_portal`, `_lang`, `_channel`                             | پورتال، زبان و کانال درخواست                                                  |
+| `labels.bon3_client_os`, `labels.bon3_client_browser`                 | سیستم‌عامل و مرورگر کاربر (`android`، `ios`، `chrome`، ...)                   |
+| `labels.bon3_request_id`                                              | همان `X-Request-Id` که به سرویس مقصد می‌رسد؛ برای رفتن از لاگ بک‌اند به trace |
+| `labels.bon3_error_code`                                              | کد خطای API؛ پیام خطا در APM همین کد است                                      |
+| `labels.bon3_upstream_service`, `_host`, `_path`                      | سرویس مقصد proxy و مسیر آن                                                    |
+| `numeric_labels.bon3_upstream_status`, `labels.bon3_upstream_outcome` | پاسخ مقصد و نتیجه (`success`، `business_error`، ...)                          |
+| `labels.bon3_upstream_error_code`, `_request_id`                      | کد خطا و شناسهٔ درخواست مقصد                                                  |
+| `labels.bon3_upstream_failure`                                        | نوع خطای شبکه (`dns`، `timeout`، ...)                                         |
 
-اسم transaction درخواست‌های proxy شامل سرویس است (`GET /api/metafin/*path`) و
+اسم transaction درخواست‌های proxy شامل سرویس است (`GET /api/accounts/*path`) و
 فراخوانی مقصد با `peer.service` در Service Map به اسم همان سرویس دیده می‌شود.
 `portal-shell` نیز برچسب‌های `portal`، `lang`، `channel` و `page` را می‌فرستد و
 page-load و route-change را با اسم صفحه ثبت می‌کند؛ مرورگر و سیستم‌عامل آن در
 `user_agent.name` و `user_agent.os.name` است. نمونه KQL:
 
 ```text
-labels.metabase_portal : "metabank" and labels.metabase_error_code : *
-labels.metabase_upstream_service : "metafin" and labels.metabase_upstream_outcome : "server_error"
+labels.bon3_portal : "bon3" and labels.bon3_error_code : *
+labels.bon3_upstream_service : "accounts" and labels.bon3_upstream_outcome : "server_error"
 ```
 
-برچسب‌های `labels.metabase_user_username`، `labels.metabase_user_national_code` و
-`labels.metabase_user_phone` هویت کاربر را به‌صورت خام در APM نگه می‌دارند: شماره
+برچسب‌های `labels.bon3_user_username`، `labels.bon3_user_national_code` و
+`labels.bon3_user_phone` هویت کاربر را به‌صورت خام در APM نگه می‌دارند: شماره
 موبایل روی همهٔ درخواست‌های احراز هویت‌شده و نام کاربری و کد ملی فقط روی درخواست‌های
 Proxy که توکن Metapod دارند. دسترسی به Kibana و دورهٔ نگهداری این داده‌ها باید
 متناسب با اطلاعات شخصی محدود شود.
@@ -964,7 +965,7 @@ container مربوط به Portal Shell در startup متغیرهای عمومی
 `ELASTIC_RUM_SERVER_URL`، `ELASTIC_RUM_TRANSACTION_SAMPLE_RATE` و
 `ELASTIC_RUM_DISTRIBUTED_TRACING_ORIGINS` را به
 `/config/observability.json` تبدیل می‌کند. `ELASTIC_RUM_SERVER_URL` باید endpoint
-عمومی RUM پشت APISIX/Ingress باشد، نه آدرس داخلی `metabase-control` یا
+عمومی RUM پشت APISIX/Ingress باشد، نه آدرس داخلی `bon3-control` یا
 Elasticsearch. API key یا secret داخل این مقادیر ممنوع است. نسخه هر widget باید
 immutable باشد. labelها نباید phone/user/raw URL، query string، body، cookie یا
 token باشند.

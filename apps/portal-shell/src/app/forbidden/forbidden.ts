@@ -10,7 +10,7 @@ import {
    LocalizationService,
    PortalRouteContextService,
    RuntimeConfigService
-} from '@metabase-workspace/meta/core';
+} from '@bon3/core';
 import { goBackOrHome } from '../utils/navigate-back';
 import { NavigationHistory } from '../services/navigation-history.service';
 

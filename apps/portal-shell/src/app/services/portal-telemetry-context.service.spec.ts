@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { RuntimeConfigService } from '@metabase-workspace/meta/core';
+import { RuntimeConfigService } from '@bon3/core';
 import { describe, expect, it, vi } from 'vitest';
 import {
    PortalTelemetryContext,
@@ -10,7 +10,7 @@ import {
 describe('PortalTelemetryContext', () => {
    it('reads the configuration only after it has loaded', async () => {
       let finishLoading = (): void => undefined;
-      const config = vi.fn(() => ({ tenantId: 'metabank', locale: 'fa' }));
+      const config = vi.fn(() => ({ tenantId: 'bon3', locale: 'fa' }));
       TestBed.configureTestingModule({
          providers: [
             provideRouter([]),
@@ -41,12 +41,12 @@ describe('PortalTelemetryContext', () => {
 
 describe('telemetryPageName', () => {
    it.each([
-      ['/metabank/fa/dashboard', '/dashboard'],
-      ['/metabank/fa/cards/123?tab=1#top', '/cards/*'],
+      ['/bon3/fa/dashboard', '/dashboard'],
+      ['/bon3/fa/cards/123?tab=1#top', '/cards/*'],
       ['/fa/cards', '/cards'],
-      ['/metabank/fa', '/'],
+      ['/bon3/fa', '/'],
       ['/', '/']
    ])('names %s as %s', (url, page) => {
-      expect(telemetryPageName(url, 'metabank', 'fa')).toBe(page);
+      expect(telemetryPageName(url, 'bon3', 'fa')).toBe(page);
    });
 });

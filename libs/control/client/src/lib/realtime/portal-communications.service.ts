@@ -1,4 +1,4 @@
-import { SKIP_SUCCESS_TOAST } from '@metabase-workspace/meta/core';
+import { SKIP_SUCCESS_TOAST } from '@bon3/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable, retry, timer, timeout } from 'rxjs';
@@ -6,7 +6,7 @@ import type {
    PortalEvent,
    PortalEventPage,
    SendPortalMessage
-} from '@metabase-workspace/control/contracts';
+} from '@bon3/control-contracts';
 import { CONTROL_CLIENT_RUNTIME } from '../tokens/control-client-runtime.token';
 import { readPortalEvents } from './portal-sse';
 
@@ -65,7 +65,7 @@ export class PortalCommunicationsClient {
          resetIdle();
          void readPortalEvents(
             `${base}/stream?after=${cursor}`,
-            { 'X-Metabase-Channel': channel, 'X-Metabase-Client': 'web' },
+            { 'X-Bon3-Channel': channel, 'X-Bon3-Client': 'web' },
             abort.signal,
             event => {
                resetIdle();

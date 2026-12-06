@@ -1,4 +1,4 @@
-# @metabase-workspace/meta/widget-runtime
+# @bon3/widget-runtime
 
 Angular library that executes widgets inside a portal shell. It resolves installed and remote widgets, loads their scripts on demand, mounts their custom elements, injects context and configuration, and bridges DOM events back to Angular outputs.
 
@@ -18,7 +18,7 @@ Consumer App (Angular)
 ## Installation
 
 ```sh
-pnpm add @metabase-workspace/meta/widget-runtime @metabase-workspace/meta/widget-contracts
+pnpm add @bon3/widget-runtime @bon3/widget-contracts
 ```
 
 Within the monorepo both packages are resolved via TypeScript path aliases.
@@ -32,7 +32,7 @@ Open your `app.config.ts` and register every widget the app needs before the fir
 ```ts
 // app.config.ts
 import { ApplicationConfig, inject, provideAppInitializer } from '@angular/core';
-import { WidgetRegistryService } from '@metabase-workspace/meta/widget-runtime';
+import { WidgetRegistryService } from '@bon3/widget-runtime';
 
 // Importing the widget file is a side-effect that defines the custom element
 import './widgets/account-summary/account-summary.widget';
@@ -43,13 +43,13 @@ function registerWidgets(): void {
    // Installed widget — already in the bundle
    registry.registerInstalled({
       widgetId: 'widget.account-summary',
-      elementTag: 'mbw-account-summary'
+      elementTag: 'b3w-account-summary'
    });
 
    // Remote widget — script is fetched at runtime
    registry.registerRemote({
       widgetId: 'widget.loan-overview',
-      elementTag: 'mbw-loan-overview',
+      elementTag: 'b3w-loan-overview',
       scriptUrl: 'https://cdn.example.com/widgets/loan-overview/1.2.0/index.js',
       integrity: 'sha256-abc123==' // optional SRI
    });
@@ -67,15 +67,15 @@ export const appConfig: ApplicationConfig = {
 
 ```ts
 // page.component.ts
-import { WidgetHostComponent } from '@metabase-workspace/meta/widget-runtime';
-import { WidgetContext, WidgetHostEvent } from '@metabase-workspace/meta/widget-contracts';
+import { WidgetHostComponent } from '@bon3/widget-runtime';
+import { WidgetContext, WidgetHostEvent } from '@bon3/widget-contracts';
 
 @Component({
    imports: [WidgetHostComponent],
    template: ` <lib-widget-host widgetId="widget.account-summary" [context]="ctx" [config]="cfg" (widgetEvent)="onEvent($event)" /> `
 })
 export class PageComponent {
-   ctx: WidgetContext = { locale: 'fa', dir: 'rtl', portalName: 'metabank', channel: 'web' };
+   ctx: WidgetContext = { locale: 'fa', dir: 'rtl', portalName: 'bon3', channel: 'web' };
    cfg = { showBalance: true };
 
    onEvent(event: WidgetHostEvent): void {
@@ -119,7 +119,7 @@ Selector: `lib-widget-host`
 Provided at root. Manages the registry of all available widgets.
 
 ```ts
-import { WidgetRegistryService } from '@metabase-workspace/meta/widget-runtime';
+import { WidgetRegistryService } from '@bon3/widget-runtime';
 
 @Injectable()
 class MyService {
@@ -147,7 +147,7 @@ Provided at root. Handles dynamic `<script>` injection for remote widgets.
 The host component calls this automatically — you only need it directly for pre-loading.
 
 ```ts
-import { ScriptLoaderService } from '@metabase-workspace/meta/widget-runtime';
+import { ScriptLoaderService } from '@bon3/widget-runtime';
 
 @Injectable()
 class PreloaderService {
@@ -170,7 +170,7 @@ class PreloaderService {
 
 ### `WidgetStyleScopeService` and `WidgetLoaderService.acquireStyles`
 
-Widget bundles inject one global `<style id="metabase-widget-style-*">` into
+Widget bundles inject one global `<style id="bon3-widget-style-*">` into
 `<head>` when their script runs. The host isolates it so a widget's global CSS
 cannot leak into the shell, sibling widgets, or pages visited later:
 
@@ -220,8 +220,8 @@ A widget is a standard [Custom Element](https://developer.mozilla.org/en-US/docs
 // my-widget.ts
 class MyWidget extends HTMLElement {
    // The host injects context and config as DOM properties
-   widgetContext?: import('@metabase-workspace/meta/widget-contracts').WidgetContext;
-   widgetConfig?: import('@metabase-workspace/meta/widget-contracts').WidgetConfig;
+   widgetContext?: import('@bon3/widget-contracts').WidgetContext;
+   widgetConfig?: import('@bon3/widget-contracts').WidgetConfig;
 
    connectedCallback(): void {
       const root = this.shadowRoot ?? this.attachShadow({ mode: 'open' });
@@ -229,8 +229,8 @@ class MyWidget extends HTMLElement {
    }
 }
 
-if (!customElements.get('mbw-my-widget')) {
-   customElements.define('mbw-my-widget', MyWidget);
+if (!customElements.get('b3w-my-widget')) {
+   customElements.define('b3w-my-widget', MyWidget);
 }
 ```
 
@@ -252,7 +252,7 @@ this.dispatchEvent(
 );
 ```
 
-Supported event types: `ready` | `error` | `navigate` (see `@metabase-workspace/meta/widget-contracts`).
+Supported event types: `ready` | `error` | `navigate` (see `@bon3/widget-contracts`).
 
 ---
 
@@ -261,11 +261,11 @@ Supported event types: `ready` | `error` | `navigate` (see `@metabase-workspace/
 A remote widget script must:
 
 1. Define its custom element via `customElements.define(tag, Class)`.
-2. Announce itself on `window.MetaBankWidgets`:
+2. Announce itself on `window.Bon3Widgets`:
 
 ```ts
-window.MetaBaseWidgets ??= { widgets: {} };
-window.MetaBaseWidgets.widgets['widget.my-widget'] = 'mbw-my-widget';
+window.Bon3Widgets ??= { widgets: {} };
+window.Bon3Widgets.widgets['widget.my-widget'] = 'b3w-my-widget';
 ```
 
 The runtime uses this to verify the element is registered after the script loads.
@@ -277,11 +277,11 @@ The runtime uses this to verify the element is registered after the script loads
 `widget-runtime` may depend on:
 
 ```
-@metabase-workspace/meta/core
-@metabase-workspace/meta/widget-contracts
+@bon3/core
+@bon3/widget-contracts
 ```
 
-It **must not** depend on `@metabase-workspace/meta/portal-runtime` (no upward dependency).
+It **must not** depend on `@bon3/portal-runtime` (no upward dependency).
 
 ---
 

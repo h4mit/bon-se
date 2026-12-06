@@ -2,12 +2,12 @@
    "schemaVersion": 1,
    "widgetId": "angular-routing-widget-1.0.1",
    "version": "1.0.1",
-   "elementTag": "mbw-angular-routing-widget",
-   "globalName": "MetaBankAngularRoutingWidget",
+   "elementTag": "b3w-angular-routing-widget",
+   "globalName": "Bon3AngularRoutingWidget",
    "displayName": "Angular Routing Widget",
    "kind": "content",
    "runtime": {
-      "id": "metabase-angular",
+      "id": "bon3-angular",
       "version": "2.0.0"
    },
    "entry": "fa/index.js",

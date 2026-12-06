@@ -26,7 +26,7 @@ import nx from '@nx/eslint-plugin';
 // NestJS Configuration
 // ========================================================================
 
-const NESTJS_ROOTS = ['apps/metabase-control'];
+const NESTJS_ROOTS = ['apps/bon3-control'];
 
 const NESTJS_FILES = NESTJS_ROOTS.map(root => `${root}/**/*.ts`);
 
@@ -135,9 +135,9 @@ export default [
 
                depConstraints: [
                   {
-                     sourceTag: 'scope:meta',
+                     sourceTag: 'scope:platform',
                      onlyDependOnLibsWithTags: [
-                        'scope:meta',
+                        'scope:platform',
                         'scope:control',
                         'scope:internal'
                      ]
@@ -183,7 +183,7 @@ export default [
                   {
                      sourceTag: 'scope:admin',
                      onlyDependOnLibsWithTags: [
-                        'scope:meta',
+                        'scope:platform',
                         'scope:control',
                         'scope:internal'
                      ]
@@ -191,7 +191,7 @@ export default [
                   {
                      sourceTag: 'scope:consumer',
                      onlyDependOnLibsWithTags: [
-                        'scope:meta',
+                        'scope:platform',
                         'scope:control',
                         'scope:widget',
                         'scope:internal'
@@ -200,7 +200,7 @@ export default [
                   {
                      sourceTag: 'scope:tooling',
                      onlyDependOnLibsWithTags: [
-                        'scope:meta',
+                        'scope:platform',
                         'scope:control',
                         'scope:widget',
                         'scope:tooling',
@@ -251,7 +251,7 @@ export default [
                   {
                      sourceTag: 'scope:widget',
                      onlyDependOnLibsWithTags: [
-                        'scope:meta',
+                        'scope:platform',
                         'scope:widget',
                         'scope:control'
                      ]

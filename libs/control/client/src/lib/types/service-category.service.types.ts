@@ -1,4 +1,4 @@
-import type { PortalIconType } from '@metabase-workspace/control/contracts';
+import type { PortalIconType } from '@bon3/control-contracts';
 
 export interface ApiEnvelope<T> {
    data: T;

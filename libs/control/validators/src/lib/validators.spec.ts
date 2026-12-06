@@ -62,16 +62,16 @@ describe('control validators', () => {
    it('validates widget release identifiers', () => {
       expect(isSemanticVersion('1.2.3')).toBe(true);
       expect(isSemanticVersion('1.2')).toBe(false);
-      expect(isCustomElementTag('mbw-account-balance')).toBe(true);
+      expect(isCustomElementTag('b3w-account-balance')).toBe(true);
       expect(isCustomElementTag('AccountBalance')).toBe(false);
    });
 
    it('normalizes and validates portal route identifiers', () => {
-      expect(normalizePortalName(' MetaBank ')).toBe('metabank');
-      expect(isPortalName('MetaBank')).toBe(true);
-      expect(isPortalName('meta-bank')).toBe(true);
-      expect(isPortalName('meta_bank')).toBe(false);
-      expect(isPortalName('-metabank')).toBe(false);
+      expect(normalizePortalName(' Bon3 ')).toBe('bon3');
+      expect(isPortalName('Bon3')).toBe(true);
+      expect(isPortalName('sample-bank')).toBe(true);
+      expect(isPortalName('sample_bank')).toBe(false);
+      expect(isPortalName('-bon3')).toBe(false);
    });
 
    it('validates portal authentication usernames as ASCII identifiers', () => {

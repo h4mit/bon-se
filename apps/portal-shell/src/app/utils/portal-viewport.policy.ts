@@ -1,7 +1,4 @@
-import type {
-   PortalRouteAccessError,
-   RuntimeChannel
-} from '@metabase-workspace/meta/core';
+import type { PortalRouteAccessError, RuntimeChannel } from '@bon3/core';
 
 export const MAX_TABLET_VIEWPORT_WIDTH = 1024;
 export const PORTAL_VIEWPORT_DENIED_CODE = 'portal_viewport_denied';

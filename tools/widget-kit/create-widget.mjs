@@ -54,8 +54,8 @@ async function main() {
    const normalized = normalizeName(name);
    const className = pascalCase(normalized);
    const widgetId = `${normalized.kebab}-${version}`;
-   const elementTag = answers['element-tag'] ?? `mbw-${normalized.kebab}`;
-   const globalName = answers['global-name'] ?? `MetaBase${className}Widget`;
+   const elementTag = answers['element-tag'] ?? `b3w-${normalized.kebab}`;
+   const globalName = answers['global-name'] ?? `Bon3${className}Widget`;
    const packageName =
       answers['package-name'] ?? `@${packageScope}/${normalized.kebab}-widget`;
 
@@ -117,8 +117,8 @@ async function main() {
       ['محتوای ویجت Angular خود را اینجا بنویسید', description]
    ]);
    replaceIfExists(join(outDir, 'index.html'), [
-      ['mbw-angular-widget', elementTag],
-      ['mbw-angular-routing-widget', elementTag]
+      ['b3w-angular-widget', elementTag],
+      ['b3w-angular-routing-widget', elementTag]
    ]);
    replaceIfExists(join(outDir, 'README.md'), [
       ['# Angular routing widget', `# ${displayName}`]
@@ -207,7 +207,7 @@ async function askMissingOptions(parsed) {
          prompt,
          parsed.scope,
          'NPM package scope',
-         'metabase'
+         'bon3'
       );
       const gitSsh = await promptWithDefault(
          prompt,

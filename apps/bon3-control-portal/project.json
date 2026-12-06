@@ -1,0 +1,181 @@
+{
+   "name": "bon3-control-portal",
+   "$schema": "../../node_modules/nx/schemas/project-schema.json",
+   "projectType": "application",
+   "prefix": "mcp",
+   "sourceRoot": "apps/bon3-control-portal/src",
+   "i18n": {
+      "sourceLocale": "fa",
+      "locales": {
+         "en": {
+            "translation": "apps/bon3-control-portal/src/locale/messages.en.xlf",
+            "subPath": "en"
+         }
+      }
+   },
+   "tags": [
+      "scope:admin",
+      "type:app",
+      "platform:web",
+      "distribution:workspace"
+   ],
+   "targets": {
+      "build": {
+         "executor": "@angular/build:application",
+         "outputs": ["{options.outputPath}"],
+         "dependsOn": ["widget-runtime:build-widget-runtime"],
+         "defaultConfiguration": "production",
+         "options": {
+            "outputPath": "dist/apps/bon3-control-portal",
+            "browser": "apps/bon3-control-portal/src/main.ts",
+            "polyfills": ["@angular/localize/init"],
+            "tsConfig": "apps/bon3-control-portal/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+               {
+                  "glob": "**/*",
+                  "input": "apps/bon3-control-portal/public"
+               },
+               {
+                  "glob": "lottie_svg.min.js",
+                  "input": "node_modules/lottie-web/build/player",
+                  "output": "vendor/lottie-web"
+               },
+               {
+                  "glob": "redoc.standalone.js",
+                  "input": "node_modules/redoc/bundles",
+                  "output": "vendor/redoc"
+               },
+               {
+                  "glob": "**/*",
+                  "input": "dist/widget-runtime",
+                  "output": "widget-runtime"
+               }
+            ],
+            "styles": ["apps/bon3-control-portal/src/styles.scss"],
+            "i18nMissingTranslation": "warning"
+         },
+         "configurations": {
+            "production": {
+               "optimization": {
+                  "scripts": true,
+                  "styles": {
+                     "minify": true,
+                     "inlineCritical": false
+                  },
+                  "fonts": true
+               },
+               "sourceMap": false,
+               "extractLicenses": true,
+               "namedChunks": false,
+               "budgets": [
+                  {
+                     "type": "initial",
+                     "maximumWarning": "500kb",
+                     "maximumError": "1mb"
+                  },
+                  {
+                     "type": "anyComponentStyle",
+                     "maximumWarning": "20kb",
+                     "maximumError": "30kb"
+                  }
+               ],
+               "outputHashing": "all"
+            },
+            "stage": {
+               "optimization": {
+                  "scripts": true,
+                  "styles": {
+                     "minify": true,
+                     "inlineCritical": false
+                  },
+                  "fonts": true
+               },
+               "sourceMap": {
+                  "scripts": true,
+                  "styles": true,
+                  "hidden": true,
+                  "vendor": false
+               },
+               "extractLicenses": true,
+               "namedChunks": false,
+               "budgets": [
+                  {
+                     "type": "initial",
+                     "maximumWarning": "500kb",
+                     "maximumError": "1mb"
+                  },
+                  {
+                     "type": "anyComponentStyle",
+                     "maximumWarning": "20kb",
+                     "maximumError": "30kb"
+                  }
+               ],
+               "outputHashing": "all"
+            },
+            "en": {
+               "localize": ["en"]
+            },
+            "development": {
+               "optimization": false,
+               "extractLicenses": false,
+               "sourceMap": true,
+               "namedChunks": true,
+               "outputHashing": "none"
+            }
+         }
+      },
+      "serve": {
+         "continuous": true,
+         "executor": "@angular/build:dev-server",
+         "defaultConfiguration": "development",
+         "dependsOn": ["widget-runtime:build-widget-runtime"],
+         "options": {
+            "host": "127.0.0.1",
+            "port": 4303,
+            "proxyConfig": "apps/bon3-control-portal/proxy.conf.json",
+            "allowedHosts": ["127.0.0.1", "localhost"]
+         },
+         "configurations": {
+            "production": {
+               "buildTarget": "bon3-control-portal:build:production"
+            },
+            "stage": {
+               "buildTarget": "bon3-control-portal:build:stage"
+            },
+            "development": {
+               "buildTarget": "bon3-control-portal:build:development"
+            }
+         }
+      },
+      "lint": {
+         "inputs": [
+            "default",
+            "^default",
+            "{workspaceRoot}/.eslintrc.json",
+            "{workspaceRoot}/.eslintignore",
+            "{workspaceRoot}/eslint.config.mjs",
+            "{workspaceRoot}/tools/eslint-rules/**/*",
+            {
+               "externalDependencies": ["eslint"]
+            }
+         ]
+      },
+      "test": {
+         "executor": "@angular/build:unit-test",
+         "options": {
+            "watch": false,
+            "reporters": ["verbose"]
+         }
+      },
+      "extract-i18n": {
+         "executor": "@angular/build:extract-i18n",
+         "options": {
+            "buildTarget": "bon3-control-portal:build",
+            "format": "xlf",
+            "outputPath": "apps/bon3-control-portal/src/locale",
+            "outFile": "messages.xlf"
+         }
+      }
+   }
+}

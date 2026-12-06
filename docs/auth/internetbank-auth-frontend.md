@@ -1,13 +1,13 @@
 # احراز هویت اینترنت‌بانک — قرارداد Frontend
 
 این سند برای تیم frontend ویجت احراز هویت اینترنت‌بانک است. همه درخواست‌ها
-به `metabase-control` (BFF) و با آدرس نسبی `/api` فرستاده می‌شوند، نه مستقیم
-به متاپاد. endpointها همان endpointهای ورود متابانک و متاتی هستند؛ تنها چیز
+به `bon3-control` (BFF) و با آدرس نسبی `/api` فرستاده می‌شوند، نه مستقیم
+به متاپاد. endpointها همان endpointهای ورود بن سه و متاتی هستند؛ تنها چیز
 جدید مرحله «تغییر اجباری رمز در اولین ورود» است.
 
 Postman: `docs/auth/internetbank-auth.postman_collection.json`
 
-## تفاوت با متابانک و متاتی
+## تفاوت با بن سه و متاتی
 
 - اینترنت‌بانک **ثبت‌نام** و **فراموشی رمز** ندارد. کاربر در شعبه ساخته
   می‌شود و یک رمز موقت هشت‌رقمی چاپی می‌گیرد. لینک ثبت‌نام و «رمز را فراموش
@@ -20,7 +20,7 @@ Postman: `docs/auth/internetbank-auth.postman_collection.json`
 
 ## قواعد مشترک
 
-- Header ‏`X-Metabase-Portal: internetbank` برای `start` و `first-password`
+- Header ‏`X-Bon3-Portal: internetbank` برای `start` و `first-password`
   لازم است. این مقدار را از پورتال جاری بخوانید و hard-code نکنید.
 - همه پاسخ‌ها envelope دارند:
 
@@ -89,7 +89,7 @@ Postman: `docs/auth/internetbank-auth.postman_collection.json`
 
 ### ۳. تعیین رمز جدید (فقط اولین ورود)
 
-`POST /api/auth/portal/first-password` با header ‏`X-Metabase-Portal`
+`POST /api/auth/portal/first-password` با header ‏`X-Bon3-Portal`
 
 ```json
 { "password": "NewStrongPass123!", "passwordConfirmation": "NewStrongPass123!" }
@@ -102,8 +102,8 @@ Postman: `docs/auth/internetbank-auth.postman_collection.json`
 ### ۴. بعد از ورود
 
 `GET /api/auth/portal/me`، `POST /api/auth/portal/refresh` و
-`POST /api/auth/logout` مثل متابانک کار می‌کنند. برای refresh، header
-`X-CSRF-Token` برابر cookie قابل‌خواندن `mb_csrf` است.
+`POST /api/auth/logout` مثل بن سه کار می‌کنند. برای refresh، header
+`X-CSRF-Token` برابر cookie قابل‌خواندن `b3_csrf` است.
 
 ## خطاها
 
@@ -114,6 +114,6 @@ Postman: `docs/auth/internetbank-auth.postman_collection.json`
 | `missing_login_challenge`                 | 401       | challenge ورود نیست یا منقضی شده؛ برگشت به مرحله ۱         |
 | `missing_password_change`                 | 401       | زمان تعیین رمز تمام شده؛ برگشت به مرحله ۱                  |
 | `invalid_password_change`                 | 401       | token نامعتبر یا مربوط به پورتال دیگر؛ برگشت به مرحله ۱    |
-| `invalid_portal_project`                  | 422       | header ‏`X-Metabase-Portal` نیست یا نامعتبر است            |
+| `invalid_portal_project`                  | 422       | header ‏`X-Bon3-Portal` نیست یا نامعتبر است                |
 | `auth_rate_limited`                       | 429       | تلاش زیاد؛ به header ‏`Retry-After` (ثانیه) احترام بگذارید |
 | `metapod_timeout` / `metapod_unavailable` | 504 / 502 | متاپاد در دسترس نیست؛ «بعداً تلاش کنید»                    |

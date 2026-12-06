@@ -8,10 +8,10 @@ import { existsSync } from 'node:fs';
 
 // A widget may add rules or raise severities in eslint.widget.mjs (an array
 // of flat config objects); `pnpm run verify:kit` fails when it weakens a kit
-// rule. MBW_ESLINT_KIT_ONLY=1 resolves the kit rules alone for that check.
+// rule. B3W_ESLINT_KIT_ONLY=1 resolves the kit rules alone for that check.
 const widgetConfigFile = new URL('eslint.widget.mjs', import.meta.url);
 const widgetConfig =
-   process.env.MBW_ESLINT_KIT_ONLY !== '1' && existsSync(widgetConfigFile)
+   process.env.B3W_ESLINT_KIT_ONLY !== '1' && existsSync(widgetConfigFile)
       ? /** @type {{ default: import('eslint').Linter.Config[] }} */ (
            await import(widgetConfigFile.href)
         ).default

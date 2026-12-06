@@ -47,8 +47,8 @@ export const KIT_OWNED = [
    'projects/widget/src/lib/widget-theme.service.ts',
    'scripts/check-dependencies.d.mts',
    'scripts/check-dependencies.mjs',
-   'scripts/check-metabase-rules.d.mts',
-   'scripts/check-metabase-rules.mjs',
+   'scripts/check-bon3-rules.d.mts',
+   'scripts/check-bon3-rules.mjs',
    'scripts/check-template-size.mjs',
    'scripts/deduplicate-inline-assets.d.mts',
    'scripts/deduplicate-inline-assets.mjs',
@@ -62,7 +62,7 @@ export const KIT_OWNED = [
    'src/assets.d.ts',
    'src/deduplicate-inline-assets.spec.ts',
    'src/dependency-boundary.spec.ts',
-   'src/metabase-rules.spec.ts',
+   'src/bon3-rules.spec.ts',
    'src/preview-shell.spec.ts',
    'src/preview-shell.ts',
    'src/preview-theme-host.spec.ts',
@@ -163,7 +163,7 @@ function ignoredByWidget(files) {
    const run = kitOnly => {
       const result = spawnSync(process.execPath, ['-e', script], {
          encoding: 'utf8',
-         env: { ...process.env, MBW_ESLINT_KIT_ONLY: kitOnly ? '1' : '' }
+         env: { ...process.env, B3W_ESLINT_KIT_ONLY: kitOnly ? '1' : '' }
       });
       if (result.status !== 0) throw new Error(result.stderr);
       return new Set(JSON.parse(result.stdout));
@@ -184,7 +184,7 @@ function eslintRules(file, kitOnly) {
    `;
    const result = spawnSync(process.execPath, ['-e', script], {
       encoding: 'utf8',
-      env: { ...process.env, MBW_ESLINT_KIT_ONLY: kitOnly ? '1' : '' }
+      env: { ...process.env, B3W_ESLINT_KIT_ONLY: kitOnly ? '1' : '' }
    });
    if (result.status !== 0) {
       throw new Error(`ESLint could not resolve ${file}:\n${result.stderr}`);

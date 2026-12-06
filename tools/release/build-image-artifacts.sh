@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Builds one application and lays out the files its runtime image copies, so
 # the Dockerfiles and CI produce the same image content:
-#   portal-shell, metabase-control-portal -> <out>/browser/
-#   metabase-control                      -> <out>/app/ (src/, node_modules/)
+#   portal-shell, bon3-control-portal -> <out>/browser/
+#   bon3-control                      -> <out>/app/ (src/, node_modules/)
 #
 # CI runs `ci` on the runner, with the pnpm store in the runner cache
 # directory, and hands <out> to `docker build` as the `artifacts` context.
@@ -36,7 +36,7 @@ build() {
    pnpm exec nx build "$project" --configuration="$configuration" --skip-nx-cache
 
    case "$project" in
-      portal-shell | metabase-control-portal)
+      portal-shell | bon3-control-portal)
          cp -a "dist/apps/$project/browser" "$out/browser"
          # Precompress text assets for nginx gzip_static (-n: reproducible
          # output). /config is excluded because deployments may replace
@@ -48,12 +48,12 @@ build() {
             -o -name '*.txt' \) \
             -exec gzip -9 -k -n {} +
          ;;
-      metabase-control)
-         local libs="$out/app/node_modules/@metabase-workspace/control"
+      bon3-control)
+         local libs="$out/app/node_modules/@bon3"
          mkdir -p "$libs"
-         cp -a dist/apps/metabase-control/src "$out/app/src"
-         cp -a dist/libs/control/contracts "$libs/contracts"
-         cp -a dist/libs/control/validators "$libs/validators"
+         cp -a dist/apps/bon3-control/src "$out/app/src"
+         cp -a dist/libs/control/contracts "$libs/control-contracts"
+         cp -a dist/libs/control/validators "$libs/control-validators"
          ;;
       *)
          echo "No image layout for project: $project" >&2
@@ -103,7 +103,7 @@ ci() {
    rm -rf "$out"
    pnpm install --frozen-lockfile --ignore-scripts --store-dir "$PNPM_STORE_DIR"
    # Dependencies first: build adds the workspace libraries to node_modules.
-   if [[ "$project" == "metabase-control" ]]; then
+   if [[ "$project" == "bon3-control" ]]; then
       runtime_dependencies "$out"
    fi
    build "$project" production "$out"

@@ -45,6 +45,7 @@ testem.log
 .env
 .env/
 .env.production.example
+/env/*.env
 Thumbs.db
 
 .nx/cache
@@ -55,7 +56,7 @@ Thumbs.db
 .playwright-mcp/
 
 .angular
-docs/metabase-control.postman_collection.json
+docs/bon3-control.postman_collection.json
 
 .nx/polygraph
 .npmrc
@@ -65,5 +66,3 @@ RTK.md
 .nx/migrate-runs
 # Lighthouse CI local results
 .lighthouseci
-
-/env/*.env

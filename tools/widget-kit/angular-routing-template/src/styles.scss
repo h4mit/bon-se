@@ -2,14 +2,14 @@
 //
 // The build injects this file into the portal <head>, so it is visible to the
 // whole page. Every rule therefore starts with the widget root, which is the
-// widget's own custom element: `#{$mbw-widget-tag}` is injected by Vite from
+// widget's own custom element: `#{$b3w-widget-tag}` is injected by Vite from
 // `elementTag` in widget.manifest.json. Never style html, body, :root or an
-// unscoped `*` (scripts/check-metabase-rules.mjs fails the build). The host
+// unscoped `*` (scripts/check-bon3-rules.mjs fails the build). The host
 // disables this sheet while no instance is mounted.
 
 @use 'sass:meta';
 
-#{$mbw-widget-tag} {
+#{$b3w-widget-tag} {
    display: block;
 
    // Teyf utility classes (`d-flex`, `gap-2`, `ms-3`, `text-center`, ...),
@@ -21,7 +21,7 @@
    // for its fixed bottom navigation and exposes it as --shell-bottom-clearance
    // (0px on desktop and standalone pages). Size full-screen widgets to this
    // value, never to a raw 100dvh.
-   --mbw-available-height: calc(100dvh - var(--shell-bottom-clearance, 0px));
+   --b3w-available-height: calc(100dvh - var(--shell-bottom-clearance, 0px));
 
    font-family: var(--app-font-family, inherit);
    scrollbar-color: var(--color-border, #cbd5e1) transparent;
@@ -35,8 +35,8 @@
    }
 
    // Use on a page component that should fill the screen (e.g. a full page).
-   .mbw-fill-screen {
-      min-height: var(--mbw-available-height);
+   .b3w-fill-screen {
+      min-height: var(--b3w-available-height);
    }
 
    *::-webkit-scrollbar {

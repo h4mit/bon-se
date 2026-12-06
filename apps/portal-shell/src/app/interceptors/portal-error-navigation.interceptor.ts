@@ -3,11 +3,7 @@ import { Location } from '@angular/common';
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-   RuntimeConfigService,
-   SKIP_AUTH,
-   SKIP_ERROR_TOAST
-} from '@metabase-workspace/meta/core';
+import { RuntimeConfigService, SKIP_AUTH, SKIP_ERROR_TOAST } from '@bon3/core';
 import { catchError, throwError } from 'rxjs';
 
 const AUTH_ROUTES = [

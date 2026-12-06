@@ -5,10 +5,7 @@ import {
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { CONTROL_CLIENT_RUNTIME } from '../tokens/control-client-runtime.token';
-import {
-   MetabasePageAccessError,
-   MetabasePageService
-} from './metabase-page.service';
+import { Bon3PageAccessError, Bon3PageService } from './bon3-page.service';
 import { PortalMenuService } from './portal-menu.service';
 import { ServiceCategoryService } from './service-category.service';
 
@@ -23,9 +20,9 @@ describe('control client channel headers', () => {
             {
                provide: CONTROL_CLIENT_RUNTIME,
                useValue: {
-                  config: () => ({ tenantId: 'metabank', locale: 'fa' }),
+                  config: () => ({ tenantId: 'bon3', locale: 'fa' }),
                   channel: () => 'pwa',
-                  portalRoute: (path: string) => `/metabank/fa/${path}`
+                  portalRoute: (path: string) => `/bon3/fa/${path}`
                }
             }
          ]
@@ -36,13 +33,13 @@ describe('control client channel headers', () => {
    afterEach(() => http.verify());
 
    it('sends the generic channel header for rendered pages', () => {
-      TestBed.inject(MetabasePageService).rendered('dashboard').subscribe();
+      TestBed.inject(Bon3PageService).rendered('dashboard').subscribe();
 
       const request = http.expectOne(value =>
-         value.url.endsWith('/api/fa/metabank/pages/dashboard/rendered')
+         value.url.endsWith('/api/fa/bon3/pages/dashboard/rendered')
       );
-      expect(request.request.headers.get('x-metabase-channel')).toBe('pwa');
-      expect(request.request.headers.has('x-metabank-channel')).toBe(false);
+      expect(request.request.headers.get('x-bon3-channel')).toBe('pwa');
+      expect(request.request.headers.has('x-bon3-dev-channel')).toBe(false);
       request.flush({ data: { schema: { sections: [] } } });
    });
 
@@ -51,22 +48,22 @@ describe('control client channel headers', () => {
       menus.listVisible().subscribe();
 
       const request = http.expectOne(value =>
-         value.url.endsWith('/api/fa/metabank/menus')
+         value.url.endsWith('/api/fa/bon3/menus')
       );
-      expect(request.request.headers.get('x-metabase-channel')).toBe('pwa');
-      expect(request.request.headers.has('x-metabank-channel')).toBe(false);
+      expect(request.request.headers.get('x-bon3-channel')).toBe('pwa');
+      expect(request.request.headers.has('x-bon3-dev-channel')).toBe(false);
       request.flush({ data: [] });
 
       menus.refresh();
       http
-         .expectOne(value => value.url.endsWith('/api/fa/metabank/menus'))
+         .expectOne(value => value.url.endsWith('/api/fa/bon3/menus'))
          .flush({
             data: []
          });
    });
 
    it('refreshes rendered dashboard data on demand', () => {
-      const pages = TestBed.inject(MetabasePageService);
+      const pages = TestBed.inject(Bon3PageService);
       pages.rendered('dashboard').subscribe();
       http
          .expectOne(value => value.url.includes('/pages/dashboard/rendered'))
@@ -84,7 +81,7 @@ describe('control client channel headers', () => {
 
    it('preserves KYC access errors for route-level handling', () => {
       const error = vi.fn();
-      TestBed.inject(MetabasePageService)
+      TestBed.inject(Bon3PageService)
          .rendered('verified-service')
          .subscribe({ error });
 
@@ -97,15 +94,13 @@ describe('control client channel headers', () => {
             { status: 403, statusText: 'Forbidden' }
          );
 
-      expect(error).toHaveBeenCalledWith(expect.any(MetabasePageAccessError));
+      expect(error).toHaveBeenCalledWith(expect.any(Bon3PageAccessError));
       expect(error.mock.calls[0][0].code).toBe('kyc_required');
    });
 
    it('preserves a page permission denial for route-level handling', () => {
       const error = vi.fn();
-      TestBed.inject(MetabasePageService)
-         .rendered('transfer')
-         .subscribe({ error });
+      TestBed.inject(Bon3PageService).rendered('transfer').subscribe({ error });
 
       http
          .expectOne(value => value.url.includes('/pages/transfer/rendered'))

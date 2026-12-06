@@ -19,12 +19,12 @@ interface ApiErrorBody {
 }
 
 /**
- * MetaBase, and anything proxied through Control, always answers a failed
+ * Bon3, and anything proxied through Control, always answers a failed
  * request with a real non-2xx HTTP status and the ApiErrorResponse shape
  * above (see the "قرارداد خطا در Swagger" section of
  * docs/auth/authentication-authorization.md) — Control's proxy normalizes
  * both raw upstream formats below into it (see
- * apps/metabase-control/src/app/shared/errors/safe-upstream-error.ts and
+ * apps/bon3-control/src/app/shared/errors/safe-upstream-error.ts and
  * proxy-business-response.ts).
  *
  * Local dev that hits a team backend directly (bypassing Control's proxy,

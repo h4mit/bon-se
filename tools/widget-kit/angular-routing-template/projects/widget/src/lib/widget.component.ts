@@ -31,7 +31,7 @@ import { WidgetErrorFeedbackService } from './widget-error-feedback.service';
    standalone: true,
    changeDetection: ChangeDetectionStrategy.OnPush,
    imports: [RouterOutlet, TeyfAlert],
-   selector: 'mbw-widget-root',
+   selector: 'b3w-widget-root',
    template: `
       @if (feedback.message(); as text) {
          <div class="alert-layer">
@@ -180,7 +180,7 @@ export class WidgetComponent implements AfterViewInit {
    }
 
    private applyHostContext(context: WidgetContext | null): void {
-      const locale = context?.locale ?? window.MetaBaseWidgets?.locale ?? 'fa';
+      const locale = context?.locale ?? window.Bon3Widgets?.locale ?? 'fa';
       const dir = context?.dir ?? (locale === 'fa' ? 'rtl' : 'ltr');
       this.host.nativeElement.setAttribute('lang', locale);
       this.host.nativeElement.setAttribute('dir', dir);

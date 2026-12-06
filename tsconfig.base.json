@@ -15,44 +15,25 @@
       "skipLibCheck": true,
       "skipDefaultLibCheck": true,
       "paths": {
-         "@metabase-workspace/meta/core": ["./libs/meta/core/src/index.ts"],
-         "@metabase-workspace/meta/widget-contracts": [
-            "./libs/meta/widget-contracts/src/index.ts"
+         "@bon3/core": ["./libs/platform/core/src/index.ts"],
+         "@bon3/widget-contracts": [
+            "./libs/platform/widget-contracts/src/index.ts"
          ],
-         "@metabase-workspace/meta/portal-runtime": [
-            "./libs/meta/portal-runtime/src/index.ts"
+         "@bon3/portal-runtime": [
+            "./libs/platform/portal-runtime/src/index.ts"
          ],
-         "@metabase-workspace/meta/widget-runtime": [
-            "./libs/meta/widget-runtime/src/index.ts"
+         "@bon3/widget-runtime": [
+            "./libs/platform/widget-runtime/src/index.ts"
          ],
-         "@metabase-workspace/workspace-tools": [
-            "./tools/workspace-tools/src/index.ts"
-         ],
-         "@metabase-workspace/control/client": [
-            "./libs/control/client/src/index.ts"
-         ],
-         "@metabase-workspace/control/contracts": [
-            "./libs/control/contracts/src/index.ts"
-         ],
-         "@metabase-workspace/control/validators": [
-            "./libs/control/validators/src/index.ts"
-         ],
-         "@metabase-workspace/meta/ui": ["./libs/meta/ui/src/index.ts"],
-         "@metabase-workspace/meta/ui/*": ["./libs/meta/ui/src/*"],
-         "@metabase-workspace/dashboard": [
-            "./libs/meta/features/dashboard/src/index.ts"
-         ],
-         "@metabase-workspace/transfers": [
-            "./libs/meta/features/transfers/src/index.ts"
-         ],
-         "@metabase-workspace/shell": ["./libs/meta/shell/src/index.ts"],
-         "@metabase-workspace/meta/features/dashboard": [
-            "./libs/meta/features/dashboard/src/index.ts"
-         ],
-         "@metabase-workspace/meta/features/transfers": [
-            "./libs/meta/features/transfers/src/index.ts"
-         ],
-         "@metabase-workspace/meta/shell": ["./libs/meta/shell/src/index.ts"]
+         "@bon3/workspace-tools": ["./tools/workspace-tools/src/index.ts"],
+         "@bon3/control-client": ["./libs/control/client/src/index.ts"],
+         "@bon3/control-contracts": ["./libs/control/contracts/src/index.ts"],
+         "@bon3/control-validators": ["./libs/control/validators/src/index.ts"],
+         "@bon3/ui": ["./libs/platform/ui/src/index.ts"],
+         "@bon3/ui/*": ["./libs/platform/ui/src/*"],
+         "@bon3/dashboard": ["./libs/platform/features/dashboard/src/index.ts"],
+         "@bon3/transfers": ["./libs/platform/features/transfers/src/index.ts"],
+         "@bon3/shell": ["./libs/platform/shell/src/index.ts"]
       }
    },
    "exclude": [

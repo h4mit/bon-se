@@ -59,7 +59,7 @@ export default defineConfig({
    webServer: [
       {
          command:
-            `docker compose up -d mongo redis && METABASE_ADMIN_PORT=${apiPort} pnpm exec nx serve metabase-control --inspect=false --watch=false`,
+            `docker compose up -d mongo redis && BON3_ADMIN_PORT=${apiPort} pnpm exec nx serve bon3-control --inspect=false --watch=false`,
          url: `http://127.0.0.1:${apiPort}/api/healthz`,
          cwd: workspaceRoot,
          reuseExistingServer: true,

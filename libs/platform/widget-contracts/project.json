@@ -1,0 +1,35 @@
+{
+   "name": "widget-contracts",
+   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+   "sourceRoot": "libs/platform/widget-contracts/src",
+   "projectType": "library",
+   "release": {
+      "version": {
+         "manifestRootsToUpdate": ["dist/{projectRoot}"],
+         "currentVersionResolver": "git-tag",
+         "fallbackCurrentVersionResolver": "disk"
+      }
+   },
+   "tags": [
+      "scope:platform",
+      "type:contracts",
+      "platform:shared",
+      "distribution:publishable"
+   ],
+   "targets": {
+      "build": {
+         "executor": "@nx/js:tsc",
+         "outputs": ["{options.outputPath}"],
+         "options": {
+            "outputPath": "dist/libs/platform/widget-contracts",
+            "main": "libs/platform/widget-contracts/src/index.ts",
+            "tsConfig": "libs/platform/widget-contracts/tsconfig.lib.json"
+         }
+      },
+      "nx-release-publish": {
+         "options": {
+            "packageRoot": "dist/{projectRoot}"
+         }
+      }
+   }
+}

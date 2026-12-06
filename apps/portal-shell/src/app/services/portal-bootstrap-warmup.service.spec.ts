@@ -1,9 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
-import {
-   PortalRouteContextService,
-   RuntimeConfigService
-} from '@metabase-workspace/meta/core';
+import { PortalRouteContextService, RuntimeConfigService } from '@bon3/core';
 import { PortalBootstrapWarmup } from './portal-bootstrap-warmup.service';
 
 describe('PortalBootstrapWarmup', () => {
@@ -28,16 +25,16 @@ describe('PortalBootstrapWarmup', () => {
    });
 
    it('loads the portal context for a portal URL after the route context is ready', async () => {
-      create('/metabank/fa/dashboard').start();
+      create('/bon3/fa/dashboard').start();
 
       await Promise.resolve();
       await Promise.resolve();
 
       expect(runtime.initializeRouteContext).toHaveBeenCalledTimes(1);
-      expect(routeContext.load).toHaveBeenCalledWith('metabank', 'fa');
+      expect(routeContext.load).toHaveBeenCalledWith('bon3', 'fa');
    });
 
-   it.each(['/not-found', '/', '/metabank', '/metabank/xx/dashboard'])(
+   it.each(['/not-found', '/', '/bon3', '/bon3/xx/dashboard'])(
       'ignores %s',
       async pathname => {
          create(pathname).start();
@@ -52,7 +49,7 @@ describe('PortalBootstrapWarmup', () => {
    it('never throws when the context cannot be loaded', async () => {
       routeContext.load.mockRejectedValue(new Error('network'));
 
-      expect(() => create('/metabank/fa/dashboard').start()).not.toThrow();
+      expect(() => create('/bon3/fa/dashboard').start()).not.toThrow();
       await Promise.resolve();
    });
 });

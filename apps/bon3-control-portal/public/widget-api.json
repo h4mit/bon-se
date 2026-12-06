@@ -1,0 +1,869 @@
+{
+   "openapi": "3.0.3",
+   "info": {
+      "title": "Bon3 Widget Platform",
+      "version": "1.0.0",
+      "x-logo": {
+         "url": "/bon3-logo.svg",
+         "altText": "بن سه | Bon3"
+      },
+      "description": "سرعت، پایداری، یکپارچگی\n\n## راهنمای توسعهٔ ویجت‌های بن سه\n\nویجت‌های بن سه، **Web Component** های مستقل هستند که در قالب فایل‌های JavaScript استاتیک بسته‌بندی می‌شوند و توسط پورتال نئوبانک بارگذاری می‌شوند.\n\n### چرخه عمر یک ویجت\n\n```\n1. توسعه  → ساخت Web Component + manifest\n2. انتشار  → آپلود در Widget Release Registry\n3. اتصال  → Widget Binding به پورتال\n4. اجرا    → بارگذاری خودکار توسط پورتال\n```\n\n### ساختار یک ویجت\n\n```js\n// widget.ts\nclass MyWidget extends HTMLElement {\n  connectedCallback() {\n    const root = this.attachShadow({ mode: 'open' });\n    root.innerHTML = `<section class=\"widget\">محتوا</section>`;\n  }\n}\n\ncustomElements.define('b3w-my-widget', MyWidget);\n\nwindow.Bon3Widgets ??= { widgets: {} };\nwindow.Bon3Widgets.widgets['widget.my_widget'] = 'b3w-my-widget';\n```\n\n### دسترسی به سرویس‌های بانکی\n\nویجت‌ها برای فراخوانی API از **Proxy** استفاده می‌کنند. هر درخواست به‌صورت خودکار با توکن کاربر احراز هویت می‌شود:\n\n```js\nconst res = await fetch('/api/banking/v1/accounts');\nconst data = await res.json();\n```"
+   },
+   "servers": [
+      {
+         "url": "http://127.0.0.1:4301",
+         "description": "Bon3 Control (local dev)"
+      }
+   ],
+   "tags": [
+      {
+         "name": "Proxy",
+         "x-displayName": "پراکسی سرویس‌ها",
+         "description": "ویجت‌ها می‌توانند از طریق پراکسی، سرویس‌های بانکی را فراخوانی کنند. درخواست‌ها با توکن Metapod کاربر جاری امضا می‌شوند و مسیریابی بر اساس `microserviceKey` و `version` انجام می‌گیرد.\n\n> **نکته امنیتی:** متدهای HTTP مجاز، پارامترهای Query مجاز و آدرس مقصد برای هر مسیر در ادمین پنل تعریف می‌شوند."
+      },
+      {
+         "name": "Portal",
+         "x-displayName": "پورتال",
+         "description": "API عمومی پورتال که توسط پورتال نئوبانک برای دریافت صفحات، روتر و سرویس‌ها استفاده می‌شود."
+      },
+      {
+         "name": "Widget Release",
+         "x-displayName": "مدیریت نسخه ویجت",
+         "description": "API آپلود و مدیریت نسخه‌های ویجت. فقط کاربران با دسترسی `admin` مجاز هستند."
+      },
+      {
+         "name": "Auth",
+         "x-displayName": "احراز هویت",
+         "description": "API احراز هویت مبتنی بر Metapod. توکن‌های اصلی فقط در نشست امن backend ذخیره می‌شوند."
+      }
+   ],
+   "x-tagGroups": [
+      {
+         "name": "توسعه ویجت",
+         "tags": ["Proxy"]
+      },
+      {
+         "name": "پورتال",
+         "tags": ["Portal"]
+      },
+      {
+         "name": "مدیریت",
+         "tags": ["Widget Release", "Auth"]
+      }
+   ],
+   "paths": {
+      "/api/{microserviceKey}/{version}/{path}": {
+         "get": {
+            "tags": ["Proxy"],
+            "summary": "فراخوانی سرویس (GET)",
+            "description": "درخواست GET را به microservice هدف پراکسی می‌کند. توکن Metapod از نشست backend خوانده و به سرور هدف ارسال می‌شود.",
+            "operationId": "proxyGet",
+            "parameters": [
+               {
+                  "$ref": "#/components/parameters/microserviceKey"
+               },
+               {
+                  "$ref": "#/components/parameters/version"
+               },
+               {
+                  "$ref": "#/components/parameters/proxyPath"
+               }
+            ],
+            "responses": {
+               "200": {
+                  "$ref": "#/components/responses/ProxySuccess"
+               },
+               "401": {
+                  "$ref": "#/components/responses/Unauthorized"
+               },
+               "404": {
+                  "$ref": "#/components/responses/ProxyNotFound"
+               },
+               "502": {
+                  "$ref": "#/components/responses/BadGateway"
+               }
+            }
+         },
+         "post": {
+            "tags": ["Proxy"],
+            "summary": "فراخوانی سرویس (POST)",
+            "description": "درخواست POST را به microservice هدف پراکسی می‌کند.",
+            "operationId": "proxyPost",
+            "parameters": [
+               {
+                  "$ref": "#/components/parameters/microserviceKey"
+               },
+               {
+                  "$ref": "#/components/parameters/version"
+               },
+               {
+                  "$ref": "#/components/parameters/proxyPath"
+               }
+            ],
+            "requestBody": {
+               "description": "بدنه درخواست — به‌صورت مستقیم به سرور هدف ارسال می‌شود",
+               "content": {
+                  "application/json": {
+                     "schema": {
+                        "type": "object"
+                     }
+                  }
+               }
+            },
+            "responses": {
+               "200": {
+                  "$ref": "#/components/responses/ProxySuccess"
+               },
+               "401": {
+                  "$ref": "#/components/responses/Unauthorized"
+               },
+               "404": {
+                  "$ref": "#/components/responses/ProxyNotFound"
+               },
+               "502": {
+                  "$ref": "#/components/responses/BadGateway"
+               }
+            }
+         },
+         "put": {
+            "tags": ["Proxy"],
+            "summary": "فراخوانی سرویس (PUT)",
+            "operationId": "proxyPut",
+            "parameters": [
+               {
+                  "$ref": "#/components/parameters/microserviceKey"
+               },
+               {
+                  "$ref": "#/components/parameters/version"
+               },
+               {
+                  "$ref": "#/components/parameters/proxyPath"
+               }
+            ],
+            "requestBody": {
+               "content": {
+                  "application/json": {
+                     "schema": {
+                        "type": "object"
+                     }
+                  }
+               }
+            },
+            "responses": {
+               "200": {
+                  "$ref": "#/components/responses/ProxySuccess"
+               },
+               "401": {
+                  "$ref": "#/components/responses/Unauthorized"
+               },
+               "404": {
+                  "$ref": "#/components/responses/ProxyNotFound"
+               }
+            }
+         },
+         "delete": {
+            "tags": ["Proxy"],
+            "summary": "فراخوانی سرویس (DELETE)",
+            "operationId": "proxyDelete",
+            "parameters": [
+               {
+                  "$ref": "#/components/parameters/microserviceKey"
+               },
+               {
+                  "$ref": "#/components/parameters/version"
+               },
+               {
+                  "$ref": "#/components/parameters/proxyPath"
+               }
+            ],
+            "responses": {
+               "200": {
+                  "$ref": "#/components/responses/ProxySuccess"
+               },
+               "401": {
+                  "$ref": "#/components/responses/Unauthorized"
+               },
+               "404": {
+                  "$ref": "#/components/responses/ProxyNotFound"
+               }
+            }
+         }
+      },
+      "/api/{lang}/{portalName}/pages/{pageName}/rendered": {
+         "get": {
+            "tags": ["Portal"],
+            "summary": "دریافت صفحه رندرشده",
+            "description": "اسکیمای صفحه را به همراه لیست ویجت‌های اتصال‌یافته و آدرس فایل JS هر ویجت برمی‌گرداند. پورتال نئوبانک از این endpoint برای بارگذاری صفحه استفاده می‌کند.",
+            "operationId": "getRenderedPage",
+            "parameters": [
+               {
+                  "$ref": "#/components/parameters/lang"
+               },
+               {
+                  "$ref": "#/components/parameters/portalName"
+               },
+               {
+                  "$ref": "#/components/parameters/pageName"
+               }
+            ],
+            "responses": {
+               "200": {
+                  "description": "صفحه رندرشده با لیست ویجت‌ها",
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "$ref": "#/components/schemas/RenderedPage"
+                        },
+                        "example": {
+                           "pageName": "home",
+                           "schema": {
+                              "layout": "grid",
+                              "columns": 2
+                           },
+                           "widgets": [
+                              {
+                                 "widgetKey": "widget.mobile_topup",
+                                 "version": "1.0.0",
+                                 "entryUrl": "/uploads/widgets/mobile-topup-1.0.0.js",
+                                 "elementTag": "b3w-mobile-topup"
+                              }
+                           ]
+                        }
+                     }
+                  }
+               },
+               "404": {
+                  "$ref": "#/components/responses/NotFound"
+               }
+            }
+         }
+      },
+      "/api/{lang}/{portalName}/router": {
+         "get": {
+            "tags": ["Portal"],
+            "summary": "دریافت روتر پورتال",
+            "description": "نقشه مسیرها و متادیتای صفحات پورتال را برمی‌گرداند.",
+            "operationId": "getPortalRouter",
+            "parameters": [
+               {
+                  "$ref": "#/components/parameters/lang"
+               },
+               {
+                  "$ref": "#/components/parameters/portalName"
+               }
+            ],
+            "responses": {
+               "200": {
+                  "description": "آرایه مسیرهای پورتال",
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "type": "array",
+                           "items": {
+                              "$ref": "#/components/schemas/PortalRoute"
+                           }
+                        }
+                     }
+                  }
+               }
+            }
+         }
+      },
+      "/api/{lang}/{portalName}/services": {
+         "get": {
+            "tags": ["Portal"],
+            "summary": "دریافت منوی سرویس‌ها",
+            "description": "لیست سرویس‌های فعال پورتال را برمی‌گرداند تا در منوی سرویس‌ها نمایش داده شود.",
+            "operationId": "getServices",
+            "parameters": [
+               {
+                  "$ref": "#/components/parameters/lang"
+               },
+               {
+                  "$ref": "#/components/parameters/portalName"
+               }
+            ],
+            "responses": {
+               "200": {
+                  "description": "لیست سرویس‌های فعال",
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "type": "array",
+                           "items": {
+                              "$ref": "#/components/schemas/ServiceMenuItem"
+                           }
+                        }
+                     }
+                  }
+               }
+            }
+         }
+      },
+      "/api/admin/widget-release/upload": {
+         "post": {
+            "tags": ["Widget Release"],
+            "summary": "آپلود فایل ویجت",
+            "description": "فایل JavaScript ویجت را به همراه فایل manifest آپلود می‌کند. فایل پس از تأیید integrity در پوشه uploads ذخیره می‌شود.",
+            "operationId": "uploadWidget",
+            "requestBody": {
+               "required": true,
+               "content": {
+                  "multipart/form-data": {
+                     "schema": {
+                        "type": "object",
+                        "required": ["file", "manifest"],
+                        "properties": {
+                           "file": {
+                              "type": "string",
+                              "format": "binary",
+                              "description": "فایل JavaScript ویجت (bundle شده)"
+                           },
+                           "manifest": {
+                              "type": "string",
+                              "format": "binary",
+                              "description": "فایل widget.manifest.json"
+                           }
+                        }
+                     }
+                  }
+               }
+            },
+            "responses": {
+               "201": {
+                  "description": "ویجت با موفقیت آپلود شد",
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "$ref": "#/components/schemas/WidgetRelease"
+                        }
+                     }
+                  }
+               },
+               "400": {
+                  "$ref": "#/components/responses/BadRequest"
+               },
+               "401": {
+                  "$ref": "#/components/responses/Unauthorized"
+               }
+            }
+         }
+      },
+      "/api/admin/widget-release": {
+         "get": {
+            "tags": ["Widget Release"],
+            "summary": "لیست تمام ویجت‌ها",
+            "operationId": "listWidgetReleases",
+            "responses": {
+               "200": {
+                  "description": "لیست ویجت‌ها",
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "type": "array",
+                           "items": {
+                              "$ref": "#/components/schemas/WidgetRelease"
+                           }
+                        }
+                     }
+                  }
+               }
+            }
+         }
+      },
+      "/api/admin/widget-release/{widgetId}/{version}/status": {
+         "patch": {
+            "tags": ["Widget Release"],
+            "summary": "تغییر وضعیت ویجت",
+            "description": "وضعیت ویجت را به `active` یا `deprecated` تغییر می‌دهد.",
+            "operationId": "updateWidgetStatus",
+            "parameters": [
+               {
+                  "name": "widgetId",
+                  "in": "path",
+                  "required": true,
+                  "schema": {
+                     "type": "string",
+                     "example": "widget.mobile_topup"
+                  }
+               },
+               {
+                  "name": "version",
+                  "in": "path",
+                  "required": true,
+                  "schema": {
+                     "type": "string",
+                     "example": "1.0.0"
+                  }
+               }
+            ],
+            "requestBody": {
+               "content": {
+                  "application/json": {
+                     "schema": {
+                        "type": "object",
+                        "required": ["status"],
+                        "properties": {
+                           "status": {
+                              "type": "string",
+                              "enum": ["active", "deprecated", "pending"]
+                           }
+                        }
+                     }
+                  }
+               }
+            },
+            "responses": {
+               "200": {
+                  "description": "وضعیت به‌روزرسانی شد"
+               },
+               "404": {
+                  "$ref": "#/components/responses/NotFound"
+               }
+            }
+         }
+      },
+      "/api/auth/portal/start": {
+         "post": {
+            "tags": ["Auth"],
+            "summary": "شروع ورود با شماره موبایل و رمز عبور",
+            "description": "ورود phone/password و OTP را از طریق Metapod انجام می‌دهد. توکن اصلی در نشست امن backend ذخیره می‌شود.",
+            "operationId": "startPortalLogin",
+            "requestBody": {
+               "required": true,
+               "content": {
+                  "application/json": {
+                     "schema": {
+                        "type": "object",
+                        "required": ["phone", "password"],
+                        "properties": {
+                           "phone": {
+                              "type": "string",
+                              "example": "09121234567"
+                           },
+                           "password": {
+                              "type": "string",
+                              "format": "password",
+                              "example": "secret"
+                           }
+                        }
+                     }
+                  }
+               }
+            },
+            "responses": {
+               "200": {
+                  "description": "challenge ساخته شد و شناسه آن در کوکی HttpOnly ذخیره شد",
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "$ref": "#/components/schemas/AuthProfile"
+                        }
+                     }
+                  }
+               },
+               "401": {
+                  "$ref": "#/components/responses/Unauthorized"
+               }
+            }
+         }
+      },
+      "/api/auth/portal/refresh": {
+         "post": {
+            "tags": ["Auth"],
+            "summary": "تمدید توکن",
+            "description": "با استفاده از refresh token، access token را تمدید می‌کند.",
+            "operationId": "refreshToken",
+            "responses": {
+               "200": {
+                  "description": "توکن با موفقیت تمدید شد"
+               },
+               "401": {
+                  "$ref": "#/components/responses/Unauthorized"
+               }
+            }
+         }
+      },
+      "/api/auth/logout": {
+         "post": {
+            "tags": ["Auth"],
+            "summary": "خروج از سیستم",
+            "operationId": "logout",
+            "responses": {
+               "200": {
+                  "description": "خروج موفق — کوکی‌ها پاک شدند"
+               }
+            }
+         }
+      },
+      "/api/auth/csrf": {
+         "get": {
+            "tags": ["Auth"],
+            "summary": "دریافت CSRF token",
+            "description": "توکن CSRF را برمی‌گرداند. باید در header `X-CSRF-Token` همه درخواست‌های mutating ارسال شود.",
+            "operationId": "getCsrf",
+            "responses": {
+               "200": {
+                  "description": "CSRF token",
+                  "content": {
+                     "application/json": {
+                        "schema": {
+                           "type": "object",
+                           "properties": {
+                              "token": {
+                                 "type": "string"
+                              }
+                           }
+                        }
+                     }
+                  }
+               }
+            }
+         }
+      }
+   },
+   "components": {
+      "parameters": {
+         "microserviceKey": {
+            "name": "microserviceKey",
+            "in": "path",
+            "required": true,
+            "description": "کلید microservice تعریف‌شده در ادمین پنل",
+            "schema": {
+               "type": "string",
+               "example": "banking"
+            }
+         },
+         "version": {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "description": "نسخه API microservice",
+            "schema": {
+               "type": "string",
+               "example": "v1"
+            }
+         },
+         "proxyPath": {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "description": "مسیر endpoint در سرور هدف",
+            "schema": {
+               "type": "string",
+               "example": "accounts/summary"
+            }
+         },
+         "lang": {
+            "name": "lang",
+            "in": "path",
+            "required": true,
+            "description": "کد زبان",
+            "schema": {
+               "type": "string",
+               "example": "fa",
+               "enum": ["fa", "en"]
+            }
+         },
+         "portalName": {
+            "name": "portalName",
+            "in": "path",
+            "required": true,
+            "description": "نام پورتال",
+            "schema": {
+               "type": "string",
+               "example": "neobank"
+            }
+         },
+         "pageName": {
+            "name": "pageName",
+            "in": "path",
+            "required": true,
+            "description": "نام صفحه",
+            "schema": {
+               "type": "string",
+               "example": "home"
+            }
+         }
+      },
+      "responses": {
+         "ProxySuccess": {
+            "description": "پاسخ از microservice هدف — فرمت بسته به سرویس متفاوت است",
+            "content": {
+               "application/json": {
+                  "schema": {
+                     "type": "object"
+                  }
+               }
+            }
+         },
+         "Unauthorized": {
+            "description": "احراز هویت نشده — توکن منقضی یا موجود نیست",
+            "content": {
+               "application/json": {
+                  "schema": {
+                     "$ref": "#/components/schemas/ErrorResponse"
+                  },
+                  "example": {
+                     "message": "metapod_token_missing",
+                     "statusCode": 401
+                  }
+               }
+            }
+         },
+         "ProxyNotFound": {
+            "description": "مسیر پراکسی تعریف نشده یا غیرفعال است",
+            "content": {
+               "application/json": {
+                  "schema": {
+                     "$ref": "#/components/schemas/ErrorResponse"
+                  },
+                  "example": {
+                     "message": "proxy_not_found",
+                     "statusCode": 404
+                  }
+               }
+            }
+         },
+         "NotFound": {
+            "description": "موجودیت یافت نشد",
+            "content": {
+               "application/json": {
+                  "schema": {
+                     "$ref": "#/components/schemas/ErrorResponse"
+                  }
+               }
+            }
+         },
+         "BadRequest": {
+            "description": "درخواست نامعتبر",
+            "content": {
+               "application/json": {
+                  "schema": {
+                     "$ref": "#/components/schemas/ErrorResponse"
+                  }
+               }
+            }
+         },
+         "BadGateway": {
+            "description": "microservice هدف در دسترس نیست",
+            "content": {
+               "application/json": {
+                  "schema": {
+                     "$ref": "#/components/schemas/ErrorResponse"
+                  },
+                  "example": {
+                     "message": "upstream_unreachable",
+                     "statusCode": 502
+                  }
+               }
+            }
+         }
+      },
+      "schemas": {
+         "WidgetManifest": {
+            "type": "object",
+            "description": "فایل `widget.manifest.json` که در کنار bundle ویجت قرار می‌گیرد",
+            "required": [
+               "widgetId",
+               "version",
+               "elementTag",
+               "globalName",
+               "displayName",
+               "entry"
+            ],
+            "properties": {
+               "widgetId": {
+                  "type": "string",
+                  "description": "شناسه یکتای ویجت — فرمت: `widget.<snake_case_name>`",
+                  "example": "widget.mobile_topup"
+               },
+               "version": {
+                  "type": "string",
+                  "description": "نسخه معنایی ویجت (semver)",
+                  "example": "1.0.0"
+               },
+               "elementTag": {
+                  "type": "string",
+                  "description": "نام Custom Element — باید با `b3w-` شروع شود",
+                  "example": "b3w-mobile-topup"
+               },
+               "globalName": {
+                  "type": "string",
+                  "description": "نام متغیر global برای IIFE bundle",
+                  "example": "Bon3MobileTopupWidget"
+               },
+               "displayName": {
+                  "type": "string",
+                  "description": "نام نمایشی ویجت در پنل ادمین",
+                  "example": "Mobile Topup"
+               },
+               "entry": {
+                  "type": "string",
+                  "description": "نام فایل bundle اصلی",
+                  "example": "index.js"
+               }
+            }
+         },
+         "WidgetRelease": {
+            "type": "object",
+            "properties": {
+               "widgetId": {
+                  "type": "string",
+                  "example": "widget.mobile_topup"
+               },
+               "version": {
+                  "type": "string",
+                  "example": "1.0.0"
+               },
+               "elementTag": {
+                  "type": "string",
+                  "example": "b3w-mobile-topup"
+               },
+               "entry": {
+                  "type": "string",
+                  "example": "index.js"
+               },
+               "entryUrl": {
+                  "type": "string",
+                  "example": "/uploads/widgets/mobile-topup-1.0.0.js"
+               },
+               "integrity": {
+                  "type": "string",
+                  "example": "sha256-xFx4qlx..."
+               },
+               "status": {
+                  "type": "string",
+                  "enum": ["pending", "active", "deprecated"],
+                  "example": "active"
+               },
+               "channel": {
+                  "type": "string",
+                  "enum": ["stable", "beta", "canary"],
+                  "example": "stable"
+               },
+               "uploadedAt": {
+                  "type": "string",
+                  "format": "date-time"
+               }
+            }
+         },
+         "RenderedPage": {
+            "type": "object",
+            "properties": {
+               "pageName": {
+                  "type": "string"
+               },
+               "schema": {
+                  "type": "object",
+                  "description": "اسکیمای صفحه تعریف‌شده توسط ادمین"
+               },
+               "widgets": {
+                  "type": "array",
+                  "items": {
+                     "$ref": "#/components/schemas/WidgetSlot"
+                  }
+               }
+            }
+         },
+         "WidgetSlot": {
+            "type": "object",
+            "properties": {
+               "widgetKey": {
+                  "type": "string",
+                  "example": "widget.mobile_topup"
+               },
+               "version": {
+                  "type": "string",
+                  "example": "1.0.0"
+               },
+               "entryUrl": {
+                  "type": "string",
+                  "example": "/uploads/widgets/mobile-topup-1.0.0.js"
+               },
+               "elementTag": {
+                  "type": "string",
+                  "example": "b3w-mobile-topup"
+               }
+            }
+         },
+         "PortalRoute": {
+            "type": "object",
+            "properties": {
+               "path": {
+                  "type": "string",
+                  "example": "/home"
+               },
+               "pageName": {
+                  "type": "string",
+                  "example": "home"
+               },
+               "title": {
+                  "type": "string"
+               },
+               "icon": {
+                  "type": "string"
+               }
+            }
+         },
+         "ServiceMenuItem": {
+            "type": "object",
+            "properties": {
+               "key": {
+                  "type": "string",
+                  "example": "mobile_topup"
+               },
+               "title": {
+                  "type": "string"
+               },
+               "icon": {
+                  "type": "string"
+               },
+               "route": {
+                  "type": "string"
+               },
+               "isActive": {
+                  "type": "boolean"
+               }
+            }
+         },
+         "AuthProfile": {
+            "type": "object",
+            "properties": {
+               "phone": {
+                  "type": "string"
+               },
+               "displayName": {
+                  "type": "string"
+               },
+               "roles": {
+                  "type": "array",
+                  "items": {
+                     "type": "string"
+                  }
+               },
+               "permissions": {
+                  "type": "array",
+                  "items": {
+                     "type": "string"
+                  }
+               }
+            }
+         },
+         "ErrorResponse": {
+            "type": "object",
+            "properties": {
+               "message": {
+                  "type": "string"
+               },
+               "statusCode": {
+                  "type": "integer"
+               },
+               "error": {
+                  "type": "string"
+               }
+            }
+         }
+      }
+   }
+}

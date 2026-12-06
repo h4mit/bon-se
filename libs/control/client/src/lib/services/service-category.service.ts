@@ -9,7 +9,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable, retry, timeout, timer } from 'rxjs';
 import { CONTROL_CLIENT_RUNTIME } from '../tokens/control-client-runtime.token';
-import { metabaseApiUrl } from '@metabase-workspace/meta/core';
+import { bon3ApiUrl } from '@bon3/core';
 import { KeyedRequestCache } from '../utils/keyed-request-cache';
 
 function localizedLabel(item: LocalizedLabels, locale: string): string {
@@ -39,7 +39,7 @@ export class ServiceCategoryService {
       // KYC level, so a login must never reuse the anonymous result.
       const key = `${locale}:${tenantId}:${channel}:${this.runtime.viewer?.() ?? ''}`;
 
-      const path = metabaseApiUrl(`portal/${tenantId}/service-category`);
+      const path = bon3ApiUrl(`portal/${tenantId}/service-category`);
       return this.cache.get(
          key,
          () =>

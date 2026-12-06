@@ -12,11 +12,11 @@
 
 ## Applicationها
 
-| موضوع                      | سند                                                                              |
-| -------------------------- | -------------------------------------------------------------------------------- |
-| Control API architecture   | [`apps/metabase-control-architecture.md`](apps/metabase-control-architecture.md) |
-| Control API implementation | [`apps/metabase-control-backend.md`](apps/metabase-control-backend.md)           |
-| Control Portal             | [`apps/metabase-control-portal.md`](apps/metabase-control-portal.md)             |
+| موضوع                      | سند                                                                      |
+| -------------------------- | ------------------------------------------------------------------------ |
+| Control API architecture   | [`apps/bon3-control-architecture.md`](apps/bon3-control-architecture.md) |
+| Control API implementation | [`apps/bon3-control-backend.md`](apps/bon3-control-backend.md)           |
+| Control Portal             | [`apps/bon3-control-portal.md`](apps/bon3-control-portal.md)             |
 
 ## قراردادهای دامنه
 

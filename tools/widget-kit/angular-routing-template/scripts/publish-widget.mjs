@@ -101,10 +101,10 @@ function pack() {
 }
 
 function getWidgetName(manifest) {
-   if (!/^mbw-[a-z0-9-]+$/.test(manifest.elementTag)) {
-      throw new Error('elementTag must look like mbw-loan-overview');
+   if (!/^b3w-[a-z0-9-]+$/.test(manifest.elementTag)) {
+      throw new Error('elementTag must look like b3w-loan-overview');
    }
-   return manifest.elementTag.replace(/^mbw-/, '');
+   return manifest.elementTag.replace(/^b3w-/, '');
 }
 
 function readJson(path) {

@@ -10,8 +10,8 @@ set -eu
 # Wildcard sources such as https://*.cdn.example must not be glob-expanded.
 set -f
 
-output=${METABASE_SECURITY_HEADERS_OUTPUT:-/etc/nginx/conf.d/metabase-security-headers.inc}
-profile=${METABASE_CSP_PROFILE:-portal}
+output=${BON3_SECURITY_HEADERS_OUTPUT:-/etc/nginx/conf.d/bon3-security-headers.inc}
+profile=${BON3_CSP_PROFILE:-portal}
 
 fail() {
    echo "render-security-headers: $1" >&2
@@ -35,10 +35,10 @@ origins() {
    printf '%s' "$result"
 }
 
-widget_origins=$(origins METABASE_CSP_WIDGET_ORIGINS "${METABASE_CSP_WIDGET_ORIGINS:-}")
-connect_origins=$(origins METABASE_CSP_CONNECT_ORIGINS "${METABASE_CSP_CONNECT_ORIGINS:-}")
-frame_origins=$(origins METABASE_CSP_FRAME_ORIGINS "${METABASE_CSP_FRAME_ORIGINS:-}")
-frame_ancestors=$(origins METABASE_CSP_FRAME_ANCESTORS "${METABASE_CSP_FRAME_ANCESTORS:-}")
+widget_origins=$(origins BON3_CSP_WIDGET_ORIGINS "${BON3_CSP_WIDGET_ORIGINS:-}")
+connect_origins=$(origins BON3_CSP_CONNECT_ORIGINS "${BON3_CSP_CONNECT_ORIGINS:-}")
+frame_origins=$(origins BON3_CSP_FRAME_ORIGINS "${BON3_CSP_FRAME_ORIGINS:-}")
+frame_ancestors=$(origins BON3_CSP_FRAME_ANCESTORS "${BON3_CSP_FRAME_ANCESTORS:-}")
 
 rum_origin=''
 if [ "${ELASTIC_RUM_ENABLED:-false}" = 'true' ] && [ -n "${ELASTIC_RUM_SERVER_URL:-}" ]; then
@@ -57,7 +57,7 @@ case "$profile" in
       worker_sources="'self' blob:"
       ;;
    *)
-      fail "METABASE_CSP_PROFILE must be portal or control"
+      fail "BON3_CSP_PROFILE must be portal or control"
       ;;
 esac
 

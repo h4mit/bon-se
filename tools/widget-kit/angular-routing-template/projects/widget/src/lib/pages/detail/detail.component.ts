@@ -6,7 +6,7 @@ import { TeyfButton } from '@teyf/angular/button';
    standalone: true,
    changeDetection: ChangeDetectionStrategy.OnPush,
    imports: [RouterLink, TeyfButton],
-   selector: 'mbw-detail',
+   selector: 'b3w-detail',
    template: `
       <header>
          <span>{{ kindLabel }}</span>

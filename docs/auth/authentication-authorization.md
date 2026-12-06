@@ -2,14 +2,14 @@
 
 این سند مرجع فنی احراز هویت و مجوزدهی برای سه بخش زیر است:
 
-- `metabase-control`: BFF و enforcement point اصلی
+- `bon3-control`: BFF و enforcement point اصلی
 - `portal-shell`: پورتال کاربران نهایی
-- `metabase-control-portal`: پنل مدیریت و طراحی پورتال‌ها
+- `bon3-control-portal`: پنل مدیریت و طراحی پورتال‌ها
 
 آخرین قرارداد مبنا، collection نهایی Metapod با مسیرهای
 `/api/metapod/v1/auth/*`، `/api/metapod/v1/metati/*` و endpointهای `/me` است.
 
-## ورود metabase-control-portal
+## ورود bon3-control-portal
 
 Control Portal از Metapod، Keycloak، OTP، registration یا password reset
 استفاده نمی‌کند. ورود آن یک API داخلی مجزا است:
@@ -48,7 +48,7 @@ actor ذخیره می‌کند؛ phone، token، cookie و payload عملیات 
 مسیرهای `/admin/*` به logout اجباری نیاز ندارند؛ guard پیش از use case، claims
 authoritative شامل `subject` را از رکورد جاری کاربر جایگزین می‌کند.
 
-`METABASE_CONTROL_ALLOWED_IPS` نیز دسترسی به
+`BON3_CONTROL_ALLOWED_IPS` نیز دسترسی به
 `/api/auth/control/*`، `/api/admin/*` و `/api/docs/*` را به شبکه
 داخلی محدود می‌کند.
 
@@ -57,9 +57,9 @@ authoritative شامل `subject` را از رکورد جاری کاربر جای
 ```text
 Browser / PWA / Native WebView
               |
-              | فقط metabase-control
+              | فقط bon3-control
               v
-      metabase-control (BFF)
+      bon3-control (BFF)
               |
               | فقط API عمومی Metapod
               v
@@ -82,7 +82,14 @@ Browser / PWA / Native WebView
 - client-side guard فقط UX است؛ authorization واقعی روی هر endpoint backend
   با permission انجام می‌شود.
 
-انتخاب تم به session معتبر پورتال متصل است. backend از `mb_session`، user داخلی
+وقتی شناسهٔ پورتال بن سه با project سرویس متاپاد فرق دارد، در محیط BFF متغیر
+`BON3_METAPOD_PROJECT_MAP` را با یک شیء JSON تنظیم کنید. نمونه برای projectهای
+فعلی متاپاد `{"bon3":"metabank","bon3-partner":"metati"}` است. نگاشت فقط در
+درخواست‌های خروجی به متاپاد اعمال می‌شود. کلید نشست‌ها و مقدار هدر `X-Bon3-Portal`
+همچنان شناسهٔ پورتال بن سه است. اگر پورتالی در نگاشت نباشد، همان شناسه به‌عنوان
+project ارسال می‌شود. بن سه مقدار نامعتبر را هنگام راه‌اندازی رد می‌کند.
+
+انتخاب تم به session معتبر پورتال متصل است. backend از `b3_session`، user داخلی
 متصل به subject پایدار Metapod و `portalName` همان session را استخراج می‌کند؛
 browser حق ارسال user ID یا portal name در body این API را ندارد. رکورد با کلید
 یکتای `(userId, portalName)` ذخیره می‌شود. `GET` در نبود preference یا پس از حذف
@@ -102,7 +109,7 @@ collection اضافه کند. تا قبل از آن، اضافه‌کردن toke
 
 ## Portal login
 
-### Browser → metabase-control
+### Browser → bon3-control
 
 | مرحله            | Endpoint                           | Body                                                           |
 | ---------------- | ---------------------------------- | -------------------------------------------------------------- |
@@ -118,7 +125,7 @@ collection اضافه کند. تا قبل از آن، اضافه‌کردن toke
 Browser نباید `challenge_id`، password در verify، access token یا refresh token
 ارسال کند.
 
-### metabase-control → Metapod
+### bon3-control → Metapod
 
 | مرحله   | Endpoint                            | Body/Header                                 |
 | ------- | ----------------------------------- | ------------------------------------------- |
@@ -132,7 +139,7 @@ Browser نباید `challenge_id`، password در verify، access token یا ref
 `/me` یک مرحله مستقل است: بعد از verify موفق و هنگام اولین ورود به بخش اصلی
 پورتال فراخوانی می‌شود. verify نباید در داخل خودش `/me` را صدا بزند.
 
-اگر `mb_session` در درخواست `/me` وجود نداشته باشد ولی `mb_access` معتبر باشد،
+اگر `b3_session` در درخواست `/me` وجود نداشته باشد ولی `b3_access` معتبر باشد،
 BFF فقط زمانی cookie نشست را بازیابی می‌کند که digest همان access token به یک
 نشست فعال همان کاربر Portal در MongoDB متصل باشد. tokenهای Control Portal و
 نشست‌های ناشناخته، منقضی یا غیرفعال همچنان با `missing_session` رد می‌شوند.
@@ -150,7 +157,7 @@ versioned خانواده‌ی `widget-profile-*` را می‌پذیرد. این 
 سپس از endpoint احراز‌شده‌ی
 `POST /api/auth/portal/check-credentials` استفاده می‌کند؛ BFF نیز با access
 token سروری نشست، `POST /api/metapod/v1/me/check-credentials` را صدا می‌زند و
-تطابق portal نشست با `X-Metabase-Portal` جاری را کنترل می‌کند.
+تطابق portal نشست با `X-Bon3-Portal` جاری را کنترل می‌کند.
 این endpoint تعلق username به کاربر جاری و password را بدون OTP و بدون صدور
 token بررسی می‌کند. فقط بعد از پاسخ موفق، Host credential را با
 `BIOMETRY_CURRENT_SET` در Keychain/Android Keystore ذخیره می‌کند؛ نسخه
@@ -190,7 +197,7 @@ Intentهای `portal.auth.biometric.*.v1` فقط در طول عمر authenticati
 ## Registration
 
 ثبت‌نام فقط برای portalهایی فعال می‌شود که در auth registry frontend اجازه
-دارند؛ flow فعلی مربوط به `metabank` است.
+دارند؛ flow فعلی مربوط به `bon3` است.
 
 | Browser → BFF                                                                                            | BFF → Metapod                                                                                                                           |
 | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -202,27 +209,28 @@ Intentهای `portal.auth.biometric.*.v1` فقط در طول عمر authenticati
 verify ثبت‌نام token صادر نمی‌کند. بعد از فعال‌سازی حساب، کاربر باید با flow
 Portal Login وارد شود.
 
-## Metati registration
+## Partner registration
 
-ثبت‌نام Metati یک flow چهارمرحله‌ای مستقل است و از endpointهای عمومی register
+ثبت‌نام پورتال همکار یک flow چهارمرحله‌ای مستقل است و از endpointهای عمومی register
 استفاده نمی‌کند:
 
-| Browser → BFF                                                                                         | BFF → Metapod                                                                                                      |
-| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `POST /api/auth/portal/metati/register` با `childNationalCode`, `childBirthDate`, `parentPhoneNumber` | `POST /api/metapod/v1/metati/register` با `child_national_code`, `child_birth_date`, `parent_phone_number`         |
-| `POST /api/auth/portal/metati/register/resend` با body خالی                                           | `POST /api/metapod/v1/metati/register/resend` با `challenge_id`                                                    |
-| `POST /api/auth/portal/metati/register/verify` با `otp`                                               | `POST /api/metapod/v1/metati/register/verify` با `challenge_id`, `otp`                                             |
-| `POST /api/auth/portal/metati/register/complete` با `username`, `password`, `passwordConfirmation`    | `POST /api/metapod/v1/metati/register/complete` با `challenge_id`, `username`, `password`, `password_confirmation` |
+| Browser → BFF                                                                                          | BFF → Metapod                                                                                                      |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `POST /api/auth/portal/partner/register` با `childNationalCode`, `childBirthDate`, `parentPhoneNumber` | `POST /api/metapod/v1/metati/register` با `child_national_code`, `child_birth_date`, `parent_phone_number`         |
+| `POST /api/auth/portal/partner/register/resend` با body خالی                                           | `POST /api/metapod/v1/metati/register/resend` با `challenge_id`                                                    |
+| `POST /api/auth/portal/partner/register/verify` با `otp`                                               | `POST /api/metapod/v1/metati/register/verify` با `challenge_id`, `otp`                                             |
+| `POST /api/auth/portal/partner/register/complete` با `username`, `password`, `passwordConfirmation`    | `POST /api/metapod/v1/metati/register/complete` با `challenge_id`, `username`, `password`, `password_confirmation` |
 
 Metapod این challenge را در قرارداد بیرونی خود `challenge_id` می‌نامد؛ BFF
 آن را به‌عنوان `challengeId` داخلی فقط در cookie رمز‌شده و `HttpOnly` نگهداری
 می‌کند و هرگز به Browser برنمی‌گرداند. پاسخ
-مرحله complete داده یا token ندارد و فقط حساب را فعال می‌کند؛ کاربر پس از آن
-از flow عادی login با project برابر `metati` وارد می‌شود. برای policy پروفایل
-Metati مسیر `/api/metapod/v1/metati/me/profile` و مسیر تصمیم
+مرحله complete داده یا token ندارد و فقط حساب را فعال می‌کند. کاربر سپس در
+پورتال `bon3-partner` وارد می‌شود. برای دسترسی به همان حساب، این پورتال را در
+`BON3_METAPOD_PROJECT_MAP` به project برابر `metati` نگاشت کنید. برای policy پروفایل
+پورتال همکار مسیر `/api/metapod/v1/metati/me/profile` و مسیر تصمیم
 `attributes.has_account` استفاده می‌شود. اطلاعات کامل کاربر از
 `/api/metapod/v1/metati/me` قابل دریافت است.
-هیچ‌کدام از مراحل ثبت‌نام Metati به access token یا header از نوع
+هیچ‌کدام از مراحل ثبت‌نام پورتال همکار به access token یا header از نوع
 `Authorization` نیاز ندارند.
 
 ## اینترنت‌بانک: اولین ورود و تغییر اجباری رمز
@@ -240,9 +248,9 @@ Portal Login است. در اولین ورود، verify متاپاد به‌جا�
 
 در این حالت `verify-otp` نشستی باز نمی‌کند و
 `{ ok: true, passwordChangeRequired: true, expiresIn }` برمی‌گرداند. BFF token
-را در cookie رمز‌شده و `HttpOnly` به نام `mb_password_change` نگه می‌دارد که
+را در cookie رمز‌شده و `HttpOnly` به نام `b3_password_change` نگه می‌دارد که
 فقط به `/api/auth/portal/first-password` فرستاده می‌شود و به پورتال شروع ورود
-گره خورده است؛ `X-Metabase-Portal` متفاوت با `invalid_password_change` رد
+گره خورده است؛ `X-Bon3-Portal` متفاوت با `invalid_password_change` رد
 می‌شود. پس از موفقیت، متاپاد همه نشست‌ها را revoke می‌کند و کاربر دوباره با
 رمز جدید و OTP وارد می‌شود. این رفتار عمومی است و برای هر پورتالی که project
 متاپادش `password_change_required` برگرداند کار می‌کند.
@@ -252,8 +260,8 @@ Portal Login است. در اولین ورود، verify متاپاد به‌جا�
 
 ## Username recovery
 
-برای `metabank` و `metati` (header ‏`X-Metabase-Portal` فقط روی `forgot`). challenge در cookie
-‏`HttpOnly` ‏`mb_username_forgot` می‌ماند و به browser نمی‌رسد.
+برای `bon3` و `bon3-partner` (header ‏`X-Bon3-Portal` فقط روی `forgot`). challenge در cookie
+‏`HttpOnly` ‏`b3_username_forgot` می‌ماند و به browser نمی‌رسد.
 
 | Browser → BFF                                                       | BFF → Metapod                                                                           |
 | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -299,34 +307,34 @@ Browser هیچ access/refresh tokenی برای change-password، refresh یا lo
 
 ## Cookie model
 
-| Cookie                      | محتوا                                 | دسترسی Browser JS | Path                               | حداکثر عمر            |
-| --------------------------- | ------------------------------------- | ----------------- | ---------------------------------- | --------------------- |
-| `mb_login_challenge`        | state رمز‌شده login challenge         | `HttpOnly`        | `/`                                | ۱۲۰ ثانیه             |
-| `mb_registration_challenge` | challenge ثبت‌نام رمز‌شده             | `HttpOnly`        | `/api/auth/portal/register`        | ۱۲۰ ثانیه             |
-| `mb_metati_registration`    | challenge رمز‌شده ثبت‌نام Metati      | `HttpOnly`        | `/api/auth/portal/metati/register` | ۱۲۰ ثانیه             |
-| `mb_password_reset`         | challenge یا reset token رمز‌شده      | `HttpOnly`        | `/api/auth/portal/password-reset`  | ۶۰۰ ثانیه             |
-| `mb_password_change`        | token یک‌بارمصرف تغییر رمز اولین ورود | `HttpOnly`        | `/api/auth/portal/first-password`  | عمر token (۳۰۰ ثانیه) |
-| `mb_session`                | شناسه opaque نشست BFF                 | `HttpOnly`        | `/`                                | عمر refresh session   |
-| `mb_access`                 | JWT داخلی بن سه، نه token متاپاد      | `HttpOnly`        | `/`                                | حداکثر ۸ ساعت         |
-| `mb_csrf`                   | CSRF token                            | قابل خواندن       | `/`                                | عمر session           |
-| `mb_viewer`                 | HMAC سطح KYC، نقش و دسترسی کاربر      | قابل خواندن       | `/`                                | حداکثر ۸ ساعت         |
+| Cookie                      | محتوا                                  | دسترسی Browser JS | Path                                | حداکثر عمر            |
+| --------------------------- | -------------------------------------- | ----------------- | ----------------------------------- | --------------------- |
+| `b3_login_challenge`        | state رمز‌شده login challenge          | `HttpOnly`        | `/`                                 | ۱۲۰ ثانیه             |
+| `b3_registration_challenge` | challenge ثبت‌نام رمز‌شده              | `HttpOnly`        | `/api/auth/portal/register`         | ۱۲۰ ثانیه             |
+| `b3_partner_registration`   | challenge رمز‌شده ثبت‌نام پورتال همکار | `HttpOnly`        | `/api/auth/portal/partner/register` | ۱۲۰ ثانیه             |
+| `b3_password_reset`         | challenge یا reset token رمز‌شده       | `HttpOnly`        | `/api/auth/portal/password-reset`   | ۶۰۰ ثانیه             |
+| `b3_password_change`        | token یک‌بارمصرف تغییر رمز اولین ورود  | `HttpOnly`        | `/api/auth/portal/first-password`   | عمر token (۳۰۰ ثانیه) |
+| `b3_session`                | شناسه opaque نشست BFF                  | `HttpOnly`        | `/`                                 | عمر refresh session   |
+| `b3_access`                 | JWT داخلی بن سه، نه token متاپاد       | `HttpOnly`        | `/`                                 | حداکثر ۸ ساعت         |
+| `b3_csrf`                   | CSRF token                             | قابل خواندن       | `/`                                 | عمر session           |
+| `b3_viewer`                 | HMAC سطح KYC، نقش و دسترسی کاربر       | قابل خواندن       | `/`                                 | حداکثر ۸ ساعت         |
 
 کش منوی خدمات بر اساس پورتال، زبان، کانال، هویت، نقش‌ها، مجوزها و سطح KYC جدا می‌شود.
 دسترسی و KYC صفحهٔ متصل نیز با policy مشترک صفحه اعمال می‌شود؛ تغییر سطح KYC نباید
-منوی سطح قبلی را از کش برگرداند. نسخهٔ کلید `metabase:service-category:v3:` است؛
+منوی سطح قبلی را از کش برگرداند. نسخهٔ کلید `bon3:service-category:v3:` است؛
 کلیدهای نسخهٔ قبلی مصرف نمی‌شوند و با TTL موجود منقضی می‌شوند.
 
-`mb_viewer` فقط برای این است که Portal Shell بفهمد BFF توکن را با سطح KYC یا
+`b3_viewer` فقط برای این است که Portal Shell بفهمد BFF توکن را با سطح KYC یا
 نقش دیگری دوباره صادر کرده (مثلاً بعد از KYC از طریق سرویسی با
 `refreshesSession`) و داده‌های per-user را بدون polling دوباره بگیرد. مقدار آن
-HMAC با کلیدی است که با HKDF از `METABASE_AUTH_SECRET` مشتق می‌شود؛ چون فضای
+HMAC با کلیدی است که با HKDF از `BON3_AUTH_SECRET` مشتق می‌شود؛ چون فضای
 شماره موبایل کوچک است، hash ساده قابل برگرداندن بود و HMAC بدون کلید سرور قابل
 محاسبه یا برگرداندن نیست. سرور هرگز این cookie را نمی‌خواند، پس دست‌کاری آن
-هیچ دسترسی‌ای نمی‌دهد؛ `mb_access` و `mb_session` همچنان `HttpOnly` هستند.
+هیچ دسترسی‌ای نمی‌دهد؛ `b3_access` و `b3_session` همچنان `HttpOnly` هستند.
 
 وضعیت غیرحساس دیده‌شدن intro با کلید portal-specific در `localStorage` ثبت
 می‌شود. Portal Shell هم‌زمان cookie قابل‌خواندن، host-only و
-`SameSite=Lax` با نام `metabase_portal_intro_v1_<portalName>` و عمر یک سال
+`SameSite=Lax` با نام `bon3_portal_intro_v1_<portalName>` و عمر یک سال
 می‌نویسد تا در Safari Private Mode یا WebViewهایی که Storage API را رد می‌کنند
 از نمایش تکراری intro جلوگیری شود. این cookie هیچ identity، token یا challenge
 ای ندارد و remote authentication widget مستقیماً storage مرورگر را مدیریت
@@ -337,7 +345,7 @@ HMAC با کلیدی است که با HKDF از `METABASE_AUTH_SECRET` مشتق 
 باشد. در نتیجه cookie فقط به hostname عمومی همان response تعلق دارد و بین
 subdomainها share نمی‌شود. gateway/CDN نیز مجاز نیست `Domain` را به cookie اضافه
 یا بازنویسی کند. قبل از ورود controllerهای Portal Auth، backend مقدار
-`X-Metabase-Portal` را با `Origin.hostname` یا hostname معتبر request و فهرست
+`X-Bon3-Portal` را با `Origin.hostname` یا hostname معتبر request و فهرست
 `domains` همان portal تطبیق می‌دهد؛ mismatch باید پیش از هر `Set-Cookie`
 fail-closed شود. فهرست خالی `domains` نیز برای browser auth مجاز نیست و با
 `portal_domain_not_configured` رد می‌شود. port جزو scope استاندارد cookie نیست؛ محیط local برای جداسازی
@@ -354,19 +362,19 @@ CSRF مستثنا است تا قرارداد ثابت authentication widget را
 ## Authorization source of truth
 
 Metapod identity را authenticate و policyها را evaluate می‌کند. پاسخ `/me`
-باید فقط permission نهایی user را برگرداند. `metabase-control` نتیجه را normalize
+باید فقط permission نهایی user را برگرداند. `bon3-control` نتیجه را normalize
 و روی routeهای backend enforce می‌کند. UI همان permissionها را برای مخفی‌کردن
 route/menu/action استفاده می‌کند، اما تصمیم نهایی همیشه backend است.
 
 نبود permission، resource ناشناخته، scope ناشناخته یا user بدون group همگی
 به معنی deny هستند.
 
-## دسترسی metabase-control-portal
+## دسترسی bon3-control-portal
 
 Resource authorization:
 
 ```text
-metabase-control-portal
+bon3-control-portal
 ```
 
 Scopeها:
@@ -663,7 +671,7 @@ access token و refresh token نباید به frontend یا log نشت کنند.
 
 ## Related documents
 
-- `docs/apps/metabase-control-portal.md`
+- `docs/apps/bon3-control-portal.md`
 - `docs/metapod/password-reset-contract.md`
 - `docs/architecture/README.md`
 - `docs/operations/README.md`
@@ -701,8 +709,8 @@ validation در details آرایه پیام دارد و upstream می‌توان
 درخواست عادی داخل Portal Shell با HTTP 401 یک بار از مسیر refresh کوکی‌محور
 بازیابی می‌شود. پاسخ موفق `{ok: true}` به معنی تمدید کوکی سرور است؛ انتظار
 access/refresh token در بدنه مرورگر وجود ندارد. درخواست اصلی پس از موفقیت تکرار می‌شود.
-بدون cookie قابل‌خواندن `mb_csrf` نشستی برای تمدید وجود ندارد و browser اصلاً refresh
-نمی‌فرستد؛ سرور نیز برای درخواست بدون `mb_session` پیش از بررسی CSRF پاسخ
+بدون cookie قابل‌خواندن `b3_csrf` نشستی برای تمدید وجود ندارد و browser اصلاً refresh
+نمی‌فرستد؛ سرور نیز برای درخواست بدون `b3_session` پیش از بررسی CSRF پاسخ
 `401/missing_session` می‌دهد.
 اگر refresh با 401 یا `403/csrf_invalid` رد شود، 401 درخواست اصلی برای interceptor
 ناوبری حفظ می‌شود و مسیر login همان پورتال و زبان با replaceUrl باز می‌شود.
@@ -712,7 +720,7 @@ access/refresh token در بدنه مرورگر وجود ندارد. درخوا�
 
 ## Communications sessions
 
-Portal mailbox routes `/api/portal/:portalName/:lang/communications/**` require a live, hydrated portal session and verify the route portal against its server-owned internal user reference. The raw SSE stream revalidates the session before each batch and at its 15-second heartbeat; logout, expiry or access-token rebinding closes it at the next check. Internal `/api/admin/communications/:portalName/:userId/**` routes use authoritative control identity, `admin.manage`, the existing internal IP boundary and CSRF on writes. There is no public bot webhook or browser-provided owner identity. See [communications contract](../architecture/communications.md) and [Postman collection](metabase-communications.postman_collection.json).
+Portal mailbox routes `/api/portal/:portalName/:lang/communications/**` require a live, hydrated portal session and verify the route portal against its server-owned internal user reference. The raw SSE stream revalidates the session before each batch and at its 15-second heartbeat; logout, expiry or access-token rebinding closes it at the next check. Internal `/api/admin/communications/:portalName/:userId/**` routes use authoritative control identity, `admin.manage`, the existing internal IP boundary and CSRF on writes. There is no public bot webhook or browser-provided owner identity. See [communications contract](../architecture/communications.md) and [Postman collection](bon3-communications.postman_collection.json).
 
 ### Communication widget authorization
 
@@ -721,6 +729,6 @@ The host uses its mounted release ID as `ServiceIntentContext.sourceServiceId`; 
 ### کوکی‌ها روی دامنهٔ بدون HTTPS
 
 در production همهٔ کوکی‌های احراز هویت `Secure` هستند و مرورگر آن‌ها را روی HTTP
-نگه نمی‌دارد. `METABASE_INSECURE_COOKIE_HOSTS` (فهرست hostها با ویرگول) فقط برای
+نگه نمی‌دارد. `BON3_INSECURE_COOKIE_HOSTS` (فهرست hostها با ویرگول) فقط برای
 تست موقت یک دامنه که هنوز HTTPS ندارد این ویژگی را خاموش می‌کند و نباید روی دامنهٔ
 واقعی مشتری بماند. کوکی‌ها روی این hostها بدون رمزنگاری جابه‌جا می‌شوند.

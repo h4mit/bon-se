@@ -83,12 +83,12 @@ describe('production dependency boundary', () => {
 
       expect(viteConfig).toMatch(/angular\(\{[\s\S]*?jit:\s*false/);
       expect(viteConfig).toContain('isSharedRuntimeDependency');
-      expect(viteConfig).toContain('MetaBaseWidgetRuntime.modules.angularCore');
+      expect(viteConfig).toContain('Bon3WidgetRuntime.modules.angularCore');
       // Teyf owns adapter externalization; the host supplies namespace paths.
       expect(viteConfig).toContain(
-         'MetaBaseWidgetRuntime.modules.angularForms'
+         'Bon3WidgetRuntime.modules.angularForms'
       );
-      expect(viteConfig).toContain('MetaBaseWidgetRuntime.modules.teyf');
+      expect(viteConfig).toContain('Bon3WidgetRuntime.modules.teyf');
       expect(viteConfig).toContain("from '@teyf/design-system/postcss'");
       expect(viteConfig).toContain("from '@teyf/angular/build'");
    });
@@ -119,7 +119,7 @@ describe('production dependency boundary', () => {
          runtime?: { id?: string; version?: string };
       };
       expect(manifest.runtime).toEqual({
-         id: 'metabase-angular',
+         id: 'bon3-angular',
          version: '2.0.0'
       });
    });

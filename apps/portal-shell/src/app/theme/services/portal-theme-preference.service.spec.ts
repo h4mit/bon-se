@@ -8,16 +8,16 @@ import { TestBed } from '@angular/core/testing';
 import {
    AppSettingsService,
    IntentBus,
-   metabaseApiUrl,
+   bon3ApiUrl,
    PortalRouteContextService,
    RuntimeConfigService
-} from '@metabase-workspace/meta/core';
+} from '@bon3/core';
 import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PortalThemePreferenceService } from './portal-theme-preference.service';
 
 describe('PortalThemePreferenceService', () => {
-   const themeUrl = metabaseApiUrl('auth/portal/theme');
+   const themeUrl = bon3ApiUrl('auth/portal/theme');
    const settingsState = signal({ theme: 'default' });
    const setTheme = vi.fn((name: string) => settingsState.set({ theme: name }));
    const routeContext = signal({ authenticationRequired: true });
@@ -44,7 +44,7 @@ describe('PortalThemePreferenceService', () => {
                provide: RuntimeConfigService,
                useValue: {
                   config: () => ({
-                     tenantId: 'metati',
+                     tenantId: 'bon3-partner',
                      theme: 'default',
                      branding: { defaultTheme: 'default' }
                   }),
@@ -69,7 +69,7 @@ describe('PortalThemePreferenceService', () => {
       const { service, http } = setup();
       const result = service.load();
       http.expectOne(themeUrl).flush({
-         portalName: 'metati',
+         portalName: 'bon3-partner',
          name: 'sport'
       });
 
@@ -81,7 +81,9 @@ describe('PortalThemePreferenceService', () => {
       const { service, http } = setup();
       const first = service.load();
       const concurrent = service.load();
-      http.expectOne(themeUrl).flush({ portalName: 'metati', name: 'sport' });
+      http
+         .expectOne(themeUrl)
+         .flush({ portalName: 'bon3-partner', name: 'sport' });
       await Promise.all([first, concurrent]);
 
       await service.load();
@@ -89,7 +91,9 @@ describe('PortalThemePreferenceService', () => {
 
       viewer = 'user-2';
       const next = service.load();
-      http.expectOne(themeUrl).flush({ portalName: 'metati', name: 'nature' });
+      http
+         .expectOne(themeUrl)
+         .flush({ portalName: 'bon3-partner', name: 'nature' });
       await next;
       expect(setTheme).toHaveBeenLastCalledWith('nature');
       http.verify();
@@ -105,7 +109,9 @@ describe('PortalThemePreferenceService', () => {
       expect(setTheme).not.toHaveBeenCalled();
 
       const retried = service.load();
-      http.expectOne(themeUrl).flush({ portalName: 'metati', name: 'sport' });
+      http
+         .expectOne(themeUrl)
+         .flush({ portalName: 'bon3-partner', name: 'sport' });
       await retried;
       expect(setTheme).toHaveBeenCalledWith('sport');
       http.verify();
@@ -117,7 +123,7 @@ describe('PortalThemePreferenceService', () => {
       const request = http.expectOne(themeUrl);
       expect(request.request.method).toBe('PUT');
       expect(request.request.body).toEqual({ name: 'nature' });
-      request.flush({ portalName: 'metati', name: 'nature' });
+      request.flush({ portalName: 'bon3-partner', name: 'nature' });
 
       await expect(result).resolves.toBe('nature');
       expect(setTheme).toHaveBeenCalledWith('nature');
@@ -159,6 +165,6 @@ describe('PortalThemePreferenceService', () => {
 
       const request = http.expectOne(themeUrl);
       expect(request.request.body).toEqual({ name: 'sport' });
-      request.flush({ portalName: 'metati', name: 'sport' });
+      request.flush({ portalName: 'bon3-partner', name: 'sport' });
    });
 });

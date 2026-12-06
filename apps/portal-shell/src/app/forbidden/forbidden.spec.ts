@@ -6,7 +6,7 @@ import {
    LocalizationService,
    PortalRouteContextService,
    RuntimeConfigService
-} from '@metabase-workspace/meta/core';
+} from '@bon3/core';
 import { Forbidden } from './forbidden';
 
 describe('Forbidden', () => {
@@ -16,7 +16,7 @@ describe('Forbidden', () => {
    const router = { navigateByUrl: vi.fn() };
    const runtime = {
       config: vi.fn(() => ({ locale: 'fa' })),
-      portalRoute: vi.fn(() => '/metabank/fa/dashboard')
+      portalRoute: vi.fn(() => '/bon3/fa/dashboard')
    };
    const routeContext = { accessError: vi.fn(() => null) };
    const i18n = { t: vi.fn(() => 'دسترسی غیرمجاز') };
@@ -66,9 +66,8 @@ describe('Forbidden', () => {
       fixture.componentInstance.goBack();
 
       expect(location.back).not.toHaveBeenCalled();
-      expect(router.navigateByUrl).toHaveBeenCalledWith(
-         '/metabank/fa/dashboard',
-         { replaceUrl: true }
-      );
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/bon3/fa/dashboard', {
+         replaceUrl: true
+      });
    });
 });

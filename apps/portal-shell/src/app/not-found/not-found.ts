@@ -1,7 +1,7 @@
 import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { RuntimeConfigService } from '@metabase-workspace/meta/core';
+import { RuntimeConfigService } from '@bon3/core';
 import { goBackOrHome } from '../utils/navigate-back';
 import { NavigationHistory } from '../services/navigation-history.service';
 

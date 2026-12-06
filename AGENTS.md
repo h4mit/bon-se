@@ -24,7 +24,7 @@
 Before any material change:
 
 1. Read [`docs/engineering/agent-guidelines.md`](docs/engineering/agent-guidelines.md).
-2. Invoke the project skill [`metabase-workspace-engineer`](.agents/skills/metabase-workspace-engineer/SKILL.md).
+2. Invoke the project skill [`bon3-workspace-engineer`](.agents/skills/bon3-workspace-engineer/SKILL.md).
 3. Use `angular-developer` for Angular 22 work and `nestjs-software-engineer` for NestJS 11 work.
 4. Inspect `git status`; preserve user changes and avoid unrelated edits.
 5. Query the Nx graph/targets instead of relying on this memory when exact state matters.
@@ -33,7 +33,7 @@ The architecture overview is [`docs/architecture/README.md`](docs/architecture/R
 
 ## Non-negotiable architecture
 
-- `portal-shell` and `metabase-control-portal` call only `metabase-control` from the browser.
+- `portal-shell` and `bon3-control-portal` call only `bon3-control` from the browser.
 - Portal user identity belongs to Metapod; Control Portal identity belongs to the internal MongoDB-backed control auth.
 - A portal user's selected theme is Bon3-owned preference data keyed by the internal user reference and portal; browser input never supplies the owner identity.
 - Control Portal never uses Metapod, Keycloak, OTP, registration, or password-reset flows.
@@ -43,14 +43,14 @@ The architecture overview is [`docs/architecture/README.md`](docs/architecture/R
 - Do not add direct Keycloak, PostgreSQL, Kafka, or domain-level Elastic integrations. Observability uses the approved RUM/OTLP -> Collector -> Elastic boundary only.
 - Startup must not seed portals, pages, widgets, or users. Use explicit APIs and reviewed migrations.
 - A portal may be public. Absence of an active authentication widget must not block the portal.
-- Never hard-code `metabank`; portal identity comes from `/:portalName/:lang` and backend context.
+- Never hard-code `bon3`; portal identity comes from `/:portalName/:lang` and backend context.
 
 ## Project map
 
 ### Applications
 
-- `apps/metabase-control`: NestJS control-plane API/BFF for auth, portal catalog, pages/layouts, widgets, proxying, storage integration, and observability.
-- `apps/metabase-control-portal`: internal Angular admin UI for users, portals, pages, layouts, services, and widget releases.
+- `apps/bon3-control`: NestJS control-plane API/BFF for auth, portal catalog, pages/layouts, widgets, proxying, storage integration, and observability.
+- `apps/bon3-control-portal`: internal Angular admin UI for users, portals, pages, layouts, services, and widget releases.
 - `apps/portal-shell`: Angular web/PWA/Capacitor host for dynamic portals and remote widgets.
 
 ### Control libraries
@@ -61,18 +61,18 @@ The architecture overview is [`docs/architecture/README.md`](docs/architecture/R
 
 ### Meta libraries
 
-- `libs/meta/core`: generic frontend infrastructure, localization, settings, HTTP, errors, loading, theme, and intents.
-- `libs/meta/ui`: shared UI primitives/composition.
-- `libs/meta/shell`: portal shell features, menu, navigation, and authentication widget host.
-- `libs/meta/portal-runtime`: rendered page/layout/slot execution and KYC filtering.
-- `libs/meta/widget-contracts`: framework-free host/widget browser contract.
-- `libs/meta/widget-runtime`: remote script loading, SRI, custom elements, context/config, events, and cleanup.
-- `libs/meta/features/dashboard` and `libs/meta/features/transfers`: installed reference features.
+- `libs/platform/core`: generic frontend infrastructure, localization, settings, HTTP, errors, loading, theme, and intents.
+- `libs/platform/ui`: shared UI primitives/composition.
+- `libs/platform/shell`: portal shell features, menu, navigation, and authentication widget host.
+- `libs/platform/portal-runtime`: rendered page/layout/slot execution and KYC filtering.
+- `libs/platform/widget-contracts`: framework-free host/widget browser contract.
+- `libs/platform/widget-runtime`: remote script loading, SRI, custom elements, context/config, events, and cleanup.
+- `libs/platform/features/dashboard` and `libs/platform/features/transfers`: installed reference features.
 
 ### Tooling
 
 - `tools/widget-kit`: independent widget repository templates and artifact validation/publishing.
-- `tools/widget-runtime`: shared widget runtime (`metabase-angular@2.0.0`, an ES module: Angular, RxJS, Angular forms, Teyf's page theme and one lazy chunk per Teyf component).
+- `tools/widget-runtime`: shared widget runtime (`bon3-angular@2.0.0`, an ES module: Angular, RxJS, Angular forms, Teyf's page theme and one lazy chunk per Teyf component).
 - `tools/workspace-tools`: local Nx plugin/generators.
 - `tools/mobile`, `tools/i18n` and `tools/dev`: focused operational tooling. There are no manual database migrations; production MongoDB indexes are owned by the database team (`docs/operations/mongodb-indexes.md`).
 
@@ -80,7 +80,7 @@ The architecture overview is [`docs/architecture/README.md`](docs/architecture/R
 
 - Keep applications standalone, zoneless, signal-first, and on built-in template control flow.
 - Prefer `input()`, `output()`, `model()`, `signal()`, `computed()`, and `linkedSignal()`.
-- Keep components small and independent (template ≤ 150 lines, class ≤ 250 lines, no style-budget increase): extract states, dialogs, pickers and SVG illustrations into their own components; split multi-business forms into child sections bound to the parent `FormGroup` via `ControlContainer`. Enforced in reviews; see the `metabase-workspace-engineer` skill.
+- Keep components small and independent (template ≤ 150 lines, class ≤ 250 lines, no style-budget increase): extract states, dialogs, pickers and SVG illustrations into their own components; split multi-business forms into child sections bound to the parent `FormGroup` via `ControlContainer`. Enforced in reviews; see the `bon3-workspace-engineer` skill.
 - Keep writable signals private and expose readonly state.
 - Use `effect()` only for side effects; derive state with `computed()` or `linkedSignal()`.
 - Use `inject()` and lazy standalone routes. Do not add NgModules or `zone.js`.
@@ -90,7 +90,7 @@ The architecture overview is [`docs/architecture/README.md`](docs/architecture/R
 - Keep RxJS at async boundaries; use `toSignal()` for UI-facing observable state and `takeUntilDestroyed()` for subscriptions.
 - Use `HttpClient` with relative `/api` URLs and host interceptors. Do not duplicate transport/envelope/error handling in widgets.
 - Preserve `@angular/localize`/XLIFF. `fa` is RTL and `en` is LTR; document direction and layout must update together.
-- Use Teyf through its Angular adapters: every component lists the ones it renders (`imports: [TeyfMenuItem]` from `@teyf/angular/menu-item`); no `CUSTOM_ELEMENTS_SCHEMA` and never the `@teyf/design-system` root. Bon3 provides one version of Teyf per page. Widgets load Teyf components lazily from `MetaBaseWidgetRuntime.modules.teyf`. The runtime also provides Teyf's page theme when the page does not load it, while Portal Shell loads it from `index.html`.
+- Use Teyf through its Angular adapters: every component lists the ones it renders (`imports: [TeyfMenuItem]` from `@teyf/angular/menu-item`); no `CUSTOM_ELEMENTS_SCHEMA` and never the `@teyf/design-system` root. Bon3 provides one version of Teyf per page. Widgets load Teyf components lazily from `Bon3WidgetRuntime.modules.teyf`. The runtime also provides Teyf's page theme when the page does not load it, while Portal Shell loads it from `index.html`.
 - Route/menu/button permission checks improve UX but never replace backend authorization.
 
 ## Native mobile rules
@@ -127,7 +127,7 @@ See `docs/architecture/widget-secure-storage.md`.
 - Repositories hold persistence only; business rules live in services or pure `*.policy.ts` functions. Controllers stay thin (DTO in, use case call, response out).
 - Inject `Logger` instead of `new Logger()` or `console.*`. Shared spec fixtures go in `*.test-helpers.ts` (excluded from the app build).
 - Services (proxy target + access contract) are written only through `/admin/services` (`ServicesAdminService`), which orders the two writes without transactions; the proxy reads targets and contracts, and there are no proxy-rule records.
-- ESLint warnings are defects: `nx lint metabase-control` must report zero warnings.
+- ESLint warnings are defects: `nx lint bon3-control` must report zero warnings.
 
 ## Authentication and authorization
 
@@ -166,9 +166,9 @@ See `docs/architecture/widget-secure-storage.md`.
 - Schema `padding` is normalized (`"16"` -> `16px`, invalid dropped). Keep bottom-navigation clearance (`--shell-bottom-clearance`) and iOS safe-area insets when changing page/shell layout; regular pages use `min-height: calc(100dvh - var(--shell-bottom-clearance, 0px))` (never plain `100dvh`) and their parents must not fix a height.
 - Error pages must not rely on `location.back()`; use `goBackOrHome` with `NavigationHistory`.
 - Never add a blocking `<script>` to `apps/portal-shell/src/index.html`. The shared widget runtime is preloaded there and executed by `WidgetRuntimePreloader` when idle; Teyf elements used in shell templates must be listed in `styles.scss` (`:not(:defined)` hidden) and kept off the critical path: render them in lazy routes or inside `@defer` so their adapters load in a separate chunk. Measure load changes with a throttled run (see `docs/architecture/README.md`).
-- Per-user BFF responses cached on the client (menu, service catalog, rendered pages) must be keyed by `RuntimeConfigService.viewer()`. The auth widget signs in/out directly against the BFF; `PortalAuthService.syncSession` (run by `portalAuthGuard` on public and protected portals) detects that via the `mb_csrf` cookie and refreshes those caches, so sign-in never needs a page reload. KYC changes are server-driven: a successful change through a service flagged `refreshesSession` makes the BFF reissue the access token and the readable `mb_viewer` cookie, which `readSessionMarker` includes, so the portal reloads per-user data (instantly via `cookieStore` in `PortalSessionTriggers`, else on the next navigation). `/me` is also reloaded when entering or returning to the dashboard (`dashboardRefreshGuard`, which runs for `dashboard/**` widget routes too), on the optional `portal.session-changed` widget intent and when the tab becomes visible; never poll the session by time. `PageLayout` tracks widgets by the viewer of the shown page, so a new viewer remounts them.
+- Per-user BFF responses cached on the client (menu, service catalog, rendered pages) must be keyed by `RuntimeConfigService.viewer()`. The auth widget signs in/out directly against the BFF; `PortalAuthService.syncSession` (run by `portalAuthGuard` on public and protected portals) detects that via the `b3_csrf` cookie and refreshes those caches, so sign-in never needs a page reload. KYC changes are server-driven: a successful change through a service flagged `refreshesSession` makes the BFF reissue the access token and the readable `b3_viewer` cookie, which `readSessionMarker` includes, so the portal reloads per-user data (instantly via `cookieStore` in `PortalSessionTriggers`, else on the next navigation). `/me` is also reloaded when entering or returning to the dashboard (`dashboardRefreshGuard`, which runs for `dashboard/**` widget routes too), on the optional `portal.session-changed` widget intent and when the tab becomes visible; never poll the session by time. `PageLayout` tracks widgets by the viewer of the shown page, so a new viewer remounts them.
 - KYC denials never fall to `/not-found`: `kyc_required` and `kycGuard` (menu routes) go to `kyc-required`; `kyc_level_forbidden` goes to `kyc-level-forbidden`.
-- CSP/clickjacking/CORP headers come from `tools/nginx/render-security-headers.sh` (SPA) and `apps/metabase-control/src/config/security-headers.ts` (API); see `docs/operations/README.md`. No inline scripts, inline event handlers or `eval` in the shells, and keep `inlineCritical: false` in optimized builds. External origins are added through `METABASE_CSP_*` env, never by loosening the policy; `'self'` already covers every portal domain.
+- CSP/clickjacking/CORP headers come from `tools/nginx/render-security-headers.sh` (SPA) and `apps/bon3-control/src/config/security-headers.ts` (API); see `docs/operations/README.md`. No inline scripts, inline event handlers or `eval` in the shells, and keep `inlineCritical: false` in optimized builds. External origins are added through `BON3_CSP_*` env, never by loosening the policy; `'self'` already covers every portal domain.
 - SPA images precompress text files for nginx `gzip_static`; keep `/config` out of it because deployments may replace those files.
 - Dependency calls (Metapod, MetaTi, proxy) send the resolved client via `client-forwarding.ts` (`X-Forwarded-For`, `X-Real-IP`, `Forwarded`, `User-Agent`); never forward browser-supplied `X-Forwarded-*`.
 
@@ -193,7 +193,7 @@ See `docs/architecture/widget-secure-storage.md`.
 
 ## Security and operations
 
-- Control/admin/docs routes stay on the internal network and enforce `METABASE_CONTROL_ALLOWED_IPS` plus gateway policy.
+- Control/admin/docs routes stay on the internal network and enforce `BON3_CONTROL_ALLOWED_IPS` plus gateway policy.
 - APISIX must strip client-supplied trusted headers before injecting channel/proxy identity.
 - Exact proxy hop count, CORS origins, cookie flags, CSRF, SSRF allowlists, upload MIME/size, and log redaction are security boundaries.
 - Stage uses production security validation; Swagger may be internal. Production disables Swagger.

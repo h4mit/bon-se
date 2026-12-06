@@ -2,8 +2,8 @@
 <resources>
     <string name="app_name">Bon3</string>
     <string name="title_activity_main">Bon3</string>
-    <string name="package_name">com.fam.metabank</string>
-    <string name="custom_url_scheme">com.fam.metabank</string>
+    <string name="package_name">com.bon3.portal</string>
+    <string name="custom_url_scheme">com.bon3.portal</string>
     <string name="offline_brand">بن سه</string>
     <string name="offline_title">اینترنت در دسترس نیست</string>
     <string name="offline_message">برای ادامه استفاده از خدمات، اتصال اینترنت دستگاه را بررسی کنید.</string>

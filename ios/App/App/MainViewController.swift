@@ -43,7 +43,7 @@ class MainViewController: CAPBridgeViewController {
     }
 
     private let networkMonitor = NWPathMonitor()
-    private let networkQueue = DispatchQueue(label: "com.metabase.portal.network-monitor")
+    private let networkQueue = DispatchQueue(label: "com.bon3.portal.network-monitor")
     private let offlineBackgroundColor = UIColor(
         red: 248.0 / 255.0,
         green: 250.0 / 255.0,

@@ -4,7 +4,7 @@ declare module '@teyf/design-system/styles/theme.css';
 declare module '@teyf/design-system/styles/font.css';
 
 interface Window {
-   MetaBaseWidgetRuntime: {
+   Bon3WidgetRuntime: {
       whenTeyfReady(): Promise<void>;
       registerWidget(
          widgetId: string,

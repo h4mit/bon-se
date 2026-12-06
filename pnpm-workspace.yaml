@@ -3,7 +3,7 @@ packages:
    - tools/workspace-tools
 
 # Flat node_modules like npm: Capacitor's native projects reference packages by
-# node_modules path, and the metabase-control runtime image copies a flat
+# node_modules path, and the bon3-control runtime image copies a flat
 # production node_modules and resolves its externalized packages from it.
 nodeLinker: hoisted
 

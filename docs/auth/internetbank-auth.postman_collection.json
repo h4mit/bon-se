@@ -2,7 +2,7 @@
    "info": {
       "_postman_id": "b2c71d42-ab8d-4329-97d2-1a3b0138e0ea",
       "name": "Bon3 - Internet Bank Auth (BFF)",
-      "description": "Internet Bank login through metabase-control (BFF), as the frontend calls it. No registration or password reset: the branch creates the user (see the Metapod collection \"Internet Bank - Register & Login\") and prints a temporary password.\n\nFlow: start (temporary password) → verify-otp returns passwordChangeRequired → first-password → start (new password) → verify-otp opens the session → me.\n\nEverything secret travels in HttpOnly cookies; keep Postman's cookie jar on for {{base_url}}. Fill username, temp_password and new_password in the environment. Locally the mock OTP is 00000.\n\nFrontend guide: docs/auth/internetbank-auth-frontend.md",
+      "description": "Internet Bank login through bon3-control (BFF), as the frontend calls it. No registration or password reset: the branch creates the user (see the Metapod collection \"Internet Bank - Register & Login\") and prints a temporary password.\n\nFlow: start (temporary password) → verify-otp returns passwordChangeRequired → first-password → start (new password) → verify-otp opens the session → me.\n\nEverything secret travels in HttpOnly cookies; keep Postman's cookie jar on for {{base_url}}. Fill username, temp_password and new_password in the environment. Locally the mock OTP is 00000.\n\nFrontend guide: docs/auth/internetbank-auth-frontend.md",
       "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
    },
    "variable": [
@@ -87,7 +87,7 @@
                         "value": "{{$guid}}"
                      },
                      {
-                        "key": "X-Metabase-Portal",
+                        "key": "X-Bon3-Portal",
                         "value": "{{portal}}"
                      }
                   ],
@@ -105,7 +105,7 @@
                         }
                      }
                   },
-                  "description": "Sends the OTP. The challenge stays in the HttpOnly cookie mb_login_challenge."
+                  "description": "Sends the OTP. The challenge stays in the HttpOnly cookie b3_login_challenge."
                },
                "response": [
                   {
@@ -130,7 +130,7 @@
                               "value": "{{$guid}}"
                            },
                            {
-                              "key": "X-Metabase-Portal",
+                              "key": "X-Bon3-Portal",
                               "value": "{{portal}}"
                            }
                         ],
@@ -148,7 +148,7 @@
                               }
                            }
                         },
-                        "description": "Sends the OTP. The challenge stays in the HttpOnly cookie mb_login_challenge."
+                        "description": "Sends the OTP. The challenge stays in the HttpOnly cookie b3_login_challenge."
                      },
                      "status": "Created",
                      "code": 201,
@@ -297,7 +297,7 @@
                            "const data = pm.response.json().data;",
                            "pm.test('password change required, no session', function () {",
                            "  pm.expect(data.passwordChangeRequired).to.equal(true);",
-                           "  pm.expect(pm.cookies.has('mb_session')).to.equal(false);",
+                           "  pm.expect(pm.cookies.has('b3_session')).to.equal(false);",
                            "});"
                         ]
                      }
@@ -337,7 +337,7 @@
                         }
                      }
                   },
-                  "description": "The one-time password_change_token is kept by the BFF in the HttpOnly cookie mb_password_change (path /api/auth/portal/first-password, 300 s)."
+                  "description": "The one-time password_change_token is kept by the BFF in the HttpOnly cookie b3_password_change (path /api/auth/portal/first-password, 300 s)."
                },
                "response": [
                   {
@@ -376,7 +376,7 @@
                               }
                            }
                         },
-                        "description": "The one-time password_change_token is kept by the BFF in the HttpOnly cookie mb_password_change (path /api/auth/portal/first-password, 300 s)."
+                        "description": "The one-time password_change_token is kept by the BFF in the HttpOnly cookie b3_password_change (path /api/auth/portal/first-password, 300 s)."
                      },
                      "status": "Created",
                      "code": 201,
@@ -430,7 +430,7 @@
                               }
                            }
                         },
-                        "description": "The one-time password_change_token is kept by the BFF in the HttpOnly cookie mb_password_change (path /api/auth/portal/first-password, 300 s)."
+                        "description": "The one-time password_change_token is kept by the BFF in the HttpOnly cookie b3_password_change (path /api/auth/portal/first-password, 300 s)."
                      },
                      "status": "Unauthorized",
                      "code": 401,
@@ -489,7 +489,7 @@
                         "value": "{{$guid}}"
                      },
                      {
-                        "key": "X-Metabase-Portal",
+                        "key": "X-Bon3-Portal",
                         "value": "{{portal}}"
                      }
                   ],
@@ -532,7 +532,7 @@
                               "value": "{{$guid}}"
                            },
                            {
-                              "key": "X-Metabase-Portal",
+                              "key": "X-Bon3-Portal",
                               "value": "{{portal}}"
                            }
                         ],
@@ -590,7 +590,7 @@
                               "value": "{{$guid}}"
                            },
                            {
-                              "key": "X-Metabase-Portal",
+                              "key": "X-Bon3-Portal",
                               "value": "{{portal}}"
                            }
                         ],
@@ -648,7 +648,7 @@
                               "value": "{{$guid}}"
                            },
                            {
-                              "key": "X-Metabase-Portal",
+                              "key": "X-Bon3-Portal",
                               "value": "{{portal}}"
                            }
                         ],
@@ -735,7 +735,7 @@
                         "value": "{{$guid}}"
                      },
                      {
-                        "key": "X-Metabase-Portal",
+                        "key": "X-Bon3-Portal",
                         "value": "{{portal}}"
                      }
                   ],
@@ -753,7 +753,7 @@
                         }
                      }
                   },
-                  "description": "Sends the OTP. The challenge stays in the HttpOnly cookie mb_login_challenge."
+                  "description": "Sends the OTP. The challenge stays in the HttpOnly cookie b3_login_challenge."
                },
                "response": [
                   {
@@ -778,7 +778,7 @@
                               "value": "{{$guid}}"
                            },
                            {
-                              "key": "X-Metabase-Portal",
+                              "key": "X-Bon3-Portal",
                               "value": "{{portal}}"
                            }
                         ],
@@ -796,7 +796,7 @@
                               }
                            }
                         },
-                        "description": "Sends the OTP. The challenge stays in the HttpOnly cookie mb_login_challenge."
+                        "description": "Sends the OTP. The challenge stays in the HttpOnly cookie b3_login_challenge."
                      },
                      "status": "Created",
                      "code": 201,
@@ -833,9 +833,9 @@
                            "const data = pm.response.json().data;",
                            "pm.test('session opened', function () {",
                            "  pm.expect(data.passwordChangeRequired).to.be.undefined;",
-                           "  pm.expect(pm.cookies.has('mb_session')).to.equal(true);",
+                           "  pm.expect(pm.cookies.has('b3_session')).to.equal(true);",
                            "});",
-                           "pm.collectionVariables.set('csrf', pm.cookies.get('mb_csrf'));"
+                           "pm.collectionVariables.set('csrf', pm.cookies.get('b3_csrf'));"
                         ]
                      }
                   }
@@ -874,7 +874,7 @@
                         }
                      }
                   },
-                  "description": "Sets mb_session, mb_access, mb_csrf and mb_viewer cookies."
+                  "description": "Sets b3_session, b3_access, b3_csrf and b3_viewer cookies."
                },
                "response": [
                   {
@@ -913,7 +913,7 @@
                               }
                            }
                         },
-                        "description": "Sets mb_session, mb_access, mb_csrf and mb_viewer cookies."
+                        "description": "Sets b3_session, b3_access, b3_csrf and b3_viewer cookies."
                      },
                      "status": "Created",
                      "code": 201,

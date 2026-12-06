@@ -1,5 +1,5 @@
 {
-   "name": "@metabase-workspace/control/contracts",
+   "name": "@bon3/control-contracts",
    "version": "0.0.1",
    "type": "commonjs",
    "main": "./src/index.js",

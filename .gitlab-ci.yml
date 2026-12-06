@@ -6,9 +6,9 @@ spec:
          options:
             - auto
             - all
-            - metabase-control
+            - bon3-control
             - portal-shell
-            - metabase-control-portal
+            - bon3-control-portal
          description: Select an application for a manual release, or use auto for main-branch changes.
 ---
 workflow:
@@ -86,7 +86,7 @@ variables:
          # Install and build on the runner, where the pnpm store and npm cache
          # stay in the runner cache directory between jobs. The image build
          # then only copies the result (the Dockerfile `artifacts` stage).
-         export BUILD_CACHE_DIR="$RUNNER_CACHE_DIR/metabase-workspace"
+         export BUILD_CACHE_DIR="$RUNNER_CACHE_DIR/bon3-workspace"
          mkdir -p "$BUILD_CACHE_DIR/pnpm-store" "$BUILD_CACHE_DIR/npm"
          docker run --rm --user "$(id -u):$(id -g)" \
            --add-host "$NEXUS_HOST:$NEXUS_IP" \
@@ -115,8 +115,8 @@ variables:
          docker push "$SHA_TAG"
          docker push "$CACHE_TAG"
 
-         git config user.name 'metabase-release-bot'
-         git config user.email 'metabase-release-bot@fam724.ir'
+         git config user.name 'bon3-release-bot'
+         git config user.email 'bon3-release-bot@fam724.ir'
          git tag -a "$TAG_PREFIX$RELEASE_VERSION" -m "$RELEASE_APP $RELEASE_VERSION"
          git remote set-url origin "https://oauth2:${RELEASE_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
          git push origin "$TAG_PREFIX$RELEASE_VERSION"
@@ -132,7 +132,7 @@ variables:
 gitops:update:
    stage: gitops
    interruptible: false
-   resource_group: metabase-production-release
+   resource_group: bon3-production-release
    variables:
       GITOPS_PROJECT: devops/applications
       GITOPS_BRANCH: main
@@ -151,20 +151,20 @@ gitops:update:
            -e NODE_EXTRA_CA_CERTS=/workspace/tools/release/gitlab-ca.crt \
            "$NODE_IMAGE" node tools/release/update-gitops.mjs
 
-image:metabase-control:
+image:bon3-control:
    extends: .image
-   resource_group: metabase-production-release
+   resource_group: bon3-production-release
    variables:
-      RELEASE_APP: metabase-control
-      IMAGE_NAME: metabase-control
-      NX_PROJECT: metabase-control
-      TAG_PREFIX: metabase-control-v
-      DOCKERFILE: apps/metabase-control/Dockerfile
+      RELEASE_APP: bon3-control
+      IMAGE_NAME: bon3-control
+      NX_PROJECT: bon3-control
+      TAG_PREFIX: bon3-control-v
+      DOCKERFILE: apps/bon3-control/Dockerfile
    rules:
-      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && ($PIPELINE_PROJECT == "metabase-control" || $PIPELINE_PROJECT == "all")'
+      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && ($PIPELINE_PROJECT == "bon3-control" || $PIPELINE_PROJECT == "all")'
       - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $PIPELINE_PROJECT == "auto"'
         changes:
-           - apps/metabase-control/**/*
+           - apps/bon3-control/**/*
            - libs/control/contracts/**/*
            - libs/control/validators/**/*
            - tools/workspace-tools/**/*
@@ -180,12 +180,12 @@ image:metabase-control:
 
 image:portal-shell:
    extends: .image
-   resource_group: metabase-production-release
+   resource_group: bon3-production-release
    variables:
-      RELEASE_APP: metabase-portal
-      IMAGE_NAME: metabase-portal
+      RELEASE_APP: bon3-portal
+      IMAGE_NAME: bon3-portal
       NX_PROJECT: portal-shell
-      TAG_PREFIX: metabase-portal-v
+      TAG_PREFIX: bon3-portal-v
       DOCKERFILE: apps/portal-shell/Dockerfile
    rules:
       - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && ($PIPELINE_PROJECT == "portal-shell" || $PIPELINE_PROJECT == "all")'
@@ -194,12 +194,12 @@ image:portal-shell:
            - apps/portal-shell/**/*
            - libs/control/client/**/*
            - libs/control/contracts/**/*
-           - libs/meta/core/**/*
-           - libs/meta/features/dashboard/**/*
-           - libs/meta/features/transfers/**/*
-           - libs/meta/portal-runtime/**/*
-           - libs/meta/shell/**/*
-           - libs/meta/ui/**/*
+           - libs/platform/core/**/*
+           - libs/platform/features/dashboard/**/*
+           - libs/platform/features/transfers/**/*
+           - libs/platform/portal-runtime/**/*
+           - libs/platform/shell/**/*
+           - libs/platform/ui/**/*
            - tools/workspace-tools/**/*
            - tools/release/build-image-artifacts.sh
            - package.json
@@ -211,26 +211,26 @@ image:portal-shell:
            - .dockerignore
            - certificates/**/*
 
-image:metabase-control-portal:
+image:bon3-control-portal:
    extends: .image
-   resource_group: metabase-production-release
+   resource_group: bon3-production-release
    variables:
-      RELEASE_APP: metabase-control-portal
-      IMAGE_NAME: metabase-control-portal
-      NX_PROJECT: metabase-control-portal
-      TAG_PREFIX: metabase-control-portal-v
-      DOCKERFILE: apps/metabase-control-portal/Dockerfile
+      RELEASE_APP: bon3-control-portal
+      IMAGE_NAME: bon3-control-portal
+      NX_PROJECT: bon3-control-portal
+      TAG_PREFIX: bon3-control-portal-v
+      DOCKERFILE: apps/bon3-control-portal/Dockerfile
    rules:
-      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && ($PIPELINE_PROJECT == "metabase-control-portal" || $PIPELINE_PROJECT == "all")'
+      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && ($PIPELINE_PROJECT == "bon3-control-portal" || $PIPELINE_PROJECT == "all")'
       - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $PIPELINE_PROJECT == "auto"'
         changes:
-           - apps/metabase-control-portal/**/*
+           - apps/bon3-control-portal/**/*
            - libs/control/client/**/*
            - libs/control/contracts/**/*
-           - libs/meta/core/**/*
-           - libs/meta/portal-runtime/**/*
-           - libs/meta/ui/**/*
-           - libs/meta/widget-runtime/**/*
+           - libs/platform/core/**/*
+           - libs/platform/portal-runtime/**/*
+           - libs/platform/ui/**/*
+           - libs/platform/widget-runtime/**/*
            - tools/workspace-tools/**/*
            - tools/release/build-image-artifacts.sh
            - package.json

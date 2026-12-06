@@ -1,7 +1,7 @@
 import { effect, inject, Injectable, Injector } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
-import { RuntimeConfigService } from '@metabase-workspace/meta/core';
+import { RuntimeConfigService } from '@bon3/core';
 import { filter } from 'rxjs';
 import { nameCurrentPage, setTelemetryLabels } from '../../observability';
 
@@ -43,7 +43,7 @@ export class PortalTelemetryContext {
    }
 }
 
-/** `/metabank/fa/cards/123?a=1` -> `/cards/*`: ids must not become page names. */
+/** `/bon3/fa/cards/123?a=1` -> `/cards/*`: ids must not become page names. */
 export function telemetryPageName(
    url: string,
    portal: string,

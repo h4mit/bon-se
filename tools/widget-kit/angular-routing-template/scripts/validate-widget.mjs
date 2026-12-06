@@ -34,20 +34,20 @@ if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(manifest.version)) {
    throw new Error('version must be semantic, e.g. 1.2.0');
 }
 
-if (!/^mbw-[a-z0-9-]+$/.test(manifest.elementTag)) {
-   throw new Error('elementTag must look like mbw-loan-overview');
+if (!/^b3w-[a-z0-9-]+$/.test(manifest.elementTag)) {
+   throw new Error('elementTag must look like b3w-loan-overview');
 }
 
 if (
-   manifest.runtime?.id !== 'metabase-angular' ||
+   manifest.runtime?.id !== 'bon3-angular' ||
    manifest.runtime.version !== '2.0.0'
 ) {
    throw new Error(
-      'runtime must match the supported Bon3 runtime: metabase-angular@2.0.0'
+      'runtime must match the supported Bon3 runtime: bon3-angular@2.0.0'
    );
 }
 
-const widgetName = manifest.elementTag.replace(/^mbw-/, '');
+const widgetName = manifest.elementTag.replace(/^b3w-/, '');
 const expectedWidgetId = `${widgetName}-${manifest.version}`;
 if (manifest.widgetId !== expectedWidgetId) {
    throw new Error(

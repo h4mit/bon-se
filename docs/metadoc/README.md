@@ -1,10 +1,10 @@
 # یکپارچه‌سازی Metadoc و ثبت دارایی‌ها
 
-این سند قرارداد اجرایی `metabase-control` با Metadoc v1 را مطابق OpenAPI تحویلی
+این سند قرارداد اجرایی `bon3-control` با Metadoc v1 را مطابق OpenAPI تحویلی
 توضیح می‌دهد. مسیر مالکیت داده به شکل زیر است:
 
 ```text
-browser -> metabase-control -> Metadoc -> object storage
+browser -> bon3-control -> Metadoc -> object storage
                          \-> MongoDB object_assets
 ```
 
@@ -115,7 +115,7 @@ raceهای حذف ایجاد نشود.
 - آپلود آیکن صفحه، تصویر و `.lottie` را هر دو از endpoint فایل متاداک می‌فرستد؛ MIME ذخیره‌شدهٔ `.lottie` برابر `application/zip+dotlottie` است. این مسیر validator اختصاصی archive ندارد؛ MIME sniffing، اعتبارسنجی و اسکن محتوا باید در قرارداد Metadoc تضمین و روی محیط متصل تأیید شوند. قرارداد UI و API در [سند آیکن صفحه](../apps/page-icons.md) آمده است. پس‌زمینهٔ صفحه هم از endpoint فایل متاداک فرستاده می‌شود و SVG آن پیش از آپلود با validator امن‌بودن SVG بررسی می‌شود. لوگو و favicon از این رفتار استفاده نمی‌کنند.
 - background صفحه حداکثر 5 MiB و artifact ویجت حداکثر 20 MiB است.
 - هدف authentication bundle حداکثر 100 KiB است؛ build فعلاً فقط warning می‌دهد
-  و سقف upload در `metabase-control` برابر 20 MiB است.
+  و سقف upload در `bon3-control` برابر 20 MiB است.
 - `METADOC_MAX_UPLOAD_BYTES=31457280` سقف دفاعی نهایی adapter برای uploadهای
   عمومی است (۳۰ MiB).
 - دانلود با `METADOC_MAX_READ_BYTES=31457280` (۳۰ MiB) و پاسخ JSON با

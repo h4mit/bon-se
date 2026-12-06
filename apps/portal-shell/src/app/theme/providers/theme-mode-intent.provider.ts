@@ -4,11 +4,11 @@ import {
    INTENT_HANDLERS,
    IntentHandler,
    ThemeMode
-} from '@metabase-workspace/meta/core';
+} from '@bon3/core';
 import {
    WIDGET_THEME_ACTIONS,
    WidgetThemeModeSetResponse
-} from '@metabase-workspace/meta/widget-contracts';
+} from '@bon3/widget-contracts';
 
 const THEME_MODES: readonly ThemeMode[] = ['light', 'dark', 'system'];
 

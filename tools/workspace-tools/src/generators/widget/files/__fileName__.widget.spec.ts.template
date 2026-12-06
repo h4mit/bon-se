@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { LocalizationService } from '@metabase-workspace/meta/core';
+import { LocalizationService } from '@bon3/core';
 import { <%= className %>Widget } from './<%= fileName %>.widget';
 
 const i18nMock = { t: (key: string) => key } as unknown as LocalizationService;

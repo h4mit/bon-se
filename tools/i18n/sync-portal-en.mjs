@@ -14,13 +14,13 @@ const targetFile = resolve(
 );
 const runtimeTargetFile = resolve(
    root,
-   'libs/meta/core/src/lib/i18n/constants/messages-en.generated.ts'
+   'libs/platform/core/src/lib/i18n/constants/messages-en.generated.ts'
 );
 // The runtime messages also serve the Control Portal, whose texts (`control.*`
-// in libs/meta/core) are extracted only into its own source XLIFF.
+// in libs/platform/core) are extracted only into its own source XLIFF.
 const controlSourceFile = resolve(
    root,
-   'apps/metabase-control-portal/src/locale/messages.xlf'
+   'apps/bon3-control-portal/src/locale/messages.xlf'
 );
 
 const phrases = {

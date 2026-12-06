@@ -16,14 +16,14 @@ describe('preview shell', () => {
       ).toBe(`${PREVIEW_BOTTOM_CLEARANCE_PX}px`);
       expect(document.body.style.margin).toBe('0px');
       expect(document.body.style.paddingBottom).toBe('86px');
-      expect(document.getElementById('mbw-preview-shell-nav')).not.toBeNull();
+      expect(document.getElementById('b3w-preview-shell-nav')).not.toBeNull();
    });
 
    it('is idempotent', () => {
       installPreviewShell(document);
       installPreviewShell(document);
 
-      expect(document.querySelectorAll('#mbw-preview-shell-nav')).toHaveLength(
+      expect(document.querySelectorAll('#b3w-preview-shell-nav')).toHaveLength(
          1
       );
    });
@@ -42,7 +42,7 @@ describe('preview shell', () => {
          )
       ).toBe('0px');
       expect(document.body.style.paddingBottom).toBe('0px');
-      expect(document.getElementById('mbw-preview-shell-nav')).toBeNull();
+      expect(document.getElementById('b3w-preview-shell-nav')).toBeNull();
    });
 
    it('reads isFullBleed from the widget element in index.html as a boolean', () => {
@@ -52,12 +52,12 @@ describe('preview shell', () => {
          return isPreviewFullBleed(host.firstElementChild);
       };
 
-      expect(read('<mbw-preview isFullBleed="true"></mbw-preview>')).toBe(true);
-      expect(read('<mbw-preview isFullBleed></mbw-preview>')).toBe(true);
-      expect(read('<mbw-preview isFullBleed="false"></mbw-preview>')).toBe(
+      expect(read('<b3w-preview isFullBleed="true"></b3w-preview>')).toBe(true);
+      expect(read('<b3w-preview isFullBleed></b3w-preview>')).toBe(true);
+      expect(read('<b3w-preview isFullBleed="false"></b3w-preview>')).toBe(
          false
       );
-      expect(read('<mbw-preview></mbw-preview>')).toBe(false);
+      expect(read('<b3w-preview></b3w-preview>')).toBe(false);
       expect(isPreviewFullBleed(null)).toBe(false);
    });
 });

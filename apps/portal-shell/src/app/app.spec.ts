@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
-import { PortalRouteContextService } from '@metabase-workspace/meta/core';
+import { PortalRouteContextService } from '@bon3/core';
 import { App } from './app';
 
 describe('App', () => {
    const router = {
-      url: '/metabank/fa/dashboard',
+      url: '/bon3/fa/dashboard',
       events: new Subject(),
       navigate: vi.fn(),
       navigateByUrl: vi.fn(),
@@ -21,7 +21,7 @@ describe('App', () => {
 
    beforeEach(async () => {
       vi.clearAllMocks();
-      router.url = '/metabank/fa/dashboard';
+      router.url = '/bon3/fa/dashboard';
       routeContext.context.mockReturnValue(null);
       routeContext.accessError.mockReturnValue(null);
       await TestBed.configureTestingModule({
@@ -49,7 +49,7 @@ describe('App', () => {
 
    it('redirects an active PWA portal when resize exceeds tablet width', async () => {
       routeContext.context.mockReturnValue({
-         portalName: 'metabank',
+         portalName: 'bon3',
          locale: 'fa',
          channel: 'pwa'
       });
@@ -66,14 +66,14 @@ describe('App', () => {
          })
       );
       expect(router.navigate).toHaveBeenCalledWith(['/forbidden'], {
-         queryParams: { returnUrl: '/metabank/fa/dashboard' },
+         queryParams: { returnUrl: '/bon3/fa/dashboard' },
          replaceUrl: true
       });
    });
 
    it('returns from a viewport 403 after resizing back to tablet width', async () => {
       routeContext.context.mockReturnValue({
-         portalName: 'metabank',
+         portalName: 'bon3',
          locale: 'fa',
          channel: 'pwa'
       });
@@ -81,9 +81,9 @@ describe('App', () => {
          status: 403,
          code: 'portal_viewport_denied'
       });
-      router.url = '/forbidden?returnUrl=%2Fmetabank%2Ffa%2Fdashboard';
+      router.url = '/forbidden?returnUrl=%2Fbon3%2Ffa%2Fdashboard';
       router.parseUrl.mockReturnValue({
-         queryParams: { returnUrl: '/metabank/fa/dashboard' }
+         queryParams: { returnUrl: '/bon3/fa/dashboard' }
       });
       vi.stubGlobal('innerWidth', 1024);
       const fixture = TestBed.createComponent(App);
@@ -92,9 +92,8 @@ describe('App', () => {
       await fixture.whenStable();
 
       expect(routeContext.clearLocalAccessDenied).toHaveBeenCalled();
-      expect(router.navigateByUrl).toHaveBeenCalledWith(
-         '/metabank/fa/dashboard',
-         { replaceUrl: true }
-      );
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/bon3/fa/dashboard', {
+         replaceUrl: true
+      });
    });
 });

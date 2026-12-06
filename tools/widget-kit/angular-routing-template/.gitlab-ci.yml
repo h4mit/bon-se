@@ -69,7 +69,7 @@ variables:
          # Every widget resolves the same kit packages, so all projects share
          # one pnpm store (and npm cache) on the runner: after the first job,
          # installs come from it instead of the slow registry.
-         WIDGET_CACHE_DIR="$RUNNER_CACHE_DIR/metabase-widgets"
+         WIDGET_CACHE_DIR="$RUNNER_CACHE_DIR/bon3-widgets"
          mkdir -p "$WIDGET_CACHE_DIR/pnpm-store" "$WIDGET_CACHE_DIR/npm"
 
          # widget-kit main, to compare the kit-owned files with; widget-kit
@@ -130,7 +130,7 @@ policy:
       - node_run bash -c 'node .ci-kit/verify-kit-files.mjs refs/kit/main && node .ci-kit/check-dependencies.mjs refs/kit/main'
 
 # eslint.widget.mjs may not weaken kit rules; type check, ESLint with zero
-# warnings, Prettier, MetaBase rules and unit tests.
+# warnings, Prettier, Bon3 rules and unit tests.
 quality:
    stage: verify
    extends: .docker_node
@@ -209,8 +209,8 @@ publish:nexus:
          if git rev-parse "$TAG" >/dev/null 2>&1; then
             echo "Tag ${TAG} already exists; skipping commit/tag/push."
          else
-            git config user.name 'metabase-release-bot'
-            git config user.email 'metabase-release-bot@fam724.ir'
+            git config user.name 'bon3-release-bot'
+            git config user.email 'bon3-release-bot@fam724.ir'
             git add package.json widget.manifest.json
             # Quality gates already passed; the runner has no Node/pnpm for local hooks.
             HUSKY=0 git commit -m "chore(release): ${WIDGET_NAME} ${VERSION} [skip ci]"

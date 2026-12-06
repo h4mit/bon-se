@@ -23,7 +23,7 @@ Angular route/component
 
 ## ۲. Skill routing
 
-- برای هر تغییر معنادار این workspace ابتدا `metabase-workspace-engineer` را بخوانید.
+- برای هر تغییر معنادار این workspace ابتدا `bon3-workspace-engineer` را بخوانید.
 - برای Angular از `angular-developer` و reference مرتبط استفاده کنید.
 - برای NestJS از `nestjs-software-engineer` استفاده کنید.
 - برای project graph/target از `nx-workspace` استفاده کنید.

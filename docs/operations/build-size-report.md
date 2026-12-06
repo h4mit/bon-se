@@ -9,17 +9,17 @@
 فقط JS/CSS لازم برای بارگذاری اولیه Angular؛ lazy chunkها و assetها جدا هستند.
 حجم دانلود تخمین Angular CLI از حجم فشرده است.
 
-| Environment |   `portal-shell` (خام / دانلود) | `metabase-control-portal` (خام / دانلود) |
-| ----------- | ------------------------------: | ---------------------------------------: |
-| Development |      1.70 MB (1,563.3 KiB قبلی) |               1.74 MB (1,574.6 KiB قبلی) |
-| Stage       | 419.8 kB / 115.1 kB (384.6 KiB) |          480.0 kB / 122.3 kB (417.5 KiB) |
-| Production  | 419.4 kB / 115.1 kB (383.8 KiB) |          479.8 kB / 122.2 kB (416.6 KiB) |
+| Environment |   `portal-shell` (خام / دانلود) | `bon3-control-portal` (خام / دانلود) |
+| ----------- | ------------------------------: | -----------------------------------: |
+| Development |      1.70 MB (1,563.3 KiB قبلی) |           1.74 MB (1,574.6 KiB قبلی) |
+| Stage       | 419.8 kB / 115.1 kB (384.6 KiB) |      480.0 kB / 122.3 kB (417.5 KiB) |
+| Production  | 419.4 kB / 115.1 kB (383.8 KiB) |      479.8 kB / 122.2 kB (416.6 KiB) |
 
 بودجه‌های Angular در Stage و Production enforce می‌شوند:
 
 - `portal-shell`: initial warning در 450 kB و error در 500 kB؛ فاصله تا هشدار
   حدود 30 kB است.
-- `metabase-control-portal`: initial warning در 500 kB و error در 1 MB؛ فاصله
+- `bon3-control-portal`: initial warning در 500 kB و error در 1 MB؛ فاصله
   تا هشدار حدود 20 kB است.
 
 ## Complete artifacts
@@ -28,17 +28,17 @@
 source mapهای Stage باید در error tracker خصوصی upload شوند و توسط web server
 عمومی منتشر نشوند.
 
-| Environment | Project                   | Full artifact | Deploy payload |
-| ----------- | ------------------------- | ------------: | -------------: |
-| Development | `portal-shell`            |    10,668 KiB |      5,576 KiB |
-| Development | `metabase-control-portal` |    12,314 KiB |      7,198 KiB |
-| Development | `metabase-control`        |     1,059 KiB |        630 KiB |
-| Stage       | `portal-shell`            |     8,251 KiB |      3,801 KiB |
-| Stage       | `metabase-control-portal` |     9,266 KiB |      4,917 KiB |
-| Stage       | `metabase-control`        |     1,612 KiB |        630 KiB |
-| Production  | `portal-shell`            |     3,799 KiB |      3,799 KiB |
-| Production  | `metabase-control-portal` |     4,915 KiB |      4,915 KiB |
-| Production  | `metabase-control`        |       617 KiB |        617 KiB |
+| Environment | Project               | Full artifact | Deploy payload |
+| ----------- | --------------------- | ------------: | -------------: |
+| Development | `portal-shell`        |    10,668 KiB |      5,576 KiB |
+| Development | `bon3-control-portal` |    12,314 KiB |      7,198 KiB |
+| Development | `bon3-control`        |     1,059 KiB |        630 KiB |
+| Stage       | `portal-shell`        |     8,251 KiB |      3,801 KiB |
+| Stage       | `bon3-control-portal` |     9,266 KiB |      4,917 KiB |
+| Stage       | `bon3-control`        |     1,612 KiB |        630 KiB |
+| Production  | `portal-shell`        |     3,799 KiB |      3,799 KiB |
+| Production  | `bon3-control-portal` |     4,915 KiB |      4,915 KiB |
+| Production  | `bon3-control`        |       617 KiB |        617 KiB |
 
 رشد artifactها نسبت به 2026-08-13 از کد اولیه نیست؛ هر دو اپ runtime مشترک
 ویجت (`widget-runtime`، حدود 2.3 MB با 69 chunk کامپوننت Teyf) را همراه دارند
@@ -51,13 +51,13 @@ NestJS توسط target `@nx/js:tsc` به مجموعه فایل‌های CommonJS
 
 ## Portal Shell در زمان اجرا
 
-| بخش                                                               |         خام |   دانلود | زمان بارگذاری                                      |
-| ----------------------------------------------------------------- | ----------: | -------: | -------------------------------------------------- |
-| Initial bundle                                                    |    419.4 kB | 115.1 kB | بارگذاری اولیه                                     |
-| Runtime مشترک ویجت (`metabase-angular-2.0.0` و importهای ثابت آن) |      763 kB |   233 kB | `modulepreload` با اولویت پایین؛ پیش از اولین ویجت |
-| `lottie-web`                                                      |      169 kB |  41.7 kB | فقط وقتی آیکن Lottie نمایش داده شود                |
-| `@elastic/apm-rum`                                                | حدود 68 KiB |        — | lazy                                               |
-| ZXing (`qr-scanner`)                                              |      470 kB |   121 kB | فقط برای اسکنر QR                                  |
+| بخش                                                           |         خام |   دانلود | زمان بارگذاری                                      |
+| ------------------------------------------------------------- | ----------: | -------: | -------------------------------------------------- |
+| Initial bundle                                                |    419.4 kB | 115.1 kB | بارگذاری اولیه                                     |
+| Runtime مشترک ویجت (`bon3-angular-2.0.0` و importهای ثابت آن) |      763 kB |   233 kB | `modulepreload` با اولویت پایین؛ پیش از اولین ویجت |
+| `lottie-web`                                                  |      169 kB |  41.7 kB | فقط وقتی آیکن Lottie نمایش داده شود                |
+| `@elastic/apm-rum`                                            | حدود 68 KiB |        — | lazy                                               |
+| ZXing (`qr-scanner`)                                          |      470 kB |   121 kB | فقط برای اسکنر QR                                  |
 
 - Shell و runtime ویجت هر کدام نسخه جدای Angular دارند، پس Angular در اولین
   بازدید دو بار دانلود می‌شود. استفاده Shell از Angular داخل runtime بزرگ‌ترین

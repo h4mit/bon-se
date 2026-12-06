@@ -1,6 +1,6 @@
 // Lighthouse CI for the standalone dev preview. Vite serves unbundled dev
 // modules here, so performance is reported but not asserted; production
-// performance is measured on the MetaBase portal build that hosts widgets.
+// performance is measured on the Bon3 portal build that hosts widgets.
 // SEO is not audited: in production the widget renders inside the portal's
 // document and owns no page metadata.
 const { existsSync, readFileSync } = require('node:fs');

@@ -240,7 +240,7 @@
       "test-mobile-config": {
          "executor": "nx:run-commands",
          "options": {
-            "command": "node --test tools/mobile/native-security.test.mjs"
+            "command": "node --test tools/mobile/*.test.mjs"
          }
       },
       "sync-android": {

@@ -1,0 +1,28 @@
+{
+   "name": "transfers",
+   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+   "sourceRoot": "libs/platform/features/transfers/src",
+   "prefix": "lib",
+   "projectType": "library",
+   "tags": [
+      "scope:platform",
+      "type:feature",
+      "platform:web",
+      "distribution:publishable"
+   ],
+   "targets": {
+      "lint": {
+         "inputs": [
+            "default",
+            "^default",
+            "{workspaceRoot}/.eslintrc.json",
+            "{workspaceRoot}/.eslintignore",
+            "{workspaceRoot}/eslint.config.mjs",
+            "{workspaceRoot}/tools/eslint-rules/**/*",
+            {
+               "externalDependencies": ["eslint"]
+            }
+         ]
+      }
+   }
+}

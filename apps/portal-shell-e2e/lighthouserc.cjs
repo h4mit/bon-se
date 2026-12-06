@@ -1,6 +1,6 @@
 // Lighthouse CI on the portal-shell production build, served like nginx by
 // tools/e2e/serve-production.mjs with /api proxied to a running local Control
-// API (`docker compose up -d mongo redis && pnpm exec nx serve metabase-control --inspect=false --watch=false`).
+// API (`docker compose up -d mongo redis && pnpm exec nx serve bon3-control --inspect=false --watch=false`).
 // LHCI_API_ORIGIN can point to an isolated Control instance used by these audits.
 //
 // LHCI_FORM_FACTOR=mobile (default) audits /not-found, whose content does not

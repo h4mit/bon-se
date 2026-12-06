@@ -1,11 +1,11 @@
 {
-   "name": "@metabase-workspace/control/client",
+   "name": "@bon3/control-client",
    "version": "0.0.1",
    "peerDependencies": {
       "@angular/common": "^22.2.1",
       "@angular/core": "^22.2.1",
-      "@metabase-workspace/control/contracts": "0.0.1",
-      "@metabase-workspace/meta/core": "0.0.1",
+      "@bon3/control-contracts": "0.0.1",
+      "@bon3/core": "0.0.1",
       "rxjs": "^7.8.2"
    },
    "sideEffects": false

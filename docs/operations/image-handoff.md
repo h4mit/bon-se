@@ -6,11 +6,11 @@
 
 ## Imageها
 
-| Image                     | Dockerfile                                |   Port | Health check                  |
-| ------------------------- | ----------------------------------------- | -----: | ----------------------------- |
-| `metabase-control`        | `apps/metabase-control/Dockerfile`        | `4301` | `/api/healthz`, `/api/readyz` |
-| `metabase-portal`         | `apps/portal-shell/Dockerfile`            | `8080` | `/healthz`                    |
-| `metabase-control-portal` | `apps/metabase-control-portal/Dockerfile` | `8080` | `/healthz`                    |
+| Image                 | Dockerfile                            |   Port | Health check                  |
+| --------------------- | ------------------------------------- | -----: | ----------------------------- |
+| `bon3-control`        | `apps/bon3-control/Dockerfile`        | `4301` | `/api/healthz`, `/api/readyz` |
+| `bon3-portal`         | `apps/portal-shell/Dockerfile`        | `8080` | `/healthz`                    |
+| `bon3-control-portal` | `apps/bon3-control-portal/Dockerfile` | `8080` | `/healthz`                    |
 
 هر سه image با user غیر root اجرا می‌شوند. filesystem در deployment باید
 read-only، capabilityها حذف‌شده و `no-new-privileges` فعال باشد. frontendها
@@ -27,18 +27,18 @@ export RELEASE_TAG="1.0.7"
 
 docker buildx build --platform linux/amd64 \
   --build-arg BUILD_CONFIGURATION=production \
-  -f apps/metabase-control/Dockerfile \
-  -t "$IMAGE_REGISTRY/metabase-control:$RELEASE_TAG" --push .
+  -f apps/bon3-control/Dockerfile \
+  -t "$IMAGE_REGISTRY/bon3-control:$RELEASE_TAG" --push .
 
 docker buildx build --platform linux/amd64 \
   --build-arg BUILD_CONFIGURATION=production \
   -f apps/portal-shell/Dockerfile \
-  -t "$IMAGE_REGISTRY/metabase-portal:$RELEASE_TAG" --push .
+  -t "$IMAGE_REGISTRY/bon3-portal:$RELEASE_TAG" --push .
 
 docker buildx build --platform linux/amd64 \
   --build-arg BUILD_CONFIGURATION=production \
-  -f apps/metabase-control-portal/Dockerfile \
-  -t "$IMAGE_REGISTRY/metabase-control-portal:$RELEASE_TAG" --push .
+  -f apps/bon3-control-portal/Dockerfile \
+  -t "$IMAGE_REGISTRY/bon3-control-portal:$RELEASE_TAG" --push .
 ```
 
 Dockerfileها trust anchor عمومی `certificates/fam-root-ca.crt` را برای registry
@@ -51,7 +51,7 @@ Dockerfileها trust anchor عمومی `certificates/fam-root-ca.crt` را بر�
 
 ```bash
 docker buildx imagetools inspect \
-  "$IMAGE_REGISTRY/metabase-control:$RELEASE_TAG"
+  "$IMAGE_REGISTRY/bon3-control:$RELEASE_TAG"
 ```
 
 ## Compose smoke test
@@ -62,16 +62,16 @@ Compose صرفاً نمونه deployment و smoke داخلی است. فایل en
 ```bash
 export NEXUS_IMAGE_PREFIX="$IMAGE_REGISTRY"
 export PORTAL_SHELL_IMAGE_TAG="$RELEASE_TAG"
-export METABASE_CONTROL_PORTAL_IMAGE_TAG="$RELEASE_TAG"
-export METABASE_CONTROL_IMAGE_TAG="$RELEASE_TAG"
+export BON3_CONTROL_PORTAL_IMAGE_TAG="$RELEASE_TAG"
+export BON3_CONTROL_IMAGE_TAG="$RELEASE_TAG"
 
 docker compose \
-  --env-file /secure/path/metabase-control.production.env \
+  --env-file /secure/path/bon3-control.production.env \
   -f docker-compose.production.yml \
   pull
 
 docker compose \
-  --env-file /secure/path/metabase-control.production.env \
+  --env-file /secure/path/bon3-control.production.env \
   -f docker-compose.production.yml \
   up -d --no-build
 
@@ -89,13 +89,13 @@ push و orchestrator همان digest تأییدشده را pull کند.
 
 دامنه public پورتال:
 
-1. `/api/*` به `metabase-control:4301`؛
+1. `/api/*` به `bon3-control:4301`؛
 2. سایر مسیرها به service `portal-shell:8080`.
 
 دامنه داخلی Control Portal:
 
-1. `/api/*` به `metabase-control:4301`؛
-2. سایر مسیرها به `metabase-control-portal:8080`؛
+1. `/api/*` به `bon3-control:4301`؛
+2. سایر مسیرها به `bon3-control-portal:8080`؛
 3. دسترسی فقط از شبکه/VPN مدیریتی و allowlist backend.
 
 این ترتیب لازم است چون frontendها API را با URL نسبی `/api` صدا می‌زنند. TLS
@@ -105,7 +105,7 @@ push و orchestrator همان digest تأییدشده را pull کند.
 ## MongoDB موردنیاز
 
 - MongoDB `7.x` یا نسخه سازمانی سازگار، با authentication و TLS؛
-- database اختصاصی `metabase_control` و user اختصاصی با دسترسی read/write و
+- database اختصاصی `bon3_control` و user اختصاصی با دسترسی read/write و
   امکان ساخت index فقط برای migration job؛
 - replica set/managed HA برای production، backup زمان‌بندی‌شده و restore drill؛
 - اتصال فقط از workload backend/migration، بدون publish عمومی؛
@@ -136,7 +136,7 @@ MongoDB و Redis داخل imageهای application قرار نمی‌گیرند. 
 1. migration MongoDB پاس شده باشد.
 2. `/api/healthz` و `/api/readyz` سبز باشند.
 3. قرارداد Metapod و Metadoc از شبکه workload پاس شود.
-4. upload/read لوگو از مسیر `metabase-control -> Metadoc` تست شود.
+4. upload/read لوگو از مسیر `bon3-control -> Metadoc` تست شود.
 5. Control Portal از اینترنت عمومی قابل دسترس نباشد.
 6. frontendها روی دامنه خودشان `/api` را به backend همان محیط برسانند.
 7. Swagger در production خاموش و log/secret redaction تأیید شود.

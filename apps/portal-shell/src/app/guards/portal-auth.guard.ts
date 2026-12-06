@@ -4,11 +4,8 @@ import {
    runInInjectionContext
 } from '@angular/core';
 import { CanActivateFn, GuardResult } from '@angular/router';
-import {
-   AppSettingsService,
-   RuntimeConfigService
-} from '@metabase-workspace/meta/core';
-import { PortalBrandingService } from '@metabase-workspace/meta/portal-runtime';
+import { AppSettingsService, RuntimeConfigService } from '@bon3/core';
+import { PortalBrandingService } from '@bon3/portal-runtime';
 import { firstValueFrom, isObservable } from 'rxjs';
 import { PortalThemePreferenceService } from '../theme/services/portal-theme-preference.service';
 
@@ -18,7 +15,7 @@ export const lazyPortalAuthGuard: CanActivateFn = (route, state) => {
    const settings = inject(AppSettingsService);
    const branding = inject(PortalBrandingService);
    const themePreference = inject(PortalThemePreferenceService);
-   return import('@metabase-workspace/shell').then(async module => {
+   return import('@bon3/shell').then(async module => {
       const result = runInInjectionContext(environmentInjector, () =>
          module.portalAuthGuard(route, state)
       );

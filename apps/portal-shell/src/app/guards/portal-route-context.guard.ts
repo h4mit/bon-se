@@ -5,8 +5,8 @@ import {
    isSupportedLocale,
    PortalRouteContextService,
    RuntimeConfigService
-} from '@metabase-workspace/meta/core';
-import { PortalBrandingService } from '@metabase-workspace/meta/portal-runtime';
+} from '@bon3/core';
+import { PortalBrandingService } from '@bon3/portal-runtime';
 import {
    isPortalViewportAllowed,
    portalViewportDeniedError

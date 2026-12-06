@@ -7,7 +7,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable, retry, timeout, timer } from 'rxjs';
 import { CONTROL_CLIENT_RUNTIME } from '../tokens/control-client-runtime.token';
-import { metabaseApiUrl } from '@metabase-workspace/meta/core';
+import { bon3ApiUrl } from '@bon3/core';
 import { KeyedRequestCache } from '../utils/keyed-request-cache';
 
 @Injectable({ providedIn: 'root' })
@@ -27,14 +27,14 @@ export class PortalMenuService {
       // KYC level, so a login must never reuse the anonymous result.
       const key = `${locale}:${tenantId}:${channel}:${this.runtime.viewer?.() ?? ''}`;
 
-      const path = metabaseApiUrl(`${locale}/${tenantId}/menus`);
+      const path = bon3ApiUrl(`${locale}/${tenantId}/menus`);
       return this.cache.get(
          key,
          () =>
             this.http
                .get<PortalMenuItem[] | ApiEnvelope<PortalMenuItem[]>>(path, {
                   withCredentials: true,
-                  headers: { 'x-metabase-channel': channel }
+                  headers: { 'x-bon3-channel': channel }
                })
                .pipe(
                   timeout({ first: 10000 }),

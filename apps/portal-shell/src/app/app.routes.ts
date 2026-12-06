@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { RedirectFunction, Route } from '@angular/router';
-import { RuntimeConfigService } from '@metabase-workspace/meta/core';
+import { RuntimeConfigService } from '@bon3/core';
 import { lazyPortalAuthGuard } from './guards/portal-auth.guard';
 import { lazyPortalIntroGuard } from './guards/portal-intro.guard';
 import { lazyPortalAuthFeatureGuard } from './guards/portal-auth-feature.guard';
@@ -26,51 +26,48 @@ export const appRoutes: Route[] = [
          {
             path: 'session-unavailable',
             loadComponent: () =>
-               import('@metabase-workspace/shell').then(
-                  m => m.SessionUnavailable
-               )
+               import('@bon3/shell').then(m => m.SessionUnavailable)
          },
          {
             path: 'intro',
             canActivate: [lazyPortalAuthFeatureGuard],
             data: { authFeature: 'introEnabled' },
             loadComponent: () =>
-               import('@metabase-workspace/shell').then(m => m.PortalAuthWidget)
+               import('@bon3/shell').then(m => m.PortalAuthWidget)
          },
          {
             path: 'login',
             canActivate: [lazyPortalIntroGuard, lazyPortalAuthFeatureGuard],
             data: { authFeature: 'loginEnabled' },
             loadComponent: () =>
-               import('@metabase-workspace/shell').then(m => m.PortalAuthWidget)
+               import('@bon3/shell').then(m => m.PortalAuthWidget)
          },
          {
             path: 'register',
             canActivate: [lazyPortalAuthFeatureGuard],
             data: { authFeature: 'registrationEnabled' },
             loadComponent: () =>
-               import('@metabase-workspace/shell').then(m => m.PortalAuthWidget)
+               import('@bon3/shell').then(m => m.PortalAuthWidget)
          },
          {
             path: 'otp',
             canActivate: [lazyPortalAuthFeatureGuard],
             data: { authFeature: 'otpEnabled' },
             loadComponent: () =>
-               import('@metabase-workspace/shell').then(m => m.PortalAuthWidget)
+               import('@bon3/shell').then(m => m.PortalAuthWidget)
          },
          {
             path: 'forgot-password',
             canActivate: [lazyPortalAuthFeatureGuard],
             data: { authFeature: 'passwordResetEnabled' },
             loadComponent: () =>
-               import('@metabase-workspace/shell').then(m => m.PortalAuthWidget)
+               import('@bon3/shell').then(m => m.PortalAuthWidget)
          },
          {
             path: '',
             canActivate: [lazyPortalAuthGuard],
             canActivateChild: [lazyPortalAuthGuard],
-            loadChildren: () =>
-               import('@metabase-workspace/shell').then(m => m.shellRoutes)
+            loadChildren: () => import('@bon3/shell').then(m => m.shellRoutes)
          }
       ]
    },

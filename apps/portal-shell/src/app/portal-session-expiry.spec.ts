@@ -16,7 +16,7 @@ import {
    AuthService,
    authInterceptor,
    RuntimeConfigService
-} from '@metabase-workspace/meta/core';
+} from '@bon3/core';
 import { firstValueFrom } from 'rxjs';
 import { portalErrorNavigationInterceptor } from './interceptors/portal-error-navigation.interceptor';
 
@@ -50,17 +50,17 @@ describe('portal in-app session expiry', () => {
          ]
       });
       http = TestBed.inject(HttpTestingController);
-      document.cookie = 'mb_csrf=test-token; path=/';
+      document.cookie = 'b3_csrf=test-token; path=/';
    });
    afterEach(() => {
       document.cookie =
-         'mb_csrf=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+         'b3_csrf=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
       http.verify();
    });
 
    it('keeps the original 401 without refreshing a visitor who has no session', async () => {
       document.cookie =
-         'mb_csrf=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+         'b3_csrf=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
       const result = firstValueFrom(
          TestBed.inject(HttpClient).get('/api/transfers')
       );

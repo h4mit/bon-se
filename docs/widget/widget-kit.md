@@ -34,8 +34,8 @@ The first phase intentionally keeps the manifest small:
    "schemaVersion": 1,
    "widgetId": "mobile-topup-1.0.0",
    "version": "1.0.0",
-   "elementTag": "mbw-mobile-topup",
-   "globalName": "MetaBankMobileTopupWidget",
+   "elementTag": "b3w-mobile-topup",
+   "globalName": "Bon3MobileTopupWidget",
    "displayName": "Mobile Topup",
    "kind": "content",
    "entry": "index.js"
@@ -54,8 +54,8 @@ The first phase intentionally keeps the manifest small:
 The shell also exposes translations on:
 
 ```ts
-window.MetaBaseWidgets.i18n;
-window.MetaBaseWidgets.locale;
+window.Bon3Widgets.i18n;
+window.Bon3Widgets.locale;
 ```
 
 Widget code must not import application internals. It should communicate with
@@ -101,7 +101,7 @@ Public portals without an authenticated user keep the selection locally.
 What each token is for is written once and shown in two places: next to the
 token in the control portal palette editor
 (`portal-manager/utils/portal-token-descriptions.ts`) and in the token table of
-the widget kit's `metabase-widget-developer` skill. Change both together.
+the widget kit's `bon3-widget-developer` skill. Change both together.
 
 Routing widgets treat successful, cancelled, failed, and skipped navigation as
 terminal events. Every terminal event releases host-navigation state, while
@@ -136,14 +136,14 @@ Example for a portal-specific authentication widget:
 
 ```bash
 pnpm run widget-kit:create \
-  --name metabank-auth \
-  --display-name "Metabank Authentication" \
-  --description "Metabank intro, login, OTP, registration and password reset" \
+  --name bon3-auth \
+  --display-name "Bon3 Authentication" \
+  --description "Bon3 intro, login, OTP, registration and password reset" \
   --version 0.1.0 \
-  --out ../metabank-auth-widget \
+  --out ../bon3-auth-widget \
   --template angular-routing \
   --kind authentication \
-  --scope metabank
+  --scope bon3
 ```
 
 `widgetId` is generated automatically as `widget-name-version` and is not
@@ -186,8 +186,8 @@ because the scaffolder copies the folder) together with `docs/README.md` from
   relative `/api`, no browser navigation or token storage, shared-runtime imports,
   Angular 22 conventions, release and known browser issues);
 - `.agents/skills/` and `.claude/skills/`: identical copies of the
-  `metabase-widget-developer` and `angular-developer` skills;
-- `scripts/check-metabase-rules.mjs`: `pnpm run check:rules`, run by
+  `bon3-widget-developer` and `angular-developer` skills;
+- `scripts/check-bon3-rules.mjs`: `pnpm run check:rules`, run by
   `pnpm run build`, fails on violations of those rules;
 - `src/preview-shell.ts`: development-only stand-in for the portal bottom
   navigation so widgets are built against the real constraint.
@@ -223,7 +223,7 @@ name, description, version, kind, package scope) and rewrites `package.json`,
 `README.md` and `docs/README.md` in place — everything `create-widget.mjs`
 would otherwise do from outside the fork. `certificates/fam-root-ca.crt` already
 ships inside the template, so a fork needs nothing else from this workspace. Only `pnpm run widget-kit:create`
-(used from inside metabase-workspace) and `pnpm run init` (used inside a fork)
+(used from inside bon3-workspace) and `pnpm run init` (used inside a fork)
 exist — keep both current together when the host contract changes.
 
 ## Existing Widgets: Adopting widget-kit As An Upstream
@@ -241,7 +241,7 @@ git merge upstream/main --allow-unrelated-histories -X ours
 `-X ours` keeps the widget's own file content on conflict (its `package.json`
 name/version, `widget.manifest.json` identity, and any widget-specific code),
 so this only pulls in files the widget never touched or template-only changes
-(`.gitlab-ci.yml`, `certificates/`, `scripts/check-metabase-rules.mjs`,
+(`.gitlab-ci.yml`, `certificates/`, `scripts/check-bon3-rules.mjs`,
 `.agents/skills/`, `.claude/skills/`). Do not run `pnpm run init` again after
 this merge — the widget's identity is already set. Review the merge diff
 before pushing; a file the widget customized on purpose (for example
@@ -273,7 +273,7 @@ Production authentication releases are fail-closed and consist of exactly the
 three platform artifacts: an English bundle, a Persian bundle, and release
 metadata. Every artifact must have an object key and valid SRI. Each localized
 authentication bundle has a 100 KiB production target. The widget build reports
-larger bundles as a warning and `metabase-control` currently accepts each
+larger bundles as a warning and `bon3-control` currently accepts each
 artifact up to 20 MiB. PNG illustrations and other presentation assets are
 embedded by the widget build; they must not create additional release files or
 depend on MinIO paths at runtime.
@@ -293,7 +293,7 @@ the same two shapes Control's own `safeUpstreamError` recognizes and would
 otherwise normalize: `{ responseCode, errorDetail: { message } }` and
 `{ success: false, error }`, including as a business failure carried by
 HTTP 200. The interceptor recognizes both directly, mirroring
-`apps/metabase-control/src/app/shared/errors/safe-upstream-error.ts`, so it
+`apps/bon3-control/src/app/shared/errors/safe-upstream-error.ts`, so it
 does not guess at other body shapes; a genuinely undocumented error body is
 left for the caller to handle with no toast shown. `status === 0` (network
 failure) gets a localized fallback message.

@@ -1,16 +1,16 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { DestroyRef, inject, Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import type { PortalUserThemePreference } from '@metabase-workspace/control/contracts';
+import type { PortalUserThemePreference } from '@bon3/control-contracts';
 import {
    AppSettingsService,
    IntentBus,
-   metabaseApiUrl,
+   bon3ApiUrl,
    PortalRouteContextService,
    RuntimeConfigService,
    SettingsChangedPayload,
    SKIP_SUCCESS_TOAST
-} from '@metabase-workspace/meta/core';
+} from '@bon3/core';
 import { filter, firstValueFrom } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
@@ -68,7 +68,7 @@ export class PortalThemePreferenceService {
       try {
          preference = await firstValueFrom(
             this.http.get<PortalUserThemePreference>(
-               metabaseApiUrl('auth/portal/theme')
+               bon3ApiUrl('auth/portal/theme')
             )
          );
       } catch {
@@ -142,7 +142,7 @@ export class PortalThemePreferenceService {
    private save(name: string): Promise<PortalUserThemePreference> {
       return firstValueFrom(
          this.http.put<PortalUserThemePreference>(
-            metabaseApiUrl('auth/portal/theme'),
+            bon3ApiUrl('auth/portal/theme'),
             { name },
             {
                context: new HttpContext().set(SKIP_SUCCESS_TOAST, true)

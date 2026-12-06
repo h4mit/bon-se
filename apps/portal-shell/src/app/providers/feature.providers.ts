@@ -4,7 +4,7 @@ import {
    provideBankFeature,
    provideBankServicePlugin,
    provideIntentHandler
-} from '@metabase-workspace/meta/core';
+} from '@bon3/core';
 import { provideThemeIntent } from '../theme/providers/theme-intent.provider';
 import { provideThemeModeIntent } from '../theme/providers/theme-mode-intent.provider';
 
@@ -19,7 +19,7 @@ export const featureProviders: Provider[] = [
          path: 'dashboard',
          canMatch: [featureEnabledGuard('dashboard')],
          loadChildren: () =>
-            import('@metabase-workspace/dashboard').then(m => m.dashboardRoutes)
+            import('@bon3/dashboard').then(m => m.dashboardRoutes)
       }
    }),
    provideBankFeature({
@@ -30,7 +30,7 @@ export const featureProviders: Provider[] = [
          path: 'transfers',
          canMatch: [featureEnabledGuard('transfers')],
          loadChildren: () =>
-            import('@metabase-workspace/transfers').then(m => m.transfersRoutes)
+            import('@bon3/transfers').then(m => m.transfersRoutes)
       }
    }),
    provideBankFeature({
@@ -40,8 +40,7 @@ export const featureProviders: Provider[] = [
       route: {
          path: 'pwa-config',
          canMatch: [featureEnabledGuard('pwa-config')],
-         loadComponent: () =>
-            import('@metabase-workspace/shell').then(m => m.PwaConfig)
+         loadComponent: () => import('@bon3/shell').then(m => m.PwaConfig)
       }
    }),
    provideBankFeature({
@@ -52,9 +51,7 @@ export const featureProviders: Provider[] = [
          path: 'settings',
          canMatch: [featureEnabledGuard('settings')],
          loadComponent: () =>
-            import('@metabase-workspace/shell').then(
-               m => m.GlobalSettingsWidget
-            )
+            import('@bon3/shell').then(m => m.GlobalSettingsWidget)
       }
    }),
    provideBankServicePlugin({

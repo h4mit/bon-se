@@ -3,7 +3,7 @@ import manifest from '../widget.manifest.json' with { type: 'json' };
 
 // The element tag comes from the manifest, so this suite survives `pnpm run init`.
 const WIDGET = manifest.elementTag;
-const PREVIEW_NAV = '#mbw-preview-shell-nav';
+const PREVIEW_NAV = '#b3w-preview-shell-nav';
 
 /** Fails the test on uncaught errors and console errors. */
 function trackErrors(page: Page): string[] {

@@ -17,7 +17,7 @@ export const PREVIEW_BOTTOM_CLEARANCE_PX =
 
 export const PREVIEW_FULL_BLEED_ATTRIBUTE = 'isFullBleed';
 
-const NAV_ID = 'mbw-preview-shell-nav';
+const NAV_ID = 'b3w-preview-shell-nav';
 
 /** Boolean attribute: absent or `"false"` is false; bare or `"true"` is true. */
 export function isPreviewFullBleed(element: Element | null): boolean {
