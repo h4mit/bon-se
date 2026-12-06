@@ -212,9 +212,11 @@ Stage و Production برای consistency تراکنشی PUB-05 به replica set 
 [فهرست ایندکس‌ها](mongodb-indexes.md) توسط تیم دیتابیس ساخته شود.
 Compose توسعه نیز MongoDB را به صورت replica set تک‌عضوی `rs0` اجرا می‌کند تا
 عملیات مدیریتی تراکنشی روی میزبان کار کنند. برای backend محلی، مقدار
-`MONGODB_HOSTS=127.0.0.1:27017` و `MONGODB_REPLICA_SET=rs0` را در تنظیمات محلی
+`MONGODB_HOSTS=127.0.0.1:47017` و `MONGODB_REPLICA_SET=rs0` را در تنظیمات محلی
 قرار دهید. تغییر این تنظیم روی volume قدیمی standalone نیاز به راه‌اندازی مجدد
 container دارد؛ داده‌های volume را حذف نکنید.
+
+آزمون `pnpm run e2e:portal` یک پورتال عمومی نمونه را فقط در دیتابیس محلی `bon3_portal_e2e` و روی Redis شمارهٔ ۱۴ اجرا می‌کند. برنامهٔ عادی با `npm run dev` از پروفایل توسعهٔ خودش استفاده می‌کند.
 
 schema صفحه و layout پورتال nested و versioned است و تغییر ساختار آن نسبت به
 مدل relational سریع‌تر تکامل می‌یابد. MongoDB برای این catalog/document model
@@ -556,9 +558,10 @@ pnpm run acceptance:production
 کنید. script هیچ password یا tokenی چاپ نمی‌کند:
 
 ```bash
-ACCEPTANCE_LOGIN_PHONE=0912xxxxxxx \
+ACCEPTANCE_PORTAL=bon3 \
+ACCEPTANCE_LOGIN_USERNAME=portal-test-user \
 ACCEPTANCE_LOGIN_PASSWORD='from-secret-store' \
-ACCEPTANCE_LOGIN_OTP=12345 \
+ACCEPTANCE_LOGIN_OTP=stdin \
 pnpm run acceptance:production
 ```
 
@@ -567,7 +570,7 @@ pnpm run acceptance:production
 `tools/acceptance/bon3-control-production.mjs` fail-fast بررسی می‌شوند.
 تست resend به‌دلیل cooldown/rate-limit پیش‌فرض خاموش است و فقط با
 `ACCEPTANCE_TEST_RESEND=true` و پس از رعایت `resend_after` محیط مقصد اجرا شود.
-OTP ثابت فقط در محیط production-like مخصوص تست مجاز است. آزمون سازگاری فایل‌ها و ابزار انتقال در `docs/metadoc/README.md` شرح داده شده‌اند.
+برای ثبت‌نام آزمایشی `ACCEPTANCE_TEST_USERNAME` را هم بدهید. مقدار `stdin` برای `ACCEPTANCE_LOGIN_OTP`، `ACCEPTANCE_REGISTER_OTP` و `ACCEPTANCE_RESET_OTP` کد پنج‌رقمی همان درخواست را هنگام اجرای آزمون از ورودی می‌خواند. آزمون سازگاری فایل‌ها و ابزار انتقال در `docs/metadoc/README.md` شرح داده شده‌اند.
 
 وابستگی‌های frontend، شامل Lit، از npm عمومی قابل نصب هستند.
 

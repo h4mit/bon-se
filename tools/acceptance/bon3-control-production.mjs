@@ -1,14 +1,25 @@
+import { createInterface } from 'node:readline';
+import { Writable } from 'node:stream';
+import { setTimeout as delay } from 'node:timers/promises';
+
 const baseUrl = requiredUrl(
    process.env.ACCEPTANCE_BASE_URL ?? 'http://127.0.0.1:4301'
 );
-const portal = process.env.ACCEPTANCE_PORTAL ?? 'bon3';
+const portal = required('ACCEPTANCE_PORTAL');
 const locale = process.env.ACCEPTANCE_LOCALE ?? 'fa';
 const page = process.env.ACCEPTANCE_PAGE ?? 'dashboard';
 const jar = new Map();
+let otpInput;
+let otpLines;
+let nextDeliveryAt = 0;
 
-await checkPublicRuntime();
-await checkLoginWhenConfigured();
-await checkMutatingIdentityFlowsWhenExplicitlyEnabled();
+try {
+   await checkPublicRuntime();
+   await checkLoginWhenConfigured();
+   await checkMutatingIdentityFlowsWhenExplicitlyEnabled();
+} finally {
+   otpInput?.close();
+}
 process.stdout.write('Production acceptance checks passed.\n');
 
 async function checkPublicRuntime() {
@@ -36,39 +47,44 @@ async function checkPublicRuntime() {
 }
 
 async function checkLoginWhenConfigured() {
-   const phone = process.env.ACCEPTANCE_LOGIN_PHONE;
+   const username = process.env.ACCEPTANCE_LOGIN_USERNAME;
    const password = process.env.ACCEPTANCE_LOGIN_PASSWORD;
-   if (!phone && !password) return;
-   if (!phone || !password) {
+   if (!username && !password) return undefined;
+   if (!username || !password) {
       throw new Error(
-         'ACCEPTANCE_LOGIN_PHONE and ACCEPTANCE_LOGIN_PASSWORD must be set together'
+         'ACCEPTANCE_LOGIN_USERNAME and ACCEPTANCE_LOGIN_PASSWORD must be set together'
       );
    }
 
-   const started = await expectStatus('/api/auth/portal/start', 201, {
-      method: 'POST',
+   const started = await requestDelivery('/api/auth/portal/start', {
       portal,
-      body: { phone, password }
+      body: { username, password }
    });
-   assertNoSensitiveAuthState(started, 'login start');
-   if (process.env.ACCEPTANCE_TEST_RESEND === 'true') {
-      await expectStatus('/api/auth/portal/resend-otp', 201, {
-         method: 'POST'
-      });
-   }
+   assertChallenge(started, 'login start');
+   await resendWhenConfigured('/api/auth/portal/resend-otp');
 
-   const otp = process.env.ACCEPTANCE_LOGIN_OTP;
+   const otp = await readOtp('ACCEPTANCE_LOGIN_OTP');
    if (!otp) {
       process.stdout.write(
-         'Login challenge started; set ACCEPTANCE_LOGIN_OTP to continue verify/me/refresh/logout.\n'
+         'Login challenge started. Use ACCEPTANCE_LOGIN_OTP=stdin on a new run to verify the delivered code.\n'
       );
-      return;
+      return undefined;
    }
 
-   await expectStatus('/api/auth/portal/verify-otp', 201, {
+   const verified = await expectStatus('/api/auth/portal/verify-otp', 201, {
       method: 'POST',
       body: { otp }
    });
+   assertNoSensitiveAuthState(verified, 'login verify');
+   const completion = assertData(verified, 'login verify');
+   if (completion.passwordChangeRequired)
+      throw new Error(
+         'The acceptance login account requires a permanent password'
+      );
+   if (completion.ok !== true || Object.keys(completion).length !== 1)
+      throw new Error(
+         'login verify must return only the successful acknowledgement'
+      );
    const me = await expectStatus('/api/auth/portal/me', 200);
    const identity = assertData(me, 'portal me');
    if (!['registered', 'verified'].includes(identity.kyc_level)) {
@@ -87,59 +103,107 @@ async function checkLoginWhenConfigured() {
 }
 
 async function checkMutatingIdentityFlowsWhenExplicitlyEnabled() {
-   if (process.env.ACCEPTANCE_ENABLE_MUTATING_AUTH !== 'true') return;
+   if (process.env.ACCEPTANCE_ENABLE_MUTATING_AUTH !== 'true') return undefined;
+   const username = required('ACCEPTANCE_TEST_USERNAME');
    const phone = required('ACCEPTANCE_TEST_PHONE');
    const nationalCode = required('ACCEPTANCE_TEST_NATIONAL_CODE');
    const password = required('ACCEPTANCE_TEST_PASSWORD');
 
-   const registration = await expectStatus('/api/auth/portal/register', 201, {
-      method: 'POST',
+   const registration = await requestDelivery('/api/auth/portal/register', {
       portal,
       body: {
+         username,
          phone,
          nationalCode,
          password,
          passwordConfirmation: password
       }
    });
-   assertNoSensitiveAuthState(registration, 'registration start');
-   if (process.env.ACCEPTANCE_TEST_RESEND === 'true') {
-      await expectStatus('/api/auth/portal/register/resend', 201, {
-         method: 'POST'
-      });
-   }
-   if (process.env.ACCEPTANCE_REGISTER_OTP) {
+   assertChallenge(registration, 'registration start');
+   await resendWhenConfigured('/api/auth/portal/register/resend');
+   const registrationOtp = await readOtp('ACCEPTANCE_REGISTER_OTP');
+   if (registrationOtp) {
       await expectStatus('/api/auth/portal/register/verify', 201, {
          method: 'POST',
-         body: { otp: process.env.ACCEPTANCE_REGISTER_OTP }
+         body: { otp: registrationOtp }
       });
    }
 
-   const reset = await expectStatus(
+   const reset = await requestDelivery(
       '/api/auth/portal/password-reset/start',
-      201,
       {
-         method: 'POST',
          portal,
          body: { phone, nationalCode }
       }
    );
-   assertNoSensitiveAuthState(reset, 'password-reset start');
-   if (process.env.ACCEPTANCE_TEST_RESEND === 'true') {
-      await expectStatus('/api/auth/portal/password-reset/resend', 201, {
-         method: 'POST'
-      });
-   }
-   if (process.env.ACCEPTANCE_RESET_OTP) {
-      await expectStatus('/api/auth/portal/password-reset/verify', 201, {
-         method: 'POST',
-         body: { otp: process.env.ACCEPTANCE_RESET_OTP }
-      });
+   assertChallenge(reset, 'password-reset start');
+   await resendWhenConfigured('/api/auth/portal/password-reset/resend');
+   const resetOtp = await readOtp('ACCEPTANCE_RESET_OTP');
+   if (resetOtp) {
+      const verified = await expectStatus(
+         '/api/auth/portal/password-reset/verify',
+         201,
+         {
+            method: 'POST',
+            body: { otp: resetOtp }
+         }
+      );
+      assertNoSensitiveAuthState(verified, 'password-reset verify');
       await expectStatus('/api/auth/portal/password-reset/complete', 201, {
          method: 'POST',
          body: { password: required('ACCEPTANCE_NEW_PASSWORD') }
       });
    }
+}
+
+async function resendWhenConfigured(path) {
+   if (process.env.ACCEPTANCE_TEST_RESEND === 'true') {
+      await requestDelivery(path);
+   }
+}
+
+async function requestDelivery(path, options = {}) {
+   // All Bon3 challenge types share the same 30-second per-number cooldown.
+   const remaining = nextDeliveryAt - Date.now();
+   if (remaining > 0) await delay(remaining);
+   const response = await expectStatus(path, 201, {
+      ...options,
+      method: 'POST'
+   });
+   nextDeliveryAt = Date.now() + 31_000;
+   return response;
+}
+
+function assertChallenge(response, label) {
+   assertNoSensitiveAuthState(response, label);
+   if (assertData(response, label).otpLength !== 5)
+      throw new Error(`${label} did not announce five-digit OTPs`);
+}
+
+async function readOtp(name) {
+   let otp = process.env[name];
+   if (otp === 'stdin') {
+      if (!otpInput) {
+         // Consume each SMS separately. Keep typed digits out of terminal logs.
+         otpInput = createInterface({
+            input: process.stdin,
+            output: new Writable({
+               write(_chunk, _encoding, done) {
+                  done();
+               }
+            }),
+            terminal: Boolean(process.stdin.isTTY)
+         });
+         otpLines = otpInput[Symbol.asyncIterator]();
+      }
+      process.stderr.write(`Enter the current five-digit SMS for ${name}:\n`);
+      const next = await otpLines.next();
+      if (next.done) throw new Error(`No code was supplied for ${name}`);
+      otp = next.value.trim();
+   }
+   if (otp !== undefined && !/^\d{5}$/.test(otp))
+      throw new Error(`${name} must contain five digits`);
+   return otp;
 }
 
 async function expectStatus(path, expected, options = {}) {
@@ -205,7 +269,9 @@ function assertSecurityHeaders(path, headers) {
    for (const [name, valid] of expected) {
       const value = headers.get(name);
       if (!valid(value)) {
-         throw new Error(`${path}: unexpected ${name}: ${value ?? '<missing>'}`);
+         throw new Error(
+            `${path}: unexpected ${name}: ${value ?? '<missing>'}`
+         );
       }
    }
 }
