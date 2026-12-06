@@ -33,7 +33,7 @@
          "executor": "nx:run-commands",
          "dependsOn": ["build"],
          "options": {
-            "command": "node --test libs/platform/design-system/spec/elements.test.mjs"
+            "command": "node --test libs/platform/design-system/spec/elements.test.mjs libs/platform/design-system/spec/package.test.mjs"
          }
       }
    }
