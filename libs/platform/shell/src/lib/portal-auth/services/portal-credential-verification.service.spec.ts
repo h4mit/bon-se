@@ -38,7 +38,7 @@ describe('PortalCredentialVerificationService', () => {
       http
          .expectOne('/api/auth/portal/check-credentials')
          .flush(
-            { code: 'metapod_request_rejected' },
+            { code: 'keycloak_request_rejected' },
             { status: 400, statusText: 'Bad Request' }
          );
 

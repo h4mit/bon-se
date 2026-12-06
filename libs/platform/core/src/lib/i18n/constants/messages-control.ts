@@ -260,7 +260,7 @@ export const CONTROL_MESSAGES: Record<string, string> = {
    'control.layouts.permissions_search': $localize`:@@control.layouts.permissions_search:جست‌وجوی دسترسی`,
    'control.layouts.permissions_empty': $localize`:@@control.layouts.permissions_empty:دسترسی‌ای در کاتالوگ این پورتال نیست.`,
    'control.layouts.permissions_load_error': $localize`:@@control.layouts.permissions_load_error:فهرست دسترسی‌ها بارگذاری نشد. صفحه را تازه کنید.`,
-   'control.layouts.permissions_unknown': $localize`:@@control.layouts.permissions_unknown:این دسترسی در کاتالوگ پورتال نیست؛ آن را حذف کنید یا در متاپاد تعریف کنید.`,
+   'control.layouts.permissions_unknown': $localize`:@@control.layouts.permissions_unknown:این دسترسی در کاتالوگ پورتال نیست؛ آن را حذف کنید یا در Keycloak تعریف کنید.`,
    'control.layouts.schema': $localize`:@@control.layouts.schema:Schema صفحه`,
    'control.layouts.save': $localize`:@@control.layouts.save:ذخیره layout`,
    'control.layouts.save_success': $localize`:@@control.layouts.save_success:چیدمان صفحه با موفقیت ذخیره شد.`,

@@ -19,7 +19,7 @@
       {
          "name": "Proxy",
          "x-displayName": "پراکسی سرویس‌ها",
-         "description": "ویجت‌ها می‌توانند از طریق پراکسی، سرویس‌های بانکی را فراخوانی کنند. درخواست‌ها با توکن Metapod کاربر جاری امضا می‌شوند و مسیریابی بر اساس `microserviceKey` و `version` انجام می‌گیرد.\n\n> **نکته امنیتی:** متدهای HTTP مجاز، پارامترهای Query مجاز و آدرس مقصد برای هر مسیر در ادمین پنل تعریف می‌شوند."
+         "description": "ویجت‌ها می‌توانند از طریق پراکسی، سرویس‌های بانکی را فراخوانی کنند. درخواست‌ها با توکن Keycloak کاربر جاری امضا می‌شوند و مسیریابی بر اساس `microserviceKey` و `version` انجام می‌گیرد.\n\n> **نکته امنیتی:** متدهای HTTP مجاز، پارامترهای Query مجاز و آدرس مقصد برای هر مسیر در ادمین پنل تعریف می‌شوند."
       },
       {
          "name": "Portal",
@@ -34,7 +34,7 @@
       {
          "name": "Auth",
          "x-displayName": "احراز هویت",
-         "description": "API احراز هویت مبتنی بر Metapod. توکن‌های اصلی فقط در نشست امن backend ذخیره می‌شوند."
+         "description": "API احراز هویت مبتنی بر Keycloak. توکن‌های اصلی فقط در نشست امن backend ذخیره می‌شوند."
       }
    ],
    "x-tagGroups": [
@@ -56,7 +56,7 @@
          "get": {
             "tags": ["Proxy"],
             "summary": "فراخوانی سرویس (GET)",
-            "description": "درخواست GET را به microservice هدف پراکسی می‌کند. توکن Metapod از نشست backend خوانده و به سرور هدف ارسال می‌شود.",
+            "description": "درخواست GET را به microservice هدف پراکسی می‌کند. توکن Keycloak از نشست backend خوانده و به سرور هدف ارسال می‌شود.",
             "operationId": "proxyGet",
             "parameters": [
                {
@@ -426,25 +426,33 @@
       "/api/auth/portal/start": {
          "post": {
             "tags": ["Auth"],
-            "summary": "شروع ورود با شماره موبایل و رمز عبور",
-            "description": "ورود phone/password و OTP را از طریق Metapod انجام می‌دهد. توکن اصلی در نشست امن backend ذخیره می‌شود.",
+            "summary": "شروع ورود با نام کاربری و رمز عبور",
+            "description": "نام کاربری و رمز عبور را در Keycloak بررسی می‌کند و رمز یک‌بارمصرف پنج‌رقمی می‌فرستد. برای تأیید رمز از /api/auth/portal/verify-otp استفاده کنید.",
             "operationId": "startPortalLogin",
+            "parameters": [
+               {
+                  "name": "X-Bon3-Portal",
+                  "in": "header",
+                  "required": true,
+                  "schema": { "type": "string" }
+               }
+            ],
             "requestBody": {
                "required": true,
                "content": {
                   "application/json": {
                      "schema": {
                         "type": "object",
-                        "required": ["phone", "password"],
+                        "required": ["username", "password"],
                         "properties": {
-                           "phone": {
+                           "username": {
                               "type": "string",
-                              "example": "09121234567"
+                              "example": "portal_user"
                            },
                            "password": {
                               "type": "string",
                               "format": "password",
-                              "example": "secret"
+                              "example": "StrongPass123!"
                            }
                         }
                      }
@@ -452,12 +460,25 @@
                }
             },
             "responses": {
-               "200": {
+               "201": {
                   "description": "challenge ساخته شد و شناسه آن در کوکی HttpOnly ذخیره شد",
                   "content": {
                      "application/json": {
                         "schema": {
-                           "$ref": "#/components/schemas/AuthProfile"
+                           "type": "object",
+                           "properties": {
+                              "success": { "type": "boolean", "example": true },
+                              "data": {
+                                 "type": "object",
+                                 "properties": {
+                                    "expiresIn": { "type": "integer" },
+                                    "otpLength": {
+                                       "type": "integer",
+                                       "example": 5
+                                    }
+                                 }
+                              }
+                           }
                         }
                      }
                   }
@@ -605,7 +626,7 @@
                      "$ref": "#/components/schemas/ErrorResponse"
                   },
                   "example": {
-                     "message": "metapod_token_missing",
+                     "message": "keycloak_token_missing",
                      "statusCode": 401
                   }
                }

@@ -18,7 +18,7 @@ import { resolveKycVisibility } from '../../utils/page-layout-builder.logic';
 
 /**
  * Who may see one canvas item: its KYC level and, for a widget slot, the
- * Metapod widget permissions (from the portal catalog) the viewer must all
+ * Keycloak widget permissions (from the portal catalog) the viewer must all
  * hold. Reports changes; the builder applies them to the layout.
  */
 @Component({

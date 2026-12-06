@@ -5,7 +5,7 @@ import type { MultiSelectOption } from '../../shared/types/multi-select.types';
 import { PageLayoutBuilderApi } from '../services/page-layout-builder.api';
 
 /**
- * The selected portal's Metapod permission catalog as multi-select options:
+ * The selected portal's Keycloak permission catalog as multi-select options:
  * page keys for page settings, widget keys for slots. Switching portal
  * cancels the previous request.
  */

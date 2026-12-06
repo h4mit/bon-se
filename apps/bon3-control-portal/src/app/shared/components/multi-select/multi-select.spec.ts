@@ -11,7 +11,7 @@ import type { MultiSelectOption } from '../../types/multi-select.types';
 class Host {
    readonly options: MultiSelectOption[] = [
       { value: 'services', label: 'متامور' },
-      { value: 'metapod', label: 'متاپاد', hint: 'metapod' }
+      { value: 'keycloak', label: 'Keycloak', hint: 'keycloak' }
    ];
    readonly control = new FormControl<string[]>(['services', 'legacy'], {
       nonNullable: true
@@ -39,20 +39,20 @@ describe('MultiSelect', () => {
    it('writes the selection back to the form control', () => {
       const { host, select } = create();
 
-      select.toggle('metapod', true);
+      select.toggle('keycloak', true);
       select.toggle('services', false);
       select.remove('legacy', new Event('click'));
 
-      expect(host.control.value).toEqual(['metapod']);
+      expect(host.control.value).toEqual(['keycloak']);
    });
 
    it('filters options by label, key and hint', () => {
       const { select } = create();
 
-      select.query.set('POD');
+      select.query.set('CLOAK');
 
       expect(select.visibleOptions().map(option => option.value)).toEqual([
-         'metapod'
+         'keycloak'
       ]);
    });
 

@@ -31,7 +31,7 @@ function readCookie(name: string): string | null {
 }
 
 /**
- * The profile's Metapod widget grants (`permissions.widget`) as
+ * The profile's Keycloak widget grants (`permissions.widget`) as
  * `resource -> scopes`, dropping malformed entries; empty when signed out.
  */
 export function widgetPermissions(

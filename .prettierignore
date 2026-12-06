@@ -54,5 +54,3 @@ tools
 # Generated widget runtime bundle (rebuilt by the widget-runtime build)
 libs/platform/widget-runtime/public/widget-runtime/
 .lighthouseci
-# Generated as JSON by tools/i18n/sync-portal-en.mjs, which reads it back.
-libs/platform/core/src/lib/i18n/constants/messages-en.generated.ts

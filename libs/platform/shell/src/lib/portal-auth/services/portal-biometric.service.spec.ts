@@ -191,7 +191,7 @@ describe('PortalBiometricService', () => {
       );
    });
 
-   it('does not save credentials rejected by Metapod', async () => {
+   it('does not save credentials rejected by Keycloak', async () => {
       verification.check.mockRejectedValue(
          new PortalAuthError('auth.credentials_invalid')
       );

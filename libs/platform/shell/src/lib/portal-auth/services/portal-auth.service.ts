@@ -482,9 +482,9 @@ export class PortalAuthService {
          responseCode === 'invalid_registration_challenge'
       )
          return 'auth.challenge_missing';
-      if (responseCode === 'metapod_auth_conflict')
+      if (responseCode === 'keycloak_auth_conflict')
          return 'auth.registration.exists';
-      if (responseCode === 'metapod_request_rejected')
+      if (responseCode === 'keycloak_request_rejected')
          return 'auth.registration.identity-invalid';
       if (error.status === 401) return 'auth.credentials_invalid';
       if (error.status === 429) return 'auth.too_many_attempts';

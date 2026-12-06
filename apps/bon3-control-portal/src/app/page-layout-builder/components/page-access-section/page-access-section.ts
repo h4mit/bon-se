@@ -9,7 +9,7 @@ import { PageLayoutBuilderStore } from '../../stores/page-layout-builder.store';
 import { PortalPermissionCatalogStore } from '../../stores/portal-permission-catalog.store';
 
 /**
- * Who may see the page: KYC level and the Metapod page permissions (from
+ * Who may see the page: KYC level and the Keycloak page permissions (from
  * the portal catalog) the viewer must all hold.
  * Binds to the drawer's form (`ControlContainer`), so the parent validates
  * and saves the page as one form.

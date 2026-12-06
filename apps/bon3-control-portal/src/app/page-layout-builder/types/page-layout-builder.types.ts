@@ -11,7 +11,7 @@ export interface PageSlot {
    slotId: string;
    widgetId?: string;
    kycVisibility?: PageKycVisibility;
-   /** Metapod `widget:<resource>:<scope>` keys the viewer must all hold. */
+   /** Keycloak `widget:<resource>:<scope>` keys the viewer must all hold. */
    requiredPermissions?: string[];
    /** @deprecated Persisted legacy layouts may still contain this field. */
    allowWithoutKyc?: boolean;

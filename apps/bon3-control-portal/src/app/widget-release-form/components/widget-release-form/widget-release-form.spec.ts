@@ -30,9 +30,9 @@ describe('WidgetReleaseForm service selection', () => {
                            status: 'active'
                         },
                         {
-                           key: 'metapod',
+                           key: 'keycloak',
                            labelFa: '',
-                           labelEn: 'Metapod',
+                           labelEn: 'Keycloak',
                            status: 'paused'
                         }
                      ])
@@ -59,9 +59,9 @@ describe('WidgetReleaseForm service selection', () => {
       expect(form.serviceOptions()).toEqual([
          { value: 'services', label: 'متامور', hint: 'services' },
          {
-            value: 'metapod',
-            label: 'Metapod',
-            hint: 'metapod · control.services.status_paused'
+            value: 'keycloak',
+            label: 'Keycloak',
+            hint: 'keycloak · control.services.status_paused'
          }
       ]);
    });
@@ -72,13 +72,13 @@ describe('WidgetReleaseForm service selection', () => {
          metadataUrl: '/api/assets/meta.json',
          buildUrl: '/api/assets/en.js',
          buildUrlFa: '/api/assets/fa.js',
-         serviceKeys: ['services', 'metapod']
+         serviceKeys: ['services', 'keycloak']
       });
 
       await form.submit();
 
       expect(upsertWidgetRelease).toHaveBeenCalledWith(
-         expect.objectContaining({ serviceKeys: ['services', 'metapod'] })
+         expect.objectContaining({ serviceKeys: ['services', 'keycloak'] })
       );
    });
 });

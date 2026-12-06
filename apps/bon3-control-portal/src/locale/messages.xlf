@@ -1571,14 +1571,14 @@
         </context-group>
       </trans-unit>
       <trans-unit id="control.release.artifact_key" datatype="html">
-        <source>شناسه دارایی در Metadoc</source>
+        <source>شناسه دارایی در S3</source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-widgets.ts</context>
           <context context-type="linenumber">77</context>
         </context-group>
       </trans-unit>
       <trans-unit id="control.release.artifact_key_fa" datatype="html">
-        <source>شناسه دارایی فارسی در Metadoc</source>
+        <source>شناسه دارایی فارسی در S3</source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-widgets.ts</context>
           <context context-type="linenumber">78</context>
@@ -1620,7 +1620,7 @@
         </context-group>
       </trans-unit>
       <trans-unit id="control.release.metadata_artifact_key" datatype="html">
-        <source>شناسه متادیتا در Metadoc</source>
+        <source>شناسه متادیتا در S3</source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-widgets.ts</context>
           <context context-type="linenumber">84</context>
@@ -3569,7 +3569,7 @@
         </context-group>
       </trans-unit>
       <trans-unit id="control.layouts.permissions_unknown" datatype="html">
-        <source>این دسترسی در کاتالوگ پورتال نیست؛ آن را حذف کنید یا در متاپاد تعریف کنید.</source>
+        <source>این دسترسی در کاتالوگ پورتال نیست؛ آن را حذف کنید یا در Keycloak تعریف کنید.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control.ts</context>
           <context context-type="linenumber">262</context>

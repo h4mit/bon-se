@@ -138,7 +138,7 @@ export class PageLayoutBuilderApi {
          );
    }
 
-   /** The portal's Metapod page/widget permission keys. */
+   /** The portal's Keycloak page/widget permission keys. */
    permissionCatalog(portalName: string): Observable<PortalPermissionCatalog> {
       return this.http
          .get<{ data?: PortalPermissionCatalog } | PortalPermissionCatalog>(
