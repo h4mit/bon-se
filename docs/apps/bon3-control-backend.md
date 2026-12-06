@@ -8,9 +8,9 @@
 capability:
 
 - `auth`: `access` (guards, decorators, roles, access tokens), `session`
-  (portal/control sign-in, cookies, server-held Metapod sessions),
+  (portal/control sign-in, cookies, server-held Keycloak sessions),
   `control-users`, `portal-accounts`, `user-theme` and `integration`
-  (Metapod, MetaTi clients).
+  (Keycloak, MetaTi clients).
 - `portal`: `catalog`, `channels`, `pages`, `service-hub`, `widget-releases`,
   `routing`, `intents`, `activity` and `common` (resolver guard, audience
   policy, viewer claims).
@@ -24,7 +24,7 @@ capability:
   (see "Services" below).
 - `observability`: `http-response` (envelope, error filter, messages),
   `logging`, `request-context`, health, error log and component versions.
-- `shared`: application errors, `object-storage` (Metadoc) and shared cache.
+- `shared`: application errors, `object-storage` (S3) and shared cache.
 
 Every feature folder splits its files by type, so a folder never shows a mix of
 unrelated files:
@@ -96,39 +96,15 @@ at startup and Compose uses `${VARIABLE:?required}` for mandatory values.
 - Readiness: `GET /api/readyz`
 - Swagger is disabled by default in production Compose.
 - The container has no writable artifact volume. Widget and branding objects
-  are stored through Metadoc.
-- MongoDB, Redis, Metapod, and object storage should use internal or managed
+  are stored in S3.
+- MongoDB, Redis, Keycloak, and object storage should use internal or managed
   endpoints; do not use `127.0.0.1` for dependencies from inside a container.
 
-## Metadoc object-storage service
+## Portal identity and object storage
 
-Portal logos and widget release artifacts are sent to `metadoc`.
-`bon3-control` does not connect to MinIO/S3, create buckets, or hold storage
-credentials. Metadoc owns those details.
-Authentication-page assets belong to each `authentication` widget and are
-published from that widget's independent repository.
+The BFF authenticates portal users against the Bon3 realm provider in Keycloak. The operations team supplies the confidential client settings and connects the SMS adapter. Portal signup and account recovery are controlled per project. [Identity and environment](../keycloak/README.md)
 
-```dotenv
-METADOC_BASE_URL=http://127.0.0.1:4400
-METADOC_API_KEY=inject-from-secret-manager
-METADOC_API_PREFIX=/v1
-METADOC_TIMEOUT_MS=300000
-METADOC_MAX_READ_BYTES=31457280
-METADOC_MAX_UPLOAD_BYTES=31457280
-METADOC_MAX_METADATA_BYTES=65536
-```
-
-`portal-shell` هدر `X-Accept-Language` را از locale فعال (`fa` یا `en`) روی هر
-درخواست `/api` می‌گذارد. backend آن را در request context normalize و برای
-Metapod، Metadoc و سرویس‌های proxyشده propagate می‌کند؛ fallback ثابت `fa` است
-و تنظیم زبان سراسری در env وجود ندارد.
-
-Upload metadata and the opaque Metadoc `refId` are persisted in the
-`object_assets` MongoDB collection. Portal and widget contracts keep only the
-local stable `assetId`; presigned URLs are never persisted.
-
-The upstream HTTP contract and security requirements are documented in
-[`docs/metadoc/README.md`](../metadoc/README.md).
+Logos, page assets and widget releases use the BFF's S3 client and a private bucket. MongoDB retains the public asset ID, ownership, checksum and lifecycle state. The retirement tool copies and verifies previously uploaded files. [S3 storage and migration](../metadoc/README.md)
 
 ## Services
 
@@ -143,7 +119,7 @@ A service is what widgets call through the proxy at
 
 - The proxy resolves the target by key and authorizes with the union of the
   service's active contracts (`activePolicyForService`): allowed methods, owner
-  widgets placed on the portal page, KYC and the Metapod token.
+  widgets placed on the portal page, KYC and the Keycloak token.
 - A widget release lists the services it calls in `serviceKeys`; each must
   exist. Saving or activating an active release adds the widget to those
   contracts' `ownerWidgetIds`. Owners are only added, so links changed by hand
@@ -155,7 +131,7 @@ A service is what widgets call through the proxy at
   an orphaned target, which the next create with that key adopts.
 - A service flagged `refreshesSession` (KYC, identity) reissues the user's
   access token after every successful change made through it (non-GET, 2xx):
-  the BFF reloads the profile from Metapod (`PortalSessionRefreshService`)
+  the BFF reloads the profile from Keycloak (`PortalSessionRefreshService`)
   and sets `b3_access` and the readable `b3_viewer` fingerprint on that
   response. Pages, menus and services are filtered by the token's KYC level,
   so they follow at once; the portal notices the changed `b3_viewer`

@@ -8,7 +8,7 @@
 | ------------ | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | آپلود        | `POST /api/admin/page-layout/:portalName/:pageName/icon`، فرم multipart با فیلد `icon` | فقط شبکهٔ داخلی و مجوز `pages.write`؛ حداکثر ۲ MiB؛ پاسخِ موفق `{ key, url }` داخل envelope معمول API است.                                                              |
 | ذخیرهٔ صفحه  | `PUT /api/admin/page-layout/:portalName/:pageName`                                     | `icon` مقدار آیکن نام‌دار یا کلید asset است. `iconType` اختیاری و فقط `static` یا `lottie` است. برای `.lottie`، کلید خروجی آپلود را همراه `iconType: "lottie"` بفرستید. |
-| خواندن asset | `GET /api/assets/:assetId`                                                             | فایل از مرز S3 خوانده می‌شود؛ `.lottie` با `Content-Type: application/zip+dotlottie` و `X-Content-Type-Options: nosniff` عرضه می‌شود.                              |
+| خواندن asset | `GET /api/assets/:assetId`                                                             | فایل از مرز S3 خوانده می‌شود؛ `.lottie` با `Content-Type: application/zip+dotlottie` و `X-Content-Type-Options: nosniff` عرضه می‌شود.                                   |
 
 نمونهٔ بخش مربوط به آیکن در payload ذخیرهٔ صفحه:
 
@@ -19,13 +19,13 @@
 }
 ```
 
-این فقط دو فیلد از `LayoutDto` است؛ درخواست واقعیِ ذخیره باید سایر فیلدهای الزامی صفحه را نیز داشته باشد. Swagger داخلیِ Control ساختار فیلدهای الزامی و قرارداد multipart را نشان می‌دهد. برای API مدیریت صفحه، Postman collection اختصاصی در این مخزن وجود ندارد؛ collectionهای موجودِ `docs/auth` و `docs/metadoc` قراردادهای دیگری را پوشش می‌دهند.
+این فقط دو فیلد از `LayoutDto` است؛ درخواست واقعیِ ذخیره باید سایر فیلدهای الزامی صفحه را نیز داشته باشد. Swagger داخلیِ Control ساختار فیلدهای الزامی و قرارداد multipart را نشان می‌دهد. برای API مدیریت صفحه، Postman collection اختصاصی در این مخزن وجود ندارد.
 
 `static` شامل تصویرهای موجود و آیکن‌های نام‌دار مثل `PAGE` است. `iconType` غایب در داده‌های قدیمی هنگام خواندن `static` فرض می‌شود؛ migration اجباری وجود ندارد. نوع آیکن در متادیتای صفحه و آیتم‌های منوی منتشرشده/قابل‌دید منتقل می‌شود. متادیتای آیکن مستقل از `draftSchema` و `publishedSchema` است: تغییر آیکنِ صفحه‌ای که از قبل منتشر شده، ممکن است پیش از publish بعدی هم در منو دیده شود. بنابراین جایگزینی آیکن باید در پنجرهٔ rollout کنترل شود.
 
 ## فایل مجاز و خطا
 
-picker پنل برای این کاربرد تصویرهای SVG، PNG، WebP، JPEG و ICO و فایل با پسوند `.lottie` را می‌پذیرد. هر دو گروه از endpoint فایل S3 عبور می‌کنند و به‌صورت `kind: file` در registry ثبت می‌شوند؛ بنابراین تصویر آیکن صفحه برخلاف لوگو/favicon به endpoint image متاداک فرستاده نمی‌شود. MIME فایل `.lottie` هنگام عبور از API به `application/zip+dotlottie` یکسان‌سازی می‌شود.
+picker پنل برای این کاربرد تصویرهای SVG، PNG، WebP، JPEG و ICO و فایل با پسوند `.lottie` را می‌پذیرد. BFF هر دو گروه را در bucket خصوصی S3 می‌نویسد و با `kind: file` در رجیستری ثبت می‌کند. MIME فایل `.lottie` هنگام عبور از API به `application/zip+dotlottie` یکسان‌سازی می‌شود.
 
 API آیکن فقط تصویر معتبر یا DotLottie معتبر را می‌پذیرد. DotLottie باید ZIP با ساختار نسخهٔ ۱ یا ۲، manifest و animation JSON معتبر، حداکثر ۱۰۰ entry، حداکثر ۱۰ MiB حجم بازشده، حداکثر ۵ MiB برای هر entry، ۶۴ KiB برای manifest و ۲ MiB برای هر animation باشد؛ path traversal، entry تکراری و فایل خارج از ساختار استاندارد رد می‌شوند. چون loader نوار پایین فقط JSON انیمیشن را می‌خواند، `activeAnimationId` نسخهٔ ۱ را نادیده می‌گیرد و فایل‌های `images/`/`i/` را بارگذاری نمی‌کند، archive باید دقیقاً یک animation داشته باشد، فایل تصویر یا فونت بسته‌بندی‌شده نداشته باشد و تصویرهای داخل animation فقط data URI جاسازی‌شده (`e: 1`) باشند. animation باید `v` نسخه‌ای، `fr` و `w`/`h` مثبت، `op` بزرگ‌تر از `ip` و دست‌کم یک layer داشته باشد. HTML، JavaScript، MIME یا امضای نامعتبر با `invalid_icon_file` رد می‌شوند. محدودیت picker فقط کنترل UX است و جای validation سمت سرور را نمی‌گیرد. مسیرهای لوگو، favicon و پس‌زمینه تغییری نکرده‌اند.
 

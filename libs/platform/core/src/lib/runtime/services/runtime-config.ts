@@ -80,7 +80,7 @@ export class RuntimeConfigService {
    }
 
    /**
-    * The signed-in viewer's Metapod widget permissions (`resource -> scopes`)
+    * The signed-in viewer's Keycloak widget permissions (`resource -> scopes`)
     * forwarded to widgets; empty when signed out.
     */
    readonly widgetPermissions = this.viewerWidgetPermissions.asReadonly();

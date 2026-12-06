@@ -1,7 +1,7 @@
 # Bon3 Control Portal
 
 پنل داخلی مدیریت پورتال‌ها، صفحه‌ها و widget releaseهاست. این application برای
-اینترنت عمومی نیست و هیچ ارتباطی با Metapod یا Keycloak ندارد.
+اینترنت عمومی نیست و هیچ ارتباطی با Keycloak ندارد.
 
 ## صفحه‌ساز
 
@@ -35,7 +35,7 @@ auth با `Cache-Control: no-store` برمی‌گردند.
 ## کاربران دیتابیسی و راه‌اندازی اولیه
 
 کاربران در MongoDB و collection مستقل `control_users` نگهداری می‌شوند؛ این
-اطلاعات با userهای Portal Shell یا Metapod مشترک نیست. اولین Super Admin از
+اطلاعات با userهای Portal Shell در Keycloak مشترک نیست. اولین Super Admin از
 صفحه `/setup` و سرویس یک‌بارمصرف `POST /api/auth/control/setup` ساخته می‌شود.
 این مسیر فقط تا زمانی باز است که collection کاربران کاملاً خالی باشد و سپس با
 `409` بسته می‌شود. backend رمز را با scrypt و salt تصادفی hash می‌کند و تغییر
@@ -94,8 +94,7 @@ gateway/host مورد اعتماد خود دریافت می‌شوند و browse
 Control Portal فقط یک widget release با `kind: authentication` را به هر پورتال
 assign می‌کند. داشتن `authWidgetId` یعنی آن پورتال flow ورود دارد؛ نبودنش یعنی
 پورتال public است و shell نباید جلوی ورود را بگیرد. Login/OTP/register/reset و
-assetهای تصویری داخل repository همان remote widget قرار دارند، نه در Control
-Portal و نه در MinIO جداگانه.
+assetهای تصویری در repository همان remote widget نگهداری می‌شوند. تصاویر هنگام ساخت در bundle همان زبان قرار می‌گیرند.
 
 ## اجرای محلی و تست
 

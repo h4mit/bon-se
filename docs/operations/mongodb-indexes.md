@@ -17,7 +17,7 @@
 
 | #   | تغییر                                                            | کالکشن                | اولویت | دلیل                                                                                                                                                                |
 | --- | ---------------------------------------------------------------- | --------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ۱   | ساخت ایندکس TTL `purgeAt_1` با `expireAfterSeconds: 0`           | `authsessionentities` | P0     | نشست‌های منقضی که توکن رمزشده Metapod دارند هرگز پاک نمی‌شوند.                                                                                                      |
+| ۱   | ساخت ایندکس TTL `purgeAt_1` با `expireAfterSeconds: 0`           | `authsessionentities` | P0     | نشست‌های منقضی که توکن رمزشده Keycloak دارند هرگز پاک نمی‌شوند.                                                                                                     |
 | ۲   | ساخت ۲۰ ایندکس unique پس از چک داده تکراری                       | ۱۷ کالکشن             | P0     | سرویس یکتایی نشست، coordination حذف، پورتال، release ویجت، سرویس، منو، RouteMeta و موبایل اپراتور را فرض می‌کند؛ بدون ایندکس، درخواست هم‌زمان رکورد تکراری می‌سازد. |
 | ۳   | حذف ایندکس‌های `keycloakSubject_1` و `username_1` اگر وجود دارند | `userentities`        | P0     | unique و غیر sparse روی فیلدهایی که دیگر نوشته نمی‌شوند؛ هر کاربر بدون این فیلدها null می‌گیرد و ساخت کاربر دوم با duplicate key رد می‌شود (در dev دیده شده).       |
 | ۴   | ساخت ۳۵ ایندکس غیر unique                                        | ۱۴ کالکشن             | P1     | کارایی جست‌وجوهای پرتکرار (پورتال، دامنه، ویجت، سرویس، دارایی فایل و audit مدیریتی).                                                                                |
@@ -40,27 +40,27 @@
 
 ## کالکشن‌ها
 
-| کالکشن                                                    | محتوا                                             | ایندکس‌های اصلی و دلیل                                                                    |
-| --------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `authsessionentities`                                     | نشست کاربران پورتال، شامل توکن‌های رمزشده Metapod | TTL `purgeAt`؛ unique `sessionId`؛ `(userId, active)` برای ابطال نشست‌ها                  |
-| `userentities`                                            | کاربر پورتال (هویت Metapod، نقش، سطح KYC)         | unique sparse `identitySubject`؛ `phone` و `email` برای جست‌وجو                           |
-| `portal_user_themes`                                      | تم انتخابی هر کاربر در هر پورتال                  | unique `(userId, portalName)`                                                             |
-| `control_users`                                           | اپراتورهای پنل کنترل                              | unique `phone`؛ partial unique برای یک `super-admin`                                      |
-| `portalentities`                                          | پورتال، برندینگ و صفحات (زیرسند `pages`)          | unique `portalName`؛ `domains` برای تشخیص پورتال از دامنه                                 |
-| `routemetaentities`                                       | متادیتای SEO هر صفحه و زبان                       | unique `(portalName, lang, pageName)`                                                     |
-| `servicecategoryentities`                                 | دسته‌ها و آیتم‌های منوی خدمات                     | unique `(portalName, key)`؛ `(portalName, order)` برای ترتیب                              |
-| `widgetbindingentities`                                   | اتصال ویجت به خدمت در هر پورتال                   | unique `(portalName, widgetId)`                                                           |
-| `channelentities`                                         | کانال‌های web، pwa، android و ios                 | unique `channel`                                                                          |
-| `widgetreleaseentities`                                   | انتشار ویجت‌ها (باندل، SRI، کانال)                | unique `(widgetId, version)`؛ `(widgetId, channel, createdAt)` برای انتخاب نسخه           |
-| `widgetversionentities`                                   | نسخه پین‌شده هر ویجت                              | unique `widgetId`                                                                         |
-| `servicecontractentities`                                 | قرارداد سرویس (متدها، ویجت‌های مالک)              | unique `serviceKey`؛ `(microserviceKey, status)` برای مجوز پراکسی                         |
-| `reference_coordination`                                  | وضعیت هماهنگی حذف page/widget                     | unique `key`؛ مرز write-conflict مشترک writer و delete                                    |
-| `microserviceentities`                                    | مقصد سرویس‌ها (URL و پورت)                        | unique `key`                                                                              |
-| `object_assets`                                           | رجیستری فایل‌های Metadoc                          | unique `assetId`، `refId` (partial) و `upstreamRequestId`؛ `(status, purpose, createdAt)` |
-| `cacheentryentities`                                      | کش رندر                                           | unique `key`                                                                              |
-| `versionentities`                                         | نسخه اجزا                                         | unique `name`                                                                             |
-| `analyticsentities`، `intententities`، `errorlogentities` | رویدادها و لاگ‌ها                                 | ایندکس‌های ساده جست‌وجو؛ فعلاً TTL ندارند                                                 |
-| `administrative_audits`                                   | سابقه حداقلی عملیات مدیریتی                       | actor، action، target و portal همراه زمان؛ فاقد phone و payload آزاد                      |
+| کالکشن                                                    | محتوا                                              | ایندکس‌های اصلی و دلیل                                                                    |
+| --------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `authsessionentities`                                     | نشست کاربران پورتال، شامل توکن‌های رمزشده Keycloak | TTL `purgeAt`؛ unique `sessionId`؛ `(userId, active)` برای ابطال نشست‌ها                  |
+| `userentities`                                            | کاربر پورتال (هویت Keycloak، نقش، سطح KYC)         | unique sparse `identitySubject`؛ `phone` و `email` برای جست‌وجو                           |
+| `portal_user_themes`                                      | تم انتخابی هر کاربر در هر پورتال                   | unique `(userId, portalName)`                                                             |
+| `control_users`                                           | اپراتورهای پنل کنترل                               | unique `phone`؛ partial unique برای یک `super-admin`                                      |
+| `portalentities`                                          | پورتال، برندینگ و صفحات (زیرسند `pages`)           | unique `portalName`؛ `domains` برای تشخیص پورتال از دامنه                                 |
+| `routemetaentities`                                       | متادیتای SEO هر صفحه و زبان                        | unique `(portalName, lang, pageName)`                                                     |
+| `servicecategoryentities`                                 | دسته‌ها و آیتم‌های منوی خدمات                      | unique `(portalName, key)`؛ `(portalName, order)` برای ترتیب                              |
+| `widgetbindingentities`                                   | اتصال ویجت به خدمت در هر پورتال                    | unique `(portalName, widgetId)`                                                           |
+| `channelentities`                                         | کانال‌های web، pwa، android و ios                  | unique `channel`                                                                          |
+| `widgetreleaseentities`                                   | انتشار ویجت‌ها (باندل، SRI، کانال)                 | unique `(widgetId, version)`؛ `(widgetId, channel, createdAt)` برای انتخاب نسخه           |
+| `widgetversionentities`                                   | نسخه پین‌شده هر ویجت                               | unique `widgetId`                                                                         |
+| `servicecontractentities`                                 | قرارداد سرویس (متدها، ویجت‌های مالک)               | unique `serviceKey`؛ `(microserviceKey, status)` برای مجوز پراکسی                         |
+| `reference_coordination`                                  | وضعیت هماهنگی حذف page/widget                      | unique `key`؛ مرز write-conflict مشترک writer و delete                                    |
+| `microserviceentities`                                    | مقصد سرویس‌ها (URL و پورت)                         | unique `key`                                                                              |
+| `object_assets`                                           | رجیستری دارایی‌های باکت خصوصی S3                   | unique `assetId`، `refId` (partial) و `upstreamRequestId`؛ `(status, purpose, createdAt)` |
+| `cacheentryentities`                                      | کش رندر                                            | unique `key`                                                                              |
+| `versionentities`                                         | نسخه اجزا                                          | unique `name`                                                                             |
+| `analyticsentities`، `intententities`، `errorlogentities` | رویدادها و لاگ‌ها                                  | ایندکس‌های ساده جست‌وجو؛ فعلاً TTL ندارند                                                 |
+| `administrative_audits`                                   | سابقه حداقلی عملیات مدیریتی                        | actor، action، target و portal همراه زمان؛ فاقد phone و payload آزاد                      |
 
 ## اجرا
 

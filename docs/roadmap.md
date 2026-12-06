@@ -11,8 +11,8 @@
 Banking OS الهام می‌گیرد. [مرجع Backbase Banking OS](https://www.backbase.com/banking-os)
 
 پایهٔ فعلی شامل پورتال چندمستاجری، ترکیب صفحه و ویجت، کاتالوگ سرویس، proxy مجاز، کنترل
-دسترسی در BFF و صندوق پیام و اعلان است. Metapod مرجع هویت مشتری است، هویت کارکنان در
-مرز داخلی کنترل می‌ماند و فایل‌ها از Metadoc عبور می‌کنند. [معماری بن سه](architecture/README.md) · [قرارداد ارتباطات](architecture/communications.md)
+دسترسی در BFF و صندوق پیام و اعلان است. Keycloak مرجع هویت مشتری است، هویت کارکنان در
+مرز داخلی کنترل می‌ماند و BFF فایل‌ها را در باکت خصوصی S3 می‌خواند و می‌نویسد. [معماری بن سه](architecture/README.md) · [قرارداد ارتباطات](architecture/communications.md)
 
 **پایلوت پیشنهادی** یک پورتال و یک سفر مشتری را پوشش می‌دهد، مانند ثبت و پیگیری درخواست اصلاح
 نشانی پستی. هر مرحله پس از پذیرش مرحلهٔ قبل و عبور از گیت L1 وارد برنامهٔ اجرا می‌شود.
@@ -39,7 +39,7 @@ Banking OS الهام می‌گیرد. [مرجع Backbase Banking OS](https://ww
 | REL  | Release (انتشار/rollout)    | انتخاب نسخه فعال، rollout تدریجی/Blue-Green، پنل مدیریت و rollback هماهنگ ویجت                                      | «۶. انتشار تدریجی و بازگشت نسخه ویجت»        |
 | NAT  | Native                      | قرارداد و چرخه‌عمر Native Bridge برای ویجت‌هایی که نیاز به قابلیت‌های بومی (Capacitor) دارند                        | «۷. ویجت Native و اپلیکیشن موبایل»           |
 | MOB  | Mobile                      | اپلیکیشن PWA/Android/iOS خودِ Shell: انتشار، deep-link، آفلاین، بیومتریک                                            | همان بخش ۷ (ردیف‌های MOB-xx)                 |
-| AUTH | Authentication              | پذیرش قرارداد Metapod، امنیت نشست، KYC، تست E2E ورود و enforcement کانال native                                     | «۸. احراز هویت و کنترل دسترسی»               |
+| AUTH | Authentication              | پذیرش قرارداد Keycloak، امنیت نشست، KYC، تست E2E ورود و enforcement کانال native                                    | «۸. احراز هویت و کنترل دسترسی»               |
 | PUB  | Publish (صفحه‌ساز)          | چرخه ساخت/ذخیره/انتشار صفحه، جلوگیری از overwrite هم‌زمان، audit و rollback نسخه صفحه (نه ویجت)                     | «۹. صفحه‌ساز و انتشار صفحات»                 |
 | SCL  | Scale (ظرفیت)               | اندازه‌گیری ظرفیت، SLO، تست بار، بهینه‌سازی query/cache و بودجه عملکرد فرانت‌اند                                    | «۱۰. ظرفیت، پایداری و زیرساخت مشترک»         |
 | FND  | Foundation (زیرساخت مشترک)  | primitiveهای مشترک بین دامنه‌ها: تعارض نسخه/audit و قرارداد cache نسخه‌دار (REF-03/04)                              | همان بخش ۱۰                                  |
@@ -91,23 +91,23 @@ Banking OS الهام می‌گیرد. [مرجع Backbase Banking OS](https://ww
 
 تصمیم محصول: اسپرینت‌های اول فقط صرف رسیدن به نسخه پایدار و حداقلی برای لانچ می‌شوند؛ قابلیت جدید تا عبور از گیت لانچ شروع نمی‌شود. کانال‌های لانچ: **web، PWA، Android و iOS**. سوابق قابل جست‌وجوی عملیات مدیریتی (PUB-06) جزء لانچ است. stateهای نمایشی قابل تعریف (VST) **بلافاصله بعد از لانچ** می‌آیند و لانچ روی مدل فعلی `registered`/`verified` انجام می‌شود.
 
-| شناسه            | تیم  | چرا برای لانچ لازم است                                                                                                                                                                                                                                                           |
-| ---------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| SCL-07           | مدار | P0: اسکریپت ایندکس Production ایندکس TTL نشست را روی کالکشن اشتباه `authsessions` می‌سازد (کالکشن واقعی `authsessionentities`)؛ نشست‌ها با توکن‌های رمزشده Metapod هرگز پاک نمی‌شوند و ایندکس‌های unique پورتال، release ویجت، منو، RouteMeta و proxy در Production وجود ندارند. |
-| PUB-12           | اطلس | حذف API قدیمی نوشتن صفحه که هیچ کلاینتی ندارد ولی رفتارش از مسیر صفحه‌ساز جدا شده؛ سطح حمله و کار PUB-03 نصف می‌شود.                                                                                                                                                             |
-| PUB-03           | اطلس | جلوگیری از از دست رفتن بی‌صدای ویرایش صفحه (بازنویسی کل آرایه `pages`).                                                                                                                                                                                                          |
-| PUB-05           | اطلس | جلوگیری از حذف ویجت احراز هویت فعال و cascadeهای بی‌صدا.                                                                                                                                                                                                                         |
-| REF-03 → PUB-06  | اطلس | primitive مشترک conflict/audit و سوابق عملیات مدیریتی.                                                                                                                                                                                                                           |
-| AUTH-02          | اطلس | قرارداد پایدار Metapod پیش از ترافیک واقعی.                                                                                                                                                                                                                                      |
-| SCL-01           | مدار | baseline ظرفیت و SLO برای پذیرش لانچ.                                                                                                                                                                                                                                            |
-| OBS-01، OBS-02   | مدار | تفکیک و فیلتر خطاها به‌ازای پورتال برای پشتیبانی پس از لانچ.                                                                                                                                                                                                                     |
-| MOB-05 (مرحله A) | مدار | P0 موبایل: صفحه خطای محلی و پایان صفحه سفید؛ رفع TLS با تیم شبکه.                                                                                                                                                                                                                |
-| MOB-06           | مدار | threat model و تصمیم اعتماد کانال Native (خرده‌کار AUTH-08) پیش از انتشار اپ.                                                                                                                                                                                                    |
-| MOB-01           | مدار | خط ساخت و امضای Android/iOS برای انتشار در استور.                                                                                                                                                                                                                                |
+| شناسه            | تیم  | چرا برای لانچ لازم است                                                                                                                                                                                                                              |
+| ---------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SCL-07           | مدار | P0: ایندکس TTL نشست باید در Production روی کالکشن `authsessionentities` ساخته شود؛ بدون TTL درست، توکن‌های رمزشدهٔ نشست پس از انقضا در MongoDB می‌مانند و ایندکس‌های unique پورتال، release ویجت، منو، RouteMeta و proxy در Production وجود ندارند. |
+| PUB-12           | اطلس | حذف API قدیمی نوشتن صفحه که هیچ کلاینتی ندارد ولی رفتارش از مسیر صفحه‌ساز جدا شده؛ سطح حمله و کار PUB-03 نصف می‌شود.                                                                                                                                |
+| PUB-03           | اطلس | جلوگیری از از دست رفتن بی‌صدای ویرایش صفحه (بازنویسی کل آرایه `pages`).                                                                                                                                                                             |
+| PUB-05           | اطلس | جلوگیری از حذف ویجت احراز هویت فعال و cascadeهای بی‌صدا.                                                                                                                                                                                            |
+| REF-03 → PUB-06  | اطلس | primitive مشترک conflict/audit و سوابق عملیات مدیریتی.                                                                                                                                                                                              |
+| AUTH-02          | اطلس | آزمون قرارداد Keycloak پیش از ترافیک واقعی.                                                                                                                                                                                                         |
+| SCL-01           | مدار | baseline ظرفیت و SLO برای پذیرش لانچ.                                                                                                                                                                                                               |
+| OBS-01، OBS-02   | مدار | تفکیک و فیلتر خطاها به‌ازای پورتال برای پشتیبانی پس از لانچ.                                                                                                                                                                                        |
+| MOB-05 (مرحله A) | مدار | P0 موبایل: صفحه خطای محلی و پایان صفحه سفید؛ رفع TLS با تیم شبکه.                                                                                                                                                                                   |
+| MOB-06           | مدار | threat model و تصمیم اعتماد کانال Native (خرده‌کار AUTH-08) پیش از انتشار اپ.                                                                                                                                                                       |
+| MOB-01           | مدار | خط ساخت و امضای Android/iOS برای انتشار در استور.                                                                                                                                                                                                   |
 
 **گیت لانچ:** همه شناسه‌های بالا Done؛ `nx lint/test/build` همه پروژه‌ها سبز؛ اجرای `tools/acceptance/bon3-control-production.mjs` روی stage موفق؛ اسکریپت ایندکس روی کپی داده Production اجرا و `diffIndexes` بدون اختلاف؛ نسخه‌های Android/iOS از MOB-01 روی دستگاه‌های ماتریس پشتیبانی نصب و سناریوهای مرحله A موفق. ترتیب اسپرینتی در [برنامه اسپرینت](sprint-plan.md) است.
 
-**تصمیم موقت نبود stage — ۲۰۲۶-۱۰-۲۴:** محیط stage هنوز وجود ندارد و نسخه اول باید بدون آن منتشر شود. تا راه‌اندازی stage، acceptance (`tools/acceptance/bon3-control-production.mjs`) و بررسی قرارداد Metapod روی stack کامل محلی متصل به Metapod و Metadoc واقعی اجرا می‌شوند و `diffIndexes` روی کپی داده Production گرفته می‌شود. پس از راه‌اندازی stage، acceptance روی stage دوباره شرط هر انتشار است.
+**تصمیم موقت نبود stage — ۲۰۲۶-۱۰-۲۴:** محیط stage هنوز وجود ندارد و نسخه اول باید بدون آن منتشر شود. تا راه‌اندازی stage، acceptance (`tools/acceptance/bon3-control-production.mjs`) و بررسی قرارداد هویت روی stack کامل محلی متصل به Keycloak و S3 واقعی اجرا می‌شوند و `diffIndexes` روی کپی داده Production گرفته می‌شود. پس از راه‌اندازی stage، acceptance روی stage دوباره شرط هر انتشار است.
 
 ### ۲. مدیریت و نسخه‌بندی منوی خدمات
 
@@ -203,7 +203,7 @@ MOB-05 برای لانچ دو بخش می‌شود: **مرحله A** (P0، جز�
 
 ##### مرحله C — P1: Shell محلی و قرارداد ارتباط با BFF
 
-- پیش از تغییر `server.url`، طرح ارتباط Shell محلی با `bon3-control` تهیه شود: origin/scheme، مسیرهای `/api`، cookie و SameSite، CSRF، CORS دقیق، تشخیص معتبر کانال Native، deep-link و asset base path در هر دو سیستم‌عامل. مرورگر فقط با Control ارتباط داشته باشد؛ tokenهای Metapod همچنان در BFF بمانند. CORS wildcard یا انتقال token به storage مرورگر راه‌حل نیست.
+- پیش از تغییر `server.url`، طرح ارتباط Shell محلی با `bon3-control` تهیه شود: origin/scheme، مسیرهای `/api`، cookie و SameSite، CSRF، CORS دقیق، تشخیص معتبر کانال Native، deep-link و asset base path در هر دو سیستم‌عامل. مرورگر فقط با Control ارتباط داشته باشد؛ tokenهای Keycloak همچنان در BFF بمانند. CORS wildcard یا انتقال token به storage مرورگر راه‌حل نیست.
 - پس از تأیید طرح و تست قرارداد، HTML/CSS/JS پایه Shell در بسته اپ قرار گیرد؛ صرف حذف `server.url` بدون تعیین مسیر API مجاز نیست. نام و مسیر پورتال از تنظیمات معتبر بیاید. اولین اجرای بدون اینترنت باید رابط محلی مفید و محدود نشان دهد؛ دریافت اولیه context یا ورود موفق جعل نشود.
 - چرخه نسخه Shell همراه binary، سازگاری runtime/ویجت، رفتار service worker در Native در مقابل PWA، upgrade و rollback مشخص شود. تغییر artifact URL یا محتوا باید قرارداد SRI را حفظ کند.
 - پذیرش: شروع سرد آفلاین، اتصال مجدد، auth/cookie/CSRF، KYC، locale، deep-link، ارتقای اپ با داده قبلی و بازگشت نسخه تست شوند. وابستگی: MOB-01/03/06 و NAT-04؛ پذیرش Backend با اطلس.
@@ -222,7 +222,7 @@ MOB-05 برای لانچ دو بخش می‌شود: **مرحله A** (P0، جز�
 
 | شناسه   | عنوان                                                             | دامنه | تیم پاسخ‌گو | فنی | QA/QC | جمع نفرروز | مبنای برآورد                  |
 | ------- | ----------------------------------------------------------------- | ----- | ----------- | --- | ----- | ---------- | ----------------------------- |
-| AUTH-02 | نهایی‌سازی قرارداد Metapod                                        | AUTH  | اطلس        | 1–2 | 0.5–1 | 1.5–3      | اولیه؛ بازبرآورد قبل از Ready |
+| AUTH-02 | آزمون پذیرش قرارداد Keycloak                                      | AUTH  | اطلس        | 1–2 | 0.5–1 | 1.5–3      | اولیه؛ بازبرآورد قبل از Ready |
 | AUTH-10 | جریان داینامیک ورود اولیه (onboarding) هر پورتال از control-plane | AUTH  | اطلس        | 2–3 | 1–2   | 3–5        | اولیه؛ بازبرآورد قبل از Ready |
 
 ### ۸.۱ وضعیت‌های نمایشی پورتال (VST)
@@ -236,7 +236,7 @@ MOB-05 برای لانچ دو بخش می‌شود: **مرحله A** (P0، جز�
 #### VST — state نمایشی قابل تعریف برای هر پورتال
 
 - وضعیت: Planned؛ افزوده‌شده در ۲۰۲۶-۱۰-۰۳ به تصمیم محصول؛ **اولین قابلیت بعد از لانچ L1**؛ مالک: اطلس.
-- مسئله: امروز سطح دیدپذیری ثابت و سراسری است: `kycVisibility` صفحه/آیتم فقط `all`، `registered` یا `verified` است، نگاشت از پروفایل Metapod با `profilePolicy.registeredValues/verifiedValues` انجام می‌شود و قواعد خاص در کد هاردکد است (مثلاً بخش hero فقط برای `verified` در `kycVisibleSchema`). پورتال‌هایی مثل متاتی یا اینترنت‌بانک وضعیت‌های کسب‌وکاری دیگری دارند که در این دو مقدار جا نمی‌شوند.
+- مسئله: امروز سطح دیدپذیری ثابت و سراسری است: `kycVisibility` صفحه/آیتم فقط `all`، `registered` یا `verified` است، نگاشت از پروفایل Keycloak با `profilePolicy.registeredValues/verifiedValues` انجام می‌شود و قواعد خاص در کد هاردکد است (مثلاً بخش hero فقط برای `verified` در `kycVisibleSchema`). پورتال‌هایی مثل متاتی یا اینترنت‌بانک وضعیت‌های کسب‌وکاری دیگری دارند که در این دو مقدار جا نمی‌شوند.
 - هدف: هر پورتال در تعریف خودش فهرست **stateهای نمایشی** را تعریف کند (کلید، برچسب fa/en، ترتیب اولویت و شرط نگاشت از پاسخ پروفایل)؛ صفحه، بخش و آیتم‌های صفحه و آیتم‌های منوی خدمات با **تیک‌زدن** stateها نمایش داده شوند.
 - **VST-01 — مدل و migration:** فیلد `viewerStates` در `PortalEntity` و قرارداد `libs/control/contracts`: `{ key, labelFa, labelEn, order, match: { path, values[] } }`؛ state ضمنی `anonymous` برای کاربر واردنشده و state پیش‌فرض برای کاربر واردشده‌ای که با هیچ شرطی منطبق نیست. `visibleStates: string[]` روی صفحه، بخش، آیتم و `ServiceItem` (خالی = همه). کاربر در هر لحظه **دقیقاً یک** state دارد: اولین state منطبق به ترتیب اولویت (همان معنای تطبیق دقیق فعلی). `PortalSessionService.profile` state را به‌جای `kycLevel` در claims نشست قرار دهد. migration صریح و دوباره‌اجراشدنی در `tools/migrations`: پورتال‌های فعلی stateهای `registered` و `verified` با همان `profilePolicy` بگیرند و `kycVisibility` به `visibleStates` نگاشت شود (`all` → خالی، `registered` → `[registered]`، `verified` → `[verified]`)؛ رفتار هیچ پورتالی تغییر نکند. فیلدهای قدیمی تا پایان migration خوانده شوند (سازگاری عقب‌رو)، سپس حذف شوند.
 - **VST-02 — اعمال در Backend:** `resolveRendered`، `menuItems`، منوی خدمات (کلید کش شامل state)، `widgetProxyAccess` و `kycChecks` (`route`/`layout`/`proxy`) بر اساس state کار کنند؛ قاعده هاردکد hero حذف و با `visibleStates` همان بخش جایگزین شود. کدهای خطا: `kyc_required`/`kyc_level_forbidden` برای سازگاری حفظ شوند و کد عمومی `viewer_state_forbidden` با state مورد نیاز اضافه شود؛ رد state هرگز به not-found نرسد. state ناشناخته یا حذف‌شده fail-closed باشد.
@@ -272,7 +272,7 @@ MOB-05 برای لانچ دو بخش می‌شود: **مرحله A** (P0، جز�
 
 #### PUB-11 — نمایش ویجت بر اساس permissionهای me
 
-- وضعیت: Planned برای آینده؛ افزوده‌شده در ۲۰۲۶-۰۹-۲۳، خارج از شمارش فهرست پایه و جمع ظرفیت پیشنهادی؛ برآورد پس از تثبیت قرارداد permissionهای `/api/auth/portal/me`؛ مالک: اطلس با هماهنگی مالک احراز هویت و Metapod.
+- وضعیت: Planned برای آینده؛ افزوده‌شده در ۲۰۲۶-۰۹-۲۳، خارج از شمارش فهرست پایه و جمع ظرفیت پیشنهادی؛ برآورد پس از تثبیت قرارداد permissionهای `/api/auth/portal/me`؛ مالک: اطلس با هماهنگی مالک احراز هویت و تیم Keycloak.
 - هدف: علاوه بر شرط فعلی `all`/`registered`/`verified`، هر assignment ویجت بتواند شرط permission داشته باشد. permissionها از هویت معتبر پورتال و پاسخ me تأمین شوند، نه ورودی مرورگر یا permissionهای کاربران داخلی Control Portal.
 - ترکیب شروط: اگر شرط سطح و permission هر دو تعریف شدند، هر دو باید برقرار باشند. نبود شرط permission رفتار قبلی را حفظ کند؛ در صورت وجود شرط، permission مفقود/ناشناخته یا me ناموفق/در انتظار، مجوز نمایش محسوب نشود. معنای «همه/یکی از permissionها»، شکل داده و نام permissionها پیش از Ready در قرارداد نسخه‌دار تعیین شوند.
 - مرز: permission در این تسک برای نمایش ویجت است؛ انتخاب حالت صفحه در PUB-10 بر اساس سطح احراز هویت باقی می‌ماند. مخفی‌سازی جای authorization سمت Backend برای داده و عملیات را نمی‌گیرد؛ فیلتر پیش از mount ویجت و درخواست داده آن اعمال شود.
@@ -351,7 +351,7 @@ MOB-05 برای لانچ دو بخش می‌شود: **مرحله A** (P0، جز�
 - authentication widget اختیاری و assign‌شده به پورتال؛
 - page/layout authoring، widget release registry و service registry؛
 - KYC policy اختیاری با `registered`/`verified`؛
-- Metadoc adapter و حذف اتصال مستقیم MinIO/S3؛
+- اتصال BFF به bucket خصوصی سازگار با S3 و ارائهٔ فایل از API بن سه؛
 - پیکربندی environmentهای development/stage/production، container hardening و health endpoints (محیط stage هنوز راه‌اندازی نشده است)؛
 - structured logging، request ID، validation pipe و API error envelope؛
 - حذف seedهای business و setup یک‌بارمصرف Super Admin؛
@@ -361,14 +361,14 @@ MOB-05 برای لانچ دو بخش می‌شود: **مرحله A** (P0، جز�
 
 ## AUTH — Contract acceptance و auth reliability
 
-- [x] **AUTH-02 — الزام `token_type`/`refresh_expires_in` در contract Metapod (جزء لانچ):** انجام‌شده ۲۰۲۶-۱۰-۲۴ — تیم Metapod هر دو فیلد را به پاسخ login verify و refresh برای Bon3 و Metapod اضافه کرده است و کد ما fallback ندارد: `expires_in`، `refresh_expires_in` و `token_type` الزامی‌اند و نبودن یا نامعتبر بودنشان با `502 metapod_token_contract_invalid` رد می‌شود؛ `token_type` بدون محدود شدن به `Bearer` عبور می‌کند (`apps/bon3-control/src/app/auth/integration/metapod/helper/metapod-payload.ts`، spec: `metapod-token-contract.spec.ts`). پیش از هر deploy پاسخ Metapod همان محیط بررسی شود، چون نسخه قدیمی Metapod ورود و refresh را با 502 رد می‌کند.
+- [x] **AUTH-02 — قرارداد توکن ورود و تمدید نشست:** در اتصال فعلی Keycloak، BFF دو توکن، طول عمر مثبت `expires_in` و `refresh_expires_in` و نوع `Bearer` را بررسی می‌کند. نوع یا طول عمر نامعتبر با `502 keycloak_token_contract_invalid` رد می‌شود. پیش از انتشار در هر محیط، ورود با OTP، تمدید نشست و خروج را با realm همان محیط بررسی کنید. [اعتبارسنجی توکن](../apps/bon3-control/src/app/auth/integration/keycloak/helper/keycloak-payload.ts) · [آزمون یکپارچهٔ realm](../tools/keycloak/spec/realm-integration.mjs)
 - [ ] **AUTH-11 — محدودسازی proxy سرویس به مسیر و query param مجاز:** وضعیت ممیزی ۲۰۲۶-۱۰-۱۱: proxy سرویس را با اجتماع قراردادهای فعال همان میکروسرویس مجاز می‌کند (`activePolicyForService`): فقط متد و ویجت مالک بررسی می‌شود؛ مسیر (`/api/{key}/{version}/{path}`) محدودیتی ندارد و همه query paramها بدون بررسی به upstream ارسال می‌شوند (`upstreamUrl`). قواعد قدیمی `proxyentities` که `path` و `allowedQueryParams` داشتند هرگز در runtime خوانده نمی‌شدند و از کد حذف شدند. کار: (۱) افزودن فهرست اختیاری مسیر/نسخه و query param مجاز به قرارداد سرویس با پیش‌فرض سازگار با رفتار فعلی؛ (۲) اعمال در `ProxyRouteService.assertRequestAllowed` با کدهای موجود `proxy_method_not_allowed`/`proxy_query_param_not_allowed`؛ (۳) UI تعریف آن در رجیستری سرویس‌ها؛ (۴) تصمیم درباره drop کالکشن `proxyentities` و کلید Redis `BON3_PROXY_REDIS_KEY` در Production. پذیرش: ویجت مالک فقط مسیرها و paramهای تعریف‌شده را صدا بزند؛ سرویس‌های فعلی بدون تغییر پیکربندی همان رفتار قبلی را داشته باشند.
 - [ ] **AUTH-10 — جریان داینامیک ورود اولیه (onboarding) هر پورتال، تعریف‌شده در control-plane:** نمونه فعلی متاتی: کاربر در اولین ورود پیش از داشبورد باید به سؤالات شخصیت برود. امروز همه چیز در فرانت هاردکد است (ممیزی ۲۰۲۶-۱۰-۰۳، `libs/platform/shell/src/lib/guards/personality-onboarding.guard.ts` و `personality-onboarding-status.service.ts`): فهرست پورتال‌ها `PERSONALITY_PORTALS = new Set(['bon3-partner'])`، endpoint وضعیت `personality/v1/pet/onboarding/status` و صفحه مقصد `personality-question`؛ و اگر درخواست وضعیت شکست بخورد guard کاربر را مستقیم به داشبورد می‌فرستد (fail-open). کار: (۱) در تعریف پورتال فهرست مرتب **مراحل onboarding** ذخیره شود: `{ key, statusEndpoint (مسیر سرویس از طریق proxy و قرارداد خدمت ثبت‌شده), targetPage (صفحه منتشرشده همان پورتال), required, failurePolicy: block|allow, visibleStates (پس از VST) }` با قرارداد پاسخ استاندارد `{ required, completed }`؛ (۲) runtime config پورتال این مراحل را به Shell بدهد و یک guard عمومی اولین مرحله ناتمام را به ترتیب اجرا کند و `Set` و endpoint و route هاردکد حذف شوند؛ (۳) UI تعریف مراحل در مدیریت پورتال با اعتبارسنجی وجود صفحه و قرارداد خدمت؛ (۴) migration که پیکربندی فعلی متاتی را بدون تغییر رفتار بسازد. پذیرش: پورتال دوم با یک مرحله «تکمیل پروفایل» بدون تغییر کد فرانت فعال شود؛ متاتی همان رفتار قبلی را داشته باشد؛ شکست endpoint طبق `failurePolicy` رفتار کند؛ deep-link پس از تکمیل به مقصد اولیه برگردد؛ loop ایجاد نشود. وابستگی: VST-02 برای شرط state (اختیاری)، AUTH-02.
 
 ## PUB — Authoring و publish consistency
 
 - [ ] **PUB-03 — optimistic concurrency/version conflict برای ویرایش هم‌زمان صفحه:** وضعیت ۲۰۲۶-۱۰-۲۰ پس از PUB-12 — API قدیمی و `PortalPageRepositoryImpl` حذف شده‌اند و فقط مسیر واقعی `PUT /api/admin/page-layout/:portalName/:pageName` باقی است. `PortalLayoutRepositoryImpl.save` صفحه هدف را موضعی به‌روزرسانی و `draftRevision` را افزایش می‌دهد و publish با `version` و `draftRevision` همان snapshot را اتمیک می‌کند. کار باقی‌مانده: save هنوز revision مورد انتظار client را نمی‌گیرد و آن را در filter update مقایسه نمی‌کند، پس دو ویرایش هم‌زمان همان draft می‌توانند آخرین‌نویسنده‌برنده شوند؛ `draftRevision` باید در DTO/response و store صفحه‌ساز round-trip شود، conflict پایدار در UI نمایش داده شود و عملیات جانبی صفحه نیز با همان سیاست concurrency هم‌تراز شوند. بررسی ۲۰۲۶-۱۰-۲۴: هنوز Done نیست؛ در DTO، client کنترل و store صفحه‌ساز `draftRevision` وجود ندارد و filter متد `save` فقط `portalName` و `pageName` را می‌سنجد. برنامه: اسپرینت ۲.
-- [ ] **PUB-05 — validation reference هنگام حذف page/widget/service:** implementation کامل و منتظر acceptance — تمام writerهای page/widget و deleteها روی MongoDB `reference_coordination` transaction boundary مشترک شده‌اند؛ حذف widget stateful و پس از failure متاداک از instance دیگر قابل ادامه است. routeهای slashدار، action bar، auth widget، draft/published slot، service menu/contract، RouteMeta، version و binding پوشش دارند. integration هدفمند روی MongoDB 7 replica set با barrier کنترل‌شده در ۲۳ سناریو پاس شده است. باقی‌مانده برای Done/Release Ready: اجرای acceptance روی stack کامل یا stage با حداقل دو instance Control، تزریق failure واقعی Metadoc، و ساخت/تأیید ایندکس unique `reference_coordination.key` توسط تیم دیتابیس.
+- [ ] **PUB-05 — validation reference هنگام حذف page/widget/service:** implementation کامل و منتظر acceptance — تمام writerهای page/widget و deleteها روی MongoDB `reference_coordination` transaction boundary مشترک شده‌اند؛ حذف widget stateful و پس از خطای S3 از instance دیگر قابل ادامه است. routeهای slashدار، action bar، auth widget، draft/published slot، service menu/contract، RouteMeta، version و binding پوشش دارند. integration هدفمند روی MongoDB 7 replica set با barrier کنترل‌شده در ۲۳ سناریو پاس شده است. باقی‌مانده برای Done/Release Ready: اجرای acceptance روی stack کامل یا stage با حداقل دو instance Control، آزمون قطع دسترسی به S3، و ساخت/تأیید ایندکس unique `reference_coordination.key` توسط تیم دیتابیس.
 - [ ] **PUB-06 — audit قابل جست‌وجو برای create/update/publish/delete و user management:** هیچ ماژول/collection audit در `apps/bon3-control/src/app` پیدا نشد؛ این یک قابلیت کاملاً باز است.
 - [x] **PUB-12 — حذف API قدیمی نوشتن صفحه (جزء لانچ):** انجام‌شده ۲۰۲۶-۱۰-۲۰ — پنج route قدیمی و `PortalPageRepositoryImpl` حذف شدند؛ `routes()` به `PortalLayoutRepository` منتقل شد؛ `/rendered`، `/menus`، `/router` و `DELETE cache/:key` حفظ شدند؛ localeهای رزروشده پیش از proxy lookup با `404 proxy_not_found` رد می‌شوند؛ Swagger تولیدشده نبود عملیات قدیمی و ماندن runtime APIها را تست می‌کند. Nx lint، unit (`69` suite/`354` test)، production build و E2E (`18` test) دو بار پاس شدند. به‌دلیل نبود Stage، پذیرش روی stack کامل محلی انجام شد: health/readiness و Mongo/Redis سالم، پنج مسیر قدیمی `fa` و مسیر `en` با ۴۰۴ محلی، create/save/preview/publish از `/admin/page-layout` موفق، و Shell render/menu و visibility سالم بودند.
 - [ ] **PUB-13 — نوع skeleton برای صفحات در صفحه‌ساز (افزوده ۲۰۲۶-۱۰-۲۴، اسپرینت ۲، ۱ نفرروز):** امروز هیچ skeleton در کد نیست و هنگام بارگذاری صفحه و slotهای ویجت فقط spinner نمایش داده می‌شود. کار: (۱) فیلد اختیاری نوع skeleton در metadata صفحه، در `libs/control/contracts` و در persistence همراه سایر metadata صفحه؛ (۲) انتخاب نوع skeleton برای هر صفحه در صفحه‌ساز؛ (۳) نمایش skeleton انتخاب‌شده در portal-shell تا بارگذاری صفحه و ویجت‌ها تمام شود. پذیرش: صفحه بدون این فیلد همان رفتار فعلی را داشته باشد؛ skeleton در fa/en و RTL/LTR درست نمایش داده شود؛ با `--shell-bottom-clearance` و safe-area سازگار باشد و layout shift ایجاد نکند.
@@ -381,7 +381,7 @@ MOB-05 برای لانچ دو بخش می‌شود: **مرحله A** (P0، جز�
 - [ ] **WGT-07 — contract compatibility check بین runtime و release metadata:** پیاده‌سازی مشخصی پیدا نشد.
 - [ ] **WGT-09 — enforce سقف `100 KiB` در build و upload:** وضعیت ممیزی ۲۰۲۶-۰۹-۳۰: سقف فعلی `20 MiB` در Backend اعمال می‌شود. تصمیم محصول: سقف ۱۰۰KiB بعداً الزامی می‌شود؛ تا آن زمان این تسک باز می‌ماند.
 - [ ] **WGT-12 — canary/stable rollout و rollback یک‌کلیکی:** فقط انتخاب channel (`stable`/`canary`) در `widget-release.repository.ts` هست؛ rollout تدریجی/درصدی و rollback یک‌کلیکی هنوز نیست. با REL-01..05 هم‌پوشانی مستقیم دارد؛ دوباره اینجا برآورد نشود.
-- [ ] **WGT-13 — orphan artifact report و retention policy هماهنگ با Metadoc:** پیاده‌سازی پیدا نشد.
+- [ ] **WGT-13 — orphan artifact report و retention policy باکت خصوصی S3:** پیاده‌سازی پیدا نشد.
 - [ ] **WGT-15 — پخش SSE از proxy و قرارداد host برای چت‌بات (افزوده ۲۰۲۶-۱۰-۲۴، اسپرینت ۲):** proxy امروز کل پاسخ upstream را با سقف حجم و timeout بافر می‌کند (`readResponseBody` در `apps/bon3-control/src/app/proxy/upstream/service/proxy-upstream.service.ts`) و بعد `res.send` می‌زند، پس پاسخ `text/event-stream` تا پایان اتصال به مرورگر نمی‌رسد. کار: (۱) قرارداد سرویس اجازه stream را صریح اعلام کند. فقط پاسخ `text/event-stream` از سرویس مجاز بدون بافر عبور کند. سقف حجم بافر برای آن اعمال نشود و به‌جایش idle timeout، حداکثر طول اتصال و heartbeat تعریف شود. با قطع اتصال مرورگر، درخواست upstream abort شود. بررسی دسترسی، CSRF و KYC همان مسیر فعلی proxy باقی بماند. (۲) در nginx و gzip برای این پاسخ buffering خاموش و flush فوری باشد. (۳) telemetry شروع، پایان، دلیل قطع و تعداد event ثبت شود، بدون لاگ کردن محتوای پیام. (۴) قرارداد host برای ویجت (اتصال، reconnect با `Last-Event-ID` و بستن خودکار در unmount) در widget-contracts و template widget-kit همراه مستند آن منتشر شود. پذیرش: پاسخ تدریجی چت‌بات در وب و اپ بدون تأخیر بافر نمایش داده شود. سرویس بدون مجوز stream همان رفتار فعلی را داشته باشد. پس از unmount ویجت یا قطع شبکه، اتصال upstream بسته شود. service worker پاسخ stream را cache نکند. مرز: کد proxy در دامنه AUTH (اطلس) است، پس تغییر آن با review اطلس و طبق سیاست یک writer برای هر فایل مشترک انجام می‌شود.
       وضعیت ۲۰۲۶-۱۰-۲۸: mailbox پایدار اعلان/پیام و اتصال مشترک Shell با intentهای اختیاری host API v1 در [قرارداد ارتباطات](architecture/communications.md) اضافه شده است. این مسیر پاسخ کامل agent را نگه می‌دارد و proxy سرویس ثبت‌شده یا token delta چت‌بات را stream نمی‌کند؛ بنابراین WGT-15 برای پخش تدریجی upstream و قرارداد مجوز stream همچنان باز است.
 
@@ -392,7 +392,7 @@ MOB-05 برای لانچ دو بخش می‌شود: **مرحله A** (P0، جز�
 - [ ] **MOB-03 — deep-link و route restore بعد از login:** listener مربوط به `App.addListener`/`appUrlOpen` در کد پیدا نشد.
 - [ ] **MOB-05 — network/offline UX برای auth و runtime:** evidence مشخصی پیدا نشد.
 - [ ] **MOB-06 — threat model برای WebView، certificate pinning و device binding:** این یک تحلیل امنیتی است، نه کد؛ در repo مستندی برایش پیدا نشد. خرده‌کار منتقل‌شده از AUTH-08 (ممیزی ۲۰۲۶-۱۰-۰۳): در Production هدر `X-Bon3-Channel: android|ios` توسط خود کلاینت اعلام می‌شود و هیچ attestation ندارد، و `PortalResolverGuard` برای این دو کانال `assertDomainAccess` (کنترل دامنه پورتال) را اجرا نمی‌کند؛ هر کلاینت غیرمرورگری با این هدر از کنترل دامنه عبور می‌کند. threat model باید تعیین کند که این رفتار پذیرفته است یا اثبات دستگاه (App Attest/Play Integrity یا device binding نشست) لازم است.
-- [ ] **MOB-07 — طراحی biometric opt-in در تنظیمات:** وضعیت ۲۰۲۶-۱۰-۲۷: پیاده‌سازی در `dev` ادغام شده است: کاربر ورود بیومتریک را از بخش امنیت widget پروفایل فعال می‌کند. username/password ابتدا با `POST /api/auth/portal/check-credentials` (BFF → `POST /api/metapod/v1/me/check-credentials`) بدون OTP بررسی می‌شود و غیرفعال‌سازی با intent `portal.auth.biometric.forget.v1` انجام می‌شود. باقی‌مانده: تأیید طراحی با threat model MOB-06 و پذیرش روی دستگاه. برنامه: اسپرینت ۲.
+- [ ] **MOB-07 — طراحی biometric opt-in در تنظیمات:** وضعیت ۲۰۲۶-۱۰-۲۷: پیاده‌سازی در `dev` ادغام شده است: کاربر ورود بیومتریک را از بخش امنیت widget پروفایل فعال می‌کند. username/password ابتدا با `POST /api/auth/portal/check-credentials` (BFF → `POST /realms/{realm}/bon3/me/check-credentials`) بدون OTP بررسی می‌شود و غیرفعال‌سازی با intent `portal.auth.biometric.forget.v1` انجام می‌شود. باقی‌مانده: تأیید طراحی با threat model MOB-06 و پذیرش روی دستگاه. برنامه: اسپرینت ۲.
 - [ ] **MOB-08 — Face ID/Touch ID/Android Biometric:** وابسته به MOB-06 (threat model) و قرارداد SDK است. وضعیت ۲۰۲۶-۱۰-۲۷: پیاده‌سازی در `dev` ادغام شده و credential با `BIOMETRY_CURRENT_SET` در Keychain/Android Keystore ذخیره می‌شود. intentهای `portal.auth.biometric.status.v1` و `portal.auth.biometric.login.v1` را Shell اجرا می‌کند و credential هرگز به widget نمی‌رسد. browser/PWA fallback ذخیره‌سازی ندارد. باقی‌مانده: MOB-06 هنوز انجام نشده است، بنابراین انتشار تا تأیید threat model و تکمیل تست روی دستگاه‌های ماتریس پشتیبانی مسدود است. برنامه: اسپرینت ۲، پس از MOB-06.
 - [ ] **MOB-09 — Push Notification برای Android، iOS و PWA (افزوده ۲۰۲۶-۱۰-۲۴، اسپرینت ۲):** هیچ plugin یا کد push در repository نیست. تصمیم باز پیش از Ready: provider ارسال (FCM/APNs مستقیم یا سرویس push داخلی)، با توجه به دسترسی Google Play Services روی دستگاه‌های هدف. کار: (۱) دریافت مجوز در زمان مناسب (نه در اولین اجرای اپ) و ثبت و حذف token دستگاه برای viewer و پورتال در control-plane، همراه با پاک شدن token در logout. (۲) endpoint سرور به سرور برای سرویس‌های ثبت‌شده در registry، با بررسی قرارداد سرویس، سقف نرخ و ثبت audit. (۳) نمایش notification در foreground و background، و باز کردن صفحه مقصد با tap. بازیابی deep-link کامل به MOB-03 وابسته است و تا آن زمان tap داشبورد پورتال را باز می‌کند. (۴) Web Push برای PWA فقط اگر provider آن را پشتیبانی کند. پذیرش: notification روی Android و iOS ماتریس پشتیبانی در هر سه حالت اپ (باز، پس‌زمینه و بسته) برسد. کاربر خارج‌شده notification نگیرد. سرویس بدون مجوز نتواند ارسال کند. وابستگی: MOB-01 (ساخت امضاشده و entitlement APNs)؛ برای deep-link کامل MOB-03.
 
@@ -792,7 +792,7 @@ SCL-01 از شروع انجام می‌شود؛ اصلاح گلوگاه اثبا
 
 - دامنه پاسخ‌گوی انحصاری: **INH**؛ همکاری سایر نقش‌ها مطابق قرارداد مرزی است و مالکیت موازی ایجاد نمی‌کند.
 
-- کار: parent reference و override metadata با هویت مستقل؛ clone مجاز و idempotent، بدون کپی page/layout content/widget assignment؛ دارایی برندینگ فقط با reference مجاز Metadoc و مالکیت روشن.
+- کار: parent reference و override metadata با هویت مستقل؛ clone مجاز و idempotent، بدون کپی page/layout content/widget assignment؛ دارایی برندینگ فقط با شناسهٔ مجاز دارایی در رجیستری BFF و مالکیت روشن.
 - پذیرش: پورتال جدید بدون محتوای مبدأ ایجاد شود؛ نبود auth widget آن را بلاک نکند؛ cycle، مبدأ نامعتبر و نام/دامنه تکراری رد شوند.
 - تست: cross-portal authorization، clone تکراری/ناموفق و بررسی صفر بودن صفحات و assignmentهای کپی‌شده. وابستگی: INH-01، REF-03.
 - مرز فنی و تحویل: `catalog API → ownership policy → parent/override resolver → effective context`؛ تغییر فقط در لایه‌های لازم برای همین تسک. نام endpoint/collection جدید پس از بررسی قرارداد موجود در issue ثبت شود؛ نام فرضی این پلن قرارداد نهایی نیست.
@@ -871,7 +871,7 @@ SCL-01 از شروع انجام می‌شود؛ اصلاح گلوگاه اثبا
 - کار: scriptهای موجود، auth/content release و config فعلی فهرست شوند؛ تعداد مراحل دستی و failureها baseline شوند؛ داخلی/خارجی بودن Config Registry تعیین شود.
 - پذیرش: یک مسیر canonical انتشار و قرارداد مالکیت config مشخص باشد؛ تکثیر publisher یا registry موازی توجیه‌نشده رخ ندهد.
 - تست: اجرای dry-run با fixture و مستندسازی خروجی/خطا بدون publish واقعی. وابستگی: ندارد.
-- مرز فنی و تحویل: `template/CI → validator → Control API → Metadoc/registry → assignment/runtime`؛ تغییر فقط در لایه‌های لازم برای همین تسک. نام endpoint/collection جدید پس از بررسی قرارداد موجود در issue ثبت شود؛ نام فرضی این پلن قرارداد نهایی نیست.
+- مرز فنی و تحویل: `template/CI → validator → Control API → S3/registry → assignment/runtime`؛ تغییر فقط در لایه‌های لازم برای همین تسک. نام endpoint/collection جدید پس از بررسی قرارداد موجود در issue ثبت شود؛ نام فرضی این پلن قرارداد نهایی نیست.
 - QA پیش از توسعه: Widget Platform + Backend + QA سناریوی بخش «تست» همین تسک را به Given/When/Then تبدیل کنند؛ fixture، نقش/پورتال، revision/نسخه و رفتار خطا قبل از کدنویسی مشخص شود. وابستگی و تصمیم باز مانع Ready است اگر بر رفتار این تسک اثر دارد.
 - QC اجرایی اختصاصی: مسیر انتشار موجود با fixture از ابتدا تا انتها اجرا و مراحل دستی/نقاط شکست شمارش شود.
 - مدرک تحویل و تأیید: manifest، hash/SRI، گزارش publish/retry و fixture سازگاری؛ لینک اجرا و commit/build ID در issue، نتیجه pass/fail هر معیار و defectهای باقی‌مانده ثبت شود. تأیید فنی با reviewer لایه مالک و تأیید رفتار با QA؛ مالک محصول معیار UX و عملیات معیار rollout را در موارد مرتبط تأیید کنند.
@@ -885,9 +885,9 @@ SCL-01 از شروع انجام می‌شود؛ اصلاح گلوگاه اثبا
 - دامنه پاسخ‌گوی انحصاری: **WGT**؛ همکاری سایر نقش‌ها مطابق قرارداد مرزی است و مالکیت موازی ایجاد نمی‌کند.
 
 - کار: ابزار موجود validate/build/upload/register را یکپارچه کند؛ checksum/SRI، idempotency و وضعیت مرحله ذخیره/گزارش شوند؛ artifact immutable بازنویسی نشود.
-- پذیرش: retry پس از upload یا register ناموفق release تکراری نسازد؛ upload فقط از Control/Metadoc و credential فقط در CI باشد.
+- پذیرش: retry پس از upload یا register ناموفق release تکراری نسازد؛ CI برای آپلود از API کنترل استفاده کند؛ credential باکت S3 فقط در backend باشد.
 - تست: timeout، partial upload، bytes متفاوت با نسخه یکسان و artifact tampering. وابستگی: WGT-01، WGT-03.
-- مرز فنی و تحویل: `template/CI → validator → Control API → Metadoc/registry → assignment/runtime`؛ تغییر فقط در لایه‌های لازم برای همین تسک. نام endpoint/collection جدید پس از بررسی قرارداد موجود در issue ثبت شود؛ نام فرضی این پلن قرارداد نهایی نیست.
+- مرز فنی و تحویل: `template/CI → validator → Control API → S3/registry → assignment/runtime`؛ تغییر فقط در لایه‌های لازم برای همین تسک. نام endpoint/collection جدید پس از بررسی قرارداد موجود در issue ثبت شود؛ نام فرضی این پلن قرارداد نهایی نیست.
 - QA پیش از توسعه: Widget Platform + Backend + QA سناریوی بخش «تست» همین تسک را به Given/When/Then تبدیل کنند؛ fixture، نقش/پورتال، revision/نسخه و رفتار خطا قبل از کدنویسی مشخص شود. وابستگی و تصمیم باز مانع Ready است اگر بر رفتار این تسک اثر دارد.
 - QC اجرایی اختصاصی: پس از هر مرحله upload/register failure تزریق و retry شود؛ release یا artifact ناسازگار/تکراری ایجاد نشود.
 - مدرک تحویل و تأیید: manifest، hash/SRI، گزارش publish/retry و fixture سازگاری؛ لینک اجرا و commit/build ID در issue، نتیجه pass/fail هر معیار و defectهای باقی‌مانده ثبت شود. تأیید فنی با reviewer لایه مالک و تأیید رفتار با QA؛ مالک محصول معیار UX و عملیات معیار rollout را در موارد مرتبط تأیید کنند.
@@ -901,23 +901,23 @@ SCL-01 از شروع انجام می‌شود؛ اصلاح گلوگاه اثبا
 - کار: preview با renderer واقعی و config مقصد؛ promotion همان bytes با حفظ SRI و تنظیمات محیط مقصد، بدون rebuild.
 - پذیرش: release تأییدشده قابل ردیابی باشد؛ config/secret محیط مبدأ به مقصد منتقل نشود؛ کنترل مجوز فعال‌سازی اعمال شود.
 - تست: fa/en، چند instance، ناسازگاری runtime و promotion تکراری. وابستگی: WGT-04.
-- مرز فنی و تحویل: `template/CI → validator → Control API → Metadoc/registry → assignment/runtime`؛ تغییر فقط در لایه‌های لازم برای همین تسک. نام endpoint/collection جدید پس از بررسی قرارداد موجود در issue ثبت شود؛ نام فرضی این پلن قرارداد نهایی نیست.
+- مرز فنی و تحویل: `template/CI → validator → Control API → S3/registry → assignment/runtime`؛ تغییر فقط در لایه‌های لازم برای همین تسک. نام endpoint/collection جدید پس از بررسی قرارداد موجود در issue ثبت شود؛ نام فرضی این پلن قرارداد نهایی نیست.
 - QA پیش از توسعه: Widget Platform + Backend + QA سناریوی بخش «تست» همین تسک را به Given/When/Then تبدیل کنند؛ fixture، نقش/پورتال، revision/نسخه و رفتار خطا قبل از کدنویسی مشخص شود. وابستگی و تصمیم باز مانع Ready است اگر بر رفتار این تسک اثر دارد.
 - QC اجرایی اختصاصی: hash artifact مبدأ/مقصد برابر و config مقصد مستقل باشد؛ preview واقعی با release یکسان اجرا شود.
 - مدرک تحویل و تأیید: manifest، hash/SRI، گزارش publish/retry و fixture سازگاری؛ لینک اجرا و commit/build ID در issue، نتیجه pass/fail هر معیار و defectهای باقی‌مانده ثبت شود. تأیید فنی با reviewer لایه مالک و تأیید رفتار با QA؛ مالک محصول معیار UX و عملیات معیار rollout را در موارد مرتبط تأیید کنند.
 
 #### WGT-06 — reference و retention artifact ویجت
 
-- وضعیت ممیزی ۲۰۲۶-۰۹-۳۰: دارایی حذف‌شده در Metadoc با وضعیت `unreferenced` علامت می‌خورد؛ گزارش مصرف release، حفاظت نسخه فعال/rollback و پاک‌سازی نیست.
+- وضعیت ممیزی ۲۰۲۶-۰۹-۳۰: در معماری پیشین Metadoc دارایی حذف‌شده با وضعیت `unreferenced` علامت می‌خورد. در معماری فعلی وضعیت دارایی S3 در MongoDB ثبت می‌شود؛ گزارش مصرف release، حفاظت نسخه فعال/rollback و پاک‌سازی نیست.
 
 - برآورد باقی‌مانده: کار فنی **2–4 نفرروز**؛ QA/QC **1–2 نفرروز**؛ جمع **3–6 نفرروز**. اطمینان: پایین تا متوسط. اولویت ثبت: P1. وضعیت ثبت: `Planned`. مبنا و موارد خارج از برآورد در بخش برآورد مشترک آمده است.
 
 - دامنه پاسخ‌گوی انحصاری: **WGT**؛ همکاری سایر نقش‌ها مطابق قرارداد مرزی است و مالکیت موازی ایجاد نمی‌کند.
 
-- کار: گزارش مصرف release، محافظت نسخه فعال/rollback، گزارش orphan و حذف مطابق Metadoc؛ خروجی فنی CLI، error codeها و سیاست retention برای مصرف DOC تحویل شوند؛ نگارش آموزش و UI مستندات فقط مالک DOC است.
+- کار: گزارش مصرف release، محافظت نسخه فعال/rollback، گزارش orphan و حذف مطابق سیاست نگهداری باکت S3؛ خروجی فنی CLI، error codeها و سیاست retention برای مصرف DOC تحویل شوند؛ نگارش آموزش و UI مستندات فقط مالک DOC است.
 - پذیرش: نسخه موردنیاز حذف نشود؛ dry-run cleanup گزارش قابل بررسی بدهد؛ تیم مستقل با fixture مسیر انتشار را طی کند.
 - تست: delete هم‌زمان با assign، retry حذف، legal reference و unavailable storage. وابستگی: WGT-04، REL-04.
-- مرز فنی و تحویل: `template/CI → validator → Control API → Metadoc/registry → assignment/runtime`؛ تغییر فقط در لایه‌های لازم برای همین تسک. نام endpoint/collection جدید پس از بررسی قرارداد موجود در issue ثبت شود؛ نام فرضی این پلن قرارداد نهایی نیست.
+- مرز فنی و تحویل: `template/CI → validator → Control API → S3/registry → assignment/runtime`؛ تغییر فقط در لایه‌های لازم برای همین تسک. نام endpoint/collection جدید پس از بررسی قرارداد موجود در issue ثبت شود؛ نام فرضی این پلن قرارداد نهایی نیست.
 - QA پیش از توسعه: Widget Platform + Backend + QA سناریوی بخش «تست» همین تسک را به Given/When/Then تبدیل کنند؛ fixture، نقش/پورتال، revision/نسخه و رفتار خطا قبل از کدنویسی مشخص شود. وابستگی و تصمیم باز مانع Ready است اگر بر رفتار این تسک اثر دارد.
 - QC اجرایی اختصاصی: cleanup dry-run با active/rollback/orphan fixture اجرا شود؛ فقط orphan مجاز نامزد حذف شود.
 - مدرک تحویل و تأیید: manifest، hash/SRI، گزارش publish/retry و fixture سازگاری؛ لینک اجرا و commit/build ID در issue، نتیجه pass/fail هر معیار و defectهای باقی‌مانده ثبت شود. تأیید فنی با reviewer لایه مالک و تأیید رفتار با QA؛ مالک محصول معیار UX و عملیات معیار rollout را در موارد مرتبط تأیید کنند.
@@ -935,7 +935,7 @@ SCL-01 از شروع انجام می‌شود؛ اصلاح گلوگاه اثبا
 - کار: کانفیگ immutable منتشرشده، draft، schemaVersion و محدوده سازگاری runtime/release؛ payload مرورگر فاقد secret و owner identity قابل جعل باشد.
 - پذیرش: config نامعتبر پیش از publish رد شود؛ مالکیت پورتال و conflict enforce شود؛ نسخه قبلی بی‌صدا تغییر نکند.
 - تست: schema invalid/unknown field، cross-portal و migration config. وابستگی: WGT-01، REL-01.
-- مرز فنی و تحویل: `template/CI → validator → Control API → Metadoc/registry → assignment/runtime`؛ تغییر فقط در لایه‌های لازم برای همین تسک. نام endpoint/collection جدید پس از بررسی قرارداد موجود در issue ثبت شود؛ نام فرضی این پلن قرارداد نهایی نیست.
+- مرز فنی و تحویل: `template/CI → validator → Control API → S3/registry → assignment/runtime`؛ تغییر فقط در لایه‌های لازم برای همین تسک. نام endpoint/collection جدید پس از بررسی قرارداد موجود در issue ثبت شود؛ نام فرضی این پلن قرارداد نهایی نیست.
 - QA پیش از توسعه: Widget Platform + Backend + QA سناریوی بخش «تست» همین تسک را به Given/When/Then تبدیل کنند؛ fixture، نقش/پورتال، revision/نسخه و رفتار خطا قبل از کدنویسی مشخص شود. وابستگی و تصمیم باز مانع Ready است اگر بر رفتار این تسک اثر دارد.
 - QC اجرایی اختصاصی: config ناسازگار، cross-portal و unknown field رد شوند؛ revision منتشرشده قابل overwrite نباشد.
 - مدرک تحویل و تأیید: manifest، hash/SRI، گزارش publish/retry و fixture سازگاری؛ لینک اجرا و commit/build ID در issue، نتیجه pass/fail هر معیار و defectهای باقی‌مانده ثبت شود. تأیید فنی با reviewer لایه مالک و تأیید رفتار با QA؛ مالک محصول معیار UX و عملیات معیار rollout را در موارد مرتبط تأیید کنند.
@@ -949,7 +949,7 @@ SCL-01 از شروع انجام می‌شود؛ اصلاح گلوگاه اثبا
 - کار: assignment به release و config revision مشخص؛ compatibility هنگام فعال‌سازی و resolution بررسی شود؛ auth/content assignmentها تفکیک بمانند.
 - پذیرش: rollback زوج سازگار را برگرداند؛ config missing/ناسازگار فعال نشود؛ auth release همچنان دقیقاً سه artifact رسمی داشته باشد.
 - تست: version mismatch، reference حذف‌شده و old/new runtime. وابستگی: WGT-02.
-- مرز فنی و تحویل: `template/CI → validator → Control API → Metadoc/registry → assignment/runtime`؛ تغییر فقط در لایه‌های لازم برای همین تسک. نام endpoint/collection جدید پس از بررسی قرارداد موجود در issue ثبت شود؛ نام فرضی این پلن قرارداد نهایی نیست.
+- مرز فنی و تحویل: `template/CI → validator → Control API → S3/registry → assignment/runtime`؛ تغییر فقط در لایه‌های لازم برای همین تسک. نام endpoint/collection جدید پس از بررسی قرارداد موجود در issue ثبت شود؛ نام فرضی این پلن قرارداد نهایی نیست.
 - QA پیش از توسعه: Widget Platform + Backend + QA سناریوی بخش «تست» همین تسک را به Given/When/Then تبدیل کنند؛ fixture، نقش/پورتال، revision/نسخه و رفتار خطا قبل از کدنویسی مشخص شود. وابستگی و تصمیم باز مانع Ready است اگر بر رفتار این تسک اثر دارد.
 - QC اجرایی اختصاصی: release و config با نسخه‌های ناسازگار assign شوند؛ فعال‌سازی رد و binding قبلی حفظ شود.
 - مدرک تحویل و تأیید: manifest، hash/SRI، گزارش publish/retry و fixture سازگاری؛ لینک اجرا و commit/build ID در issue، نتیجه pass/fail هر معیار و defectهای باقی‌مانده ثبت شود. تأیید فنی با reviewer لایه مالک و تأیید رفتار با QA؛ مالک محصول معیار UX و عملیات معیار rollout را در موارد مرتبط تأیید کنند.
@@ -1479,7 +1479,7 @@ Ready هر issue: شناسه این سند، مسئله و رفتار قبل/ب�
 Done هر issue:
 
 - معیار پذیرش و failure pathهای همان تسک evidence داشته باشند؛ checkbox صرفاً با کد یا سند بسته نشود.
-- frontend visibility جای backend authorization ننشیند؛ Metapod/BFF و Control auth جدا، storage فقط Metadoc و production widget مستقل بمانند.
+- frontend visibility جای backend authorization ننشیند؛ هویت پورتال در Keycloak و هویت کنترل در MongoDB جدا بمانند، BFF فایل‌ها را از باکت خصوصی S3 بخواند و بنویسد و ویجت‌های production مستقل منتشر شوند.
 - پروژه‌های affected و targetهای resolved با Nx بررسی شوند؛ مهارت Angular/NestJS مربوط هنگام پیاده‌سازی خوانده شود.
 - lint، test و production build پروژه‌های affected از طریق Nx اجرا شوند؛ wrapper RTK مطابق دستور repository استفاده شود. نمونه targetها:
 
@@ -1666,7 +1666,7 @@ QA/QC: تمام فیلدهای schema در whitelist طبقه‌بندی شون�
 اولویت: P1
 وضعیت: Planned
 Estimate باقی‌مانده: فنی 3–5 + QA/QC 1.5–2.5 = 4.5–7.5 نفرروز
-شرح: parent reference و override metadata با هویت مستقل؛ clone مجاز و idempotent، بدون کپی page/layout content/widget assignment؛ دارایی برندینگ فقط با reference مجاز Metadoc و مالکیت روشن.
+شرح: parent reference و override metadata با هویت مستقل؛ clone مجاز و idempotent، بدون کپی page/layout content/widget assignment؛ دارایی برندینگ فقط با شناسهٔ مجاز دارایی در رجیستری BFF و مالکیت روشن.
 معیار پذیرش: پورتال جدید بدون محتوای مبدأ ایجاد شود؛ نبود auth widget آن را بلاک نکند؛ cycle، مبدأ نامعتبر و نام/دامنه تکراری رد شوند.
 QA/QC: clone با شمارش قبل/بعد بررسی شود؛ page و assignment مبدأ صفر کپی و identity مقصد مستقل باشد.
 وابستگی: INH-01، REF-03.
@@ -1770,7 +1770,7 @@ QA/QC: مسیر انتشار موجود با fixture از ابتدا تا انت
 وضعیت: Planned
 Estimate باقی‌مانده: فنی 3–5 + QA/QC 1.5–2.5 = 4.5–7.5 نفرروز
 شرح: ابزار موجود validate/build/upload/register را یکپارچه کند؛ checksum/SRI، idempotency و وضعیت مرحله ذخیره/گزارش شوند؛ artifact immutable بازنویسی نشود.
-معیار پذیرش: retry پس از upload یا register ناموفق release تکراری نسازد؛ upload فقط از Control/Metadoc و credential فقط در CI باشد.
+معیار پذیرش: retry پس از upload یا register ناموفق release تکراری نسازد؛ CI برای آپلود از API کنترل استفاده کند؛ credential باکت S3 فقط در backend باشد.
 QA/QC: پس از هر مرحله upload/register failure تزریق و retry شود؛ release یا artifact ناسازگار/تکراری ایجاد نشود.
 وابستگی: WGT-01، WGT-03.
 تحویل: کد/سند مرتبط، تست و evidence، بازبینی مالک دامنه و QA؛ rollout/rollback طبق شرح تفصیلی همین ID.
@@ -1803,7 +1803,7 @@ QA/QC: hash artifact مبدأ/مقصد برابر و config مقصد مستقل 
 اولویت: P1
 وضعیت: Planned
 Estimate باقی‌مانده: فنی 2–4 + QA/QC 1–2 = 3–6 نفرروز
-شرح: گزارش مصرف release، محافظت نسخه فعال/rollback، گزارش orphan و حذف مطابق Metadoc؛ خروجی فنی CLI، error codeها و سیاست retention برای مصرف DOC تحویل شوند؛ نگارش آموزش و UI مستندات فقط مالک DOC است.
+شرح: گزارش مصرف release، محافظت نسخه فعال/rollback، گزارش orphan و حذف مطابق سیاست نگهداری باکت S3؛ خروجی فنی CLI، error codeها و سیاست retention برای مصرف DOC تحویل شوند؛ نگارش آموزش و UI مستندات فقط مالک DOC است.
 معیار پذیرش: نسخه موردنیاز حذف نشود؛ dry-run cleanup گزارش قابل بررسی بدهد؛ تیم مستقل با fixture مسیر انتشار را طی کند.
 QA/QC: cleanup dry-run با active/rollback/orphan fixture اجرا شود؛ فقط orphan مجاز نامزد حذف شود.
 وابستگی: WGT-04، REL-04.

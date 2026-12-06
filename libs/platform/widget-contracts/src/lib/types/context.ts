@@ -24,7 +24,7 @@ export interface WidgetContext {
    theme?: WidgetThemeContext;
 
    /**
-    * The signed-in viewer's Metapod widget permissions, `resource -> scopes`
+    * The signed-in viewer's Keycloak widget permissions, `resource -> scopes`
     * (e.g. `{ "bon3-widget-loan": ["VIEW"] }`); empty when signed out.
     * Use it for access levels inside the widget. The host and backend still
     * enforce access, so it never grants anything by itself.

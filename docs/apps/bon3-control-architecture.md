@@ -13,7 +13,7 @@
 | `ProxyModule`           | proxy request، route resolution از microservice و قرارداد سرویس               |
 | `AdministrationModule`  | endpointهای admin، مدیریت یکپارچه سرویس (`/admin/services`) و orchestration   |
 | `ObservabilityModule`   | request context، response/error mapping، logging و health/readiness           |
-| `SharedModule`          | adapterهای زیرساختی مانند Redis cache و Metadoc object storage                |
+| `SharedModule`          | adapterهای زیرساختی مانند Redis cache و ذخیره‌سازی خصوصی S3                   |
 
 ## جهت dependency
 
@@ -21,7 +21,7 @@
 HTTP controller
   -> application service / facade
   -> repository or integration adapter
-  -> MongoDB / Redis / Metapod / Metadoc / upstream service
+  -> MongoDB / Redis / Keycloak / private S3 bucket / upstream service
 ```
 
 - Controller نباید business workflow چندمرحله‌ای را پیاده کند.
@@ -45,12 +45,12 @@ HTTP controller
 
 ## External adapters
 
-| Adapter | قاعده                                                                                 |
-| ------- | ------------------------------------------------------------------------------------- |
-| Metapod | فقط server-to-server، timeout و error code پایدار، بدون token در log                  |
-| Metadoc | تنها مسیر object storage؛ بدون credential یا SDK مستقیم MinIO/S3                      |
-| Proxy   | مقصد فقط از Service Registry، timeout، response-size limit و حذف headerهای hop-by-hop |
-| Redis   | cache/state موقت، bounded TTL و invalidation مشخص                                     |
+| Adapter  | قاعده                                                                                 |
+| -------- | ------------------------------------------------------------------------------------- |
+| Keycloak | فقط server-to-server، timeout و error code پایدار، بدون token در log                  |
+| S3       | دسترسی به bucket خصوصی از adapter سمت BFF؛ مرورگر فایل را از API بن سه می‌گیرد        |
+| Proxy    | مقصد فقط از Service Registry، timeout، response-size limit و حذف headerهای hop-by-hop |
+| Redis    | cache/state موقت، bounded TTL و invalidation مشخص                                     |
 
 ## Error model
 
@@ -67,7 +67,7 @@ business سرویس‌های proxied پیام اصلی معتبر و code/reques
 pnpm exec nx lint bon3-control
 pnpm exec nx test bon3-control
 pnpm exec nx build bon3-control --configuration=production --skip-nx-cache
-pnpm exec nx acceptance bon3-control
+ACCEPTANCE_PORTAL=your-portal pnpm exec nx acceptance bon3-control
 ```
 
 Acceptance نیازمند dependencyهای environment مقصد است و جای unit test را نمی‌گیرد.

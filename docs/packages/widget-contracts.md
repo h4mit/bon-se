@@ -79,7 +79,7 @@ const context: WidgetContext = {
    dir: 'rtl',
    portalName: 'bon3',
    channel: 'web',
-   // The viewer's Metapod widget grants from /me; {} when signed out.
+   // The viewer's Keycloak widget grants from /me; {} when signed out.
    permissions: { 'bon3-widget-loan': ['VIEW'] },
    extra: { userId: 'u-001' }
 };
@@ -205,7 +205,7 @@ See [`widget-secure-storage.md`](../architecture/widget-secure-storage.md).
 #### Backend service requests
 
 Widgets use Angular `HttpClient` with a relative Bon3 URL. They never call
-the upstream host directly and never send a Metapod token. Each destination
+the upstream host directly and never send a Keycloak token. Each destination
 backend is registered with a stable key such as `payments` or `metaloan`:
 
 ```ts
@@ -233,7 +233,7 @@ target, preserves the complete `/api/<service>/<version>/<path>` path, validates
 service method/path/KYC policy, and applies the widget's exact access level.
 An `all` widget can proxy without a session or upstream token. `registered` and
 `verified` widgets require the matching exact level; for those authenticated
-calls the BFF injects the server-held Metapod access token. The browser never
+calls the BFF injects the server-held Keycloak access token. The browser never
 supplies or receives that token.
 
 ##### Declaring multiple backend services in a release
@@ -288,7 +288,7 @@ may add `X-Accept-Language` from `widgetContext.locale`. It must not add an
 and the BFF owns token custody.
 
 If `/files-api` is an object-storage shortcut, do not register it as a direct
-MinIO/file-server route. Use the Bon3-owned API backed by Metadoc. A
+MinIO/file-server route. Read registered assets from `GET /api/assets/<assetId>`; only the BFF accesses the private S3 bucket. A
 separate business document service may be registered normally using its
 internal DNS name; `127.0.0.1` is never a valid production destination from the
 bon3-control container.

@@ -13,7 +13,7 @@ export interface PortalLayoutSlot extends PortalLayoutKycAccess {
    type: 'slot';
    slotId: string;
    widgetId?: string;
-   /** Metapod `widget:<resource>:<scope>` keys the viewer must all hold. */
+   /** Keycloak `widget:<resource>:<scope>` keys the viewer must all hold. */
    requiredPermissions?: string[];
    /**
     * Rendered pages only: the viewer lacks the slot's permissions, so no

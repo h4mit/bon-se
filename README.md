@@ -119,7 +119,7 @@ Photos/گالری ذخیره می‌شود و متن/تصویر با برگهٔ 
 | Path                    | مسئولیت                                                                     |
 | ----------------------- | --------------------------------------------------------------------------- |
 | `tools/widget-kit`      | template، validation، build و publish contract برای repository مستقل widget |
-| `tools/widget-runtime`  | shared Angular/Lit browser runtime برای remote widgetها                    |
+| `tools/widget-runtime`  | shared Angular/Lit browser runtime برای remote widgetها                     |
 | `tools/workspace-tools` | plugin و generatorهای داخلی Nx                                              |
 | `tools/mobile`          | sync/build مربوط به Capacitor، Android و iOS                                |
 | `tools/i18n`            | استخراج و merge ترجمه‌های Angular                                           |
@@ -474,7 +474,7 @@ Portal خاموش می‌شود.
 
 ## Roadmap خلاصه
 
-- `v0.9 / Sprint 1`: تثبیت قرارداد Metapod/Metadoc، E2E کامل auth و stage acceptance؛
+- `v0.9 / Sprint 1`: تثبیت قرارداد Keycloak و S3، E2E کامل auth و stage acceptance؛
 - `v0.9 / Sprint 2`: تکمیل authoring/publish، audit و rollback عملیاتی؛
 - `v0.10 / Sprint 3`: سخت‌سازی widget release، cleanup، canary و contract compatibility؛
 - `v0.10 / Sprint 4`: PWA/Android/iOS، secure native bridge و آماده‌سازی biometric؛

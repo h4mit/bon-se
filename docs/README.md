@@ -20,15 +20,15 @@
 
 ## قراردادهای دامنه
 
-| دامنه                         | سند canonical                                                                    | artifact تست                                 |
-| ----------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------- |
-| Portal/Control authentication | [`auth/authentication-authorization.md`](auth/authentication-authorization.md)   | Postman داخلی در [`auth/`](auth/)            |
-| آیکن صفحه و نوار پایین        | [`apps/page-icons.md`](apps/page-icons.md)                                       | Swagger داخلی Control؛ Postman اختصاصی ندارد |
-| Metapod password reset        | [`metapod/password-reset-contract.md`](metapod/password-reset-contract.md)       | collection/environment همان پوشه             |
-| Metadoc object storage        | [`metadoc/README.md`](metadoc/README.md)                                         | collection/environment همان پوشه             |
-| Widget build/release          | [`widget/widget-kit.md`](widget/widget-kit.md)                                   | validatorهای template                        |
-| Angular widget template       | [`widget/angular-routing-template.md`](widget/angular-routing-template.md)       | test/build template                          |
-| Native widget secure storage  | [`architecture/widget-secure-storage.md`](architecture/widget-secure-storage.md) | Android/iOS + Host intent tests              |
+| دامنه                             | سند canonical                                                                    | artifact تست                                                               |
+| --------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Portal/Control authentication     | [`auth/authentication-authorization.md`](auth/authentication-authorization.md)   | Postman داخلی در [`auth/`](auth/)                                          |
+| آیکن صفحه و نوار پایین            | [`apps/page-icons.md`](apps/page-icons.md)                                       | Swagger داخلی Control؛ Postman اختصاصی ندارد                               |
+| بازیابی رمز پورتال با Keycloak    | [قرارداد ورود و بازیابی رمز](auth/authentication-authorization.md)               | [آزمون یکپارچهٔ realm](../tools/keycloak/spec/realm-integration.mjs)       |
+| ذخیره‌سازی خصوصی S3 و مهاجرت فایل | [راهنمای ذخیره‌سازی و مهاجرت](metadoc/README.md)                                 | [آزمون کپی و تطبیق فایل](../tools/release/migrate-metadoc-assets.test.mjs) |
+| Widget build/release              | [`widget/widget-kit.md`](widget/widget-kit.md)                                   | validatorهای template                                                      |
+| Angular widget template           | [`widget/angular-routing-template.md`](widget/angular-routing-template.md)       | test/build template                                                        |
+| Native widget secure storage      | [`architecture/widget-secure-storage.md`](architecture/widget-secure-storage.md) | Android/iOS + Host intent tests                                            |
 
 ## Packageها و tooling
 
@@ -52,7 +52,7 @@
 ## مالکیت و به‌روزرسانی
 
 - تغییر endpoint یا auth flow باید سند auth و Postman مرتبط را در همان PR تغییر دهد.
-- تغییر object-storage adapter باید contract Metadoc و failure mapping را به‌روزرسانی کند.
+- تغییر object-storage adapter باید قرارداد دسترسی به S3 و نگاشت خطاهای BFF را به‌روزرسانی کند.
 - تغییر widget artifact contract باید widget-kit، validator و release example را هم‌زمان تغییر دهد.
 - تغییر architecture/boundary باید این index، `AGENTS.md` و skill پروژه را بررسی کند.
 - roadmap تنها محل وضعیت آینده است؛ `README.md` ریشه باید وضعیت موجود را توصیف کند.
