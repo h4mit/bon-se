@@ -1,0 +1,33 @@
+/* The application owns its active palette. Standalone consumers can set data-theme on an ancestor. */
+:root,
+[data-theme] {
+   --b3-primary: var(--color-primary-500, #26619c);
+   --b3-on-primary: var(--text-on-primary, #fff);
+   --b3-text: var(--text-primary, #10243b);
+   --b3-muted: var(--text-secondary, #485e73);
+   --b3-surface: var(--color-surface, #fff);
+   --b3-canvas: var(--color-bg, #f4f7fa);
+   --b3-border: var(--border, #cbd5e1);
+   --b3-focus: var(--color-primary-500, #2266aa);
+   --b3-info: #1c5792;
+   --b3-success: #166845;
+   --b3-warning: #795209;
+   --b3-danger: #a41d3e;
+   --b3-radius: 0.625rem;
+   --b3-space: 0.25rem;
+   --b3-font: var(--app-font-family, 'Yekan Bakh FaNum', system-ui, sans-serif);
+}
+[data-theme='dark'] {
+   --b3-primary: var(--color-primary-200, #9ac7ee);
+   --b3-on-primary: #0a243b;
+   --b3-text: var(--text-primary, #edf3f9);
+   --b3-muted: var(--text-secondary, #b2c0cf);
+   --b3-surface: var(--color-surface, #192a3a);
+   --b3-canvas: var(--color-bg, #101d29);
+   --b3-border: var(--border, #47596c);
+   --b3-focus: #9bcaff;
+   --b3-info: #a0cafe;
+   --b3-success: #89d8ab;
+   --b3-warning: #f1c672;
+   --b3-danger: #ff9bb1;
+}

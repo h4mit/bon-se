@@ -1,0 +1,16 @@
+{
+   "extends": "./tsconfig.json",
+   "compilerOptions": {
+      "outDir": "../../../dist/design-system",
+      "declaration": true,
+      "types": ["vite/client"],
+      "rootDir": "src",
+      "declarationMap": false,
+      "sourceMap": false
+   },
+   "include": ["src/**/*.ts"],
+   "angularCompilerOptions": {
+      "compilationMode": "partial"
+   },
+   "exclude": ["src/browser.ts"]
+}

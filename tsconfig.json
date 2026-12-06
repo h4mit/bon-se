@@ -24,6 +24,9 @@
          "path": "./libs/platform/portal-runtime/tsconfig.lib.json"
       },
       {
+         "path": "./libs/platform/design-system/tsconfig.lib.json"
+      },
+      {
          "path": "./libs/platform/widget-contracts/tsconfig.lib.json"
       },
       {

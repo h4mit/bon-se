@@ -158,6 +158,7 @@ export default [
                      onlyDependOnLibsWithTags: [
                         'type:core',
                         'type:ui',
+                        'type:design-system',
                         'type:runtime',
                         'type:feature',
                         'type:client',
@@ -167,6 +168,7 @@ export default [
                   {
                      sourceTag: 'type:ui',
                      onlyDependOnLibsWithTags: [
+                        'type:design-system',
                         'type:core',
                         'type:contracts',
                         'type:util'

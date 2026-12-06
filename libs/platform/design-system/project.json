@@ -1,0 +1,40 @@
+{
+   "name": "design-system",
+   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+   "sourceRoot": "libs/platform/design-system/src",
+   "projectType": "library",
+   "tags": ["scope:platform", "type:design-system", "platform:web"],
+   "targets": {
+      "build": {
+         "executor": "nx:run-commands",
+         "outputs": ["{workspaceRoot}/dist/design-system"],
+         "options": {
+            "commands": [
+               "vite build --config libs/platform/design-system/build.config.mts",
+               "ngc -p libs/platform/design-system/tsconfig.lib.json"
+            ],
+            "parallel": false
+         }
+      },
+      "catalog": {
+         "executor": "nx:run-commands",
+         "outputs": ["{workspaceRoot}/dist/design-system-catalog"],
+         "options": {
+            "command": "vite build libs/platform/design-system/catalog --base ./ --outDir ../../../../dist/design-system-catalog --emptyOutDir"
+         }
+      },
+      "serve": {
+         "executor": "nx:run-commands",
+         "options": {
+            "command": "vite libs/platform/design-system/catalog --host 127.0.0.1 --port 4310 --strictPort"
+         }
+      },
+      "test": {
+         "executor": "nx:run-commands",
+         "dependsOn": ["build"],
+         "options": {
+            "command": "node --test libs/platform/design-system/spec/elements.test.mjs"
+         }
+      }
+   }
+}
