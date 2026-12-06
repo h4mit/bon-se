@@ -130,7 +130,12 @@ export async function startLocal({
          env
       );
       if (localPort) {
-         await run('docker', [...compose, 'run', '--rm', '--no-deps', '-T', 'mongo-init'], false, env);
+         await run(
+            'docker',
+            [...compose, 'run', '--rm', '--no-deps', '-T', 'mongo-init'],
+            false,
+            env
+         );
       }
       await run(
          'docker',

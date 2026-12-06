@@ -1,3 +1,4 @@
+import { supportsWidgetReleaseRuntime } from '@bon3/control-contracts';
 import type { WidgetReleaseMetadata } from '../../types/widget-release-form.types';
 import {
    Component,
@@ -341,6 +342,8 @@ export class WidgetReleaseForm {
 
    private parseReleaseMetadata(value: string): WidgetReleaseMetadata {
       const parsed = JSON.parse(value) as Partial<WidgetReleaseMetadata>;
+      if (!supportsWidgetReleaseRuntime(parsed?.runtime))
+         throw new Error('unsupported_widget_runtime');
       if (
          !parsed ||
          typeof parsed !== 'object' ||

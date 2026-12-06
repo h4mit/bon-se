@@ -57,7 +57,10 @@ export function prepareLocalBackend(
       ) {
          return effective;
       }
-      if (!processEnv.MONGODB_HOSTS && local.MONGODB_HOSTS === '127.0.0.1:27017') {
+      if (
+         !processEnv.MONGODB_HOSTS &&
+         local.MONGODB_HOSTS === '127.0.0.1:27017'
+      ) {
          effective.MONGODB_HOSTS = '127.0.0.1:47017';
       }
       target = providersPath;

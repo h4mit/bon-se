@@ -47,6 +47,7 @@ export type {
 } from './lib/types/service.types';
 
 // --- WIDGETS ---
+export * from './lib/widgets/constants/widget-runtime';
 export * from './lib/widgets/types/widget.types';
 
 // --- SHARED ---

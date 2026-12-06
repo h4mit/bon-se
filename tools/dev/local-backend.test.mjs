@@ -170,7 +170,14 @@ test('adds local providers to a generated legacy profile and keeps its secrets',
    const preview = prepareLocalBackend(root, {}, { checkOnly: true });
    assert.ok(preview.KEYCLOAK_CLIENT_SECRET);
    assert.equal(preview.MONGODB_HOSTS, '127.0.0.1:47017');
-   assert.equal(prepareLocalBackend(root, {MONGODB_HOSTS: 'db:27100'}, {checkOnly: true}).MONGODB_HOSTS, 'db:27100');
+   assert.equal(
+      prepareLocalBackend(
+         root,
+         { MONGODB_HOSTS: 'db:27100' },
+         { checkOnly: true }
+      ).MONGODB_HOSTS,
+      'db:27100'
+   );
    assert.equal(existsSync(join(dirname(backend), '.providers')), false);
    const settings = prepareLocalBackend(root, {});
    assert.equal(settings.BON3_AUTH_SECRET, 'existing');

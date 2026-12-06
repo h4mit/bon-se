@@ -1,3 +1,4 @@
+import { validateWidgetRuntime } from '../policy/widget-runtime.policy';
 import type {
    UploadedWidgetArtifact,
    WidgetDeletionPayload
@@ -287,4 +288,3 @@ function defaultElementTag(widgetId: string): string {
       .replace(/[^a-z0-9-]/g, '');
    return clean.startsWith('b3w-') ? clean : `b3w-${clean}`;
 }
-import { validateWidgetRuntime } from '../policy/widget-runtime.policy';

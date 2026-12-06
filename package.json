@@ -59,7 +59,7 @@
       "lint:fix": "eslint . --fix",
       "prettier:check": "prettier . --check",
       "prettier:fix": "prettier . --write",
-      "pre-commit": "lint-staged --config .lintstagedrc.cjs",
+      "pre-commit": "node tools/patches/tinyexec-utf8.mjs && lint-staged --config .lintstagedrc.cjs",
       "postinstall": "husky && node tools/patches/tinyexec-utf8.mjs && node tools/patches/capacitor-secure-storage-android.mjs",
       "ts-check": "tsc --noEmit --project ./tsconfig.json",
       "format": "prettier:fix",

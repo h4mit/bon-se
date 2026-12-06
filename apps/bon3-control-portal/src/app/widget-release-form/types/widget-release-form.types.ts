@@ -1,6 +1,7 @@
 export interface WidgetReleaseMetadata {
    widgetId: string;
    schemaVersion?: number;
+   runtime?: unknown;
    version: string;
    kind?: 'content' | 'authentication';
    elementTag: string;
