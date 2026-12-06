@@ -5,7 +5,7 @@ const INSECURE_VARIABLE = 'BON3_UPSTREAM_TLS_INSECURE';
 
 /**
  * When enabled, backend-to-backend HTTP calls (every global `fetch`: proxy,
- * Metapod, Metadoc) accept any certificate from any host. MongoDB, Redis and
+ * Keycloak, MetaTi) accept any certificate from any host. S3, MongoDB, Redis and
  * OTLP connections keep their own TLS verification.
  * @returns whether certificate verification was turned off.
  * @throws Error when the variable is neither `true` nor `false`.

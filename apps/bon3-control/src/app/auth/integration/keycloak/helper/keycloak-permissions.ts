@@ -1,24 +1,24 @@
-import { stringArray } from './metapod-payload';
-import type { MetapodPayload } from '../types/metapod-payload.types';
+import { stringArray } from './keycloak-payload';
+import type { KeycloakPayload } from '../types/keycloak-payload.types';
 
-export const METAPOD_RESOURCE_TYPES = ['page', 'widget'] as const;
+export const KEYCLOAK_RESOURCE_TYPES = ['page', 'widget'] as const;
 
 /**
- * Flattens Metapod's `{ page|widget: { resource: scopes[] } }` to
+ * Flattens Keycloak's `{ page|widget: { resource: scopes[] } }` to
  * `type:resource:scope` keys of one type. Invalid segments are skipped.
  */
 export function resourcePermissions(
    permissions: unknown,
-   type: (typeof METAPOD_RESOURCE_TYPES)[number]
+   type: (typeof KEYCLOAK_RESOURCE_TYPES)[number]
 ): string[] {
    const resources =
       permissions && typeof permissions === 'object'
-         ? (permissions as MetapodPayload)[type]
+         ? (permissions as KeycloakPayload)[type]
          : undefined;
    if (!resources || typeof resources !== 'object') return [];
    const result: string[] = [];
    for (const [resource, scopes] of Object.entries(
-      resources as MetapodPayload
+      resources as KeycloakPayload
    )) {
       if (isPermissionSegment(resource, 128)) {
          for (const scope of stringArray(scopes)) {

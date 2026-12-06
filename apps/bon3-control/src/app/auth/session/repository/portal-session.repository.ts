@@ -5,30 +5,30 @@ import type {
 import type { Types } from 'mongoose';
 import type {
    AuthClaims,
-   MetapodIdentity,
-   MetapodTokenSet
+   KeycloakIdentity,
+   KeycloakTokenSet
 } from '@bon3/control-contracts';
 
 /**
- * Server-held portal sessions and the users they belong to. Metapod tokens
+ * Server-held portal sessions and the users they belong to. Keycloak tokens
  * are stored encrypted and app access tokens only as digests; a session is
- * "live" while its Metapod access token is not about to expire.
+ * "live" while its Keycloak access token is not about to expire.
  */
 export abstract class PortalSessionRepository {
    /** Upserts the user and opens (or re-opens) a session for them. */
    abstract saveLogin(
-      identity: MetapodIdentity,
+      identity: KeycloakIdentity,
       claims: AuthClaims,
-      tokens: MetapodTokenSet,
+      tokens: KeycloakTokenSet,
       appAccessToken: string,
       context: PortalLoginContext
    ): Promise<{ userId: Types.ObjectId; sessionId: string }>;
 
    /**
-    * The decrypted Metapod access token of a live session. With an app
+    * The decrypted Keycloak access token of a live session. With an app
     * token, the session must also be bound to it and fully authorized.
     */
-   abstract metapodAccessToken(
+   abstract keycloakAccessToken(
       sessionId: string,
       appAccessToken?: string
    ): Promise<string | null>;
@@ -56,7 +56,7 @@ export abstract class PortalSessionRepository {
    /** Stores the authoritative identity and rebinds the app access token. */
    abstract hydrateAuthorization(
       sessionId: string,
-      identity: MetapodIdentity,
+      identity: KeycloakIdentity,
       claims: AuthClaims,
       appAccessToken: string
    ): Promise<boolean>;
@@ -72,7 +72,7 @@ export abstract class PortalSessionRepository {
 
    abstract rotateTokens(
       sessionId: string,
-      tokens: MetapodTokenSet,
+      tokens: KeycloakTokenSet,
       appAccessToken: string
    ): Promise<boolean>;
 

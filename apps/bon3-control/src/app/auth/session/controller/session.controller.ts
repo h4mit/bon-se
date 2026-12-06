@@ -36,7 +36,7 @@ export class SessionController {
    @ApiOperation({
       summary: 'خروج از سیستم',
       description:
-         'Logout accepts the cookie-authenticated widget request without a CSRF header, revokes the server-held Metapod refresh token, and clears local auth cookies.'
+         'Logout accepts the cookie-authenticated widget request without a CSRF header, revokes the server-held Keycloak refresh token, and clears local auth cookies.'
    })
    async logout(
       @Req() req: AuthRequest,

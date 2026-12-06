@@ -31,7 +31,7 @@ export class PortalRegistrationController {
    ) {}
 
    @Post()
-   @ApiOperation({ summary: 'شروع ثبت‌نام و ارسال OTP از طریق Metapod' })
+   @ApiOperation({ summary: 'شروع ثبت‌نام و ارسال OTP از طریق Keycloak' })
    @ApiHeader({ name: 'X-Bon3-Portal', required: true })
    async start(
       @Headers('x-bon3-portal') projectHeader: string | undefined,

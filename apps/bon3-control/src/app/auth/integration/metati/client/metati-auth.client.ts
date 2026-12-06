@@ -1,12 +1,10 @@
-import type {
-   MetapodEnvelope,
-   MetatiChallenge
-} from '../types/metati-auth.client.types';
+import type { MetatiChallenge } from '../types/metati-auth.client.types';
 import {
    BadGatewayException,
    GatewayTimeoutException,
    HttpException,
-   Injectable
+   Injectable,
+   ServiceUnavailableException
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { requiredEnvironmentVariable } from '../../../../../config/environment-variable';
@@ -15,48 +13,45 @@ import {
    currentRequestId,
    currentRequestLanguage
 } from '../../../../observability/request-context/middleware/request-context.middleware';
-import { metapodUpstreamException } from '../../metapod/exception/metapod-upstream.exception';
+import { identityUpstreamException } from '../../helper/identity-upstream.exception';
+import { readIdentityResponse } from '../../helper/read-identity-response';
 
 @Injectable()
 export class MetatiAuthClient {
-   private readonly baseUrl = requiredEnvironmentVariable('METAPOD_BASE_URL');
+   private readonly baseUrl = process.env.METATI_BASE_URL?.replace(/\/+$/, '');
    private readonly timeoutMs = Number(
-      requiredEnvironmentVariable('METAPOD_AUTH_TIMEOUT_MS')
+      requiredEnvironmentVariable('KEYCLOAK_AUTH_TIMEOUT_MS')
    );
-   private readonly registerPath = '/api/metapod/v1/metati/register';
 
    async start(input: {
       childNationalCode: string;
       childBirthDate: string;
       parentPhoneNumber: string;
    }): Promise<MetatiChallenge> {
-      const response = await this.request<Record<string, unknown>>(
-         this.registerPath,
-         {
-            child_national_code: input.childNationalCode,
-            child_birth_date: input.childBirthDate,
-            parent_phone_number: input.parentPhoneNumber
-         }
-      );
+      const response = await this.request<Record<string, unknown>>('', {
+         child_national_code: input.childNationalCode,
+         child_birth_date: input.childBirthDate,
+         parent_phone_number: input.parentPhoneNumber
+      });
       const challengeId = response['challenge_id'];
       if (
          typeof challengeId !== 'string' ||
          !challengeId ||
          challengeId.length > 512
       )
-         throw new BadGatewayException('metapod_challenge_missing');
+         throw new BadGatewayException('metati_challenge_missing');
       return { challengeId, expiresIn: 120, otpLength: 5 };
    }
 
    verify(challengeId: string, otp: string): Promise<void> {
-      return this.emptyRequest(`${this.registerPath}/verify`, {
+      return this.emptyRequest('/verify', {
          challenge_id: challengeId,
          otp
       });
    }
 
    resend(challengeId: string): Promise<void> {
-      return this.emptyRequest(`${this.registerPath}/resend`, {
+      return this.emptyRequest('/resend', {
          challenge_id: challengeId
       });
    }
@@ -69,7 +64,7 @@ export class MetatiAuthClient {
          passwordConfirmation: string;
       }
    ): Promise<void> {
-      return this.emptyRequest(`${this.registerPath}/complete`, {
+      return this.emptyRequest('/complete', {
          challenge_id: challengeId,
          username: input.username,
          password: input.password,
@@ -85,11 +80,14 @@ export class MetatiAuthClient {
    }
 
    private async request<T>(path: string, body: unknown): Promise<T> {
+      if (!this.baseUrl)
+         throw new ServiceUnavailableException('metati_not_configured');
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), this.timeoutMs);
       try {
-         const response = await fetch(this.url(path), {
+         const response = await fetch(this.baseUrl + path, {
             method: 'POST',
+            redirect: 'error',
             signal: controller.signal,
             headers: {
                ...currentClientForwardingHeaders(),
@@ -101,22 +99,21 @@ export class MetatiAuthClient {
             },
             body: JSON.stringify(body)
          });
-         if (!response.ok) throw await metapodUpstreamException(response);
-         const envelope = (await response.json()) as MetapodEnvelope<T>;
-         if (!envelope?.success || envelope.data === undefined)
-            throw new BadGatewayException('metapod_response_invalid');
-         return envelope.data;
+         if (!response.ok) {
+            await response.body?.cancel();
+            throw identityUpstreamException('metati', response);
+         }
+         const envelope = await readIdentityResponse(response, 'metati');
+         if (envelope?.['success'] !== true || envelope['data'] === undefined)
+            throw new BadGatewayException('metati_response_invalid');
+         return envelope['data'] as T;
       } catch (error) {
          if (error instanceof HttpException) throw error;
          if (error instanceof Error && error.name === 'AbortError')
-            throw new GatewayTimeoutException('metapod_timeout');
-         throw new BadGatewayException('metapod_unavailable');
+            throw new GatewayTimeoutException('metati_timeout');
+         throw new BadGatewayException('metati_unavailable');
       } finally {
          clearTimeout(timer);
       }
-   }
-
-   private url(path: string): string {
-      return `${this.baseUrl.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`;
    }
 }

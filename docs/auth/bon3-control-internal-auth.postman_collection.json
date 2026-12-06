@@ -1,7 +1,7 @@
 {
    "info": {
       "name": "Bon3 Control - Internal Auth",
-      "description": "Internal-only, database-backed Control Portal authentication. The first super admin is created once through the setup service while control_users is empty; later users are managed through authenticated APIs. Cookies are managed by Postman. This flow never calls Metapod or Keycloak.",
+      "description": "Internal-only, database-backed Control Portal authentication. The first super admin is created once through the setup service while control_users is empty; later users are managed through authenticated APIs. Cookies are managed by Postman. This flow uses MongoDB-backed internal authentication.",
       "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
    },
    "item": [
@@ -163,7 +163,7 @@
          "name": "8.1 Portal permission catalog",
          "request": {
             "method": "GET",
-            "description": "Page and widget permission keys (`type:resource:scope`) of the portal's Metapod project, used by the page builder multi-selects. Requires `pages.read`.",
+            "description": "Page and widget permission keys (`type:resource:scope`) of the portal's Keycloak project, used by the page builder multi-selects. Requires `pages.read`.",
             "url": "{{base_url}}/api/admin/portal-catalog/{{portal_name}}/permissions"
          }
       },

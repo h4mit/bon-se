@@ -1,8 +1,8 @@
 import { BadGatewayException } from '@nestjs/common';
-import { toTokenSet } from '../helper/metapod-payload';
-import { metapodClient, useFakeMetapod } from './metapod.test-helpers';
+import { toTokenSet } from '../helper/keycloak-payload';
+import { keycloakClient, useFakeKeycloak } from './keycloak.test-helpers';
 
-/** The Metapod verify/refresh envelope as returned in production. */
+/** The Keycloak verify/refresh envelope as returned in production. */
 function tokenEnvelope(data: Record<string, unknown>): Response {
    return new Response(
       JSON.stringify({
@@ -17,6 +17,8 @@ function tokenEnvelope(data: Record<string, unknown>): Response {
 }
 
 const contractTokens = {
+   subject: 'user-1',
+   phone: '09121234567',
    access_token: 'access-token',
    refresh_token: 'refresh-token',
    expires_in: 1200,
@@ -24,8 +26,8 @@ const contractTokens = {
    refresh_expires_in: 1800
 };
 
-describe('Metapod token contract', () => {
-   useFakeMetapod();
+describe('Keycloak token contract', () => {
+   useFakeKeycloak();
 
    it('maps the verify response including token_type and refresh_expires_in', async () => {
       jest
@@ -33,9 +35,11 @@ describe('Metapod token contract', () => {
          .mockResolvedValue(tokenEnvelope(contractTokens));
 
       await expect(
-         metapodClient().verifyOtp('login-challenge', '12345')
+         keycloakClient().verifyOtp('login-challenge', '12345')
       ).resolves.toEqual({
          kind: 'tokens',
+         subject: 'user-1',
+         phone: '09121234567',
          tokens: {
             accessToken: 'access-token',
             refreshToken: 'refresh-token',
@@ -48,13 +52,13 @@ describe('Metapod token contract', () => {
       });
    });
 
-   it('maps the refresh response with the same contract', async () => {
+   it('maps the OIDC refresh response', async () => {
       jest
          .mocked(global.fetch)
-         .mockResolvedValue(tokenEnvelope(contractTokens));
+         .mockResolvedValue(Response.json(contractTokens));
 
       await expect(
-         metapodClient().refresh('refresh-token')
+         keycloakClient().refresh('refresh-token')
       ).resolves.toMatchObject({
          expiresIn: 1200,
          refreshExpiresIn: 1800,
@@ -62,10 +66,10 @@ describe('Metapod token contract', () => {
       });
    });
 
-   it('passes through a token type other than Bearer unchanged', () => {
-      expect(
-         toTokenSet({ ...contractTokens, token_type: 'DPoP' }).tokenType
-      ).toBe('DPoP');
+   it('rejects a token type the proxy cannot present', () => {
+      expect(() =>
+         toTokenSet({ ...contractTokens, token_type: 'DPoP' })
+      ).toThrow('keycloak_token_contract_invalid');
    });
 
    it.each(['expires_in', 'refresh_expires_in', 'token_type'])(
@@ -75,7 +79,7 @@ describe('Metapod token contract', () => {
          delete payload[field];
 
          expect(() => toTokenSet(payload)).toThrow(
-            new BadGatewayException('metapod_token_contract_invalid')
+            new BadGatewayException('keycloak_token_contract_invalid')
          );
       }
    );
@@ -90,13 +94,13 @@ describe('Metapod token contract', () => {
       ['token_type', 1]
    ])('rejects an invalid %s value (%p)', (field, value) => {
       expect(() => toTokenSet({ ...contractTokens, [field]: value })).toThrow(
-         new BadGatewayException('metapod_token_contract_invalid')
+         new BadGatewayException('keycloak_token_contract_invalid')
       );
    });
 
    it('still reports missing tokens before the lifetime fields', () => {
       expect(() =>
          toTokenSet({ ...contractTokens, access_token: undefined })
-      ).toThrow(new BadGatewayException('metapod_token_missing'));
+      ).toThrow(new BadGatewayException('keycloak_token_missing'));
    });
 });

@@ -2,7 +2,7 @@ import type { ExecutionContext } from '@nestjs/common';
 import type { Reflector } from '@nestjs/core';
 import type { PortalCatalogService } from '../../../portal/catalog/service/portal-catalog.service';
 import type { ControlUserService } from '../../control-users/service/control-user.service';
-import type { MetapodAuthClient } from '../../integration/metapod/client/metapod-auth.client';
+import type { KeycloakAuthClient } from '../../integration/keycloak/client/keycloak-auth.client';
 import type { AuthCookieService } from '../../session/service/auth-cookie.service';
 import type { PortalSessionRepository } from '../../session/repository/portal-session.repository';
 import { PortalSessionService } from '../../session/service/portal-session.service';
@@ -18,11 +18,12 @@ describe('AuthGuard', () => {
       issuePortalClaims: jest.fn(),
       encode: jest.fn()
    } as unknown as jest.Mocked<AccessTokenService>;
-   const metapod = {
+   const keycloak = {
       refresh: jest.fn()
-   } as unknown as jest.Mocked<MetapodAuthClient>;
+   } as unknown as jest.Mocked<KeycloakAuthClient>;
    const sessions = {
       claims: jest.fn(),
+      recoverSessionId: jest.fn(),
       claimsForRefresh: jest.fn(),
       refreshToken: jest.fn(),
       rotateTokens: jest.fn()
@@ -51,7 +52,7 @@ describe('AuthGuard', () => {
       reflector,
       tokens,
       new PortalSessionService(
-         metapod,
+         keycloak,
          sessions,
          tokens,
          {} as PortalCatalogService
@@ -117,6 +118,19 @@ describe('AuthGuard', () => {
       expect(request).toHaveProperty('user.phone', 'admin');
    });
 
+   it('rejects an old signed portal token whose session does not belong to this issuer', async () => {
+      reflector.getAllAndOverride.mockReturnValue(false);
+      request.cookies = { b3_access: 'old-token' };
+      tokens.decode.mockReturnValue({
+         phone: '09121234567',
+         authSource: 'portal'
+      } as never);
+      sessions.recoverSessionId.mockResolvedValue(null);
+      await expect(guard.canActivate(context)).rejects.toMatchObject({
+         status: 401
+      });
+   });
+
    it('prefers an opaque backend session over browser access tokens', async () => {
       reflector.getAllAndOverride.mockReturnValue(false);
       request.cookies = {
@@ -139,7 +153,7 @@ describe('AuthGuard', () => {
       expect(tokens.decode).toHaveBeenCalledWith('internal-token');
    });
 
-   it('refreshes an expired Metapod access token before a protected request', async () => {
+   it('refreshes an expired Keycloak access token before a protected request', async () => {
       reflector.getAllAndOverride.mockReturnValue(false);
       request.cookies = {
          b3_session: 'session-id',
@@ -155,8 +169,8 @@ describe('AuthGuard', () => {
          exp: 123
       });
       sessions.refreshToken.mockResolvedValue('refresh-token');
-      metapod.refresh.mockResolvedValue({
-         accessToken: 'fresh-metapod-token',
+      keycloak.refresh.mockResolvedValue({
+         accessToken: 'fresh-keycloak-token',
          refreshToken: 'rotated-refresh-token',
          expiresIn: 120,
          refreshExpiresIn: 1800
@@ -170,10 +184,10 @@ describe('AuthGuard', () => {
 
       await expect(guard.canActivate(context)).resolves.toBe(true);
 
-      expect(metapod.refresh).toHaveBeenCalledWith('refresh-token');
+      expect(keycloak.refresh).toHaveBeenCalledWith('refresh-token');
       expect(sessions.rotateTokens).toHaveBeenCalledWith(
          'session-id',
-         expect.objectContaining({ accessToken: 'fresh-metapod-token' }),
+         expect.objectContaining({ accessToken: 'fresh-keycloak-token' }),
          'fresh-internal-token'
       );
       expect(cookies.setSession).toHaveBeenCalledWith(

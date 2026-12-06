@@ -12,7 +12,7 @@ export interface AuthClaims {
    exp: number;
 }
 
-export interface MetapodTokenSet {
+export interface KeycloakTokenSet {
    accessToken: string;
    refreshToken: string;
    expiresIn: number;
@@ -22,7 +22,7 @@ export interface MetapodTokenSet {
    scope?: string;
 }
 
-export interface MetapodIdentity {
+export interface KeycloakIdentity {
    subject: string;
    phone: string;
    email?: string;
@@ -33,15 +33,20 @@ export interface MetapodIdentity {
    kycLevel?: KycLevel;
 }
 
+/** @deprecated Use KeycloakTokenSet. */
+export type MetapodTokenSet = KeycloakTokenSet;
+/** @deprecated Use KeycloakIdentity. */
+export type MetapodIdentity = KeycloakIdentity;
+
 export interface AuthLoginResult {
    claims: AuthClaims;
-   tokens: MetapodTokenSet;
-   identity: MetapodIdentity;
+   tokens: KeycloakTokenSet;
+   identity: KeycloakIdentity;
    profile: Record<string, unknown>;
 }
 
 /**
- * Every grantable page and widget permission of a portal's Metapod project,
+ * Every grantable page and widget permission of a portal's Keycloak project,
  * as `page:<resource>:<scope>` / `widget:<resource>:<scope>` keys (the same
  * keys a signed-in viewer's `permissions` hold).
  */

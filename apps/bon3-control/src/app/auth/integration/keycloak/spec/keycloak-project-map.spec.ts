@@ -1,11 +1,11 @@
-import { metapodClient, useFakeMetapod } from './metapod.test-helpers';
+import { keycloakClient, useFakeKeycloak } from './keycloak.test-helpers';
 
-describe('MetapodAuthClient project mapping', () => {
-   const original = process.env.BON3_METAPOD_PROJECT_MAP;
-   useFakeMetapod();
+describe('KeycloakAuthClient project mapping', () => {
+   const original = process.env.BON3_KEYCLOAK_PROJECT_MAP;
+   useFakeKeycloak();
 
    beforeEach(() => {
-      delete process.env.BON3_METAPOD_PROJECT_MAP;
+      delete process.env.BON3_KEYCLOAK_PROJECT_MAP;
       jest.mocked(global.fetch).mockImplementation(() =>
          Promise.resolve(
             Response.json({
@@ -17,14 +17,14 @@ describe('MetapodAuthClient project mapping', () => {
    });
 
    afterEach(() => {
-      if (original === undefined) delete process.env.BON3_METAPOD_PROJECT_MAP;
-      else process.env.BON3_METAPOD_PROJECT_MAP = original;
+      if (original === undefined) delete process.env.BON3_KEYCLOAK_PROJECT_MAP;
+      else process.env.BON3_KEYCLOAK_PROJECT_MAP = original;
    });
 
    it('maps the project in each outbound body and catalog query', async () => {
-      process.env.BON3_METAPOD_PROJECT_MAP =
+      process.env.BON3_KEYCLOAK_PROJECT_MAP =
          '{"bon3-partner":"provider-project"}';
-      const client = metapodClient();
+      const client = keycloakClient();
       const portal = 'bon3-partner';
       await client.startLogin(portal, {
          username: 'test-user',
@@ -59,8 +59,8 @@ describe('MetapodAuthClient project mapping', () => {
       'forwards unconfigured projects unchanged when the map is %s',
       async mapping => {
          if (mapping !== undefined)
-            process.env.BON3_METAPOD_PROJECT_MAP = mapping;
-         await metapodClient().startLogin('other-portal', {
+            process.env.BON3_KEYCLOAK_PROJECT_MAP = mapping;
+         await keycloakClient().startLogin('other-portal', {
             username: 'test-user',
             password: 'test-password'
          });

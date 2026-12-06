@@ -14,7 +14,7 @@ export class PortalPermissionCatalogAdminController {
    @Get()
    @ApiOperation({
       summary:
-         'Page and widget permissions of the portal Metapod project, as type:resource:scope keys'
+         'Page and widget permissions of the portal Keycloak project, as type:resource:scope keys'
    })
    list(
       @Param('portalName') portalName: string

@@ -1,7 +1,7 @@
-import { metapodClient, useFakeMetapod } from './metapod.test-helpers';
+import { keycloakClient, useFakeKeycloak } from './keycloak.test-helpers';
 
-describe('MetapodAuthClient permission catalog', () => {
-   useFakeMetapod();
+describe('KeycloakAuthClient permission catalog', () => {
+   useFakeKeycloak();
 
    it('reads the public catalog of a project without a token', async () => {
       jest.mocked(global.fetch).mockResolvedValue(
@@ -21,17 +21,15 @@ describe('MetapodAuthClient permission catalog', () => {
       );
 
       await expect(
-         metapodClient().permissionCatalog('metabank')
+         keycloakClient().permissionCatalog('metabank')
       ).resolves.toEqual({
          page: ['page:metabank-page-dashboard:VIEW'],
          widget: ['widget:metabank-widget-loan:VIEW']
       });
 
       const [url, options] = jest.mocked(global.fetch).mock.calls[0];
-      expect(String(url)).toContain(
-         '/api/metapod/v1/authz/catalog?project=metabank'
-      );
+      expect(String(url)).toContain('/bon3/authz/catalog?project=metabank');
       expect(options?.method).toBe('GET');
-      expect(options?.headers).not.toHaveProperty('authorization');
+      expect(options?.headers).not.toHaveProperty('x-bon3-access-token');
    });
 });

@@ -1,11 +1,11 @@
 import { MetatiAuthClient } from '../client/metati-auth.client';
 
 describe('MetatiAuthClient', () => {
-   const originalBaseUrl = process.env.METAPOD_BASE_URL;
+   const originalBaseUrl = process.env.METATI_BASE_URL;
    const originalFetch = global.fetch;
 
    beforeEach(() => {
-      process.env.METAPOD_BASE_URL = 'https://metapod.example.test';
+      process.env.METATI_BASE_URL = 'https://partner.example.test/registration';
       global.fetch = jest.fn().mockImplementation(() =>
          Promise.resolve(
             new Response(JSON.stringify({ success: true, data: null }), {
@@ -18,8 +18,8 @@ describe('MetatiAuthClient', () => {
 
    afterAll(() => {
       global.fetch = originalFetch;
-      if (originalBaseUrl === undefined) delete process.env.METAPOD_BASE_URL;
-      else process.env.METAPOD_BASE_URL = originalBaseUrl;
+      if (originalBaseUrl === undefined) delete process.env.METATI_BASE_URL;
+      else process.env.METATI_BASE_URL = originalBaseUrl;
    });
 
    it('starts registration with the exact Metati contract', async () => {
@@ -46,7 +46,7 @@ describe('MetatiAuthClient', () => {
       });
 
       expect(request()).toMatchObject({
-         url: 'https://metapod.example.test/api/metapod/v1/metati/register',
+         url: 'https://partner.example.test/registration',
          body: {
             child_national_code: '0023309628',
             child_birth_date: '2015-09-17',
@@ -63,11 +63,11 @@ describe('MetatiAuthClient', () => {
       await client.resend('challenge-1');
 
       expect(request(0)).toMatchObject({
-         url: 'https://metapod.example.test/api/metapod/v1/metati/register/verify',
+         url: 'https://partner.example.test/registration/verify',
          body: { challenge_id: 'challenge-1', otp: '12345' }
       });
       expect(request(1)).toMatchObject({
-         url: 'https://metapod.example.test/api/metapod/v1/metati/register/resend',
+         url: 'https://partner.example.test/registration/resend',
          body: { challenge_id: 'challenge-1' }
       });
    });
@@ -82,7 +82,7 @@ describe('MetatiAuthClient', () => {
       ).resolves.toBeUndefined();
 
       expect(request()).toMatchObject({
-         url: 'https://metapod.example.test/api/metapod/v1/metati/register/complete',
+         url: 'https://partner.example.test/registration/complete',
          body: {
             challenge_id: 'challenge-1',
             username: 'metati_child',
@@ -104,8 +104,8 @@ describe('MetatiAuthClient', () => {
       ).rejects.toMatchObject({
          status: 429,
          response: {
-            code: 'metapod_rate_limited',
-            details: { source: 'metapod', statusCode: 429 }
+            code: 'metati_rate_limited',
+            details: { source: 'metati', statusCode: 429 }
          }
       });
    });

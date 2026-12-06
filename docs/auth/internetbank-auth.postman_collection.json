@@ -2,7 +2,7 @@
    "info": {
       "_postman_id": "b2c71d42-ab8d-4329-97d2-1a3b0138e0ea",
       "name": "Bon3 - Internet Bank Auth (BFF)",
-      "description": "Internet Bank login through bon3-control (BFF), as the frontend calls it. No registration or password reset: the branch creates the user (see the Metapod collection \"Internet Bank - Register & Login\") and prints a temporary password.\n\nFlow: start (temporary password) → verify-otp returns passwordChangeRequired → first-password → start (new password) → verify-otp opens the session → me.\n\nEverything secret travels in HttpOnly cookies; keep Postman's cookie jar on for {{base_url}}. Fill username, temp_password and new_password in the environment. Locally the mock OTP is 00000.\n\nFrontend guide: docs/auth/internetbank-auth-frontend.md",
+      "description": "Internet Bank login through bon3-control (BFF), as the frontend calls it. No registration or password reset: the branch creates the user in the Keycloak realm and prints a temporary password.\n\nFlow: start (temporary password) → verify-otp returns passwordChangeRequired → first-password → start (new password) → verify-otp opens the session → me.\n\nEverything secret travels in HttpOnly cookies; keep Postman's cookie jar on for {{base_url}}. Fill username, temp_password and new_password in the environment. Locally the mock OTP is 00000.\n\nFrontend guide: docs/auth/internetbank-auth-frontend.md",
       "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
    },
    "variable": [
@@ -507,7 +507,7 @@
                         }
                      }
                   },
-                  "description": "Policy: 8-128 characters with lower case, upper case, a digit and a special character, no spaces. Opens no session: Metapod revokes every session, log in again in folder 2."
+                  "description": "Policy: 8-128 characters with lower case, upper case, a digit and a special character, no spaces. Opens no session: Keycloak revokes every session, log in again in folder 2."
                },
                "response": [
                   {
@@ -550,7 +550,7 @@
                               }
                            }
                         },
-                        "description": "Policy: 8-128 characters with lower case, upper case, a digit and a special character, no spaces. Opens no session: Metapod revokes every session, log in again in folder 2."
+                        "description": "Policy: 8-128 characters with lower case, upper case, a digit and a special character, no spaces. Opens no session: Keycloak revokes every session, log in again in folder 2."
                      },
                      "status": "Created",
                      "code": 201,
@@ -608,7 +608,7 @@
                               }
                            }
                         },
-                        "description": "Policy: 8-128 characters with lower case, upper case, a digit and a special character, no spaces. Opens no session: Metapod revokes every session, log in again in folder 2."
+                        "description": "Policy: 8-128 characters with lower case, upper case, a digit and a special character, no spaces. Opens no session: Keycloak revokes every session, log in again in folder 2."
                      },
                      "status": "Bad Request",
                      "code": 400,
@@ -666,7 +666,7 @@
                               }
                            }
                         },
-                        "description": "Policy: 8-128 characters with lower case, upper case, a digit and a special character, no spaces. Opens no session: Metapod revokes every session, log in again in folder 2."
+                        "description": "Policy: 8-128 characters with lower case, upper case, a digit and a special character, no spaces. Opens no session: Keycloak revokes every session, log in again in folder 2."
                      },
                      "status": "Unauthorized",
                      "code": 401,

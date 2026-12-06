@@ -18,10 +18,10 @@ import {
    requiredEnvironmentVariable
 } from '../../../../config/environment-variable';
 
-// Challenge expiry is enforced by Metapod; the cookie only carries the id.
+// Challenge expiry is enforced by Keycloak; the cookie only carries the id.
 /**
  * OTP challenge cookies outlive the OTP itself: the widget offers "resend"
- * only after the OTP timer ends, and Metapod decides whether the challenge is
+ * only after the OTP timer ends, and Keycloak decides whether the challenge is
  * still valid. Tying the cookie to the OTP lifetime made every resend fail.
  */
 const OTP_CHALLENGE_COOKIE_MAX_AGE_SECONDS = 600;

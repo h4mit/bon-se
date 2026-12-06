@@ -142,7 +142,7 @@ describe('PortalAuthController', () => {
       expect(cookies.preventCaching).toHaveBeenCalledWith(response);
    });
 
-   it('checks credentials against the Metapod identity of the current session', async () => {
+   it('checks credentials against the Keycloak identity of the current session', async () => {
       const { controller, sessions, cookies } = setup();
       const response = {} as Response;
       const body = { username: 'portal-user', password: 'StrongPass123!' };

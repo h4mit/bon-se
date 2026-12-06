@@ -5,7 +5,7 @@ import { AuthCookieService } from './auth-cookie.service';
 import { PortalSessionService } from './portal-session.service';
 
 /**
- * Reissues the portal access token from the user's current Metapod profile,
+ * Reissues the portal access token from the user's current Keycloak profile,
  * for requests that may have changed it (e.g. completing KYC), so pages and
  * menus filtered by the token's KYC level follow without a new sign-in.
  */

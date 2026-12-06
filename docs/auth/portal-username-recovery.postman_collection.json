@@ -2,7 +2,7 @@
    "info": {
       "_postman_id": "87d5a615-8135-4fa9-9a9b-85b2e52ae025",
       "name": "Bon3 - Portal Username Recovery (BFF)",
-      "description": "Username recovery (forgot username) for bon3 and bon3-partner through bon3-control (BFF), as the frontend calls it.\n\nFlow: forgot (phone) → OTP by SMS → verify (otp + new username) → user is signed out everywhere → frontend MUST navigate to the login page and sign in with the new username and the unchanged password.\n\nThe challenge id travels only in the HttpOnly cookie b3_username_forgot; keep Postman's cookie jar on for {{base_url}}. Resend = call 'Forgot username' again after resendAfter seconds. Unknown phones get the same success response (anti-enumeration). Field rules and business errors come from Metapod unchanged (e.g. code 7135, HTTP 400); the BFF adds no errors of its own for this flow.\n\nFrontend guide: docs/auth/portal-username-recovery-frontend.md",
+      "description": "Username recovery (forgot username) for bon3 and bon3-partner through bon3-control (BFF), as the frontend calls it.\n\nFlow: forgot (phone) → OTP by SMS → verify (otp + new username) → user is signed out everywhere → frontend MUST navigate to the login page and sign in with the new username and the unchanged password.\n\nThe challenge id travels only in the HttpOnly cookie b3_username_forgot; keep Postman's cookie jar on for {{base_url}}. Resend = call 'Forgot username' again after resendAfter seconds. Unknown phones get the same success response (anti-enumeration). The BFF maps Keycloak failures to stable keycloak_* codes and localized messages.\n\nFrontend guide: docs/auth/portal-username-recovery-frontend.md",
       "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
    },
    "item": [
@@ -136,7 +136,7 @@
                   }
                }
             },
-            "description": "Consumes the challenge, changes the username and revokes every session; the BFF clears the session cookies. The frontend must show a success message, clear local user state and navigate to the login page. Do not call /me afterwards. Metapod's error (generic code 7135, HTTP 400) is returned unchanged and the session is kept. No X-Bon3-Portal header: the challenge already remembers the project."
+            "description": "Consumes the challenge, changes the username and revokes every session; the BFF clears the session cookies. The frontend must show a success message, clear local user state and navigate to the login page. Do not call /me afterwards. On failure the BFF returns a localized error and the current session is kept. No X-Bon3-Portal header: the challenge already remembers the project."
          },
          "response": []
       }

@@ -1,20 +1,20 @@
 import { UnauthorizedException } from '@nestjs/common';
 import type { PortalCatalogService } from '../../../portal/catalog/service/portal-catalog.service';
 import type { AccessTokenService } from '../../access/service/access-token.service';
-import type { MetapodAuthClient } from '../../integration/metapod/client/metapod-auth.client';
+import type { KeycloakAuthClient } from '../../integration/keycloak/client/keycloak-auth.client';
 import type { PortalSessionRepository } from '../repository/portal-session.repository';
 import { PortalSessionService } from '../service/portal-session.service';
 
 describe('PortalSessionService credential verification', () => {
-   const metapod = { checkCredentials: jest.fn() };
+   const keycloak = { checkCredentials: jest.fn() };
    const sessions = {
       portalName: jest.fn(),
-      metapodAccessToken: jest.fn()
+      keycloakAccessToken: jest.fn()
    };
 
    function service(): PortalSessionService {
       return new PortalSessionService(
-         metapod as unknown as MetapodAuthClient,
+         keycloak as unknown as KeycloakAuthClient,
          sessions as unknown as PortalSessionRepository,
          {} as AccessTokenService,
          {} as PortalCatalogService
@@ -24,8 +24,8 @@ describe('PortalSessionService credential verification', () => {
    beforeEach(() => {
       jest.resetAllMocks();
       sessions.portalName.mockResolvedValue('bon3');
-      sessions.metapodAccessToken.mockResolvedValue('metapod-access');
-      metapod.checkCredentials.mockResolvedValue(undefined);
+      sessions.keycloakAccessToken.mockResolvedValue('keycloak-access');
+      keycloak.checkCredentials.mockResolvedValue(undefined);
    });
 
    it('checks credentials only in the portal that owns the session', async () => {
@@ -37,8 +37,8 @@ describe('PortalSessionService credential verification', () => {
       await expect(
          service().checkCredentials('session-1', 'bon3', input)
       ).resolves.toBeUndefined();
-      expect(metapod.checkCredentials).toHaveBeenCalledWith(
-         'metapod-access',
+      expect(keycloak.checkCredentials).toHaveBeenCalledWith(
+         'keycloak-access',
          input
       );
    });
@@ -52,7 +52,7 @@ describe('PortalSessionService credential verification', () => {
             password: 'StrongPass123!'
          })
       ).rejects.toBeInstanceOf(UnauthorizedException);
-      expect(sessions.metapodAccessToken).not.toHaveBeenCalled();
-      expect(metapod.checkCredentials).not.toHaveBeenCalled();
+      expect(sessions.keycloakAccessToken).not.toHaveBeenCalled();
+      expect(keycloak.checkCredentials).not.toHaveBeenCalled();
    });
 });

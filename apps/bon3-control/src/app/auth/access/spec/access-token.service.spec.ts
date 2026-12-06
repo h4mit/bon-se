@@ -18,7 +18,10 @@ describe('AccessTokenService', () => {
       );
 
       expect(service.encode(claims)).toBe('signed-token');
-      expect(jwt.sign).toHaveBeenCalledWith(claims);
+      expect(jwt.sign).toHaveBeenCalledWith({
+         ...claims,
+         jti: expect.any(String)
+      });
    });
 
    it('always verifies internal access tokens as JWT', () => {

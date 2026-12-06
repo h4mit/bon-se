@@ -6,16 +6,9 @@ import { PortalSessionRepositoryImpl } from '../repository/portal-session.reposi
 
 describe('PortalSessionRepositoryImpl session recovery', () => {
    it('matches an active user session by the access token digest', async () => {
-      const userId = new Types.ObjectId();
-      const userLean = jest.fn().mockResolvedValue({ _id: userId });
       const sessionLean = jest
          .fn()
          .mockResolvedValue({ sessionId: 'session-1' });
-      const userModel = {
-         findOne: jest.fn().mockReturnValue({
-            select: jest.fn().mockReturnValue({ lean: userLean })
-         })
-      } as unknown as Model<UserEntity>;
       const sessionModel = {
          findOne: jest.fn().mockReturnValue({
             select: jest.fn().mockReturnValue({ lean: sessionLean })
@@ -25,7 +18,7 @@ describe('PortalSessionRepositoryImpl session recovery', () => {
          digest: jest.fn().mockReturnValue('access-digest')
       } as unknown as AuthTokenVaultService;
       const repository = new PortalSessionRepositoryImpl(
-         userModel,
+         {} as Model<UserEntity>,
          sessionModel,
          tokenVault
       );
@@ -33,42 +26,107 @@ describe('PortalSessionRepositoryImpl session recovery', () => {
       await expect(
          repository.recoverSessionId('09124587573', 'access-token')
       ).resolves.toBe('session-1');
-      expect(userModel.findOne).toHaveBeenCalledWith({
-         phone: '09124587573',
-         active: true
-      });
       expect(tokenVault.digest).toHaveBeenCalledWith('access-token');
       expect(sessionModel.findOne).toHaveBeenCalledWith(
          expect.objectContaining({
-            userId,
+            'portalClaims.phone': '09124587573',
+            issuer: process.env.KEYCLOAK_ISSUER_URL,
+            clientId: process.env.KEYCLOAK_CLIENT_ID,
             appAccessToken: 'access-digest',
             active: true
          })
       );
    });
 
-   it('does not query sessions for an unknown user', async () => {
-      const userModel = {
-         findOne: jest.fn().mockReturnValue({
-            select: jest.fn().mockReturnValue({
-               lean: jest.fn().mockResolvedValue(null)
-            })
-         })
-      } as unknown as Model<UserEntity>;
-      const sessionModel = {
-         findOne: jest.fn()
-      } as unknown as Model<AuthSessionEntity>;
+   it('links a verified login by stable subject and starts an unhydrated portal session', async () => {
+      const userId = new Types.ObjectId();
+      const upsertUser = jest.fn().mockResolvedValue({ _id: userId });
+      const saveSession = jest.fn().mockResolvedValue({});
       const repository = new PortalSessionRepositoryImpl(
-         userModel,
-         sessionModel,
-         {} as AuthTokenVaultService
+         { findOneAndUpdate: upsertUser } as unknown as Model<UserEntity>,
+         {
+            findOneAndUpdate: saveSession
+         } as unknown as Model<AuthSessionEntity>,
+         {
+            digest: jest.fn(() => 'bound'),
+            encrypt: jest.fn(() => 'sealed')
+         } as unknown as AuthTokenVaultService
       );
-
-      await expect(
-         repository.recoverSessionId('09124587573', 'access-token')
-      ).resolves.toBeNull();
-      expect(sessionModel.findOne).not.toHaveBeenCalled();
+      const phone = '09123456789';
+      const identity = {
+         subject: 'imported-subject',
+         phone,
+         roles: [],
+         groups: [],
+         permissions: []
+      };
+      await repository.saveLogin(
+         identity,
+         { authSource: 'portal', phone, roles: [], permissions: [], exp: 60 },
+         {
+            accessToken: 'access',
+            refreshToken: 'refresh',
+            tokenType: 'Bearer',
+            expiresIn: 60,
+            refreshExpiresIn: 300
+         },
+         'app-token',
+         { portalName: 'partner' }
+      );
+      expect(upsertUser).toHaveBeenCalledWith(
+         { identitySubject: 'imported-subject' },
+         expect.anything(),
+         expect.anything()
+      );
+      expect(saveSession).toHaveBeenCalledWith(
+         expect.anything(),
+         {
+            $set: expect.objectContaining({
+               userId,
+               issuer: process.env.KEYCLOAK_ISSUER_URL,
+               clientId: process.env.KEYCLOAK_CLIENT_ID,
+               portalName: 'partner',
+               authorizationHydrated: false,
+               portalClaims: { phone, roles: [], permissions: [] }
+            })
+         },
+         expect.anything()
+      );
    });
+
+   it('reads project permissions from the bound session even if the user logged into another portal', async () => {
+      const phone = '09123456789';
+      const expires = new Date(Date.now() + 3600000).toISOString();
+      const session = {
+         userId: new Types.ObjectId(),
+         metapodAccessExpiresAt: expires,
+         portalClaims: {
+            phone,
+            roles: ['retail'],
+            permissions: ['page:retail:view']
+         }
+      };
+      const user = {
+         phone,
+         roles: ['other-project'],
+         permissions: ['page:other:view']
+      };
+      const repository = new PortalSessionRepositoryImpl(
+         {
+            findOne: () => ({
+               select: () => ({ lean: () => Promise.resolve(user) })
+            })
+         } as unknown as Model<UserEntity>,
+         {
+            findOne: () => ({ lean: () => Promise.resolve(session) })
+         } as unknown as Model<AuthSessionEntity>,
+         { digest: jest.fn(() => 'bound') } as unknown as AuthTokenVaultService
+      );
+      await expect(
+         repository.claims('session-id', 'app-token')
+      ).resolves.toMatchObject(session.portalClaims);
+   });
+
    it('requires token binding, hydration and a live session for communications ownership', async () => {
       const userId = new Types.ObjectId();
       const sessionModel = {

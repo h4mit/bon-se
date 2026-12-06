@@ -15,7 +15,7 @@ import {
 } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { Public } from '../../access/decorator/public.decorator';
-import { MetapodAuthClient } from '../../integration/metapod/client/metapod-auth.client';
+import { KeycloakAuthClient } from '../../integration/keycloak/client/keycloak-auth.client';
 import { PortalProjectPipe } from '../../session/pipe/portal-project.pipe';
 import { AuthCookieService } from '../../session/service/auth-cookie.service';
 import {
@@ -28,15 +28,14 @@ import type {
 } from '../types/portal-username.controller.types';
 
 /**
- * Username recovery is validated by Metapod; its error code and message reach
- * the browser unchanged.
+ * Keycloak owns username recovery and the single-use verification challenge.
  */
 @ApiTags('Authentication / فراموشی نام کاربری')
 @Public()
 @Controller('auth/portal/username/forgot')
 export class PortalUsernameController {
    constructor(
-      private readonly metapod: MetapodAuthClient,
+      private readonly keycloak: KeycloakAuthClient,
       private readonly cookies: AuthCookieService,
       private readonly portalProject: PortalProjectPipe
    ) {}
@@ -62,7 +61,7 @@ export class PortalUsernameController {
    ): Promise<UsernameForgotResponse> {
       this.cookies.preventCaching(res);
       const project = this.portalProject.transform(projectHeader);
-      const challenge = await this.metapod.forgotUsername(project, dto.phone);
+      const challenge = await this.keycloak.forgotUsername(project, dto.phone);
       this.cookies.setUsernameForgot(
          res,
          challenge.challengeId,
@@ -93,7 +92,7 @@ export class PortalUsernameController {
    ): Promise<{ ok: true }> {
       this.cookies.preventCaching(res);
       const challengeId = this.cookies.usernameForgotChallenge(req.cookies);
-      await this.metapod.verifyForgotUsername(
+      await this.keycloak.verifyForgotUsername(
          challengeId,
          dto.otp,
          dto.username

@@ -5,11 +5,11 @@ import {
 } from '@bon3/control-validators';
 
 const INVALID_PROJECT_MAP =
-   'BON3_METAPOD_PROJECT_MAP must be a JSON object mapping canonical portal slugs to canonical Metapod projects';
+   'BON3_KEYCLOAK_PROJECT_MAP must be a JSON object mapping canonical portal slugs to canonical Keycloak projects';
 
-export function metapodProjectMap(): ReadonlyMap<string, string> {
+export function keycloakProjectMap(): ReadonlyMap<string, string> {
    const mapping = new Map<string, string>();
-   const raw = process.env.BON3_METAPOD_PROJECT_MAP;
+   const raw = process.env.BON3_KEYCLOAK_PROJECT_MAP;
    if (raw === undefined) return mapping;
 
    let configured: unknown;

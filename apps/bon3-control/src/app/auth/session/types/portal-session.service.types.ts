@@ -35,7 +35,7 @@ export type SessionRotation =
 
 export interface AuthenticatedSession {
    claims: AuthClaims;
-   /** Set when the Metapod token had to be refreshed to authenticate. */
+   /** Set when the Keycloak token had to be refreshed to authenticate. */
    rotated?: Omit<IssuedSession, 'sessionId' | 'claims'>;
 }
 

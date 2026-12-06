@@ -1,56 +1,54 @@
 import { Injectable } from '@nestjs/common';
 import type {
-   MetapodIdentity,
-   MetapodTokenSet,
+   KeycloakIdentity,
+   KeycloakTokenSet,
    PortalPermissionCatalog,
    PortalProfilePolicy
 } from '@bon3/control-contracts';
-import { metapodProjectMap } from '../../../../../config/metapod-project-map';
-import { resourcePermissions } from '../helper/metapod-permissions';
-import { metapodEndpoints } from '../helper/metapod-endpoints';
-import { MetapodHttpClient } from './metapod-http.client';
-import { toMetapodIdentity } from '../mapper/metapod-identity.mapper';
+import { keycloakProjectMap } from '../../../../../config/keycloak-project-map';
+import { resourcePermissions } from '../helper/keycloak-permissions';
+import { keycloakEndpoints } from '../helper/keycloak-endpoints';
+import { KeycloakHttpClient } from './keycloak-http.client';
+import { toKeycloakIdentity } from '../mapper/keycloak-identity.mapper';
 import {
    toChallenge,
    toLoginVerification,
    toResetToken,
    toTokenSet,
    toUsernameChallenge
-} from '../helper/metapod-payload';
+} from '../helper/keycloak-payload';
 import type {
-   MetapodChallenge,
-   MetapodLoginVerification,
-   MetapodPasswordResetToken,
-   MetapodUsernameChallenge
-} from '../types/metapod-payload.types';
+   KeycloakChallenge,
+   KeycloakLoginVerification,
+   KeycloakPasswordResetToken,
+   KeycloakUsernameChallenge
+} from '../types/keycloak-payload.types';
 
 export type {
-   MetapodChallenge,
-   MetapodLoginVerification,
-   MetapodPasswordResetToken
+   KeycloakChallenge,
+   KeycloakLoginVerification,
+   KeycloakPasswordResetToken
 };
 
 /**
- * Metapod's authentication API: login and registration OTP flows, password
- * reset, the forced first password, token refresh/logout and the user profile. Only `changePassword`
- * and profile calls carry the user's access token; the others rely on the
- * request context (or no token at all).
+ * Keycloak's authentication API: login and registration OTP flows, password
+ * reset and profile use the Bon3 realm extension. Keycloak handles token
+ * rotation and logout through its standard OpenID Connect endpoints.
  */
 @Injectable()
-export class MetapodAuthClient {
-   private readonly paths = metapodEndpoints();
-   private readonly projectMap = metapodProjectMap();
+export class KeycloakAuthClient {
+   private readonly paths = keycloakEndpoints();
+   private readonly projectMap = keycloakProjectMap();
 
-   constructor(private readonly http: MetapodHttpClient) {}
+   constructor(private readonly http: KeycloakHttpClient) {}
 
    async forgotUsername(
       project: string,
       phone: string
-   ): Promise<MetapodUsernameChallenge> {
+   ): Promise<KeycloakUsernameChallenge> {
       return toUsernameChallenge(
          await this.http.data(this.paths.usernameForgot, {
             method: 'POST',
-            anonymous: true,
             body: { project: this.providerProject(project), phone }
          })
       );
@@ -63,7 +61,6 @@ export class MetapodAuthClient {
    ): Promise<void> {
       await this.http.send(this.paths.usernameForgotVerify, {
          method: 'POST',
-         anonymous: true,
          body: { challenge_id: challengeId, otp, username }
       });
    }
@@ -71,7 +68,7 @@ export class MetapodAuthClient {
    async startLogin(
       project: string,
       input: { username: string; password: string }
-   ): Promise<MetapodChallenge> {
+   ): Promise<KeycloakChallenge> {
       return toChallenge(
          await this.post(this.paths.loginStart, {
             project: this.providerProject(project),
@@ -91,7 +88,7 @@ export class MetapodAuthClient {
    async verifyOtp(
       challengeId: string,
       otp: string
-   ): Promise<MetapodLoginVerification> {
+   ): Promise<KeycloakLoginVerification> {
       return toLoginVerification(
          await this.post(this.paths.otpVerify, {
             challenge_id: challengeId,
@@ -110,7 +107,7 @@ export class MetapodAuthClient {
          passwordConfirmation: string;
          referral_code?: string;
       }
-   ): Promise<MetapodChallenge> {
+   ): Promise<KeycloakChallenge> {
       return toChallenge(
          await this.post(this.paths.register, {
             project: this.providerProject(project),
@@ -143,7 +140,7 @@ export class MetapodAuthClient {
    async startPasswordReset(
       project: string,
       input: { phone: string; nationalCode: string }
-   ): Promise<MetapodChallenge> {
+   ): Promise<KeycloakChallenge> {
       return toChallenge(
          await this.post(this.paths.passwordResetStart, {
             project: this.providerProject(project),
@@ -156,7 +153,7 @@ export class MetapodAuthClient {
    async verifyPasswordReset(
       challengeId: string,
       otp: string
-   ): Promise<MetapodPasswordResetToken> {
+   ): Promise<KeycloakPasswordResetToken> {
       return toResetToken(
          await this.post(this.paths.passwordResetVerify, {
             challenge_id: challengeId,
@@ -189,21 +186,20 @@ export class MetapodAuthClient {
    ): Promise<void> {
       await this.http.send(this.paths.firstPassword, {
          method: 'POST',
-         anonymous: true,
          body: { password_change_token: passwordChangeToken, password }
       });
    }
 
-   async refresh(refreshToken: string): Promise<MetapodTokenSet> {
+   async refresh(refreshToken: string): Promise<KeycloakTokenSet> {
       return toTokenSet(
-         await this.post(this.paths.refresh, { refresh_token: refreshToken })
+         await this.http.token(this.paths.refresh, refreshToken)
       );
    }
 
    async logout(refreshToken: string): Promise<void> {
       await this.http.send(this.paths.logout, {
          method: 'POST',
-         body: { refresh_token: refreshToken }
+         form: new URLSearchParams({ refresh_token: refreshToken })
       });
    }
 
@@ -237,33 +233,33 @@ export class MetapodAuthClient {
       });
    }
 
-   /** The raw profile from `/me`, or from the portal policy's endpoint. */
-   profile(
-      accessToken: string,
-      endpointPath: string = this.paths.me
-   ): Promise<Record<string, unknown>> {
-      return this.http.data(endpointPath, { method: 'GET', accessToken });
+   /** The realm extension returns the project-scoped profile for this token. */
+   profile(accessToken: string): Promise<Record<string, unknown>> {
+      return this.http.data(this.paths.me, { method: 'GET', accessToken });
    }
 
    async profileResult(
       accessToken: string,
       policy?: PortalProfilePolicy
-   ): Promise<{ profile: Record<string, unknown>; identity: MetapodIdentity }> {
-      const profile = await this.profile(accessToken, policy?.endpointPath);
+   ): Promise<{
+      profile: Record<string, unknown>;
+      identity: KeycloakIdentity;
+   }> {
+      const profile = await this.profile(accessToken);
       return {
          profile,
-         identity: toMetapodIdentity(profile, accessToken, policy)
+         identity: toKeycloakIdentity(profile, policy)
       };
    }
 
    /**
     * Every page and widget permission granted to at least one role of
-    * `project` (Metapod's public catalog, refreshed about every minute).
+    * `project` (Keycloak's public catalog, refreshed about every minute).
     */
    async permissionCatalog(project: string): Promise<PortalPermissionCatalog> {
       const catalog = await this.http.data(
          `${this.paths.permissionCatalog}?project=${encodeURIComponent(this.providerProject(project))}`,
-         { method: 'GET', anonymous: true }
+         { method: 'GET' }
       );
       return {
          page: resourcePermissions(catalog, 'page'),

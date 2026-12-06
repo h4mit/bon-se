@@ -37,11 +37,11 @@ export class PortalAuthController {
 
    @Public()
    @Post('start')
-   @ApiOperation({ summary: 'شروع ورود پورتال و ارسال OTP از طریق Metapod' })
+   @ApiOperation({ summary: 'شروع ورود پورتال و ارسال OTP از طریق Keycloak' })
    @ApiHeader({
       name: 'X-Bon3-Portal',
       required: true,
-      description: 'نام فنی پورتال جاری؛ به project متاپاد نگاشت می‌شود'
+      description: 'نام فنی پورتال جاری؛ به project Keycloak نگاشت می‌شود'
    })
    async start(
       @Headers('x-bon3-portal') projectHeader: string | undefined,
@@ -178,7 +178,7 @@ export class PortalAuthController {
    }
 
    @Post('change-password')
-   @ApiOperation({ summary: 'تغییر رمز عبور کاربر پورتال از طریق Metapod' })
+   @ApiOperation({ summary: 'تغییر رمز عبور کاربر پورتال از طریق Keycloak' })
    async changePassword(
       @Req() req: AuthRequest,
       @Body() dto: ChangePortalPasswordDto,
@@ -193,7 +193,7 @@ export class PortalAuthController {
 
    @Post('check-credentials')
    @ApiOperation({
-      summary: 'بررسی نام کاربری و رمز عبور نشست جاری از طریق Metapod'
+      summary: 'بررسی نام کاربری و رمز عبور نشست جاری از طریق Keycloak'
    })
    @ApiHeader({
       name: 'X-Bon3-Portal',

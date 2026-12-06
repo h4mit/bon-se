@@ -17,8 +17,8 @@ import { ControlUserRepositoryImpl } from './control-users/repository/control-us
 import { ControlUserService } from './control-users/service/control-user.service';
 import { PortalPermissionCatalogAdminController } from './permission-catalog/controller/portal-permission-catalog.admin.controller';
 import { PortalPermissionCatalogService } from './permission-catalog/service/portal-permission-catalog.service';
-import { MetapodAuthClient } from './integration/metapod/client/metapod-auth.client';
-import { MetapodHttpClient } from './integration/metapod/client/metapod-http.client';
+import { KeycloakAuthClient } from './integration/keycloak/client/keycloak-auth.client';
+import { KeycloakHttpClient } from './integration/keycloak/client/keycloak-http.client';
 import { MetatiAuthClient } from './integration/metati/client/metati-auth.client';
 import { PartnerRegistrationController } from './portal-accounts/controller/partner-registration.controller';
 import { PartnerRegistrationService } from './portal-accounts/service/partner-registration.service';
@@ -109,9 +109,9 @@ import { PortalUserThemeService } from './user-theme/service/portal-user-theme.s
       AuthTokenVaultService,
       ControlPasswordService,
       ControlUserService,
+      KeycloakAuthClient,
+      KeycloakHttpClient,
       Logger,
-      MetapodAuthClient,
-      MetapodHttpClient,
       MetatiAuthClient,
       PartnerRegistrationService,
       PortalAccountService,

@@ -83,7 +83,19 @@ export class AuthGuard implements CanActivate {
       } else {
          const token = appAccessToken(req);
          if (!token) throw new UnauthorizedException('missing_token');
-         req.user = this.tokens.decode(token);
+         const claims = this.tokens.decode(token);
+         if (claims.authSource === 'portal') {
+            const recovered = await this.portalSessions.recoverSessionId(
+               claims,
+               token
+            );
+            if (!recovered) throw new UnauthorizedException('invalid_session');
+            req.user = (
+               await this.portalSessions.authenticate(recovered, token)
+            ).claims;
+         } else {
+            req.user = claims;
+         }
       }
    }
 

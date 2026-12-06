@@ -4,7 +4,7 @@ import { IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
 export class StartPortalLoginDto {
    @ApiProperty({
-      description: 'نام کاربری Metapod',
+      description: 'نام کاربری Keycloak',
       minLength: 3,
       maxLength: 128,
       example: 'partner_user'

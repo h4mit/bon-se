@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Types } from 'mongoose';
+import type { AuthClaims } from '@bon3/control-contracts';
 import { UserEntity } from './user.schema';
 
 @Schema({ timestamps: true })
@@ -14,6 +15,27 @@ export class AuthSessionEntity {
 
    @Prop({ required: true, unique: true, index: true })
    sessionId!: string;
+
+   @Prop({ required: true })
+   issuer!: string;
+
+   @Prop({ required: true })
+   clientId!: string;
+
+   // Separate snapshots keep one portal's permissions out of a different portal session.
+   @Prop({
+      type: {
+         phone: String,
+         roles: [String],
+         permissions: [String],
+         kycLevel: String
+      },
+      required: true
+   })
+   portalClaims!: Pick<
+      AuthClaims,
+      'phone' | 'roles' | 'permissions' | 'kycLevel'
+   >;
 
    @Prop({ index: true })
    portalName?: string;

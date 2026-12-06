@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString } from 'class-validator';
 
-// Field rules are enforced by Metapod so its error reaches the browser.
+// Field rules are enforced by Keycloak so its error reaches the browser.
 export class ForgotPortalUsernameDto {
    @ApiProperty({ description: 'شماره موبایل', example: '09121234567' })
    @IsString()

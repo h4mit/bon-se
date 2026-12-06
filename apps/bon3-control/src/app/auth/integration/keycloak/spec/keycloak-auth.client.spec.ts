@@ -1,11 +1,15 @@
-import type { NextFunction, Request, Response } from 'express';
+import type {
+   NextFunction,
+   Request,
+   Response as ExpressResponse
+} from 'express';
 import { requestContextMiddleware } from '../../../../observability/request-context/middleware/request-context.middleware';
-import { metapodClient, useFakeMetapod } from './metapod.test-helpers';
+import { keycloakClient, useFakeKeycloak } from './keycloak.test-helpers';
 
-describe('MetapodAuthClient login and session', () => {
-   useFakeMetapod();
+describe('KeycloakAuthClient login and session', () => {
+   useFakeKeycloak();
 
-   it('sends username/password without an authorization header', async () => {
+   it('sends username/password with confidential client authentication', async () => {
       jest.mocked(global.fetch).mockResolvedValue(
          new Response(
             JSON.stringify({
@@ -17,7 +21,7 @@ describe('MetapodAuthClient login and session', () => {
       );
 
       await expect(
-         metapodClient().startLogin('metabank', {
+         keycloakClient().startLogin('metabank', {
             username: '09121234567',
             password: 'safe-password'
          })
@@ -28,7 +32,8 @@ describe('MetapodAuthClient login and session', () => {
       });
 
       const [, options] = jest.mocked(global.fetch).mock.calls[0];
-      expect(options?.headers).not.toHaveProperty('authorization');
+      expect(options?.redirect).toBe('error');
+      expect(options?.headers).not.toHaveProperty('x-bon3-access-token');
       expect(JSON.parse(String(options?.body))).toEqual({
          project: 'metabank',
          username: '09121234567',
@@ -36,7 +41,7 @@ describe('MetapodAuthClient login and session', () => {
       });
    });
 
-   it('forwards the end-user IP so Metapod can rate-limit login attempts', async () => {
+   it('forwards the end-user IP so Keycloak can rate-limit login attempts', async () => {
       jest
          .mocked(global.fetch)
          .mockResolvedValue(
@@ -55,9 +60,9 @@ describe('MetapodAuthClient login and session', () => {
       await new Promise<void>((resolve, reject) => {
          requestContextMiddleware(
             req,
-            { setHeader: jest.fn() } as unknown as Response,
+            { setHeader: jest.fn() } as unknown as ExpressResponse,
             (() => {
-               metapodClient()
+               keycloakClient()
                   .startLogin('metabank', {
                      username: '09121234567',
                      password: 'safe-password'
@@ -74,11 +79,11 @@ describe('MetapodAuthClient login and session', () => {
          'x-forwarded-proto': 'https',
          'x-forwarded-host': 'portal.example.test',
          'user-agent': 'Mozilla/5.0',
-         'x-metabase-client': 'control'
+         authorization: `Basic ${Buffer.from('test-client:test-client-secret').toString('base64')}`
       });
    });
 
-   it('sends challenge_id in the resend body without authorization', async () => {
+   it('sends challenge_id in the resend body without a user token', async () => {
       jest.mocked(global.fetch).mockResolvedValue(
          new Response(JSON.stringify({ success: true, data: null }), {
             status: 200,
@@ -86,10 +91,10 @@ describe('MetapodAuthClient login and session', () => {
          })
       );
 
-      await metapodClient().resendOtp('challenge-1');
+      await keycloakClient().resendOtp('challenge-1');
 
       const [, options] = jest.mocked(global.fetch).mock.calls[0];
-      expect(options?.headers).not.toHaveProperty('authorization');
+      expect(options?.headers).not.toHaveProperty('x-bon3-access-token');
       expect(JSON.parse(String(options?.body))).toEqual({
          challenge_id: 'challenge-1'
       });
@@ -101,6 +106,8 @@ describe('MetapodAuthClient login and session', () => {
             JSON.stringify({
                success: true,
                data: {
+                  subject: 'user-1',
+                  phone: '09121234567',
                   access_token: 'access-token',
                   refresh_token: 'refresh-token',
                   expires_in: 300,
@@ -113,7 +120,7 @@ describe('MetapodAuthClient login and session', () => {
       );
 
       await expect(
-         metapodClient().verifyOtp('login-challenge', '12345')
+         keycloakClient().verifyOtp('login-challenge', '12345')
       ).resolves.toMatchObject({
          kind: 'tokens',
          tokens: { accessToken: 'access-token', refreshToken: 'refresh-token' }
@@ -122,9 +129,9 @@ describe('MetapodAuthClient login and session', () => {
       expect(global.fetch).toHaveBeenCalledTimes(1);
       const [url, options] = jest.mocked(global.fetch).mock.calls[0];
       expect(url).toBe(
-         'https://metapod.example.test/api/metapod/v1/auth/verify'
+         'https://keycloak.example.test/realms/demo/bon3/auth/verify'
       );
-      expect(options?.headers).not.toHaveProperty('authorization');
+      expect(options?.headers).not.toHaveProperty('x-bon3-access-token');
       expect(JSON.parse(String(options?.body))).toEqual({
          challenge_id: 'login-challenge',
          otp: '12345'
@@ -147,7 +154,7 @@ describe('MetapodAuthClient login and session', () => {
       );
 
       await expect(
-         metapodClient().verifyOtp('login-challenge', '12345')
+         keycloakClient().verifyOtp('login-challenge', '12345')
       ).resolves.toEqual({
          kind: 'password_change_required',
          passwordChangeToken: 'change-token',
@@ -167,8 +174,8 @@ describe('MetapodAuthClient login and session', () => {
       );
 
       await expect(
-         metapodClient().verifyOtp('login-challenge', '12345')
-      ).rejects.toThrow('metapod_password_change_token_missing');
+         keycloakClient().verifyOtp('login-challenge', '12345')
+      ).rejects.toThrow('keycloak_password_change_token_missing');
    });
 
    it('sets the first password with the one-time token and no bearer token', async () => {
@@ -179,20 +186,20 @@ describe('MetapodAuthClient login and session', () => {
          })
       );
 
-      await metapodClient().setFirstPassword('change-token', 'NewPass123!');
+      await keycloakClient().setFirstPassword('change-token', 'NewPass123!');
 
       const [url, options] = jest.mocked(global.fetch).mock.calls[0];
       expect(url).toBe(
-         'https://metapod.example.test/api/metapod/v1/auth/password/first'
+         'https://keycloak.example.test/realms/demo/bon3/auth/password/first'
       );
-      expect(options?.headers).not.toHaveProperty('authorization');
+      expect(options?.headers).not.toHaveProperty('x-bon3-access-token');
       expect(JSON.parse(String(options?.body))).toEqual({
          password_change_token: 'change-token',
          password: 'NewPass123!'
       });
    });
 
-   it('changes password with the access token and exact Metapod fields', async () => {
+   it('changes password with the access token and exact Keycloak fields', async () => {
       jest.mocked(global.fetch).mockResolvedValue(
          new Response(JSON.stringify({ success: true, data: null }), {
             status: 200,
@@ -200,7 +207,7 @@ describe('MetapodAuthClient login and session', () => {
          })
       );
 
-      await metapodClient().changePassword('access-token', {
+      await keycloakClient().changePassword('access-token', {
          oldPassword: 'old-password',
          newPassword: 'new-password',
          newPasswordConfirmation: 'new-password'
@@ -208,11 +215,11 @@ describe('MetapodAuthClient login and session', () => {
 
       const [url, options] = jest.mocked(global.fetch).mock.calls[0];
       expect(url).toBe(
-         'https://metapod.example.test/api/metapod/v1/me/change-password'
+         'https://keycloak.example.test/realms/demo/bon3/me/change-password'
       );
       expect(options?.headers).toHaveProperty(
-         'authorization',
-         'Bearer access-token'
+         'x-bon3-access-token',
+         'access-token'
       );
       expect(JSON.parse(String(options?.body))).toEqual({
          old_password: 'old-password',
@@ -229,18 +236,18 @@ describe('MetapodAuthClient login and session', () => {
          })
       );
 
-      await metapodClient().checkCredentials('access-token', {
+      await keycloakClient().checkCredentials('access-token', {
          username: 'portal-user',
          password: 'StrongPass123!'
       });
 
       const [url, options] = jest.mocked(global.fetch).mock.calls[0];
       expect(url).toBe(
-         'https://metapod.example.test/api/metapod/v1/me/check-credentials'
+         'https://keycloak.example.test/realms/demo/bon3/me/check-credentials'
       );
       expect(options?.headers).toHaveProperty(
-         'authorization',
-         'Bearer access-token'
+         'x-bon3-access-token',
+         'access-token'
       );
       expect(JSON.parse(String(options?.body))).toEqual({
          username: 'portal-user',
@@ -248,51 +255,55 @@ describe('MetapodAuthClient login and session', () => {
       });
    });
 
-   it('refreshes using only the server-held refresh token', async () => {
+   it('refreshes a server-held token through the OIDC token endpoint', async () => {
       jest.mocked(global.fetch).mockResolvedValue(
-         new Response(
-            JSON.stringify({
-               success: true,
-               data: {
-                  access_token: 'next-access',
-                  refresh_token: 'next-refresh',
-                  expires_in: 300,
-                  refresh_expires_in: 1800,
-                  token_type: 'Bearer'
-               }
-            }),
-            { status: 200, headers: { 'content-type': 'application/json' } }
-         )
+         Response.json({
+            access_token: 'next-access',
+            refresh_token: 'next-refresh',
+            expires_in: 300,
+            refresh_expires_in: 1800,
+            token_type: 'Bearer'
+         })
       );
-
-      await metapodClient().refresh('refresh-token');
+      await expect(
+         keycloakClient().refresh('refresh-token')
+      ).resolves.toMatchObject({
+         accessToken: 'next-access',
+         refreshToken: 'next-refresh'
+      });
 
       const [url, options] = jest.mocked(global.fetch).mock.calls[0];
       expect(url).toBe(
-         'https://metapod.example.test/api/metapod/v1/auth/refresh'
+         'https://keycloak.example.test/realms/demo/protocol/openid-connect/token'
       );
-      expect(options?.headers).not.toHaveProperty('authorization');
-      expect(JSON.parse(String(options?.body))).toEqual({
+      expect(options?.headers).toMatchObject({
+         'content-type': 'application/x-www-form-urlencoded',
+         authorization: `Basic ${Buffer.from('test-client:test-client-secret').toString('base64')}`
+      });
+      expect(
+         Object.fromEntries(new URLSearchParams(String(options?.body)))
+      ).toEqual({
+         grant_type: 'refresh_token',
          refresh_token: 'refresh-token'
       });
    });
 
-   it('logs out with the refresh token and no authorization header', async () => {
-      jest.mocked(global.fetch).mockResolvedValue(
-         new Response(JSON.stringify({ success: true, data: null }), {
-            status: 200,
-            headers: { 'content-type': 'application/json' }
-         })
-      );
-
-      await metapodClient().logout('refresh-token');
+   it('posts the refresh token to logout and accepts an empty response', async () => {
+      jest
+         .mocked(global.fetch)
+         .mockResolvedValue(new Response(null, { status: 204 }));
+      await expect(
+         keycloakClient().logout('refresh-token')
+      ).resolves.toBeUndefined();
 
       const [url, options] = jest.mocked(global.fetch).mock.calls[0];
       expect(url).toBe(
-         'https://metapod.example.test/api/metapod/v1/auth/logout'
+         'https://keycloak.example.test/realms/demo/protocol/openid-connect/logout'
       );
-      expect(options?.headers).not.toHaveProperty('authorization');
-      expect(JSON.parse(String(options?.body))).toEqual({
+      expect(options?.headers).not.toHaveProperty('x-bon3-access-token');
+      expect(
+         Object.fromEntries(new URLSearchParams(String(options?.body)))
+      ).toEqual({
          refresh_token: 'refresh-token'
       });
    });

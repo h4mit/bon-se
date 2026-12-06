@@ -11,16 +11,19 @@ describe('validateProductionEnvironment', () => {
          BON3_ADMIN_HOST: '0.0.0.0',
          BON3_ADMIN_PORT: '4301',
          BON3_ADMIN_PUBLIC_BASE_URL: 'https://api.example.com',
-         METAPOD_BASE_URL: 'https://metapod.internal',
-         METAPOD_AUTH_TIMEOUT_MS: '10000',
-         BON3_METAPOD_PROJECT_MAP: '{}',
-         METADOC_BASE_URL: 'https://metadoc.internal',
-         METADOC_API_KEY: 'metadoc-test-key-with-safe-length',
-         METADOC_API_PREFIX: '/v1',
-         METADOC_TIMEOUT_MS: '300000',
-         METADOC_MAX_READ_BYTES: '31457280',
-         METADOC_MAX_UPLOAD_BYTES: '31457280',
-         METADOC_MAX_METADATA_BYTES: '65536',
+         KEYCLOAK_ISSUER_URL: 'https://keycloak.internal/realms/portal',
+         KEYCLOAK_CLIENT_ID: 'bon3-bff',
+         KEYCLOAK_CLIENT_SECRET: 'test-only-confidential-client-secret',
+         KEYCLOAK_AUTH_TIMEOUT_MS: '10000',
+         BON3_KEYCLOAK_PROJECT_MAP: '{}',
+         S3_ENDPOINT: 'https://s3.internal',
+         S3_REGION: 'us-east-1',
+         S3_BUCKET: 'bon3-assets',
+         S3_ACCESS_KEY_ID: 'test-storage',
+         S3_SECRET_ACCESS_KEY: 'storage-secret-for-tests-1234567',
+         S3_TIMEOUT_MS: '300000',
+         S3_MAX_READ_BYTES: '31457280',
+         S3_MAX_UPLOAD_BYTES: '31457280',
          BON3_ADMIN_ALLOWED_ORIGINS: 'https://app.example.com',
          BON3_TRUST_PROXY_HOPS: '1',
          BON3_AUTH_SECRET: 'a'.repeat(32),
@@ -54,11 +57,11 @@ describe('validateProductionEnvironment', () => {
    });
 
    it.each(['', 'not-json', '[]', 'null', '{"bon3":42}', '{"ABC":"provider"}'])(
-      'rejects malformed Metapod project mapping %s',
+      'rejects malformed Keycloak project mapping %s',
       value => {
-         process.env.BON3_METAPOD_PROJECT_MAP = value;
+         process.env.BON3_KEYCLOAK_PROJECT_MAP = value;
          expect(() => validateProductionEnvironment()).toThrow(
-            'BON3_METAPOD_PROJECT_MAP must be a JSON object'
+            'BON3_KEYCLOAK_PROJECT_MAP must be a JSON object'
          );
       }
    );
@@ -73,23 +76,27 @@ describe('validateProductionEnvironment', () => {
 
    it('applies the same fail-fast validation to stage', () => {
       process.env.BON3_ENVIRONMENT = 'stage';
-      delete process.env.METAPOD_BASE_URL;
-      expect(() => validateProductionEnvironment()).toThrow('METAPOD_BASE_URL');
+      delete process.env.KEYCLOAK_ISSUER_URL;
+      expect(() => validateProductionEnvironment()).toThrow(
+         'KEYCLOAK_ISSUER_URL'
+      );
    });
 
    it('requires the same runtime configuration in development', () => {
       process.env.BON3_ENVIRONMENT = 'development';
       process.env.NODE_ENV = 'development';
-      delete process.env.METAPOD_BASE_URL;
-      expect(() => validateProductionEnvironment()).toThrow('METAPOD_BASE_URL');
+      delete process.env.KEYCLOAK_ISSUER_URL;
+      expect(() => validateProductionEnvironment()).toThrow(
+         'KEYCLOAK_ISSUER_URL'
+      );
    });
 
    it('rejects a configured development dependency URL without a protocol', () => {
       process.env.BON3_ENVIRONMENT = 'development';
       process.env.NODE_ENV = 'development';
-      process.env.METADOC_BASE_URL = '192.168.34.252:8000';
+      process.env.S3_ENDPOINT = '192.168.34.252:8000';
       expect(() => validateProductionEnvironment()).toThrow(
-         'METADOC_BASE_URL must be a valid URL'
+         'S3_ENDPOINT must be a valid URL'
       );
    });
 
@@ -107,20 +114,37 @@ describe('validateProductionEnvironment', () => {
       );
    });
 
+   it('rejects unauthenticated TLS for provider credentials in production', () => {
+      process.env.BON3_UPSTREAM_TLS_INSECURE = 'true';
+      expect(() => validateProductionEnvironment()).toThrow(
+         'BON3_UPSTREAM_TLS_INSECURE'
+      );
+   });
+
    it('requires a distributed cache endpoint', () => {
       delete process.env.REDIS_URL;
       expect(() => validateProductionEnvironment()).toThrow('REDIS_URL');
    });
 
-   it('requires a Metadoc API key outside development', () => {
-      delete process.env.METADOC_API_KEY;
-      expect(() => validateProductionEnvironment()).toThrow('METADOC_API_KEY');
+   it('requires an S3 secret key outside development', () => {
+      delete process.env.S3_SECRET_ACCESS_KEY;
+      expect(() => validateProductionEnvironment()).toThrow(
+         'S3_SECRET_ACCESS_KEY'
+      );
    });
 
-   it('rejects an invalid Metadoc API prefix', () => {
-      process.env.METADOC_API_PREFIX = 'https://unexpected.example/v1';
+   it.each(['S3_ENDPOINT', 'KEYCLOAK_ISSUER_URL', 'METATI_BASE_URL'])(
+      'requires TLS for %s outside development',
+      name => {
+         process.env[name] = 'http://internal.example/realms/portal';
+         expect(() => validateProductionEnvironment()).toThrow(name);
+      }
+   );
+
+   it('requires the issuer of a specific Keycloak realm', () => {
+      process.env.KEYCLOAK_ISSUER_URL = 'https://id.example';
       expect(() => validateProductionEnvironment()).toThrow(
-         'METADOC_API_PREFIX must be an absolute URL path'
+         'KEYCLOAK_ISSUER_URL'
       );
    });
 });

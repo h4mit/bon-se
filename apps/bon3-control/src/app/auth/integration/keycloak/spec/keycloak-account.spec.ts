@@ -1,8 +1,7 @@
-import type { Response } from 'express';
-import { metapodClient, useFakeMetapod } from './metapod.test-helpers';
+import { keycloakClient, useFakeKeycloak } from './keycloak.test-helpers';
 
-describe('MetapodAuthClient registration and password reset', () => {
-   useFakeMetapod();
+describe('KeycloakAuthClient registration and password reset', () => {
+   useFakeKeycloak();
 
    it('starts password reset with phone and national_code only', async () => {
       jest.mocked(global.fetch).mockResolvedValue(
@@ -20,7 +19,7 @@ describe('MetapodAuthClient registration and password reset', () => {
       );
 
       await expect(
-         metapodClient().startPasswordReset('metabank', {
+         keycloakClient().startPasswordReset('metabank', {
             phone: '09121234567',
             nationalCode: '0013542710'
          })
@@ -32,9 +31,9 @@ describe('MetapodAuthClient registration and password reset', () => {
 
       const [url, options] = jest.mocked(global.fetch).mock.calls[0];
       expect(url).toBe(
-         'https://metapod.example.test/api/metapod/v1/auth/password/forgot'
+         'https://keycloak.example.test/realms/demo/bon3/auth/password/forgot'
       );
-      expect(options?.headers).not.toHaveProperty('authorization');
+      expect(options?.headers).not.toHaveProperty('x-bon3-access-token');
       expect(JSON.parse(String(options?.body))).toEqual({
          project: 'metabank',
          phone: '09121234567',
@@ -54,7 +53,7 @@ describe('MetapodAuthClient registration and password reset', () => {
       );
 
       await expect(
-         metapodClient().startRegistration('metabank', {
+         keycloakClient().startRegistration('metabank', {
             username: '09121234567',
             phone: '09121234567',
             nationalCode: '0013542710',
@@ -69,9 +68,9 @@ describe('MetapodAuthClient registration and password reset', () => {
 
       const [url, options] = jest.mocked(global.fetch).mock.calls[0];
       expect(url).toBe(
-         'https://metapod.example.test/api/metapod/v1/auth/register'
+         'https://keycloak.example.test/realms/demo/bon3/auth/register'
       );
-      expect(options?.headers).not.toHaveProperty('authorization');
+      expect(options?.headers).not.toHaveProperty('x-bon3-access-token');
       expect(JSON.parse(String(options?.body))).toEqual({
          project: 'metabank',
          username: '09121234567',
@@ -98,7 +97,7 @@ describe('MetapodAuthClient registration and password reset', () => {
             )
          );
 
-         await metapodClient().startRegistration('metabank', {
+         await keycloakClient().startRegistration('metabank', {
             username: '09121234567',
             phone: '09121234567',
             nationalCode: '0013542710',
@@ -122,14 +121,14 @@ describe('MetapodAuthClient registration and password reset', () => {
          })
       );
 
-      await metapodClient().verifyRegistration(
+      await keycloakClient().verifyRegistration(
          'registration-challenge',
          '12345'
       );
 
       const [url, options] = jest.mocked(global.fetch).mock.calls[0];
       expect(url).toBe(
-         'https://metapod.example.test/api/metapod/v1/auth/register/verify'
+         'https://keycloak.example.test/realms/demo/bon3/auth/register/verify'
       );
       expect(JSON.parse(String(options?.body))).toEqual({
          challenge_id: 'registration-challenge',
@@ -145,11 +144,11 @@ describe('MetapodAuthClient registration and password reset', () => {
          })
       );
 
-      await metapodClient().resendRegistration('registration-challenge');
+      await keycloakClient().resendRegistration('registration-challenge');
 
       const [url, options] = jest.mocked(global.fetch).mock.calls[0];
       expect(url).toBe(
-         'https://metapod.example.test/api/metapod/v1/auth/register/resend'
+         'https://keycloak.example.test/realms/demo/bon3/auth/register/resend'
       );
       expect(JSON.parse(String(options?.body))).toEqual({
          challenge_id: 'registration-challenge'
@@ -168,7 +167,7 @@ describe('MetapodAuthClient registration and password reset', () => {
       );
 
       await expect(
-         metapodClient().verifyPasswordReset('reset-challenge', '12345')
+         keycloakClient().verifyPasswordReset('reset-challenge', '12345')
       ).resolves.toEqual({ resetToken: 'one-time-reset', expiresIn: 300 });
 
       const [, options] = jest.mocked(global.fetch).mock.calls[0];
@@ -186,13 +185,13 @@ describe('MetapodAuthClient registration and password reset', () => {
          })
       );
 
-      await metapodClient().resendPasswordReset('reset-challenge');
+      await keycloakClient().resendPasswordReset('reset-challenge');
 
       const [url, options] = jest.mocked(global.fetch).mock.calls[0];
       expect(url).toBe(
-         'https://metapod.example.test/api/metapod/v1/auth/password/forgot/resend'
+         'https://keycloak.example.test/realms/demo/bon3/auth/password/forgot/resend'
       );
-      expect(options?.headers).not.toHaveProperty('authorization');
+      expect(options?.headers).not.toHaveProperty('x-bon3-access-token');
       expect(JSON.parse(String(options?.body))).toEqual({
          challenge_id: 'reset-challenge'
       });
@@ -206,14 +205,14 @@ describe('MetapodAuthClient registration and password reset', () => {
          })
       );
 
-      await metapodClient().completePasswordReset(
+      await keycloakClient().completePasswordReset(
          'one-time-reset',
          'safe-new-password'
       );
 
       const [url, options] = jest.mocked(global.fetch).mock.calls[0];
       expect(url).toBe(
-         'https://metapod.example.test/api/metapod/v1/auth/password/forgot/reset'
+         'https://keycloak.example.test/realms/demo/bon3/auth/password/forgot/reset'
       );
       expect(JSON.parse(String(options?.body))).toEqual({
          reset_token: 'one-time-reset',

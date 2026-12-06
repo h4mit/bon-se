@@ -1,8 +1,7 @@
-import type { Response } from 'express';
-import { metapodClient, useFakeMetapod } from './metapod.test-helpers';
+import { keycloakClient, useFakeKeycloak } from './keycloak.test-helpers';
 
-describe('Metapod profile identity', () => {
-   useFakeMetapod();
+describe('Keycloak profile identity', () => {
+   useFakeKeycloak();
 
    it('uses the real user access token only for /me', async () => {
       jest.mocked(global.fetch).mockResolvedValue(
@@ -15,26 +14,23 @@ describe('Metapod profile identity', () => {
          )
       );
 
-      await metapodClient().profile('real-user-token');
+      await keycloakClient().profile('real-user-token');
 
       const [, options] = jest.mocked(global.fetch).mock.calls[0];
       expect(options?.headers).toHaveProperty(
-         'authorization',
-         'Bearer real-user-token'
+         'x-bon3-access-token',
+         'real-user-token'
       );
    });
 
    it('maps the documented /me profile into portal identity and capabilities', async () => {
-      const claims = Buffer.from(
-         JSON.stringify({ sub: 'user-1', phone_number: '09121234567' })
-      ).toString('base64url');
       jest.mocked(global.fetch).mockResolvedValue(
          new Response(
             JSON.stringify({
                success: true,
                data: {
                   id: 'user-1',
-                  username: '09121234567',
+                  phone: '09121234567',
                   kyc_level: 'verified',
                   roles: ['teller'],
                   branches: ['/branches/region-north/br-0113'],
@@ -51,7 +47,7 @@ describe('Metapod profile identity', () => {
       );
 
       await expect(
-         metapodClient().profileResult(`header.${claims}.signature`)
+         keycloakClient().profileResult('verified-user-token')
       ).resolves.toMatchObject({
          identity: {
             subject: 'user-1',
@@ -87,7 +83,7 @@ describe('Metapod profile identity', () => {
          )
       );
 
-      const result = await metapodClient().profileResult('token', {
+      const result = await keycloakClient().profileResult('token', {
          endpointPath: '/api/metapod/v1/metati/me/profile',
          decisionPath: 'attributes.has_account',
          registeredValues: ['false'],
@@ -100,7 +96,7 @@ describe('Metapod profile identity', () => {
          kycLevel: 'registered'
       });
       expect(jest.mocked(global.fetch).mock.calls[0]?.[0]).toBe(
-         'https://metapod.example.test/api/metapod/v1/metati/me/profile'
+         'https://keycloak.example.test/realms/demo/bon3/me'
       );
    });
 });

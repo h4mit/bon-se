@@ -10,21 +10,21 @@ import {
    Injectable,
    UnauthorizedException
 } from '@nestjs/common';
-import type { AuthClaims, MetapodIdentity } from '@bon3/control-contracts';
+import type { AuthClaims, KeycloakIdentity } from '@bon3/control-contracts';
 import { PortalCatalogService } from '../../../portal/catalog/service/portal-catalog.service';
 import { AccessTokenService } from '../../access/service/access-token.service';
 import { backendRoles } from '../../access/policy/auth-roles';
 import {
-   type MetapodChallenge,
-   MetapodAuthClient
-} from '../../integration/metapod/client/metapod-auth.client';
+   type KeycloakChallenge,
+   KeycloakAuthClient
+} from '../../integration/keycloak/client/keycloak-auth.client';
 import type { LoginChallengeState } from '../types/auth-cookie.service.types';
 import { PortalSessionRepository } from '../repository/portal-session.repository';
 
 /**
- * Portal sign-in through Metapod and the server-held session behind it: the
+ * Portal sign-in through Keycloak and the server-held session behind it: the
  * browser only ever holds the app token and an opaque session id, while
- * Metapod tokens stay encrypted in the session store.
+ * Keycloak tokens stay encrypted in the session store.
  */
 @Injectable()
 export class PortalSessionService {
@@ -35,7 +35,7 @@ export class PortalSessionService {
    > = {};
 
    constructor(
-      private readonly metapod: MetapodAuthClient,
+      private readonly keycloak: KeycloakAuthClient,
       private readonly sessions: PortalSessionRepository,
       private readonly tokens: AccessTokenService,
       private readonly portals: PortalCatalogService
@@ -44,18 +44,18 @@ export class PortalSessionService {
    startLogin(
       project: string,
       credentials: { username: string; password: string }
-   ): Promise<MetapodChallenge> {
-      return this.metapod.startLogin(project, credentials);
+   ): Promise<KeycloakChallenge> {
+      return this.keycloak.startLogin(project, credentials);
    }
 
    resendOtp(challengeId: string): Promise<void> {
-      return this.metapod.resendOtp(challengeId);
+      return this.keycloak.resendOtp(challengeId);
    }
 
    /**
     * Verifies the OTP and opens a session. Authorization is "pending" until
-    * the first profile load hydrates roles and permissions from Metapod.
-    * A first login with a temporary password opens no session: Metapod only
+    * the first profile load hydrates roles and permissions from Keycloak.
+    * A first login with a temporary password opens no session: Keycloak only
     * returns the one-time token for the forced password change.
     */
    async completeLogin(
@@ -63,15 +63,15 @@ export class PortalSessionService {
       otp: string,
       client: ClientContext
    ): Promise<LoginCompletion> {
-      const verification = await this.metapod.verifyOtp(
+      const verification = await this.keycloak.verifyOtp(
          challenge.challengeId,
          otp
       );
       if (verification.kind === 'password_change_required') return verification;
-      const metapodTokens = verification.tokens;
-      const phone = challenge.loginIdentifier;
-      const identity: MetapodIdentity = {
-         subject: `pending:${phone}`,
+      const keycloakTokens = verification.tokens;
+      const { subject, phone } = verification;
+      const identity: KeycloakIdentity = {
+         subject,
          phone,
          roles: [],
          groups: [],
@@ -82,7 +82,7 @@ export class PortalSessionService {
       const { sessionId } = await this.sessions.saveLogin(
          identity,
          claims,
-         metapodTokens,
+         keycloakTokens,
          accessToken,
          { ...client, portalName: challenge.portalName }
       );
@@ -92,13 +92,13 @@ export class PortalSessionService {
             sessionId,
             accessToken,
             claims,
-            refreshExpiresIn: metapodTokens.refreshExpiresIn
+            refreshExpiresIn: keycloakTokens.refreshExpiresIn
          }
       };
    }
 
    /**
-    * Sets the first password after a temporary-password login. Metapod
+    * Sets the first password after a temporary-password login. Keycloak
     * revokes every session of the user, so the user signs in again.
     */
    async setFirstPassword(
@@ -107,12 +107,12 @@ export class PortalSessionService {
    ): Promise<void> {
       if (input.password !== input.passwordConfirmation)
          throw new BadRequestException('password_confirmation_mismatch');
-      await this.metapod.setFirstPassword(passwordChangeToken, input.password);
+      await this.keycloak.setFirstPassword(passwordChangeToken, input.password);
    }
 
    /**
     * Claims of the session bound to `appAccessToken`, refreshing the
-    * Metapod tokens when the access token is about to expire.
+    * Keycloak tokens when the access token is about to expire.
     * @throws UnauthorizedException when the session cannot be used.
     */
    async authenticate(
@@ -134,7 +134,7 @@ export class PortalSessionService {
       };
    }
 
-   /** Refreshes Metapod tokens and re-issues the app token, once at a time. */
+   /** Refreshes Keycloak tokens and re-issues the app token, once at a time. */
    rotate(sessionId: string, appAccessToken: string): Promise<SessionRotation> {
       const inFlight = this.rotations[sessionId];
       if (inFlight !== undefined) return inFlight;
@@ -155,17 +155,17 @@ export class PortalSessionService {
    }
 
    /**
-    * Loads the Metapod profile under the portal's profile policy and stores
+    * Loads the Keycloak profile under the portal's profile policy and stores
     * the resulting authorization on the session.
     */
    async profile(sessionId: string): Promise<PortalProfile> {
-      const metapodToken = await this.metapodToken(sessionId);
+      const providerToken = await this.providerToken(sessionId);
       const portalName = await this.sessions.portalName(sessionId);
       if (!portalName) throw new UnauthorizedException('invalid_session');
       const portal = await this.portals.get(portalName);
 
-      const { profile, identity } = await this.metapod.profileResult(
-         metapodToken,
+      const { profile, identity } = await this.keycloak.profileResult(
+         providerToken,
          portal.profilePolicy
       );
       const claims = this.tokens.issuePortalClaims(
@@ -174,7 +174,7 @@ export class PortalSessionService {
          identity.permissions,
          identity.kycLevel
       );
-      const accessToken = this.tokens.encode(claims);
+      const accessToken = this.tokens.encode(claims, sessionId);
       if (
          !(await this.sessions.hydrateAuthorization(
             sessionId,
@@ -205,10 +205,10 @@ export class PortalSessionService {
          newPasswordConfirmation: string;
       }
    ): Promise<void> {
-      const metapodToken = await this.metapodToken(sessionId);
+      const providerToken = await this.providerToken(sessionId);
       if (input.newPassword !== input.newPasswordConfirmation)
          throw new BadRequestException('password_confirmation_mismatch');
-      await this.metapod.changePassword(metapodToken, input);
+      await this.keycloak.changePassword(providerToken, input);
    }
 
    async checkCredentials(
@@ -219,13 +219,13 @@ export class PortalSessionService {
       if ((await this.sessions.portalName(sessionId)) !== portalName) {
          throw new UnauthorizedException('invalid_session');
       }
-      const metapodToken = await this.metapodToken(sessionId);
-      await this.metapod.checkCredentials(metapodToken, input);
+      const providerToken = await this.providerToken(sessionId);
+      await this.keycloak.checkCredentials(providerToken, input);
    }
 
    /**
-    * Revokes the Metapod refresh token and the local session. The local
-    * session is revoked even when Metapod rejects the logout.
+    * Revokes the Keycloak refresh token and the local session. The local
+    * session is revoked even when Keycloak rejects the logout.
     */
    async logout(
       sessionId: string | undefined,
@@ -234,15 +234,15 @@ export class PortalSessionService {
       if (sessionId) {
          const refreshToken = await this.sessions.refreshToken(sessionId);
          try {
-            if (refreshToken) await this.metapod.logout(refreshToken);
+            if (refreshToken) await this.keycloak.logout(refreshToken);
          } finally {
             await this.sessions.revoke(sessionId, appAccessToken);
          }
       }
    }
 
-   private async metapodToken(sessionId: string): Promise<string> {
-      const token = await this.sessions.metapodAccessToken(sessionId);
+   private async providerToken(sessionId: string): Promise<string> {
+      const token = await this.sessions.keycloakAccessToken(sessionId);
       if (!token) throw new UnauthorizedException('invalid_session');
       return token;
    }
@@ -259,18 +259,18 @@ export class PortalSessionService {
       const refreshToken = await this.sessions.refreshToken(sessionId);
       if (!refreshToken) return { ok: false, reason: 'missing_refresh_token' };
 
-      const metapodTokens = await this.metapod.refresh(refreshToken);
+      const keycloakTokens = await this.keycloak.refresh(refreshToken);
       const claims = this.tokens.issuePortalClaims(
          current.phone,
          current.roles,
          current.permissions,
          current.kycLevel
       );
-      const accessToken = this.tokens.encode(claims);
+      const accessToken = this.tokens.encode(claims, sessionId);
       if (
          !(await this.sessions.rotateTokens(
             sessionId,
-            metapodTokens,
+            keycloakTokens,
             accessToken
          ))
       ) {
@@ -280,7 +280,7 @@ export class PortalSessionService {
          ok: true,
          accessToken,
          claims,
-         refreshExpiresIn: metapodTokens.refreshExpiresIn
+         refreshExpiresIn: keycloakTokens.refreshExpiresIn
       };
    }
 }

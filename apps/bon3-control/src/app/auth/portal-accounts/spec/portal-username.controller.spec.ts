@@ -1,13 +1,13 @@
 import type { Response } from 'express';
 import { PortalUsernameController } from '../controller/portal-username.controller';
-import type { MetapodAuthClient } from '../../integration/metapod/client/metapod-auth.client';
+import type { KeycloakAuthClient } from '../../integration/keycloak/client/keycloak-auth.client';
 import { PortalProjectPipe } from '../../session/pipe/portal-project.pipe';
 import type { AuthCookieService } from '../../session/service/auth-cookie.service';
 import type { UsernameForgotRequest } from '../types/portal-username.controller.types';
 
 describe('PortalUsernameController', () => {
    const challengeId = '3fa85f64-5717-4562-b3fc-2c963f66afa6';
-   const metapod = {
+   const keycloak = {
       forgotUsername: jest.fn().mockResolvedValue({
          challengeId,
          expiresIn: 120,
@@ -15,7 +15,7 @@ describe('PortalUsernameController', () => {
          resendAfter: 60
       }),
       verifyForgotUsername: jest.fn().mockResolvedValue(undefined)
-   } as unknown as jest.Mocked<MetapodAuthClient>;
+   } as unknown as jest.Mocked<KeycloakAuthClient>;
    const cookies = {
       preventCaching: jest.fn(),
       setUsernameForgot: jest.fn(),
@@ -23,7 +23,7 @@ describe('PortalUsernameController', () => {
       clearAuth: jest.fn()
    } as unknown as jest.Mocked<AuthCookieService>;
    const controller = new PortalUsernameController(
-      metapod,
+      keycloak,
       cookies,
       new PortalProjectPipe()
    );
@@ -36,7 +36,7 @@ describe('PortalUsernameController', () => {
       await expect(
          controller.forgot('Bon3', { phone: '09121234567' }, response)
       ).resolves.toEqual({ expiresIn: 120, otpLength: 5, resendAfter: 60 });
-      expect(metapod.forgotUsername).toHaveBeenCalledWith(
+      expect(keycloak.forgotUsername).toHaveBeenCalledWith(
          'bon3',
          '09121234567'
       );
@@ -55,7 +55,7 @@ describe('PortalUsernameController', () => {
             response
          )
       ).resolves.toEqual({ ok: true });
-      expect(metapod.verifyForgotUsername).toHaveBeenCalledWith(
+      expect(keycloak.verifyForgotUsername).toHaveBeenCalledWith(
          challengeId,
          '12345',
          'new.username'
@@ -63,8 +63,8 @@ describe('PortalUsernameController', () => {
       expect(cookies.clearAuth).toHaveBeenCalledWith(response);
    });
 
-   it('keeps the session when Metapod rejects the change', async () => {
-      metapod.verifyForgotUsername.mockRejectedValueOnce(new Error('7135'));
+   it('keeps the session when Keycloak rejects the change', async () => {
+      keycloak.verifyForgotUsername.mockRejectedValueOnce(new Error('7135'));
 
       await expect(
          controller.verify(request, { otp: '1', username: 'x' }, response)

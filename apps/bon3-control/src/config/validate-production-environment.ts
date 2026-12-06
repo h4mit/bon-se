@@ -1,5 +1,5 @@
 import { requiredEnvironmentVariable } from './environment-variable';
-import { metapodProjectMap } from './metapod-project-map';
+import { keycloakProjectMap } from './keycloak-project-map';
 import requiredRuntimeVariables from './required-runtime-variables.json';
 
 export function validateProductionEnvironment(): void {
@@ -27,17 +27,23 @@ export function validateProductionEnvironment(): void {
       );
    }
 
-   validateConfiguredHttpUrl('METADOC_BASE_URL');
-   validateConfiguredHttpUrl('METAPOD_BASE_URL');
-   metapodProjectMap();
-
-   const metadocPrefix = requiredEnvironmentVariable('METADOC_API_PREFIX');
-   if (!/^\/[A-Za-z0-9._~/-]+$/.test(metadocPrefix)) {
-      throw new Error('METADOC_API_PREFIX must be an absolute URL path');
+   validateConfiguredHttpUrl('S3_ENDPOINT', optimizedRuntime);
+   validateConfiguredHttpUrl('KEYCLOAK_ISSUER_URL', optimizedRuntime);
+   validateConfiguredHttpUrl('METATI_BASE_URL', optimizedRuntime);
+   const issuer = new URL(requiredEnvironmentVariable('KEYCLOAK_ISSUER_URL'));
+   if (!/\/realms\/[a-zA-Z0-9._-]+\/?$/.test(issuer.pathname)) {
+      throw new Error('KEYCLOAK_ISSUER_URL must identify a realm');
    }
+   keycloakProjectMap();
+
    validateConfiguredPositiveIntegers();
 
    if (deploymentEnvironment !== 'development') {
+      if (process.env.BON3_UPSTREAM_TLS_INSECURE === 'true') {
+         throw new Error(
+            'BON3_UPSTREAM_TLS_INSECURE must be false in stage and production'
+         );
+      }
       if (requiredEnvironmentVariable('BON3_AUTH_SECRET').length < 32) {
          throw new Error(
             'BON3_AUTH_SECRET must contain at least 32 characters'
@@ -50,8 +56,10 @@ export function validateProductionEnvironment(): void {
             'BON3_GATEWAY_SHARED_SECRET must contain at least 32 characters'
          );
       }
-      if (requiredEnvironmentVariable('METADOC_API_KEY').length < 16) {
-         throw new Error('METADOC_API_KEY must contain at least 16 characters');
+      for (const name of ['S3_SECRET_ACCESS_KEY', 'KEYCLOAK_CLIENT_SECRET']) {
+         if (requiredEnvironmentVariable(name).length < 16) {
+            throw new Error(`${name} must contain at least 16 characters`);
+         }
       }
       const encryptionKey = Buffer.from(
          requiredEnvironmentVariable('BON3_TOKEN_ENCRYPTION_KEY'),
@@ -111,7 +119,8 @@ export function validateProductionEnvironment(): void {
 }
 
 function validateConfiguredHttpUrl(
-   name: 'METADOC_BASE_URL' | 'METAPOD_BASE_URL'
+   name: 'S3_ENDPOINT' | 'KEYCLOAK_ISSUER_URL' | 'METATI_BASE_URL',
+   requireTls: boolean
 ): void {
    const value = process.env[name]?.trim();
    if (value) {
@@ -121,6 +130,14 @@ function validateConfiguredHttpUrl(
       } catch {
          throw new Error(`${name} must be a valid URL`);
       }
+      if (url.username || url.password || url.search || url.hash) {
+         throw new Error(
+            `${name} cannot contain credentials, a query or a fragment`
+         );
+      }
+      if (requireTls && url.protocol !== 'https:') {
+         throw new Error(`${name} must use https in stage and production`);
+      }
       if (!['http:', 'https:'].includes(url.protocol)) {
          throw new Error(`${name} must use the http or https protocol`);
       }
@@ -129,11 +146,10 @@ function validateConfiguredHttpUrl(
 
 function validateConfiguredPositiveIntegers(): void {
    for (const name of [
-      'METAPOD_AUTH_TIMEOUT_MS',
-      'METADOC_TIMEOUT_MS',
-      'METADOC_MAX_READ_BYTES',
-      'METADOC_MAX_UPLOAD_BYTES',
-      'METADOC_MAX_METADATA_BYTES',
+      'KEYCLOAK_AUTH_TIMEOUT_MS',
+      'S3_TIMEOUT_MS',
+      'S3_MAX_READ_BYTES',
+      'S3_MAX_UPLOAD_BYTES',
       'BON3_PROXY_TIMEOUT_MS',
       'BON3_PROXY_MAX_RESPONSE_BYTES',
       'BON3_AUTH_RATE_LIMIT_MAX',

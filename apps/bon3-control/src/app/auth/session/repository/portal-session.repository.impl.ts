@@ -2,10 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model, Types } from 'mongoose';
 import { randomUUID } from 'node:crypto';
+import { requiredEnvironmentVariable } from '../../../../config/environment-variable';
 import type {
    AuthClaims,
-   MetapodIdentity,
-   MetapodTokenSet
+   KeycloakIdentity,
+   KeycloakTokenSet
 } from '@bon3/control-contracts';
 import { AuthSessionEntity, UserEntity } from '../../schema/index';
 import { AuthTokenVaultService } from '../service/auth-token-vault.service';
@@ -15,8 +16,8 @@ import type {
    PortalSessionOwner
 } from '../types/portal-session.repository.types';
 
-/** A Metapod access token this close to expiry is treated as expired. */
-const METAPOD_ACCESS_REFRESH_WINDOW_MS = 30_000;
+/** A Keycloak access token this close to expiry is treated as expired. */
+const ACCESS_REFRESH_WINDOW_MS = 30_000;
 
 @Injectable()
 export class PortalSessionRepositoryImpl implements PortalSessionRepository {
@@ -29,30 +30,22 @@ export class PortalSessionRepositoryImpl implements PortalSessionRepository {
    ) {}
 
    async saveLogin(
-      identity: MetapodIdentity,
+      identity: KeycloakIdentity,
       claims: AuthClaims,
-      tokens: MetapodTokenSet,
+      tokens: KeycloakTokenSet,
       appAccessToken: string,
       context: PortalLoginContext
    ): Promise<{ userId: Types.ObjectId; sessionId: string }> {
       const now = new Date();
       const user = await this.userModel.findOneAndUpdate(
-         {
-            $or: [
-               { identitySubject: identity.subject },
-               { phone: identity.phone }
-            ]
-         },
+         { identitySubject: identity.subject },
          {
             $set: {
-               ...identityFields(identity, claims),
-               active: true,
+               phone: identity.phone,
                lastLoginAt: now.toISOString()
             },
-            $unset: {
-               portalName: '',
-               ...(claims.kycLevel ? {} : { kycLevel: '' })
-            }
+            $setOnInsert: { active: true },
+            $unset: { portalName: '' }
          },
          { returnDocument: 'after', upsert: true }
       );
@@ -66,7 +59,9 @@ export class PortalSessionRepositoryImpl implements PortalSessionRepository {
                sessionId,
                portalName: context.portalName,
                ...this.tokenFields(now, tokens, appAccessToken),
-               authorizationHydrated: !identity.subject.startsWith('pending:'),
+               authorizationHydrated: false,
+               ...providerBinding(),
+               portalClaims: sessionClaims(claims),
                active: true,
                userAgent: context.userAgent,
                ipAddress: context.ipAddress,
@@ -78,7 +73,7 @@ export class PortalSessionRepositoryImpl implements PortalSessionRepository {
       return { userId: user._id, sessionId };
    }
 
-   async metapodAccessToken(
+   async keycloakAccessToken(
       sessionId: string,
       appAccessToken?: string
    ): Promise<string | null> {
@@ -103,14 +98,9 @@ export class PortalSessionRepositoryImpl implements PortalSessionRepository {
       phone: string,
       appAccessToken: string
    ): Promise<string | null> {
-      const user = await this.userModel
-         .findOne({ phone, active: true })
-         .select({ _id: 1 })
-         .lean();
-      if (!user) return null;
       const session = await this.sessionModel
          .findOne({
-            userId: user._id,
+            'portalClaims.phone': phone,
             appAccessToken: this.tokenVault.digest(appAccessToken),
             ...liveSession()
          })
@@ -121,7 +111,7 @@ export class PortalSessionRepositoryImpl implements PortalSessionRepository {
 
    async portalName(sessionId: string): Promise<string | null> {
       const session = await this.sessionModel
-         .findOne({ sessionId, active: true })
+         .findOne({ sessionId, ...providerBinding(), active: true })
          .select({ portalName: 1 })
          .lean();
       return session?.portalName ?? null;
@@ -134,6 +124,7 @@ export class PortalSessionRepositoryImpl implements PortalSessionRepository {
       const session = await this.sessionModel
          .findOne({
             sessionId,
+            ...providerBinding(),
             active: true,
             ...(appAccessToken
                ? {
@@ -161,22 +152,26 @@ export class PortalSessionRepositoryImpl implements PortalSessionRepository {
          })
          .lean();
       if (!session) return null;
-      return this.portalClaims(session.userId, session.metapodAccessExpiresAt);
+      return this.portalClaims(session, session.metapodAccessExpiresAt);
    }
 
    async hydrateAuthorization(
       sessionId: string,
-      identity: MetapodIdentity,
+      identity: KeycloakIdentity,
       claims: AuthClaims,
       appAccessToken: string
    ): Promise<boolean> {
       const session = await this.sessionModel
-         .findOne({ sessionId, active: true })
+         .findOne({ sessionId, ...providerBinding(), active: true })
          .lean();
       if (!session) return false;
 
       const user = await this.userModel.updateOne(
-         { _id: session.userId, active: true },
+         {
+            _id: session.userId,
+            identitySubject: identity.subject,
+            active: true
+         },
          {
             $set: identityFields(identity, claims),
             ...(claims.kycLevel ? {} : { $unset: { kycLevel: '' } })
@@ -189,7 +184,8 @@ export class PortalSessionRepositoryImpl implements PortalSessionRepository {
          {
             $set: {
                appAccessToken: this.tokenVault.digest(appAccessToken),
-               authorizationHydrated: true
+               authorizationHydrated: true,
+               portalClaims: sessionClaims(claims)
             }
          }
       );
@@ -198,7 +194,7 @@ export class PortalSessionRepositoryImpl implements PortalSessionRepository {
 
    async refreshToken(sessionId: string): Promise<string | null> {
       const session = await this.sessionModel
-         .findOne({ sessionId, active: true })
+         .findOne({ sessionId, ...providerBinding(), active: true })
          .lean();
       if (!session) return null;
       if (new Date(session.metapodRefreshExpiresAt).getTime() <= Date.now())
@@ -214,22 +210,28 @@ export class PortalSessionRepositoryImpl implements PortalSessionRepository {
          .findOne({
             sessionId,
             appAccessToken: this.tokenVault.digest(appAccessToken),
+            ...providerBinding(),
             active: true,
             authorizationHydrated: true,
             metapodRefreshExpiresAt: { $gt: new Date().toISOString() }
          })
          .lean();
       if (!session) return null;
-      return this.portalClaims(session.userId, session.metapodRefreshExpiresAt);
+      return this.portalClaims(session, session.metapodRefreshExpiresAt);
    }
 
    async rotateTokens(
       sessionId: string,
-      tokens: MetapodTokenSet,
+      tokens: KeycloakTokenSet,
       appAccessToken: string
    ): Promise<boolean> {
       const result = await this.sessionModel.updateOne(
-         { sessionId, active: true, authorizationHydrated: true },
+         {
+            sessionId,
+            ...providerBinding(),
+            active: true,
+            authorizationHydrated: true
+         },
          { $set: this.tokenFields(new Date(), tokens, appAccessToken) }
       );
       return result.matchedCount === 1;
@@ -239,6 +241,7 @@ export class PortalSessionRepositoryImpl implements PortalSessionRepository {
       const result = await this.sessionModel.updateOne(
          {
             sessionId,
+            ...providerBinding(),
             active: true,
             ...(appAccessToken
                ? { appAccessToken: this.tokenVault.digest(appAccessToken) }
@@ -251,26 +254,24 @@ export class PortalSessionRepositoryImpl implements PortalSessionRepository {
 
    /** Claims of an active user, expiring with the given session deadline. */
    private async portalClaims(
-      userId: Types.ObjectId,
+      session: Pick<AuthSessionEntity, 'userId' | 'portalClaims'>,
       expiresAt: string
    ): Promise<AuthClaims | null> {
       const user = await this.userModel
-         .findOne({ _id: userId, active: true })
+         .findOne({ _id: session.userId, active: true })
+         .select({ _id: 1 })
          .lean();
-      if (!user) return null;
+      if (!user || !session.portalClaims) return null;
       return {
          authSource: 'portal',
-         phone: user.phone,
-         roles: user.roles,
-         permissions: user.permissions,
-         kycLevel: user.kycLevel,
+         ...session.portalClaims,
          exp: Math.floor(new Date(expiresAt).getTime() / 1000)
       };
    }
 
    private tokenFields(
       now: Date,
-      tokens: MetapodTokenSet,
+      tokens: KeycloakTokenSet,
       appAccessToken: string
    ): Partial<AuthSessionEntity> {
       return {
@@ -301,20 +302,38 @@ export class PortalSessionRepositoryImpl implements PortalSessionRepository {
    }
 }
 
-/** Active, with a Metapod access token outside the refresh window. */
+/** Active, with a Keycloak access token outside the refresh window. */
+function providerBinding(): { issuer: string; clientId: string } {
+   return {
+      issuer: requiredEnvironmentVariable('KEYCLOAK_ISSUER_URL').replace(
+         /\/+$/,
+         ''
+      ),
+      clientId: requiredEnvironmentVariable('KEYCLOAK_CLIENT_ID')
+   };
+}
+
+function sessionClaims(claims: AuthClaims): AuthSessionEntity['portalClaims'] {
+   return {
+      phone: claims.phone,
+      roles: claims.roles,
+      permissions: claims.permissions,
+      ...(claims.kycLevel ? { kycLevel: claims.kycLevel } : {})
+   };
+}
+
 function liveSession(): Record<string, unknown> {
    return {
+      ...providerBinding(),
       active: true,
       metapodAccessExpiresAt: {
-         $gt: new Date(
-            Date.now() + METAPOD_ACCESS_REFRESH_WINDOW_MS
-         ).toISOString()
+         $gt: new Date(Date.now() + ACCESS_REFRESH_WINDOW_MS).toISOString()
       }
    };
 }
 
 function identityFields(
-   identity: MetapodIdentity,
+   identity: KeycloakIdentity,
    claims: AuthClaims
 ): Partial<UserEntity> {
    return {

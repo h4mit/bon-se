@@ -41,7 +41,7 @@ describe('PortalSessionRefreshService', () => {
 
    it('never fails the request that triggered it', async () => {
       const { service, cookies, logger } = setup(
-         jest.fn().mockRejectedValue(new Error('metapod_unavailable'))
+         jest.fn().mockRejectedValue(new Error('keycloak_unavailable'))
       );
 
       await expect(

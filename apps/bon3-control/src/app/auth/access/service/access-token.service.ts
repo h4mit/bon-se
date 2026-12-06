@@ -1,4 +1,5 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { JwtService } from '@nestjs/jwt';
 import type { AuthClaims, KycLevel } from '@bon3/control-contracts';
 import { normalizeClaims } from '../policy/auth-roles';
@@ -32,8 +33,10 @@ export class AccessTokenService {
       });
    }
 
-   encode(claims: AuthClaims): string {
-      return this.jwt.sign(claims);
+   encode(claims: AuthClaims, portalSessionId?: string): string {
+      return claims.authSource === 'portal'
+         ? this.jwt.sign({ ...claims, jti: portalSessionId ?? randomUUID() })
+         : this.jwt.sign(claims);
    }
 
    /** @throws UnauthorizedException for an invalid or expired token. */

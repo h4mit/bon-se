@@ -1,17 +1,17 @@
 import { BadRequestException } from '@nestjs/common';
 import type { PortalCatalogService } from '../../../portal/catalog/service/portal-catalog.service';
 import type { AccessTokenService } from '../../access/service/access-token.service';
-import type { MetapodAuthClient } from '../../integration/metapod/client/metapod-auth.client';
+import type { KeycloakAuthClient } from '../../integration/keycloak/client/keycloak-auth.client';
 import type { PortalSessionRepository } from '../repository/portal-session.repository';
 import { PortalSessionService } from '../service/portal-session.service';
 
 describe('PortalSessionService first password', () => {
-   const metapod = { verifyOtp: jest.fn(), setFirstPassword: jest.fn() };
+   const keycloak = { verifyOtp: jest.fn(), setFirstPassword: jest.fn() };
    const sessions = { saveLogin: jest.fn() };
 
    function service(): PortalSessionService {
       return new PortalSessionService(
-         metapod as unknown as MetapodAuthClient,
+         keycloak as unknown as KeycloakAuthClient,
          sessions as unknown as PortalSessionRepository,
          {} as AccessTokenService,
          {} as PortalCatalogService
@@ -20,11 +20,11 @@ describe('PortalSessionService first password', () => {
 
    beforeEach(() => {
       jest.resetAllMocks();
-      metapod.setFirstPassword.mockResolvedValue(undefined);
+      keycloak.setFirstPassword.mockResolvedValue(undefined);
    });
 
-   it('opens no session when Metapod requires a password change', async () => {
-      metapod.verifyOtp.mockResolvedValue({
+   it('opens no session when Keycloak requires a password change', async () => {
+      keycloak.verifyOtp.mockResolvedValue({
          kind: 'password_change_required',
          passwordChangeToken: 'change-token',
          expiresIn: 300
@@ -54,19 +54,19 @@ describe('PortalSessionService first password', () => {
          passwordConfirmation: 'NewPassword1!'
       });
 
-      expect(metapod.setFirstPassword).toHaveBeenCalledWith(
+      expect(keycloak.setFirstPassword).toHaveBeenCalledWith(
          'change-token',
          'NewPassword1!'
       );
    });
 
-   it('rejects a confirmation that does not match before calling Metapod', async () => {
+   it('rejects a confirmation that does not match before calling Keycloak', async () => {
       await expect(
          service().setFirstPassword('change-token', {
             password: 'NewPassword1!',
             passwordConfirmation: 'OtherPassword1!'
          })
       ).rejects.toBeInstanceOf(BadRequestException);
-      expect(metapod.setFirstPassword).not.toHaveBeenCalled();
+      expect(keycloak.setFirstPassword).not.toHaveBeenCalled();
    });
 });
