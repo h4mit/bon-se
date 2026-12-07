@@ -46,6 +46,7 @@
       "android:add": "pnpm exec cap add android",
       "android:sync": "node tools/mobile/sync-android.mjs",
       "android:open": "pnpm run android:sync && pnpm exec cap open android",
+      "android:release": "node tools/mobile/android-release.mjs",
       "android:build": "node tools/mobile/build-android.mjs",
       "ios:add": "pnpm exec cap add ios",
       "ios:sync": "node tools/mobile/sync-ios.mjs",

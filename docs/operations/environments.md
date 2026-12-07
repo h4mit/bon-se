@@ -81,7 +81,7 @@ APISIX باید ورودی‌های اعتمادپذیر را پاک و هدره
 `APP_SERVER_URL` را روی آدرس HTTPS همان پورتال بگذارید. گواهی سرور باید در
 دستگاه به‌صورت عادی معتبر باشد. برای امضای Android چهار متغیر
 `BON3_ANDROID_KEYSTORE`، `BON3_ANDROID_KEYSTORE_PASSWORD`،
-`BON3_ANDROID_KEY_ALIAS` و `BON3_ANDROID_KEY_PASSWORD` را در CI تنظیم کنید.
+`BON3_ANDROID_KEY_ALIAS` و `BON3_ANDROID_KEY_PASSWORD` را در CI تنظیم کنید. برای تولید و بررسی هر دو بسته، [راهنمای انتشار Android](android-release.md) را ببینید.
 
 Stage container با overlay زیر ساخته می‌شود:
 

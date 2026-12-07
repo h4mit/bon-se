@@ -16,8 +16,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (System.getenv('BON3_ANDROID_SIGN_RELEASE') == 'true') {
+            upload {
+                storeFile file(System.getenv('BON3_ANDROID_KEYSTORE'))
+                storePassword System.getenv('BON3_ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('BON3_ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('BON3_ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (signingConfigs.findByName('upload') != null) {
+                signingConfig signingConfigs.upload
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
