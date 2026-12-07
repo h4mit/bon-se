@@ -1,0 +1,120 @@
+label {
+   display: flex;
+   align-items: center;
+   gap: 0.75rem;
+   margin-block-start: 0.65rem;
+}
+select {
+   font: inherit;
+   min-inline-size: 0;
+   max-width: 100%;
+   padding: 0.3rem;
+   min-block-size: 44px;
+   background: white;
+   border: 1px solid #b7c8c8;
+   border-radius: 0.5rem;
+}
+.plastic {
+   position: relative;
+   isolation: isolate;
+   overflow: hidden;
+   display: grid;
+   align-content: space-between;
+   min-height: 9.5rem;
+   padding: 1.15rem clamp(0.8rem, 5cqi, 1.4rem);
+   margin-block: 1rem;
+   max-width: 25rem;
+   color: #113d42;
+   background: linear-gradient(120deg, #c8f1d8, #9edbc9 85%);
+   border: 1px solid #9ed5bc;
+   border-radius: 15px;
+}
+.plastic::before {
+   content: '';
+   position: absolute;
+   z-index: -1;
+   inset: -65%;
+   background: repeating-radial-gradient(
+      ellipse at 68% 50%,
+      transparent 0 15px,
+      #387b7621 16px 17px
+   );
+   transform: rotate(23deg);
+}
+.plastic.frozen {
+   color: #415267;
+   background: #dce5eb;
+   border-color: #b7c9d6;
+}
+.chip {
+   position: relative;
+   display: block;
+   width: 29px;
+   height: 22px;
+   background: linear-gradient(135deg, #faf1c8, #c7ae70);
+   border: 1px solid #927952;
+   border-radius: 5px;
+}
+.chip::after {
+   content: '';
+   position: absolute;
+   inset: 3px 6px;
+   border: 1px solid #9f8957;
+   border-radius: 4px;
+}
+.pan {
+   text-align: start;
+   width: fit-content;
+   white-space: nowrap;
+   font:
+      600 clamp(0.75rem, 5.4cqi, 1.3rem)/1.4 ui-monospace,
+      monospace;
+   letter-spacing: 0.04em;
+}
+.controls {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.6rem;
+}
+.state {
+   display: flex;
+   align-items: center;
+   gap: 0.4rem;
+   color: #1b6654;
+   font-weight: 650;
+}
+.state::before {
+   content: '';
+   width: 7px;
+   height: 7px;
+   background: currentColor;
+   border-radius: 50%;
+}
+.state.frozen {
+   color: #76521b;
+}
+button {
+   padding-inline: 1rem;
+   min-block-size: 44px;
+   color: #135c60;
+   border: 1px solid #a6c8c6;
+   border-radius: 10px;
+   background: #f4faf8;
+   font-weight: 650;
+}
+.feedback:not(:empty) {
+   margin-block-start: 0.7rem;
+   font-size: 0.85rem;
+}
+
+@container (max-width: 15rem) {
+   label {
+      display: grid;
+      gap: 0.25rem;
+   }
+   .pan .extended-mask {
+      display: none;
+   }
+}

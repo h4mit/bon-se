@@ -1,0 +1,78 @@
+<section
+   class="balance-card"
+   [attr.lang]="english() ? 'en' : 'fa'"
+   [attr.dir]="english() ? 'ltr' : 'rtl'"
+   aria-labelledby="accounts-title"
+>
+   <div class="top">
+      <h2 id="accounts-title">{{ t('موجودی حساب‌ها', 'Account balances') }}</h2>
+      @if (accounts().length) {
+      <button
+         class="reveal"
+         type="button"
+         [attr.aria-label]="hidden() ? t('نمایش موجودی', 'Show balance') : t('پنهان کردن موجودی', 'Hide balance')"
+         (click)="hidden.set(!hidden())"
+      >
+         <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            aria-hidden="true"
+         >
+            <path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12Z" />
+            <circle cx="12" cy="12" r="2.8" />
+            @if (hidden()) {
+            <path d="M3 3l18 18" />
+            }
+         </svg>
+      </button>
+      }
+   </div>
+   @if (data.error()) {
+   <p role="alert">
+      {{ t('دریافت موجودی ناموفق بود.', 'Could not load balances.') }}
+   </p>
+   <button class="retry" type="button" (click)="data.reload()">
+      {{ t('تلاش دوباره', 'Try again') }}
+   </button>
+   } @else if (data.isLoading() || !data.hasValue()) {
+   <p role="status">{{ t('در حال دریافت موجودی…', 'Loading balances…') }}</p>
+   } @else if (!accounts().length) {
+   <p>{{ t('هنوز حسابی ثبت نشده است.', 'No accounts yet.') }}</p>
+   } @else {
+   <p class="label">
+      {{ active()?.title || t('مجموع موجودی', 'Total balance') }}
+   </p>
+   <p class="amount" aria-live="polite">
+      @if (hidden()) { <span aria-hidden="true">••••••</span
+      ><span class="sr-only"
+         >{{ t('موجودی پنهان است', 'Balance hidden') }}</span
+      >
+      } @else { <bdi>{{ balance() }}</bdi>&nbsp;
+      <small>{{ t('ریال', 'IRR') }}</small> }
+   </p>
+   <div
+      class="accounts"
+      role="group"
+      [attr.aria-label]="t('انتخاب حساب','Select an account')"
+   >
+      <button
+         type="button"
+         [attr.aria-pressed]="!active()"
+         (click)="selected.set('')"
+      >
+         {{ t('همه حساب‌ها', 'All accounts') }}
+      </button>
+      @for (account of accounts(); track account.id) {
+      <button
+         type="button"
+         [attr.aria-pressed]="active()?.id === account.id"
+         (click)="selected.set(account.id)"
+      >
+         {{ account.title }} <bdi>{{ account.last4 }}</bdi>
+      </button>
+      }
+   </div>
+   }
+</section>

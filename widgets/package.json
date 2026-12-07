@@ -1,0 +1,23 @@
+{
+   "name": "@bon3/bank-demo",
+   "private": true,
+   "type": "module",
+   "scripts": {
+      "build": "cd .. && pnpm exec nx build portal-shell --configuration=production --output-path=dist/bon3-bank/shell && node widgets/demo/build.mjs",
+      "start": "node demo/server.mjs",
+      "test": "node --test ../mocks/test/*.test.mjs auth/fields.test.mjs",
+      "test:e2e": "node --test demo/bank.e2e.mjs",
+      "build:managed-auth": "node auth/build-portal-release.mjs"
+   },
+   "engines": {
+      "node": ">=22.23.0"
+   },
+   "dependencies": {
+      "react": "19.3.0",
+      "react-dom": "19.3.0",
+      "vue": "3.5.47"
+   },
+   "devDependencies": {
+      "esbuild": "0.28.2"
+   }
+}

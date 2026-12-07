@@ -1,0 +1,64 @@
+:host {
+   display: block;
+   min-inline-size: 0;
+   font: inherit;
+   color: var(--bank-ink, #172c40);
+}
+*,
+*::before,
+*::after {
+   box-sizing: border-box;
+}
+h2,
+p,
+ul {
+   margin: 0;
+}
+.panel {
+   container-type: inline-size;
+   background: var(--bank-paper, #fff);
+   border: 1px solid var(--bank-line, #dfe5e7);
+   border-radius: 20px;
+   padding: clamp(16px, 5%, 26px);
+}
+h2 {
+   font-size: clamp(17px, 5cqi, 23px);
+   font-weight: 750;
+   line-height: 1.5;
+}
+button,
+input {
+   font: inherit;
+}
+button {
+   min-block-size: 44px;
+   cursor: pointer;
+}
+button:focus-visible,
+input:focus-visible {
+   outline: 3px solid #197b7b;
+   outline-offset: 3px;
+}
+button:disabled {
+   cursor: progress;
+   opacity: 0.7;
+}
+.muted,
+small {
+   color: #536978;
+   font-size: 0.85rem;
+}
+.notice {
+   padding-block: 1rem;
+   color: #50636d;
+}
+.retry {
+   color: #125c61;
+   border: 1px solid currentColor;
+   background: transparent;
+   padding-inline: 1em;
+   border-radius: 10px;
+}
+bdi {
+   font-variant-numeric: tabular-nums;
+}

@@ -10,7 +10,7 @@
 | `contracts`  | `libs/control/contracts`  | `lint`, `build`         |
 | `validators` | `libs/control/validators` | `lint`, `test`, `build` |
 
-## Meta packages
+## Platform packages
 
 | Nx project         | Path                               | Targetهای اصلی          |
 | ------------------ | ---------------------------------- | ----------------------- |
@@ -27,6 +27,7 @@
 
 - [`widget-contracts.md`](widget-contracts.md)
 - [`widget-runtime.md`](widget-runtime.md)
+- [اجرای پورتال نمونهٔ بن سه بانک و ویجت‌های Angular، React و Vue](../widget/bon3-bank-demo.md)
 
 ## Tooling package
 

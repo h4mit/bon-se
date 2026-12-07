@@ -1,0 +1,51 @@
+@media (min-width: 62rem) {
+   html[data-bank-demo] .app-shell {
+      display: grid;
+      grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+      max-width: 94rem;
+      --shell-bottom-nav-height: 0px;
+      --shell-bottom-nav-inset: 0px;
+      background: var(--color-bg);
+   }
+   html[data-bank-demo] .app-shell > .sidebar {
+      display: flex;
+      gap: 2rem;
+      padding: 2rem 1rem;
+      background: var(--color-surface);
+   }
+   html[data-bank-demo] .app-shell .brand {
+      padding-inline: 0.5rem;
+   }
+   html[data-bank-demo] .sidebar .brand strong,
+   html[data-bank-demo] .sidebar .brand small {
+      display: block;
+   }
+   html[data-bank-demo] .sidebar .service-menu a {
+      min-height: 44px;
+      padding: 0.65rem 0.85rem;
+      border-radius: 0.75rem;
+   }
+   html[data-bank-demo] .sidebar .service-menu a.active {
+      background: #dcefe9;
+      color: #174b4b;
+   }
+   html[data-bank-demo] .app-shell > .mobile-bottom-nav {
+      display: none;
+   }
+   html[data-bank-demo] .app-shell > .content {
+      min-width: 0;
+      --shell-bottom-clearance: 0px;
+   }
+   html[data-bank-demo] .content .bon3-page[data-page='dashboard'] {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 1.25rem;
+      padding: clamp(1.25rem, 2.5vw, 2.25rem);
+   }
+   html[data-bank-demo] .bon3-page lib-page-action-bar {
+      grid-column: 1/-1;
+   }
+   html[data-bank-demo] .bon3-page > .widget-board {
+      min-width: 0;
+   }
+}

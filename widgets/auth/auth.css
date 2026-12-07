@@ -1,0 +1,87 @@
+:host {
+   display: block;
+   width: min(100%, 32rem);
+   margin: clamp(1rem, 5vh, 4rem) auto;
+   padding: 0 0.75rem;
+   box-sizing: border-box;
+   color: #172942;
+   font-family: inherit;
+}
+*,
+*::before,
+*::after {
+   box-sizing: border-box;
+}
+.panel {
+   border: 1px solid #d5dfeb;
+   border-radius: 1.5rem;
+   overflow: hidden;
+   background: white;
+   box-shadow: 0 12px 40px rgb(18 43 78 / 9%);
+}
+.identity {
+   background: #102b53;
+   color: #fff;
+   padding: 1.3rem clamp(1.25rem, 5vw, 2.45rem);
+   border-block-end: 0.25rem solid #729df5;
+}
+.identity p {
+   margin: 0.45rem 0 0;
+   color: #d3e2fa;
+   font-size: 0.85rem;
+}
+.brand {
+   display: flex;
+   align-items: center;
+   gap: 0.55rem;
+}
+.brand img {
+   display: block;
+   object-fit: contain;
+   filter: brightness(0) invert(1);
+}
+.symbol {
+   width: 2.6rem;
+   height: 2rem;
+}
+.wordmark {
+   width: 4.65rem;
+   height: 1.85rem;
+}
+.brand span {
+   font-size: 1.15rem;
+   font-weight: 650;
+}
+section {
+   padding: clamp(1.15rem, 5vw, 2.45rem);
+}
+nav {
+   display: flex;
+   margin-block-end: 1.4rem;
+   background: #f0f4fa;
+   padding: 0.2rem;
+   border-radius: 0.75rem;
+}
+nav button {
+   flex: 1;
+   background: transparent;
+   color: #445a76;
+   border: 0;
+   border-radius: 0.6rem;
+}
+nav [aria-current] {
+   color: #153869;
+   background: white;
+   box-shadow: 0 1px 5px rgb(20 49 84 / 13%);
+   font-weight: 700;
+}
+h1 {
+   margin: 0;
+   font-size: clamp(1.35rem, 4vw, 1.85rem);
+   line-height: 1.5;
+}
+.hint {
+   color: #50627a;
+   margin: 0.25rem 0 1.25rem;
+   line-height: 1.7;
+}

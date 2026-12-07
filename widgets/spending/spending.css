@@ -1,0 +1,71 @@
+.total {
+   margin-block-start: 1.15rem;
+   color: #172f40;
+   font-weight: 750;
+   line-height: 1.35;
+}
+.total bdi {
+   font-size: clamp(1.05rem, 8.5cqi, 2.45rem);
+}
+.total small {
+   font-size: 1rem;
+   font-weight: 500;
+}
+.bar {
+   display: flex;
+   gap: 3px;
+   height: 15px;
+   border-radius: 6px;
+   overflow: hidden;
+   margin-block: 1.35rem 1rem;
+}
+.tone {
+   background: #849ab9;
+}
+.groceries {
+   background: #1a766d;
+}
+.transport {
+   background: #d39a43;
+}
+.dining {
+   background: #8496d0;
+}
+.shopping {
+   background: #74baaa;
+}
+.savings {
+   background: #356a9a;
+}
+ul {
+   padding: 0;
+   list-style: none;
+}
+li {
+   display: flex;
+   align-items: center;
+   gap: 0.55rem;
+   padding-block: 0.68rem;
+   border-block-end: 1px solid #e8eded;
+   font-size: 0.94rem;
+}
+li:last-child {
+   border: 0;
+}
+.dot {
+   height: 0.65rem;
+   width: 0.65rem;
+   flex: none;
+   border-radius: 4px;
+}
+.share {
+   font-size: 0.77rem;
+}
+.amount {
+   margin-inline-start: auto;
+   font-weight: 650;
+}
+.amount small {
+   font-weight: 400;
+   font-size: 0.75rem;
+}
