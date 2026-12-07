@@ -19,16 +19,23 @@ mcp-auth-frame {
    padding: clamp(1rem, 2.45vw, 3rem) clamp(1.5rem, 5vw, 6rem);
 }
 
-.auth-wordmark {
-   display: block;
-   inline-size: 8.25rem;
-   block-size: 2.75rem;
-   color-scheme: inherit;
-   background: url('/logos/Bon3-Persian.svg') center / contain no-repeat;
+.auth-masthead {
+   display: flex;
+   align-items: center;
+   gap: 0.75rem;
+   min-block-size: 2.75rem;
 }
 
-.auth-wordmark:lang(en) {
-   background-image: url('/logos/Bon3-Latin.svg');
+.auth-symbol {
+   display: block;
+   inline-size: 3.625rem;
+   block-size: auto;
+}
+
+.auth-wordmark {
+   display: block;
+   inline-size: 7.5rem;
+   block-size: auto;
 }
 
 #control-auth {

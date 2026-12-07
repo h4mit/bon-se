@@ -3,11 +3,13 @@
    [description]="text('control.auth.login_description')"
 >
    <form
+      (input)="errorKey.set(null)"
       (submit)="$event.preventDefault(); submit()"
       [attr.aria-label]="text('control.auth.login_heading')"
       novalidate
    >
-      @let phoneError = fieldError('phone');
+      @let rejected = errorKey() === 'control.login.failed'; @let phoneError =
+      fieldError('phone');
       <bon3-field>
          <label for="login-phone" slot="label"
             >{{ text('control.login.phone') }}</label
@@ -20,7 +22,7 @@
             dir="ltr"
             [formField]="loginForm.phone"
             [attr.aria-invalid]="!!phoneError"
-            [attr.aria-describedby]="phoneError ? 'login-phone-error' : null"
+            [attr.aria-describedby]="phoneError ? 'login-phone-error' : rejected ? 'login-error' : null"
          />
          @if (phoneError) {
          <small slot="error" id="login-phone-error">{{ phoneError }}</small>
@@ -28,18 +30,47 @@
       </bon3-field>
 
       @let passwordError = fieldError('password');
-      <bon3-field>
+      <bon3-field class="login-password-field">
          <label for="login-password" slot="label"
             >{{ text('control.login.password') }}</label
          >
          <input
             id="login-password"
-            type="password"
+            [type]="passwordVisible() ? 'text' : 'password'"
             autocomplete="current-password"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
             [formField]="loginForm.password"
             [attr.aria-invalid]="!!passwordError"
-            [attr.aria-describedby]="passwordError ? 'login-password-error' : null"
+            [attr.aria-describedby]="passwordError ? 'login-password-error' : rejected ? 'login-error' : null"
          />
+         <button
+            class="login-reveal"
+            type="button"
+            aria-controls="login-password"
+            [attr.aria-label]="text('control.auth.show_password')"
+            [attr.aria-pressed]="passwordVisible()"
+            [title]="text(passwordVisible() ? 'control.auth.hide_password' : 'control.auth.show_password')"
+            (click)="togglePassword()"
+         >
+            <svg
+               aria-hidden="true"
+               focusable="false"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="1.75"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+            >
+               <path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12Z" />
+               <circle cx="12" cy="12" r="3" />
+               @if (passwordVisible()) {
+               <path d="m3 3 18 18" />
+               }
+            </svg>
+         </button>
          @if (passwordError) {
          <small slot="error" id="login-password-error"
             >{{ passwordError }}</small
@@ -48,7 +79,9 @@
       </bon3-field>
 
       @if (errorKey(); as key) {
-      <p class="auth-error" role="alert">{{ text(key) }}</p>
+      <p id="login-error" class="auth-error login-alert" role="alert">
+         {{ text(rejected ? 'control.auth.invalid_credentials' : key) }}
+      </p>
       }
       <button class="auth-submit" type="submit" [disabled]="blocked()">
          {{ text(loading() ? 'admin.action.loading' : 'control.login.submit') }}

@@ -2193,6 +2193,27 @@
           <context context-type="linenumber">8</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="control.auth.show_password" datatype="html">
+        <source>نمایش رمز عبور</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-auth.ts</context>
+          <context context-type="linenumber">9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.auth.hide_password" datatype="html">
+        <source>پنهان کردن رمز عبور</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-auth.ts</context>
+          <context context-type="linenumber">10</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.auth.invalid_credentials" datatype="html">
+        <source>شماره موبایل یا رمز عبور درست نیست. اطلاعات ورود را بررسی کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-auth.ts</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="control.login.brand_aria" datatype="html">
         <source>هویت کنترل بن سه</source>
         <context-group purpose="location">

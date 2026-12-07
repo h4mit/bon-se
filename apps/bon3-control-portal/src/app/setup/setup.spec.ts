@@ -1,3 +1,4 @@
+import { completedControlForm } from '../auth/utils/control-auth-navigation';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -32,7 +33,7 @@ describe('Setup', () => {
          .spyOn(TestBed.inject(Router), 'navigateByUrl')
          .mockResolvedValue(true);
       fixture.componentInstance.model.set({
-         phone: '09121234567',
+         phone: '۰۹۱۲۱۲۳۴۵۶۷',
          password: 'InitialPassword',
          confirmation: 'InitialPassword'
       });
@@ -43,7 +44,10 @@ describe('Setup', () => {
          '09121234567',
          'InitialPassword'
       );
-      expect(navigate).toHaveBeenCalledWith('/change-password');
+      expect(navigate).toHaveBeenCalledWith(
+         '/change-password',
+         completedControlForm
+      );
    });
 
    it('does not call the API when password confirmation differs', async () => {

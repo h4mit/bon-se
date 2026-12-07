@@ -1,5 +1,7 @@
 import type { ControlUserProfile } from '../types/control-auth.service.types';
 
+export const completedControlForm = { info: Symbol('completed-control-form') };
+
 export function controlLandingRoute(
    profile: ControlUserProfile | null,
    selectedPortalName: string

@@ -529,5 +529,8 @@
    "control.auth.setup_heading": "Create the first administrator",
    "control.auth.setup_description": "Initial setup is available only once.",
    "control.auth.setup_submit": "Create administrator",
-   "control.auth.password_description": "Change your initial password to continue."
+   "control.auth.password_description": "Change your initial password to continue.",
+   "control.auth.show_password": "Show password",
+   "control.auth.hide_password": "Hide password",
+   "control.auth.invalid_credentials": "The mobile number or password is incorrect. Check your details and try again."
 }

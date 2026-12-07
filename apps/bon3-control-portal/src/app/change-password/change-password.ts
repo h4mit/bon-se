@@ -21,7 +21,10 @@ import {
    ControlAuthError,
    ControlAuthService
 } from '../auth/services/control-auth.service';
-import { controlLandingRoute } from '../auth/utils/control-auth-navigation';
+import {
+   completedControlForm,
+   controlLandingRoute
+} from '../auth/utils/control-auth-navigation';
 import { ControlPortalSelectionService } from '../services/control-portal-selection.service';
 
 @Component({
@@ -115,7 +118,8 @@ export class ChangePassword {
             }
          }
       });
-      if (destination) await this.router.navigateByUrl(destination);
+      if (destination)
+         await this.router.navigateByUrl(destination, completedControlForm);
    }
 
    async logout(): Promise<void> {

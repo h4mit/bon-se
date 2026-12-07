@@ -1,3 +1,4 @@
+import { completedControlForm } from '../auth/utils/control-auth-navigation';
 import {
    Component,
    computed,
@@ -17,6 +18,10 @@ import {
 import { Bon3Field } from '@bon3/design-system/angular/field';
 import { Router } from '@angular/router';
 import { LocalizationService } from '@bon3/core';
+import {
+   CONTROL_MOBILE_PATTERN,
+   controlPhoneNumber
+} from '../auth/utils/control-phone';
 import { AuthFrame } from '../auth/components/auth-frame';
 import {
    ControlAuthError,
@@ -39,7 +44,7 @@ export class Setup {
    readonly model = signal({ phone: '', password: '', confirmation: '' });
    readonly setupForm = form(this.model, path => {
       required(path.phone);
-      pattern(path.phone, /^09\d{9}$/);
+      pattern(path.phone, CONTROL_MOBILE_PATTERN);
       required(path.password);
       minLength(path.password, 8);
       maxLength(path.password, 128);
@@ -83,8 +88,11 @@ export class Setup {
          } else {
             this.loading.set(true);
             try {
-               await this.auth.setup(phone, password);
-               await this.router.navigateByUrl('/change-password');
+               await this.auth.setup(controlPhoneNumber(phone), password);
+               await this.router.navigateByUrl(
+                  '/change-password',
+                  completedControlForm
+               );
             } catch (error) {
                this.errorKey.set(
                   error instanceof ControlAuthError

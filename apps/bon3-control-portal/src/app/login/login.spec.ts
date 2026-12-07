@@ -1,3 +1,4 @@
+import { completedControlForm } from '../auth/utils/control-auth-navigation';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -54,7 +55,7 @@ describe('Login', () => {
       });
       await fixture.componentInstance.submit();
       expect(authMock.login).toHaveBeenCalledWith('09121234567', 'password');
-      expect(navigate).toHaveBeenCalledWith('/dashboard');
+      expect(navigate).toHaveBeenCalledWith('/dashboard', completedControlForm);
       expect(fixture.componentInstance.loading()).toBe(false);
    });
 
@@ -75,12 +76,36 @@ describe('Login', () => {
 
       const submission = fixture.componentInstance.submit();
       await vi.waitFor(() =>
-         expect(router.navigateByUrl).toHaveBeenCalledWith('/dashboard')
+         expect(router.navigateByUrl).toHaveBeenCalledWith(
+            '/dashboard',
+            completedControlForm
+         )
       );
 
       expect(fixture.componentInstance.loading()).toBe(false);
       resolveNavigation?.(true);
       await submission;
+   });
+
+   it('reveals and masks the same native password input without submitting', async () => {
+      const fixture = TestBed.createComponent(Login);
+      await fixture.whenStable();
+      const host: HTMLElement = fixture.nativeElement;
+      const field = host.querySelector<HTMLInputElement>('#login-password')!;
+      const toggle = host.querySelector<HTMLButtonElement>('.login-reveal')!;
+      field.value = 'example-password';
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      toggle.click();
+      await fixture.whenStable();
+      expect(field.type).toBe('text');
+      expect(toggle.getAttribute('aria-pressed')).toBe('true');
+      expect(field.autocomplete).toBe('current-password');
+      toggle.click();
+      await fixture.whenStable();
+      expect(field.type).toBe('password');
+      expect(field.value).toBe('example-password');
+      expect(host.querySelector('#login-password')).toBe(field);
+      expect(authMock.login).not.toHaveBeenCalled();
    });
 
    it('shows localized auth error key after failed login', async () => {
@@ -93,6 +118,17 @@ describe('Login', () => {
          password: 'password'
       });
       await fixture.componentInstance.submit();
-      expect(fixture.componentInstance.errorKey()).toBe('control.login.failed');
+      await fixture.whenStable();
+      const host: HTMLElement = fixture.nativeElement;
+      const field = host.querySelector<HTMLInputElement>('#login-password')!;
+      expect(host.querySelector('[role="alert"]')?.textContent).toContain(
+         'control.auth.invalid_credentials'
+      );
+      expect(field.getAttribute('aria-describedby')).toBe('login-error');
+      field.value = 'corrected-password';
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      await fixture.whenStable();
+      expect(host.querySelector('[role="alert"]')).toBeNull();
+      expect(field.hasAttribute('aria-describedby')).toBe(false);
    });
 });

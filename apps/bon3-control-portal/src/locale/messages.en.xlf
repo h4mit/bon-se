@@ -462,6 +462,18 @@
         <source>رمز عبور فعلی درست نیست.</source>
         <target state="translated">The current password is incorrect.</target>
       </trans-unit>
+      <trans-unit id="control.auth.show_password" datatype="html">
+        <source>نمایش رمز عبور</source>
+        <target state="translated">Show password</target>
+      </trans-unit>
+      <trans-unit id="control.auth.hide_password" datatype="html">
+        <source>پنهان کردن رمز عبور</source>
+        <target state="translated">Hide password</target>
+      </trans-unit>
+      <trans-unit id="control.auth.invalid_credentials" datatype="html">
+        <source>شماره موبایل یا رمز عبور درست نیست. اطلاعات ورود را بررسی کنید.</source>
+        <target state="translated">The mobile number or password is incorrect. Check your details and try again.</target>
+      </trans-unit>
       <trans-unit id="control.password.mismatch" datatype="html">
         <source>رمز عبور جدید و تکرار آن یکسان نیستند.</source>
         <target state="translated">The new password and its confirmation do not match.</target>

@@ -1,11 +1,18 @@
 <div class="auth-layout">
    <div class="auth-workspace">
       <header class="auth-masthead">
-         <span
+         <img
+            class="auth-symbol"
+            src="/logos/Bon3-Symbol.svg"
+            alt=""
+            width="58"
+            height="39"
+         />
+         <img
             class="auth-wordmark"
-            role="img"
-            [attr.aria-label]="i18n.t('control.brand.name')"
-         ></span>
+            [src]="wordmark"
+            [alt]="i18n.t('control.brand.name')"
+         />
       </header>
 
       <section id="control-auth" aria-labelledby="auth-heading">

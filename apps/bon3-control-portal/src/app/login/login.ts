@@ -16,18 +16,26 @@ import {
 import { Bon3Field } from '@bon3/design-system/angular/field';
 import { Router } from '@angular/router';
 import { LocalizationService } from '@bon3/core';
+import {
+   CONTROL_MOBILE_PATTERN,
+   controlPhoneNumber
+} from '../auth/utils/control-phone';
 import { AuthFrame } from '../auth/components/auth-frame';
 import {
    ControlAuthError,
    ControlAuthService
 } from '../auth/services/control-auth.service';
 import { ControlPortalSelectionService } from '../services/control-portal-selection.service';
-import { controlLandingRoute } from '../auth/utils/control-auth-navigation';
+import {
+   completedControlForm,
+   controlLandingRoute
+} from '../auth/utils/control-auth-navigation';
 
 @Component({
    imports: [AuthFrame, Bon3Field, FormField],
    selector: 'mcp-login',
    templateUrl: './login.html',
+   styleUrl: './login.scss',
    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class Login {
@@ -38,11 +46,12 @@ export class Login {
 
    readonly loading = signal(false);
    readonly submitted = signal(false);
+   readonly passwordVisible = signal(false);
    readonly errorKey = signal<string | null>(null);
    readonly model = signal({ phone: '', password: '' });
    readonly loginForm = form(this.model, path => {
       required(path.phone);
-      pattern(path.phone, /^09\d{9}$/);
+      pattern(path.phone, CONTROL_MOBILE_PATTERN);
       required(path.password);
       minLength(path.password, 8);
    });
@@ -52,6 +61,10 @@ export class Login {
 
    text(key: string): string {
       return this.i18n.t(key);
+   }
+
+   togglePassword(): void {
+      this.passwordVisible.update(visible => !visible);
    }
 
    fieldError(field: 'phone' | 'password'): string | null {
@@ -72,23 +85,27 @@ export class Login {
       let destination: string | null = null;
       await submitForm(this.loginForm, async () => {
          this.loading.set(true);
+         const { phone, password } = this.model();
          try {
-            const { phone, password } = this.model();
-            await this.auth.login(phone, password);
+            await this.auth.login(controlPhoneNumber(phone), password);
             destination = controlLandingRoute(
                this.auth.profile(),
                this.portalSelection.selectedPortalName()
             );
          } catch (error) {
-            this.errorKey.set(
-               error instanceof ControlAuthError
-                  ? error.i18nKey
-                  : 'error.unexpected'
-            );
+            const current = this.model();
+            if (current.phone === phone && current.password === password) {
+               this.errorKey.set(
+                  error instanceof ControlAuthError
+                     ? error.i18nKey
+                     : 'error.unexpected'
+               );
+            }
          } finally {
             this.loading.set(false);
          }
       });
-      if (destination) await this.router.navigateByUrl(destination);
+      if (destination)
+         await this.router.navigateByUrl(destination, completedControlForm);
    }
 }

@@ -20,6 +20,11 @@ export const controlSessionGuard: CanActivateFn = async () => {
 export const controlSetupPendingGuard: CanActivateFn = async () => {
    const auth = inject(ControlAuthService);
    const router = inject(Router);
+   if (auth.profile()?.mustChangePassword && (await auth.ensureSession())) {
+      if (auth.profile()?.mustChangePassword) {
+         return router.parseUrl('/change-password');
+      }
+   }
    return (await auth.setupAvailable()) ? router.parseUrl('/setup') : true;
 };
 
