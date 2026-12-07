@@ -1,3 +1,4 @@
+import { fieldEntry } from './field-preview';
 import type { ComponentKey } from './types/catalog.types';
 
 export const mark = new URL(
@@ -28,22 +29,7 @@ export const catalog = {
       ],
       sample: '<bon3-button variant="primary">Continue</bon3-button>'
    },
-   field: {
-      title: ['Field', 'فیلد فرم'],
-      group: ['Forms', 'فرم‌ها'],
-      glyph: 'field',
-      detail: [
-         'Connect a visible label and helpful instructions to a native form control.',
-         'عنوان قابل‌مشاهده و راهنما را به کنترل بومی فرم متصل کنید.'
-      ],
-      attrs: [
-         ['label', 'slot'],
-         ['default', 'slot · input, textarea, select'],
-         ['hint', 'slot']
-      ],
-      sample:
-         '<bon3-field>\n  <label slot="label" for="amount">Amount</label>\n  <input id="amount" inputmode="decimal" aria-describedby="amount-hint">\n  <span slot="hint" id="amount-hint">Enter the transfer amount.</span>\n</bon3-field>'
-   },
+   field: fieldEntry,
    alert: {
       title: ['Alert', 'پیام وضعیت'],
       group: ['Feedback', 'بازخورد'],

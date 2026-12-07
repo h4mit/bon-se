@@ -11,3 +11,13 @@ export interface PlaygroundContext {
    codePanel(source: string, label: string): TemplateResult;
    pageIntro(id: string, description: string, group: string): TemplateResult;
 }
+
+export interface PreviewState {
+   rtl: boolean;
+   variant: string;
+   disabled: boolean;
+   acknowledged: boolean;
+   navSelected: number;
+   invalidField: boolean;
+   exampleKind: 'app' | 'widget';
+}

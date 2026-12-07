@@ -8,6 +8,11 @@
    --b3-surface: var(--color-surface, #fff);
    --b3-canvas: var(--color-bg, #f4f7fa);
    --b3-border: var(--border, #cbd5e1);
+   --b3-field-border: color-mix(
+      in srgb,
+      var(--b3-muted) 78%,
+      var(--b3-surface)
+   );
    --b3-focus: var(--color-primary-500, #2266aa);
    --b3-info: #1c5792;
    --b3-success: #166845;

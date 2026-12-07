@@ -34,7 +34,7 @@ Host Angular components use a standalone directive for each element they render,
 | Element                                                    | Interaction                                                                                                                                              |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `bon3-button`                                              | Native button with primary, secondary, ghost and danger variants. An enabled activation emits `bon3-press`. Use a native submit button to submit a form. |
-| `bon3-field`                                               | Layout for a native input, select or textarea with a labelled control and optional hint. The owning form handles validity, autofill and submission.      |
+| `bon3-field`                                               | Layout for a labelled native input, select or textarea with hint and error slots. The form handles validity, autofill and submission.                    |
 | `bon3-card`                                                | Groups related information with an optional heading and actions.                                                                                         |
 | `bon3-alert`                                               | Localized status message with info, success, warning and error variants. A closable alert emits `bon3-close`. The owner dismisses it.                    |
 | `bon3-icon`                                                | Decorative icons for home, card, transfer, user and grid. Actions need a text label.                                                                     |
@@ -44,4 +44,10 @@ Host Angular components use a standalone directive for each element they render,
 
 The host changes semantic tokens such as `--b3-primary`, `--b3-surface`, `--b3-text`, `--b3-muted` and `--b3-focus` through its palette. The components inherit these values across shadow roots. `data-theme="dark"` selects the dark palette. `dir="rtl"` and logical CSS properties align content without reversing the source or tab order. [Lit styling](https://lit.dev/docs/components/styles/)
 
-The catalog takes inspiration from the way Backbase documents components, design tokens, theming and accessibility for banking products. The component implementations and visual assets belong to this project. [Backbase Design System](https://designsystem.backbase.com/)
+The Backbase Design System is the reference for banking interface patterns in Bon3, including form structure, action hierarchy and validation feedback. Bon3 implements those patterns with its own components, visual identity and Persian and English layouts. [Backbase Design System](https://designsystem.backbase.com/)
+
+## Authentication forms
+
+Bon3 keeps the label, input and feedback in the form's light DOM. Use a visible label linked with `for` and `id`, a native telephone or password input, and the appropriate `autocomplete` value. Native submit buttons preserve keyboard submission. [Backbase Input Text](https://designsystem.backbase.com/latest/components/web/input-text-lxXHM1co) · [Input Password](https://designsystem.backbase.com/latest/components/web/input-password-pLjx6moJ) · [Button](https://designsystem.backbase.com/latest/components/web/button-rc5AvJme)
+
+Use `slot="hint"` for guidance. When the form reports a validation error, set `aria-invalid="true"` on the control, render a specific message in `slot="error"`, and link its ID with `aria-describedby`. The catalog's Field example demonstrates validation when leaving the amount empty and clears the error when a valid amount is entered. [Backbase Input Validation Message](https://designsystem.backbase.com/latest/components/web/input-validation-message-OVZ0TPvO)
