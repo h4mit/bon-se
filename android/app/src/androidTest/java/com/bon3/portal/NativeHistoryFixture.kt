@@ -36,6 +36,7 @@ internal fun loadHistoryFixture(activity: MainActivity, webView: WebView) {
     assertTrue("Local fixture did not load", loaded.await(5, TimeUnit.SECONDS))
     instrumentation.runOnMainSync {
         activity.findViewById<View>(R.id.native_offline).visibility = View.GONE
+        activity.findViewById<View>(R.id.native_portal_loading).visibility = View.GONE
         webView.visibility = View.VISIBLE
     }
     onView(withId(webView.id)).perform(click())

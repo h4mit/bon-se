@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/native_portal_loading"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bon3_launch_background"
+    android:clickable="true"
+    android:gravity="center"
+    android:importantForAccessibility="no"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <ImageView
+        android:layout_width="84dp"
+        android:layout_height="56dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/bon3_symbol" />
+
+    <TextView
+        android:id="@+id/native_portal_loading_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:accessibilityLiveRegion="polite"
+        android:fontFamily="@font/yekan_bakh_fa_num_semibold"
+        android:gravity="center"
+        android:importantForAccessibility="yes"
+        android:text="@string/portal_loading"
+        android:textColor="@color/bon3_symbol_ink"
+        android:textDirection="firstStrong"
+        android:textSize="20sp" />
+</LinearLayout>

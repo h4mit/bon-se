@@ -48,7 +48,7 @@ class MainActivity : BridgeActivity() {
         registerPlugin(WidgetSecureStoragePlugin::class.java)
         super.onCreate(savedInstanceState)
 
-        offlineView = NativeOfflineView(this) { updateConnectivity(retryRequested = true) }
+        offlineView = NativeOfflineView(findViewById(android.R.id.content)) { updateConnectivity(retryRequested = true) }
         installBackNavigation { offlineView.isVisible }
         network = NativeNetworkMonitor(this) { updateConnectivity(retryRequested = false) }
         contentResolver.registerContentObserver(
@@ -123,6 +123,7 @@ class MainActivity : BridgeActivity() {
         if (!isDestroyed && ::network.isInitialized) {
             retrying = false
             documentFailure = null
+            offlineView.portalReady()
             render(isUsbDebuggingBlocked(), network.hasValidatedInternet())
         }
     }
@@ -131,7 +132,7 @@ class MainActivity : BridgeActivity() {
         offlineView.render(debugging, !online, documentFailure, retrying)
         bridge?.webView?.apply {
             visibility = if (offlineView.isVisible) View.INVISIBLE else View.VISIBLE
-            importantForAccessibility = if (offlineView.isVisible) {
+            importantForAccessibility = if (offlineView.coversPortal) {
                 View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             } else {
                 View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
