@@ -54,7 +54,9 @@ describe('MetatiAuthClient', () => {
          }
       });
       const options = jest.mocked(global.fetch).mock.calls[0][1];
-      expect(new Headers(options?.headers).has('authorization')).toBe(false);
+      const headers = new Headers(options?.headers);
+      expect(headers.get('x-bon3-client')).toBe('control');
+      expect(headers.has('authorization')).toBe(false);
    });
 
    it('maps the internal challenge to the Metati challenge id', async () => {

@@ -474,7 +474,7 @@ pnpm run dev
 
 فایل نمونه قابل تحویل:
 
-`docs/operations/metabase-control.production.env.example`
+[نمونهٔ تنظیمات تولید Bon3 Control](bon3-control.production.env.example)
 
 ماتریس کامل هر سه محیط و فایل‌های نمونه در
 [`environments.md`](./environments.md) قرار دارد.

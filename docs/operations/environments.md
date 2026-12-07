@@ -49,17 +49,21 @@ Backend از `BON3_ENVIRONMENT` استفاده می‌کند:
 - `production`: validation سخت‌گیرانه و Swagger خاموش.
 
 برای نصب تازه سه فایل `env/bon3-control.env`، `env/bon3-control-portal.env` و
-`env/portal-shell.env` را با تنظیمات همان محیط بسازید. نمونه‌های زیر قالب
-مقادیر را نشان می‌دهند. هنگام استفاده از آن‌ها پیشوند کلیدهای محصول را از
-`METABASE_` به `BON3_` تبدیل کنید و secretها را از secret manager بگیرید.
-برای MongoDB یک دیتابیس تازه انتخاب کنید و ایندکس‌های عملیاتی را پیش از شروع
-به کار بسازید.
+`env/portal-shell.env` را با تنظیمات همان محیط بسازید. برای BFF، نمونهٔ همان محیط را در `env/bon3-control.env` کپی کنید.
 
-- `metabase-control.development.env.example`
-- `metabase-control.stage.env.example`
-- `metabase-control.production.env.example`
+- [توسعه](bon3-control.development.env.example)
+- [استیج](bon3-control.stage.env.example)
+- [تولید](bon3-control.production.env.example)
 
-برای متغیرهای جایگزین احراز هویت و ذخیره‌سازی در هر سه محیط، [تنظیمات providerها](../keycloak/README.md) و [قرارداد S3](../metadoc/README.md) را روی فایل‌های مدیریت‌شدهٔ عملیات اعمال کنید.
+مقدارهای داخل `<…>` را پیش از اجرا جایگزین کنید. برای هر نصب، دو مقدار مستقل
+برای `BON3_AUTH_SECRET` و `BON3_GATEWAY_SHARED_SECRET` با `openssl rand -base64 48`
+و کلید `BON3_TOKEN_ENCRYPTION_KEY` را با `openssl rand -base64 32` تولید کنید.
+secret کلاینت realm، کلیدهای دسترسی bucket خصوصی، اطلاعات MongoDB و URL کامل Redis
+را از مالک سرویس یا secret manager همان محیط بگیرید. دامنه‌ها، شبکه‌های مجاز،
+نام replica set و تعداد پراکسی‌های مورد اعتماد را با استقرار تطبیق دهید.
+برای MongoDB دیتابیس تازه انتخاب کنید و [ایندکس‌ها](mongodb-indexes.md) را بسازید.
+نصب محلی با کانتینرها و تولید خودکار کلیدها در [راهنمای عملیات](README.md) آمده است.
+[تنظیمات Keycloak](../keycloak/README.md) و [تنظیمات S3](../metadoc/README.md) جزئیات اتصال را دارند.
 
 در stage و production مقدار `NODE_ENV=production` باقی می‌ماند تا dependencyها
 در حالت production اجرا شوند؛ تمایز deployment با `BON3_ENVIRONMENT` است.

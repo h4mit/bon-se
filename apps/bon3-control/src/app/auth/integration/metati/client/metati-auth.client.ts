@@ -95,7 +95,7 @@ export class MetatiAuthClient {
                'content-type': 'application/json',
                'x-accept-language': currentRequestLanguage(),
                'x-request-id': currentRequestId() ?? randomUUID(),
-               'x-metabase-client': 'control'
+               'x-bon3-client': 'control'
             },
             body: JSON.stringify(body)
          });
