@@ -4,6 +4,9 @@
       <form #authForm (submit)="submit($event, authForm)">
          <fieldset [disabled]="busy()">
             @for (field of form().fields; track field.name) {
+               @let hasPasswordPolicy =
+                  field.name === 'password' &&
+                  field.autocomplete === 'new-password';
                <div
                   class="auth-field"
                   [class.password-field]="field.type === 'password'"
@@ -15,6 +18,9 @@
                         [name]="field.name"
                         [type]="field.type"
                         [attr.autocomplete]="field.autocomplete"
+                        [attr.aria-description]="
+                           hasPasswordPolicy ? text.passwordPolicy : null
+                        "
                         [attr.spellcheck]="
                            field.type === 'password' ? 'false' : null
                         "
@@ -69,10 +75,7 @@
                         </svg>
                      </button>
                   }
-                  @if (
-                     field.name === 'password' &&
-                     field.autocomplete === 'new-password'
-                  ) {
+                  @if (hasPasswordPolicy) {
                      <small>{{ text.passwordPolicy }}</small>
                   }
                </div>

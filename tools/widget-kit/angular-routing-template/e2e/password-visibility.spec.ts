@@ -24,6 +24,9 @@ test.describe('authentication password visibility', () => {
       const [first, second] = await toggles.all();
       await password.fill('Example!123');
       await confirmation.fill('Example!123');
+      await expect(password).toHaveAccessibleDescription(
+         await widget.locator('small').innerText()
+      );
       await first.focus();
       await first.press('Space');
       await expect(first).toBeFocused();
