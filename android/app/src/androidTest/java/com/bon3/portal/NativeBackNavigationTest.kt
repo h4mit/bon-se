@@ -39,6 +39,7 @@ class NativeBackNavigationTest {
     @Test
     fun backNavigatesHistoryButNeverBehindNativeRecoveryScreen() = withHistoryActivity { activity, webView ->
         evaluate(webView, "history.replaceState(1, '', '/partner/fa/dashboard?next=/partner/fa/login'); history.pushState(2, '', '/second'); history.state")
+        awaitNavigableHistory(webView)
         instrumentation.runOnMainSync {
             assertTrue(webView.canGoBack())
             activity.findViewById<View>(R.id.native_offline).visibility = View.VISIBLE
@@ -82,6 +83,7 @@ class NativeBackNavigationTest {
     }
 
     private fun assertBackExits(activity: MainActivity, webView: WebView) {
+        awaitNavigableHistory(webView)
         instrumentation.runOnMainSync {
             activity.findViewById<View>(R.id.native_offline).visibility = View.GONE
             assertTrue(webView.canGoBack())

@@ -1,6 +1,7 @@
 package com.bon3.portal
 
 import android.view.View
+import android.os.SystemClock
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -36,7 +37,23 @@ internal fun loadHistoryFixture(activity: MainActivity, webView: WebView) {
     instrumentation.runOnMainSync {
         activity.findViewById<View>(R.id.native_offline).visibility = View.GONE
         webView.visibility = View.VISIBLE
-        webView.clearHistory()
     }
     onView(withId(webView.id)).perform(click())
+}
+
+internal fun awaitNavigableHistory(webView: WebView) {
+    val instrumentation = InstrumentationRegistry.getInstrumentation()
+    val deadline = SystemClock.uptimeMillis() + 5000
+    var navigable = false
+    while (!navigable && SystemClock.uptimeMillis() < deadline) {
+        instrumentation.runOnMainSync {
+            val history = webView.copyBackForwardList()
+            val index = history.currentIndex
+            navigable = webView.canGoBack() && index > 0 &&
+                history.currentItem?.url?.startsWith("https://native-back.test/") == true &&
+                history.getItemAtIndex(index - 1)?.url?.startsWith("https://native-back.test/") == true
+        }
+        if (!navigable) SystemClock.sleep(50)
+    }
+    assertTrue("Two fixture entries must reach the native history", navigable)
 }
