@@ -1,0 +1,119 @@
+gitops:update:
+   stage: gitops
+   interruptible: false
+   resource_group: bon3-production-release
+   rules:
+      - if: '$PIPELINE_PROJECT == "android-release"'
+        when: never
+      - if: '$GITOPS_PROJECT'
+   variables:
+      GITOPS_BRANCH: main
+   script:
+      - |
+         set -euo pipefail
+         gitlab_ca=()
+         if [[ -n "${CI_SERVER_TLS_CA_FILE:-}" ]]; then
+           gitlab_ca+=(--mount "type=bind,src=$CI_SERVER_TLS_CA_FILE,dst=/tmp/gitlab-ca.pem,readonly" -e NODE_EXTRA_CA_CERTS=/tmp/gitlab-ca.pem)
+         fi
+         docker run --rm "${gitlab_ca[@]}" \
+           -v "$CI_PROJECT_DIR:/workspace:ro" \
+           -w /workspace \
+           -e GITOPS_TOKEN -e GITOPS_PROJECT -e GITOPS_BRANCH \
+           -e CI_API_V4_URL -e CI_PIPELINE_URL -e IMAGE_REGISTRY_PREFIX \
+           "$NODE_IMAGE" node tools/release/update-gitops.mjs
+
+image:bon3-control:
+   extends: .image
+   resource_group: bon3-production-release
+   variables:
+      RELEASE_APP: bon3-control
+      IMAGE_NAME: bon3-control
+      NX_PROJECT: bon3-control
+      TAG_PREFIX: bon3-control-v
+      DOCKERFILE: apps/bon3-control/Dockerfile
+   rules:
+      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && ($PIPELINE_PROJECT == "bon3-control" || $PIPELINE_PROJECT == "all")'
+      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $PIPELINE_PROJECT == "auto"'
+        changes:
+           - apps/bon3-control/**/*
+           - libs/control/contracts/**/*
+           - libs/control/validators/**/*
+           - tools/workspace-tools/**/*
+           - tools/release/build-image-artifacts.sh
+           - package.json
+           - pnpm-lock.yaml
+           - pnpm-workspace.yaml
+           - patches/**/*
+           - nx.json
+           - tsconfig*.json
+           - .npmrc
+           - .dockerignore
+
+image:portal-shell:
+   extends: .image
+   resource_group: bon3-production-release
+   variables:
+      RELEASE_APP: bon3-portal
+      IMAGE_NAME: bon3-portal
+      NX_PROJECT: portal-shell
+      TAG_PREFIX: bon3-portal-v
+      DOCKERFILE: apps/portal-shell/Dockerfile
+   rules:
+      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && ($PIPELINE_PROJECT == "portal-shell" || $PIPELINE_PROJECT == "all")'
+      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $PIPELINE_PROJECT == "auto"'
+        changes:
+           - apps/portal-shell/**/*
+           - libs/control/client/**/*
+           - libs/control/contracts/**/*
+           - libs/platform/core/**/*
+           - libs/platform/design-system/**/*
+           - libs/platform/features/dashboard/**/*
+           - libs/platform/features/transfers/**/*
+           - libs/platform/portal-runtime/**/*
+           - libs/platform/shell/**/*
+           - libs/platform/ui/**/*
+           - libs/platform/widget-runtime/**/*
+           - tools/widget-runtime/**/*
+           - tools/workspace-tools/**/*
+           - tools/release/build-image-artifacts.sh
+           - package.json
+           - pnpm-lock.yaml
+           - pnpm-workspace.yaml
+           - patches/**/*
+           - nx.json
+           - tsconfig*.json
+           - .npmrc
+           - .dockerignore
+
+image:bon3-control-portal:
+   extends: .image
+   resource_group: bon3-production-release
+   variables:
+      RELEASE_APP: bon3-control-portal
+      IMAGE_NAME: bon3-control-portal
+      NX_PROJECT: bon3-control-portal
+      TAG_PREFIX: bon3-control-portal-v
+      DOCKERFILE: apps/bon3-control-portal/Dockerfile
+   rules:
+      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && ($PIPELINE_PROJECT == "bon3-control-portal" || $PIPELINE_PROJECT == "all")'
+      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $PIPELINE_PROJECT == "auto"'
+        changes:
+           - apps/bon3-control-portal/**/*
+           - libs/control/client/**/*
+           - libs/control/contracts/**/*
+           - libs/platform/core/**/*
+           - libs/platform/design-system/**/*
+           - libs/platform/portal-runtime/**/*
+           - libs/platform/ui/**/*
+           - libs/platform/widget-runtime/**/*
+           - tools/widget-runtime/**/*
+           - tools/workspace-tools/**/*
+           - tools/release/build-image-artifacts.sh
+           - package.json
+           - pnpm-lock.yaml
+           - pnpm-workspace.yaml
+           - patches/**/*
+           - nx.json
+           - tsconfig*.json
+           - .npmrc
+           - .dockerignore

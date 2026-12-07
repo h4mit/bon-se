@@ -1,0 +1,31 @@
+spec:
+   inputs:
+      portal:
+         type: string
+         options: [bon3, bon3-partner]
+---
+android:release:
+   stage: image
+   tags: [bon3-android-signing]
+   needs: []
+   interruptible: false
+   variables:
+      GIT_STRATEGY: clone
+      NX_DAEMON: 'false'
+      NX_NO_CLOUD: 'true'
+      HUSKY: '0'
+   rules:
+      - if: '$CI_PIPELINE_SOURCE == "web" && $CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $PIPELINE_PROJECT == "android-release"'
+   environment:
+      name: android-signing/$[[ inputs.portal ]]
+      action: prepare
+   script:
+      - bash tools/mobile/ci-android-release.sh '$[[ inputs.portal ]]'
+   artifacts:
+      name: 'android-$[[ inputs.portal ]]-$CI_COMMIT_SHA'
+      access: developer
+      expire_in: 7 days
+      paths:
+         - android-release/app-release.apk
+         - android-release/app-release.aab
+         - android-release/SHA256SUMS
