@@ -6,6 +6,8 @@ export const authText = {
    otp: $localize`:@@widget.auth.otp:کد تأیید پنج‌رقمی`,
    newPassword: $localize`:@@widget.auth.newPassword:رمز عبور جدید`,
    password: $localize`:@@widget.auth.password:رمز عبور`,
+   showPassword: $localize`:@@widget.auth.showPassword:نمایش رمز عبور`,
+   hidePassword: $localize`:@@widget.auth.hidePassword:پنهان کردن رمز عبور`,
    confirm: $localize`:@@widget.auth.confirm:تکرار رمز عبور جدید`,
    username: $localize`:@@widget.auth.username:نام کاربری`,
    phone: $localize`:@@widget.auth.phone:شماره موبایل`,

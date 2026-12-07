@@ -4,26 +4,78 @@
       <form #authForm (submit)="submit($event, authForm)">
          <fieldset [disabled]="busy()">
             @for (field of form().fields; track field.name) {
-               <label>
-                  {{ field.label }}
-                  <input
-                     [name]="field.name"
-                     [type]="field.type"
-                     [attr.autocomplete]="field.autocomplete"
-                     [attr.inputmode]="field.numeric ? 'numeric' : null"
-                     [minLength]="field.min"
-                     [maxLength]="field.max"
-                     [attr.pattern]="field.pattern ?? null"
-                     required
-                     dir="ltr"
-                  />
+               <div
+                  class="auth-field"
+                  [class.password-field]="field.type === 'password'"
+               >
+                  <label>
+                     {{ field.label }}
+                     <input
+                        #control
+                        [name]="field.name"
+                        [type]="field.type"
+                        [attr.autocomplete]="field.autocomplete"
+                        [attr.spellcheck]="
+                           field.type === 'password' ? 'false' : null
+                        "
+                        [attr.autocapitalize]="
+                           field.type === 'password' ? 'off' : null
+                        "
+                        [attr.autocorrect]="
+                           field.type === 'password' ? 'off' : null
+                        "
+                        [attr.inputmode]="field.numeric ? 'numeric' : null"
+                        [minLength]="field.min"
+                        [maxLength]="field.max"
+                        [attr.pattern]="field.pattern ?? null"
+                        required
+                        dir="ltr"
+                     />
+                  </label>
+                  @if (field.type === 'password') {
+                     <button
+                        type="button"
+                        class="password-toggle"
+                        [attr.aria-label]="text.showPassword"
+                        [attr.aria-description]="field.label"
+                        [attr.aria-pressed]="control.type === 'text'"
+                        [title]="
+                           control.type === 'password'
+                              ? text.showPassword
+                              : text.hidePassword
+                        "
+                        (click)="
+                           control.type =
+                              control.type === 'password' ? 'text' : 'password'
+                        "
+                     >
+                        <svg
+                           aria-hidden="true"
+                           focusable="false"
+                           viewBox="0 0 24 24"
+                           fill="none"
+                           stroke="currentColor"
+                           stroke-width="1.75"
+                           stroke-linecap="round"
+                           stroke-linejoin="round"
+                        >
+                           <path
+                              d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12Z"
+                           />
+                           <circle cx="12" cy="12" r="3" />
+                           @if (control.type === 'text') {
+                              <path d="m3 3 18 18" />
+                           }
+                        </svg>
+                     </button>
+                  }
                   @if (
                      field.name === 'password' &&
                      field.autocomplete === 'new-password'
                   ) {
                      <small>{{ text.passwordPolicy }}</small>
                   }
-               </label>
+               </div>
             }
             <button type="submit">{{ text.submit }}</button>
          </fieldset>

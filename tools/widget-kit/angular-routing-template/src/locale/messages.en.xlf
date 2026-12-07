@@ -9,6 +9,8 @@
       <trans-unit id="widget.auth.otp"><source>کد تأیید پنج‌رقمی</source><target>Five-digit verification code</target></trans-unit>
       <trans-unit id="widget.auth.newPassword"><source>رمز عبور جدید</source><target>New password</target></trans-unit>
       <trans-unit id="widget.auth.password"><source>رمز عبور</source><target>Password</target></trans-unit>
+      <trans-unit id="widget.auth.showPassword"><source>نمایش رمز عبور</source><target>Show password</target></trans-unit>
+      <trans-unit id="widget.auth.hidePassword"><source>پنهان کردن رمز عبور</source><target>Hide password</target></trans-unit>
       <trans-unit id="widget.auth.confirm"><source>تکرار رمز عبور جدید</source><target>Confirm new password</target></trans-unit>
       <trans-unit id="widget.auth.username"><source>نام کاربری</source><target>Username</target></trans-unit>
       <trans-unit id="widget.auth.phone"><source>شماره موبایل</source><target>Mobile number</target></trans-unit>
