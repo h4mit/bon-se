@@ -1,0 +1,60 @@
+@import '@bon3/ui/lib/fonts/yekan-bakh-fa-num/yekan-bakh-fa-num.css';
+:root {
+   color-scheme: light;
+   --color-primary: #29405f;
+   --app-font-family:
+      'Yekan Bakh FaNum', Inter, system-ui, -apple-system, 'Segoe UI',
+      sans-serif;
+   --app-font-scale: 1;
+   font-family: var(--app-font-family);
+   font-size: calc(16px * var(--app-font-scale));
+}
+
+html {
+   scroll-behavior: smooth;
+}
+
+* {
+   box-sizing: border-box;
+   scrollbar-color: var(--color-border, #cbd5e1) transparent;
+   scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+   width: 6px;
+   height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+   background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+   border-radius: 999px;
+   background: var(--color-border, #cbd5e1);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+   background: var(--color-muted, #94a3b8);
+}
+
+body {
+   margin: 0;
+   min-width: 320px;
+   background: #f3f6fb;
+   color: #121926;
+}
+
+input {
+   font: inherit;
+}
+
+a {
+   text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+   html {
+      scroll-behavior: auto;
+   }
+}

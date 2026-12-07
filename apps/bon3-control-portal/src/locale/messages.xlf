@@ -2144,6 +2144,55 @@
           <context context-type="linenumber">37</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="control.auth.login_heading" datatype="html">
+        <source>ورود به پنل مدیریت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-auth.ts</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.auth.login_description" datatype="html">
+        <source>شماره موبایل و رمز عبور خود را وارد کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-auth.ts</context>
+          <context context-type="linenumber">3</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.auth.setup_heading" datatype="html">
+        <source>ایجاد اولین مدیر کل</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-auth.ts</context>
+          <context context-type="linenumber">4</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.auth.setup_description" datatype="html">
+        <source>راه‌اندازی اولیه فقط یک‌بار انجام می‌شود.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-auth.ts</context>
+          <context context-type="linenumber">5</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.auth.setup_submit" datatype="html">
+        <source>ایجاد مدیر کل</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-auth.ts</context>
+          <context context-type="linenumber">6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.auth.password_description" datatype="html">
+        <source>برای ادامه، رمز عبور اولیه را تغییر دهید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-auth.ts</context>
+          <context context-type="linenumber">7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.password.current_invalid" datatype="html">
+        <source>رمز عبور فعلی درست نیست.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-auth.ts</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="control.login.brand_aria" datatype="html">
         <source>هویت کنترل بن سه</source>
         <context-group purpose="location">

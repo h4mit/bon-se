@@ -1,0 +1,138 @@
+button,
+.button-navlink,
+.btn-primary,
+.primary-action,
+.action-primary,
+.action-edit,
+.save-btn,
+.btn-danger,
+.btn-delete,
+.action-danger,
+.btn-cancel,
+.action-ghost {
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   gap: 6px;
+   border: 1px solid transparent;
+   padding: 0 16px;
+   background: #29405f;
+   color: #fff;
+   cursor: pointer;
+   font-weight: 800;
+   min-height: 42px;
+   border-radius: 8px;
+   font: inherit;
+   text-decoration: none;
+   user-select: none;
+   box-sizing: border-box;
+   transition:
+      all 0.18s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.18s ease;
+}
+
+button:hover:not(:disabled),
+.button-navlink:hover:not(:disabled),
+.btn-primary:hover:not(:disabled),
+.primary-action:hover:not(:disabled),
+.action-edit:hover:not(:disabled),
+.save-btn:hover:not(:disabled),
+.btn-danger:hover:not(:disabled),
+.btn-delete:hover:not(:disabled),
+.action-danger:hover:not(:disabled),
+.btn-cancel:hover:not(:disabled),
+.action-ghost:hover:not(:disabled) {
+   background: #1f304a;
+   transform: translateY(-1px);
+   box-shadow: 0 4px 12px rgba(41, 64, 95, 0.18);
+}
+
+button:active:not(:disabled),
+.button-navlink:active:not(:disabled),
+.btn-primary:active:not(:disabled),
+.primary-action:active:not(:disabled),
+.action-edit:active:not(:disabled),
+.save-btn:active:not(:disabled),
+.btn-danger:active:not(:disabled),
+.btn-delete:active:not(:disabled),
+.action-danger:active:not(:disabled),
+.btn-cancel:active:not(:disabled),
+.action-ghost:active:not(:disabled) {
+   transform: translateY(0);
+   box-shadow: 0 1px 2px rgba(41, 64, 95, 0.12);
+}
+
+button:disabled,
+button[disabled],
+.button-navlink:disabled,
+.btn-primary:disabled,
+.primary-action:disabled,
+.action-primary:disabled,
+.action-edit:disabled,
+.save-btn:disabled,
+.btn-danger:disabled,
+.btn-delete:disabled,
+.action-danger:disabled,
+.btn-cancel:disabled,
+.action-ghost:disabled {
+   cursor: not-allowed;
+   opacity: 0.55;
+   transform: none !important;
+   box-shadow: none !important;
+   pointer-events: none;
+}
+
+/* --- Primary / Submit Actions --- */
+button.btn-primary,
+.btn-primary,
+.primary-action,
+.action-edit,
+.save-btn,
+button[type='submit']:not(.btn-cancel):not(.btn-delete):not(.btn-close):not(
+      .btn-danger
+   ) {
+   background: #29405f;
+   border-color: #29405f;
+   color: #fff;
+}
+
+button.btn-primary:hover:not(:disabled),
+.btn-primary:hover:not(:disabled),
+.primary-action:hover:not(:disabled),
+.action-edit:hover:not(:disabled),
+.save-btn:hover:not(:disabled),
+button[type='submit']:not(.btn-cancel):not(.btn-delete):not(.btn-close):not(
+      .btn-danger
+   ):hover:not(:disabled) {
+   background: #1f304a;
+   border-color: #1f304a;
+   box-shadow: 0 4px 14px rgba(41, 64, 95, 0.28);
+}
+
+/* Soft Primary Action */
+.action-primary {
+   background: color-mix(
+      in srgb,
+      var(--color-primary, #29405f) 8%,
+      transparent
+   );
+   color: var(--color-primary, #29405f);
+   border-color: color-mix(
+      in srgb,
+      var(--color-primary, #29405f) 25%,
+      transparent
+   );
+}
+
+.action-primary:hover:not(:disabled) {
+   background: color-mix(
+      in srgb,
+      var(--color-primary, #29405f) 14%,
+      transparent
+   );
+   border-color: color-mix(
+      in srgb,
+      var(--color-primary, #29405f) 40%,
+      transparent
+   );
+}

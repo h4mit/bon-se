@@ -1,19 +1,10 @@
+import { inject, Injectable, signal } from '@angular/core';
+import { AuthService } from '@bon3/core';
 import type {
-   ControlLoginResponse,
    ControlUserProfile,
-   ApiEnvelope,
-   ControlSetupStatus,
    SessionState
 } from '../types/control-auth.service.types';
-import {
-   HttpClient,
-   HttpContext,
-   HttpErrorResponse,
-   HttpHeaders
-} from '@angular/common/http';
-import { inject, Injectable, signal } from '@angular/core';
-import { AuthService, SKIP_AUTH, SKIP_PORTAL_CONTEXT } from '@bon3/core';
-import { firstValueFrom } from 'rxjs';
+import { ControlAuthApi, controlAuthErrorKey } from './control-auth-api';
 
 export class ControlAuthError extends Error {
    constructor(readonly i18nKey: string) {
@@ -24,8 +15,7 @@ export class ControlAuthError extends Error {
 @Injectable({ providedIn: 'root' })
 export class ControlAuthService {
    private readonly auth = inject(AuthService);
-   private readonly http = inject(HttpClient);
-   private readonly authBaseUrl = '/api/auth';
+   private readonly api = inject(ControlAuthApi);
    private readonly profileKey = 'bon3_control_profile';
    readonly profile = signal<ControlUserProfile | null>(
       this.readStoredProfile()
@@ -35,36 +25,15 @@ export class ControlAuthService {
 
    async login(phone: string, password: string): Promise<void> {
       try {
-         const result = await firstValueFrom(
-            this.http.post<
-               ControlLoginResponse | ApiEnvelope<ControlLoginResponse>
-            >(
-               `${this.authBaseUrl}/control/login`,
-               { phone, password },
-               {
-                  context: new HttpContext().set(SKIP_AUTH, true),
-                  withCredentials: true
-               }
-            )
-         );
-         this.setProfile(this.unwrap(result));
+         this.setProfile(await this.api.login(phone, password));
       } catch (error) {
-         throw new ControlAuthError(this.resolveErrorKey(error));
+         throw new ControlAuthError(controlAuthErrorKey(error));
       }
    }
 
    async setupAvailable(): Promise<boolean> {
       try {
-         const result = await firstValueFrom(
-            this.http.get<ControlSetupStatus | ApiEnvelope<ControlSetupStatus>>(
-               `${this.authBaseUrl}/control/setup`,
-               {
-                  context: new HttpContext().set(SKIP_AUTH, true),
-                  withCredentials: true
-               }
-            )
-         );
-         return this.unwrap(result).available === true;
+         return (await this.api.setupStatus()).available === true;
       } catch {
          return false;
       }
@@ -72,21 +41,9 @@ export class ControlAuthService {
 
    async setup(phone: string, password: string): Promise<void> {
       try {
-         const result = await firstValueFrom(
-            this.http.post<
-               ControlLoginResponse | ApiEnvelope<ControlLoginResponse>
-            >(
-               `${this.authBaseUrl}/control/setup`,
-               { phone, password },
-               {
-                  context: new HttpContext().set(SKIP_AUTH, true),
-                  withCredentials: true
-               }
-            )
-         );
-         this.setProfile(this.unwrap(result));
+         this.setProfile(await this.api.setup(phone, password));
       } catch (error) {
-         throw new ControlAuthError(this.resolveErrorKey(error));
+         throw new ControlAuthError(controlAuthErrorKey(error));
       }
    }
 
@@ -108,43 +65,20 @@ export class ControlAuthService {
       currentPassword: string,
       newPassword: string
    ): Promise<void> {
-      const csrf = this.cookieValue('b3_csrf');
       try {
-         const result = await firstValueFrom(
-            this.http.put<ControlUserProfile | ApiEnvelope<ControlUserProfile>>(
-               `${this.authBaseUrl}/control/password`,
-               { currentPassword, newPassword },
-               {
-                  withCredentials: true,
-                  headers: csrf
-                     ? new HttpHeaders({ 'x-csrf-token': csrf })
-                     : undefined
-               }
-            )
+         this.setProfile(
+            await this.api.changePassword(currentPassword, newPassword)
          );
-         this.setProfile(this.unwrap(result));
       } catch (error) {
-         throw new ControlAuthError(this.resolveErrorKey(error));
+         throw new ControlAuthError(
+            controlAuthErrorKey(error, 'change-password')
+         );
       }
    }
 
    async logout(): Promise<void> {
-      const csrf = this.cookieValue('b3_csrf');
-      const headers = csrf
-         ? new HttpHeaders({ 'x-csrf-token': csrf })
-         : undefined;
       try {
-         await firstValueFrom(
-            this.http.post<{ ok: boolean }>(
-               `${this.authBaseUrl}/logout`,
-               {},
-               {
-                  context: new HttpContext().set(SKIP_PORTAL_CONTEXT, true),
-                  withCredentials: true,
-                  headers
-               }
-            )
-         );
+         await this.api.logout();
       } finally {
          this.clearProfile();
          this.auth.logout();
@@ -177,16 +111,7 @@ export class ControlAuthService {
 
    private async loadSession(): Promise<boolean> {
       try {
-         const result = await firstValueFrom(
-            this.http.get<ControlUserProfile | ApiEnvelope<ControlUserProfile>>(
-               `${this.authBaseUrl}/control/me`,
-               {
-                  context: new HttpContext().set(SKIP_AUTH, true),
-                  withCredentials: true
-               }
-            )
-         );
-         this.setProfile(this.unwrap(result));
+         this.setProfile(await this.api.me());
          return true;
       } catch {
          this.clearProfile();
@@ -204,31 +129,5 @@ export class ControlAuthService {
          localStorage.removeItem(this.profileKey);
          return null;
       }
-   }
-
-   private resolveErrorKey(error: unknown): string {
-      if (!(error instanceof HttpErrorResponse)) return 'error.unexpected';
-      if (error.status >= 500) return 'error.http.5xx';
-      if (error.status === 401) return 'control.login.failed';
-      if (error.status === 409) return 'control.setup.completed';
-      return `error.http.${error.status}`;
-   }
-
-   private unwrap<T>(response: T | ApiEnvelope<T>): T {
-      return typeof response === 'object' &&
-         response !== null &&
-         'data' in response
-         ? response.data
-         : response;
-   }
-
-   private cookieValue(name: string): string | undefined {
-      if (typeof document === 'undefined') return undefined;
-      const value = document.cookie
-         .split(';')
-         .map(part => part.trim())
-         .find(part => part.startsWith(`${name}=`));
-      if (!value) return undefined;
-      return decodeURIComponent(value.split('=').slice(1).join('='));
    }
 }

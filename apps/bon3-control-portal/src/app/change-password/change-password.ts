@@ -13,9 +13,10 @@ import {
    required,
    submit as submitForm
 } from '@angular/forms/signals';
-import { Bon3Button } from '@bon3/design-system/angular/button';
+import { Bon3Field } from '@bon3/design-system/angular/field';
 import { Router } from '@angular/router';
 import { LocalizationService } from '@bon3/core';
+import { AuthFrame } from '../auth/components/auth-frame';
 import {
    ControlAuthError,
    ControlAuthService
@@ -25,10 +26,9 @@ import { ControlPortalSelectionService } from '../services/control-portal-select
 
 @Component({
    selector: 'mcp-change-password',
-   imports: [FormField, Bon3Button],
+   imports: [AuthFrame, Bon3Field, FormField],
    templateUrl: './change-password.html',
-   changeDetection: ChangeDetectionStrategy.OnPush,
-   styleUrl: './change-password.scss'
+   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ChangePassword {
    private readonly auth = inject(ControlAuthService);
@@ -36,6 +36,7 @@ export class ChangePassword {
    private readonly router = inject(Router);
    private readonly portalSelection = inject(ControlPortalSelectionService);
    readonly loading = signal(false);
+   readonly submitted = signal(false);
    readonly errorKey = signal<string | null>(null);
    readonly model = signal({
       currentPassword: '',
@@ -64,7 +65,29 @@ export class ChangePassword {
       return this.i18n.t(key);
    }
 
+   fieldError(
+      field: 'currentPassword' | 'newPassword' | 'confirmation'
+   ): string | null {
+      const state = this.passwordForm[field]();
+      if (!state.touched() && !this.submitted()) return null;
+      if (!state.value()) return this.text('validation.required');
+      if (
+         field === 'confirmation' &&
+         state.value() !== this.model().newPassword
+      ) {
+         return this.text('control.password.mismatch');
+      }
+      if (!state.invalid()) return null;
+      if (field !== 'currentPassword')
+         return this.text('control.users.password_invalid');
+      if (state.value().length > 128) {
+         return this.i18n.t('validation.maxlength', { requiredLength: 128 });
+      }
+      return this.text('control.login.password_error');
+   }
+
    async submit(): Promise<void> {
+      this.submitted.set(true);
       this.errorKey.set(null);
       let destination: string | null = null;
       await submitForm(this.passwordForm, async () => {

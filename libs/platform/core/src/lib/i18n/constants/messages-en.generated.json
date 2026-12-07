@@ -517,5 +517,17 @@
    "control.audit.empty": "No matching entries.",
    "control.audit.pagination": "History pages",
    "control.audit.previous": "Previous page",
-   "control.audit.next": "Next page"
+   "control.audit.next": "Next page",
+   "control.login.phone": "Mobile number",
+   "control.login.password": "Password",
+   "control.login.password_error": "The password must contain at least 8 characters.",
+   "control.login.submit": "Sign in",
+   "control.dashboard.logout": "Sign out",
+   "control.password.current_invalid": "The current password is incorrect.",
+   "control.auth.login_heading": "Sign in to Bon3 Control",
+   "control.auth.login_description": "Enter your mobile number and password.",
+   "control.auth.setup_heading": "Create the first administrator",
+   "control.auth.setup_description": "Initial setup is available only once.",
+   "control.auth.setup_submit": "Create administrator",
+   "control.auth.password_description": "Change your initial password to continue."
 }

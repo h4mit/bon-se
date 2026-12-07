@@ -14,8 +14,10 @@ import {
    required,
    submit as submitForm
 } from '@angular/forms/signals';
+import { Bon3Field } from '@bon3/design-system/angular/field';
 import { Router } from '@angular/router';
 import { LocalizationService } from '@bon3/core';
+import { AuthFrame } from '../auth/components/auth-frame';
 import {
    ControlAuthError,
    ControlAuthService
@@ -23,16 +25,16 @@ import {
 
 @Component({
    selector: 'mcp-setup',
-   imports: [FormField],
+   imports: [AuthFrame, Bon3Field, FormField],
    templateUrl: './setup.html',
-   changeDetection: ChangeDetectionStrategy.OnPush,
-   styleUrl: '../login/login.scss'
+   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class Setup {
    private readonly auth = inject(ControlAuthService);
    private readonly i18n = inject(LocalizationService);
    private readonly router = inject(Router);
    readonly loading = signal(false);
+   readonly submitted = signal(false);
    readonly errorKey = signal<string | null>(null);
    readonly model = signal({ phone: '', password: '', confirmation: '' });
    readonly setupForm = form(this.model, path => {
@@ -56,7 +58,23 @@ export class Setup {
       return this.i18n.t(key);
    }
 
+   fieldError(field: 'phone' | 'password' | 'confirmation'): string | null {
+      const state = this.setupForm[field]();
+      if (!state.touched() && !this.submitted()) return null;
+      if (!state.value()) return this.text('validation.required');
+      if (field === 'confirmation' && state.value() !== this.model().password) {
+         return this.text('control.setup.mismatch');
+      }
+      if (!state.invalid()) return null;
+      if (field === 'phone') return this.text('control.users.phone_invalid');
+      if (state.value().length > 128) {
+         return this.i18n.t('validation.maxlength', { requiredLength: 128 });
+      }
+      return this.text('control.login.password_error');
+   }
+
    async submit(): Promise<void> {
+      this.submitted.set(true);
       this.errorKey.set(null);
       await submitForm(this.setupForm, async () => {
          const { phone, password, confirmation } = this.model();

@@ -1,53 +1,82 @@
-<main class="login-page">
-   <section
-      class="brand-panel"
-      [attr.aria-label]="text('control.login.brand_aria')"
+<mcp-auth-frame
+   [heading]="text('control.auth.setup_heading')"
+   [description]="text('control.auth.setup_description')"
+>
+   <form
+      (submit)="$event.preventDefault(); submit()"
+      [attr.aria-label]="text('control.auth.setup_heading')"
+      novalidate
    >
-      <h1>{{ text('control.login.title') }}</h1>
-      <p class="brand-tagline">{{ text('control.brand.tagline') }}</p>
-      <p>{{ text('control.setup.subtitle') }}</p>
-   </section>
-   <section
-      class="form-panel"
-      [attr.aria-label]="text('control.setup.form_aria')"
-   >
-      <form (submit)="$event.preventDefault(); submit()">
-         <header>
-            <span>{{ text('control.login.eyebrow') }}</span>
-            <h2>{{ text('control.setup.title') }}</h2>
-         </header>
-         <label>
-            <span>{{ text('control.login.phone') }}</span>
-            <input
-               type="tel"
-               inputmode="numeric"
-               autocomplete="tel"
-               [formField]="setupForm.phone"
-            />
-         </label>
-         <label>
-            <span>{{ text('control.login.password') }}</span>
-            <input
-               type="password"
-               autocomplete="new-password"
-               [formField]="setupForm.password"
-            />
-         </label>
-         <label>
-            <span>{{ text('control.setup.confirmation') }}</span>
-            <input
-               type="password"
-               autocomplete="new-password"
-               [formField]="setupForm.confirmation"
-            />
-         </label>
-         @if (errorKey(); as key) {
-         <p class="error" role="alert">{{ text(key) }}</p>
+      @let phoneError = fieldError('phone');
+      <bon3-field>
+         <label for="setup-phone" slot="label"
+            >{{ text('control.login.phone') }}</label
+         >
+         <input
+            id="setup-phone"
+            type="tel"
+            autocomplete="tel"
+            inputmode="numeric"
+            dir="ltr"
+            [formField]="setupForm.phone"
+            [attr.aria-invalid]="!!phoneError"
+            [attr.aria-describedby]="phoneError ? 'setup-phone-error' : null"
+         />
+         @if (phoneError) {
+         <small slot="error" id="setup-phone-error">{{ phoneError }}</small>
          }
-         <button type="submit" [disabled]="blocked()">
-            {{ text(loading() ? 'admin.action.loading' : 'control.setup.submit')
-            }}
-         </button>
-      </form>
-   </section>
-</main>
+      </bon3-field>
+
+      @let passwordError = fieldError('password');
+      <bon3-field>
+         <label for="setup-password" slot="label"
+            >{{ text('control.login.password') }}</label
+         >
+         <input
+            id="setup-password"
+            type="password"
+            autocomplete="new-password"
+            [formField]="setupForm.password"
+            [attr.aria-invalid]="!!passwordError"
+            [attr.aria-describedby]="passwordError ? 'setup-password-error' : 'setup-password-hint'"
+         />
+         @if (passwordError) {
+         <small slot="error" id="setup-password-error"
+            >{{ passwordError }}</small
+         >
+         } @else {
+         <small slot="hint" id="setup-password-hint"
+            >{{ text('control.login.password_error') }}</small
+         >
+         }
+      </bon3-field>
+
+      @let confirmationError = fieldError('confirmation');
+      <bon3-field>
+         <label for="setup-confirmation" slot="label"
+            >{{ text('control.setup.confirmation') }}</label
+         >
+         <input
+            id="setup-confirmation"
+            type="password"
+            autocomplete="new-password"
+            [formField]="setupForm.confirmation"
+            [attr.aria-invalid]="!!confirmationError"
+            [attr.aria-describedby]="confirmationError ? 'setup-confirmation-error' : null"
+         />
+         @if (confirmationError) {
+         <small slot="error" id="setup-confirmation-error"
+            >{{ confirmationError }}</small
+         >
+         }
+      </bon3-field>
+
+      @if (errorKey(); as key) { @if (key !== 'control.setup.mismatch') {
+      <p class="auth-error" role="alert">{{ text(key) }}</p>
+      } }
+      <button class="auth-submit" type="submit" [disabled]="blocked()">
+         {{ text(loading() ? 'admin.action.loading' :
+         'control.auth.setup_submit') }}
+      </button>
+   </form>
+</mcp-auth-frame>

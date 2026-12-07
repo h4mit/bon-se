@@ -1,79 +1,57 @@
-<main class="login-page">
-   <section
-      class="brand-panel"
-      [attr.aria-label]="text('control.login.brand_aria')"
+<mcp-auth-frame
+   [heading]="text('control.auth.login_heading')"
+   [description]="text('control.auth.login_description')"
+>
+   <form
+      (submit)="$event.preventDefault(); submit()"
+      [attr.aria-label]="text('control.auth.login_heading')"
+      novalidate
    >
-      <h1>{{ text('control.login.title') }}</h1>
-      <p class="brand-tagline">{{ text('control.brand.tagline') }}</p>
-      <p>{{ text('control.login.subtitle') }}</p>
-      <dl>
-         <div>
-            <dt>{{ text('control.login.surface') }}</dt>
-            <dd>{{ text('control.login.surface_value') }}</dd>
-         </div>
-         <div>
-            <dt>{{ text('control.login.access') }}</dt>
-            <dd>{{ text('control.login.access_value') }}</dd>
-         </div>
-      </dl>
-   </section>
-
-   <section
-      class="form-panel"
-      [attr.aria-label]="text('control.login.form_aria')"
-   >
-      <form (submit)="$event.preventDefault(); submit()">
-         <header>
-            <span>{{ text('control.login.eyebrow') }}</span>
-            <h2>{{ text('control.login.form_title') }}</h2>
-         </header>
-
-         <bon3-field>
-            <label slot="label" for="login-phone"
-               >{{ text('control.login.phone') }}</label
-            >
-            <input
-               id="login-phone"
-               type="tel"
-               inputmode="numeric"
-               autocomplete="tel"
-               [formField]="loginForm.phone"
-               [attr.aria-describedby]="fieldInvalid('phone') ? 'login-phone-error' : null"
-               [attr.aria-invalid]="fieldInvalid('phone')"
-            />
-            @if (fieldInvalid('phone')) {
-            <small slot="help" id="login-phone-error"
-               >{{ text('validation.required') }}</small
-            >
-            }
-         </bon3-field>
-
-         <bon3-field>
-            <label slot="label" for="login-password"
-               >{{ text('control.login.password') }}</label
-            >
-            <input
-               id="login-password"
-               type="password"
-               autocomplete="current-password"
-               [formField]="loginForm.password"
-               [attr.aria-describedby]="fieldInvalid('password') ? 'login-password-error' : null"
-               [attr.aria-invalid]="fieldInvalid('password')"
-            />
-            @if (fieldInvalid('password')) {
-            <small slot="help" id="login-password-error"
-               >{{ text('control.login.password_error') }}</small
-            >
-            }
-         </bon3-field>
-         @if (errorKey(); as messageKey) {
-         <p class="error">{{ text(messageKey) }}</p>
+      @let phoneError = fieldError('phone');
+      <bon3-field>
+         <label for="login-phone" slot="label"
+            >{{ text('control.login.phone') }}</label
+         >
+         <input
+            id="login-phone"
+            type="tel"
+            autocomplete="tel"
+            inputmode="numeric"
+            dir="ltr"
+            [formField]="loginForm.phone"
+            [attr.aria-invalid]="!!phoneError"
+            [attr.aria-describedby]="phoneError ? 'login-phone-error' : null"
+         />
+         @if (phoneError) {
+         <small slot="error" id="login-phone-error">{{ phoneError }}</small>
          }
+      </bon3-field>
 
-         <button type="submit" [disabled]="blocked()">
-            {{ text(loading() ? 'admin.action.loading' : 'control.login.submit')
-            }}
-         </button>
-      </form>
-   </section>
-</main>
+      @let passwordError = fieldError('password');
+      <bon3-field>
+         <label for="login-password" slot="label"
+            >{{ text('control.login.password') }}</label
+         >
+         <input
+            id="login-password"
+            type="password"
+            autocomplete="current-password"
+            [formField]="loginForm.password"
+            [attr.aria-invalid]="!!passwordError"
+            [attr.aria-describedby]="passwordError ? 'login-password-error' : null"
+         />
+         @if (passwordError) {
+         <small slot="error" id="login-password-error"
+            >{{ passwordError }}</small
+         >
+         }
+      </bon3-field>
+
+      @if (errorKey(); as key) {
+      <p class="auth-error" role="alert">{{ text(key) }}</p>
+      }
+      <button class="auth-submit" type="submit" [disabled]="blocked()">
+         {{ text(loading() ? 'admin.action.loading' : 'control.login.submit') }}
+      </button>
+   </form>
+</mcp-auth-frame>

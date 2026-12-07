@@ -9,10 +9,11 @@
       aria-modal="true"
       [attr.aria-label]="text('control.desktop_lock.aria')"
    >
-      <img src="/logos/Bon3-Symbol.svg" width="88" height="59" alt="" />
-      <h1>{{ text('control.desktop_lock.title') }}</h1>
-      <p>{{ text('control.desktop_lock.subtitle') }}</p>
-      <small>{{ text('control.desktop_lock.hint') }}</small>
+      <div class="mobile-lock__content">
+         <img src="/logos/Bon3-Symbol.svg" width="56" height="38" alt="" />
+         <h1>{{ text('control.desktop_lock.title') }}</h1>
+         <p>{{ text('control.desktop_lock.hint') }}</p>
+      </div>
    </section>
    }
 </main>

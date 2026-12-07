@@ -1,0 +1,63 @@
+#control-auth form {
+   display: grid;
+   gap: 1.125rem;
+}
+
+#control-auth .auth-submit,
+#control-auth .auth-secondary {
+   inline-size: 100%;
+   min-block-size: 3rem;
+   border-radius: var(--b3-radius);
+   font: inherit;
+   font-weight: 700;
+   transition:
+      background-color 140ms,
+      border-color 140ms;
+}
+
+#control-auth .auth-submit {
+   margin-block-start: 0.5rem;
+   border: 1px solid transparent;
+   background: var(--b3-primary);
+   color: var(--b3-on-primary);
+}
+
+#control-auth .auth-submit:hover:enabled {
+   background: color-mix(in srgb, var(--b3-primary) 88%, var(--b3-text));
+   border-color: transparent;
+   box-shadow: none;
+   transform: none;
+}
+
+#control-auth .auth-submit:disabled {
+   background: color-mix(in srgb, var(--b3-muted) 13%, var(--b3-surface));
+   color: var(--b3-muted);
+   cursor: not-allowed;
+   opacity: 1;
+}
+
+#control-auth .auth-secondary,
+#control-auth .auth-secondary:hover:enabled {
+   border: 1px solid var(--b3-border);
+   background: var(--b3-surface);
+   color: var(--b3-primary);
+   box-shadow: none;
+   transform: none;
+}
+
+#control-auth button:focus-visible {
+   outline: 3px solid var(--b3-focus);
+   outline-offset: 3px;
+}
+
+#control-auth .auth-error {
+   margin: 0;
+   color: var(--b3-danger);
+   font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+   #control-auth button {
+      transition: none;
+   }
+}

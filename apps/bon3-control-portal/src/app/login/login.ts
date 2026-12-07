@@ -16,6 +16,7 @@ import {
 import { Bon3Field } from '@bon3/design-system/angular/field';
 import { Router } from '@angular/router';
 import { LocalizationService } from '@bon3/core';
+import { AuthFrame } from '../auth/components/auth-frame';
 import {
    ControlAuthError,
    ControlAuthService
@@ -24,11 +25,10 @@ import { ControlPortalSelectionService } from '../services/control-portal-select
 import { controlLandingRoute } from '../auth/utils/control-auth-navigation';
 
 @Component({
-   imports: [FormField, Bon3Field],
+   imports: [AuthFrame, Bon3Field, FormField],
    selector: 'mcp-login',
    templateUrl: './login.html',
-   changeDetection: ChangeDetectionStrategy.OnPush,
-   styleUrl: './login.scss'
+   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class Login {
    private readonly auth = inject(ControlAuthService);
@@ -54,9 +54,16 @@ export class Login {
       return this.i18n.t(key);
    }
 
-   fieldInvalid(field: 'phone' | 'password'): boolean {
+   fieldError(field: 'phone' | 'password'): string | null {
       const state = this.loginForm[field]();
-      return state.invalid() && (state.touched() || this.submitted());
+      if (!state.invalid() || (!state.touched() && !this.submitted()))
+         return null;
+      if (!state.value()) return this.text('validation.required');
+      return this.text(
+         field === 'phone'
+            ? 'control.users.phone_invalid'
+            : 'control.login.password_error'
+      );
    }
 
    async submit(): Promise<void> {

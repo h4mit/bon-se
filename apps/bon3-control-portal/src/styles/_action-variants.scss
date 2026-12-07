@@ -1,0 +1,99 @@
+/* --- Danger / Delete Actions --- */
+button.btn-danger,
+.btn-danger {
+   background: #dc2626;
+   border-color: #dc2626;
+   color: #fff;
+}
+
+button.btn-danger:hover:not(:disabled),
+.btn-danger:hover:not(:disabled) {
+   background: #b91c1c;
+   border-color: #b91c1c;
+   box-shadow: 0 4px 14px rgba(220, 38, 38, 0.28);
+}
+
+/* Outline Danger / Delete */
+button.btn-delete,
+.btn-delete,
+.action-danger {
+   background: transparent;
+   color: #dc2626;
+   border: 1px solid #fecaca;
+}
+
+button.btn-delete:hover:not(:disabled),
+.btn-delete:hover:not(:disabled),
+.action-danger:hover:not(:disabled) {
+   background: #fef2f2;
+   color: #b91c1c;
+   border-color: #f87171;
+}
+
+/* --- Neutral / Cancel / Ghost Actions --- */
+button.btn-cancel,
+.btn-cancel,
+.action-ghost {
+   background: transparent;
+   color: #475569;
+   border: 1px solid #cbd6e6;
+}
+
+button.btn-cancel:hover:not(:disabled),
+.btn-cancel:hover:not(:disabled),
+.action-ghost:hover:not(:disabled) {
+   background: #f8fafc;
+   color: #1e293b;
+   border-color: #94a3b8;
+}
+
+/* --- Close / Icon / Detail Buttons --- */
+.btn-close,
+button.btn-close {
+   border: 0;
+   height: 36px;
+   min-height: 36px;
+   padding: 0 14px;
+   border-radius: 8px;
+   background: #f1f5f9;
+   color: #475569;
+   font-weight: 700;
+}
+
+.btn-close:hover:not(:disabled),
+button.btn-close:hover:not(:disabled) {
+   background: #e2e8f0;
+   color: #0f172a;
+}
+
+.btn-icon-close,
+.widget-modal__close {
+   width: 32px;
+   height: 32px;
+   min-height: 32px;
+   padding: 0;
+   border: 1px solid transparent;
+   border-radius: 50%;
+   background: transparent;
+   color: #64748b;
+   font-size: 1.2rem;
+   line-height: 1;
+}
+
+.btn-icon-close:hover:not(:disabled),
+.widget-modal__close:hover:not(:disabled) {
+   background: #f1f5f9;
+   color: #0f172a;
+   border-color: #e2e8f0;
+}
+
+.btn-detail {
+   background: transparent;
+   color: #29405f;
+   border: 1px solid #29405f;
+}
+
+.btn-detail:hover:not(:disabled) {
+   background: #29405f;
+   color: #fff;
+}

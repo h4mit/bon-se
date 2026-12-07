@@ -402,6 +402,102 @@
         <source>انگلیسی</source>
         <target state="translated">English</target>
       </trans-unit>
+      <trans-unit id="admin.action.loading" datatype="html">
+        <source>در حال بارگذاری</source>
+        <target state="translated">Loading</target>
+      </trans-unit>
+      <trans-unit id="control.auth.login_description" datatype="html">
+        <source>شماره موبایل و رمز عبور خود را وارد کنید.</source>
+        <target state="translated">Enter your mobile number and password.</target>
+      </trans-unit>
+      <trans-unit id="control.auth.login_heading" datatype="html">
+        <source>ورود به پنل مدیریت</source>
+        <target state="translated">Sign in to Bon3 Control</target>
+      </trans-unit>
+      <trans-unit id="control.auth.password_description" datatype="html">
+        <source>برای ادامه، رمز عبور اولیه را تغییر دهید.</source>
+        <target state="translated">Change your initial password to continue.</target>
+      </trans-unit>
+      <trans-unit id="control.auth.setup_description" datatype="html">
+        <source>راه‌اندازی اولیه فقط یک‌بار انجام می‌شود.</source>
+        <target state="translated">Initial setup is available only once.</target>
+      </trans-unit>
+      <trans-unit id="control.auth.setup_heading" datatype="html">
+        <source>ایجاد اولین مدیر کل</source>
+        <target state="translated">Create the first administrator</target>
+      </trans-unit>
+      <trans-unit id="control.auth.setup_submit" datatype="html">
+        <source>ایجاد مدیر کل</source>
+        <target state="translated">Create administrator</target>
+      </trans-unit>
+      <trans-unit id="control.dashboard.logout" datatype="html">
+        <source>خروج امن</source>
+        <target state="translated">Sign out</target>
+      </trans-unit>
+      <trans-unit id="control.login.password" datatype="html">
+        <source>رمز عبور</source>
+        <target state="translated">Password</target>
+      </trans-unit>
+      <trans-unit id="control.login.password_error" datatype="html">
+        <source>رمز عبور باید حداقل ۸ کاراکتر باشد.</source>
+        <target state="translated">The password must contain at least 8 characters.</target>
+      </trans-unit>
+      <trans-unit id="control.login.phone" datatype="html">
+        <source>شماره موبایل</source>
+        <target state="translated">Mobile number</target>
+      </trans-unit>
+      <trans-unit id="control.login.submit" datatype="html">
+        <source>ورود</source>
+        <target state="translated">Sign in</target>
+      </trans-unit>
+      <trans-unit id="control.password.confirmation" datatype="html">
+        <source>تکرار رمز عبور جدید</source>
+        <target state="translated">Confirm new password</target>
+      </trans-unit>
+      <trans-unit id="control.password.current" datatype="html">
+        <source>رمز عبور فعلی</source>
+        <target state="translated">Current password</target>
+      </trans-unit>
+      <trans-unit id="control.password.current_invalid" datatype="html">
+        <source>رمز عبور فعلی درست نیست.</source>
+        <target state="translated">The current password is incorrect.</target>
+      </trans-unit>
+      <trans-unit id="control.password.mismatch" datatype="html">
+        <source>رمز عبور جدید و تکرار آن یکسان نیستند.</source>
+        <target state="translated">The new password and its confirmation do not match.</target>
+      </trans-unit>
+      <trans-unit id="control.password.new" datatype="html">
+        <source>رمز عبور جدید</source>
+        <target state="translated">New password</target>
+      </trans-unit>
+      <trans-unit id="control.password.save" datatype="html">
+        <source>ذخیره رمز عبور</source>
+        <target state="translated">Save password</target>
+      </trans-unit>
+      <trans-unit id="control.password.title" datatype="html">
+        <source>تغییر رمز عبور</source>
+        <target state="translated">Change password</target>
+      </trans-unit>
+      <trans-unit id="control.setup.confirmation" datatype="html">
+        <source>تکرار رمز عبور</source>
+        <target state="translated">Confirm password</target>
+      </trans-unit>
+      <trans-unit id="control.setup.mismatch" datatype="html">
+        <source>رمز عبور و تکرار آن یکسان نیستند.</source>
+        <target state="translated">The password and confirmation do not match.</target>
+      </trans-unit>
+      <trans-unit id="control.users.password_invalid" datatype="html">
+        <source>رمز عبور باید بین ۱۲ تا ۱۲۸ کاراکتر باشد.</source>
+        <target state="translated">The password must contain between 12 and 128 characters.</target>
+      </trans-unit>
+      <trans-unit id="control.users.phone_invalid" datatype="html">
+        <source>شماره موبایل باید با ۰۹ شروع شود و ۱۱ رقم باشد.</source>
+        <target state="translated">The mobile number must start with 09 and contain 11 digits.</target>
+      </trans-unit>
+      <trans-unit id="error.unexpected" datatype="html">
+        <source>مشکلی پیش آمد. دوباره امتحان کنید.</source>
+        <target state="translated">Something went wrong. Please try again.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

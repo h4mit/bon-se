@@ -1,0 +1,130 @@
+/* --- Toolbar / Layout Builder Buttons --- */
+.toolbar-btn,
+.load-btn,
+.settings-btn {
+   min-height: 40px;
+   background: #fff;
+   color: #334155;
+   border: 1px solid #cbd6e6;
+}
+
+.toolbar-btn:hover:not(:disabled),
+.load-btn:hover:not(:disabled),
+.settings-btn:hover:not(:disabled) {
+   background: #f8fafc;
+   color: #0f172a;
+   border-color: #94a3b8;
+}
+
+.add-section-btn {
+   min-height: 40px;
+   border: 1px solid var(--color-primary, #29405f);
+   color: var(--color-primary, #29405f);
+   background: color-mix(
+      in srgb,
+      var(--color-primary, #29405f) 6%,
+      transparent
+   );
+}
+
+.add-section-btn:hover:not(:disabled) {
+   background: color-mix(
+      in srgb,
+      var(--color-primary, #29405f) 14%,
+      transparent
+   );
+}
+
+.publish-btn {
+   border-color: #16a34a;
+   color: #fff;
+   background: #16a34a;
+}
+
+.publish-btn:hover:not(:disabled) {
+   background: #15803d;
+   border-color: #15803d;
+}
+
+.delete-section-btn {
+   min-height: 32px;
+   padding: 4px 10px;
+   color: #dc2626;
+   border: 1px solid #fecaca;
+   background: transparent;
+   font-size: 0.78rem;
+}
+
+.delete-section-btn:hover:not(:disabled) {
+   background: #fef2f2;
+}
+
+.slot-delete-btn {
+   width: 26px;
+   height: 26px;
+   min-height: 26px;
+   padding: 0;
+   border: 0;
+   border-radius: 6px;
+   color: #94a3b8;
+   background: transparent;
+   font-size: 1.2rem;
+}
+
+.slot-delete-btn:hover:not(:disabled) {
+   color: #dc2626;
+   background: #fee2e2;
+}
+
+.clear-widget-btn {
+   min-height: 28px;
+   padding: 4px 10px;
+   border: 1px solid #cbd6e6;
+   border-radius: 6px;
+   color: #64748b;
+   background: #fff;
+   font-size: 0.78rem;
+}
+
+.clear-widget-btn:hover:not(:disabled) {
+   color: #dc2626;
+   border-color: #fecaca;
+   background: #fef2f2;
+}
+
+/* Spinner inside button */
+.btn-spinner {
+   width: 16px;
+   height: 16px;
+   border: 2px solid currentColor;
+   border-top-color: transparent;
+   border-radius: 50%;
+   display: inline-block;
+   animation: mcp-btn-spin 0.8s linear infinite;
+}
+
+@keyframes mcp-btn-spin {
+   to {
+      transform: rotate(360deg);
+   }
+}
+
+/* File selector buttons inside file inputs */
+input[type='file']::file-selector-button {
+   margin-inline-end: 12px;
+   padding: 0 16px;
+   height: 32px;
+   min-height: 32px;
+   border: none;
+   background: #e2e8f0;
+   color: #334155;
+   border-radius: 6px;
+   font-weight: 600;
+   font-size: 0.85rem;
+   cursor: pointer;
+   transition: background 0.2s;
+}
+
+input[type='file']::file-selector-button:hover {
+   background: #cbd6e6;
+}

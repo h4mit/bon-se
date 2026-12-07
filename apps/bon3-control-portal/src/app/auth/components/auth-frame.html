@@ -1,0 +1,24 @@
+<div class="auth-layout">
+   <div class="auth-workspace">
+      <header class="auth-masthead">
+         <span
+            class="auth-wordmark"
+            role="img"
+            [attr.aria-label]="i18n.t('control.brand.name')"
+         ></span>
+      </header>
+
+      <section id="control-auth" aria-labelledby="auth-heading">
+         <h1 id="auth-heading">{{ heading() }}</h1>
+         <p class="auth-description">{{ description() }}</p>
+         <ng-content />
+      </section>
+   </div>
+
+   <aside
+      class="auth-art"
+      [attr.aria-label]="i18n.t('control.login.brand_aria')"
+   >
+      <p>{{ i18n.t('control.brand.tagline') }}</p>
+   </aside>
+</div>

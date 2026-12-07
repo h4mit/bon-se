@@ -1,0 +1,93 @@
+mcp-auth-frame {
+   display: block;
+   background: var(--b3-surface);
+   color: var(--b3-text);
+   font-family: var(--b3-font);
+}
+
+.auth-layout {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr) minmax(0, 0.88fr);
+   min-block-size: 100dvh;
+   padding: clamp(1rem, 1.65vw, 2rem);
+   gap: clamp(1rem, 2vw, 2.5rem);
+}
+
+.auth-workspace {
+   display: grid;
+   grid-template-rows: auto 1fr;
+   padding: clamp(1rem, 2.45vw, 3rem) clamp(1.5rem, 5vw, 6rem);
+}
+
+.auth-wordmark {
+   display: block;
+   inline-size: 8.25rem;
+   block-size: 2.75rem;
+   color-scheme: inherit;
+   background: url('/logos/Bon3-Persian.svg') center / contain no-repeat;
+}
+
+.auth-wordmark:lang(en) {
+   background-image: url('/logos/Bon3-Latin.svg');
+}
+
+#control-auth {
+   align-self: center;
+   justify-self: center;
+   inline-size: min(100%, 27rem);
+   min-inline-size: 0;
+   padding-block: clamp(2.5rem, 6vh, 5rem);
+}
+
+#control-auth h1 {
+   margin: 0;
+   font-weight: 800;
+   font-size: clamp(1.875rem, 2.8vw, 2.625rem);
+   line-height: 1.35;
+   text-wrap: balance;
+}
+
+.auth-description {
+   margin: 0.65rem 0 1.875rem;
+   color: var(--b3-muted);
+   line-height: 1.75;
+}
+
+.auth-art {
+   display: flex;
+   align-items: flex-end;
+   isolation: isolate;
+   position: relative;
+   overflow: hidden;
+   padding: clamp(2rem, 4vw, 4.5rem);
+   border-radius: 1.5rem;
+   background: #061c4c url('/auth-architecture.webp') center / cover no-repeat;
+   color: #fff;
+}
+
+.auth-art::before {
+   position: absolute;
+   z-index: -1;
+   inset: 0;
+   background: linear-gradient(0deg, #031332de, transparent 46%);
+   content: '';
+}
+
+.auth-art p {
+   margin: 0;
+   max-inline-size: 13em;
+   font-size: clamp(1.75rem, 2.85vw, 3rem);
+   line-height: 1.45;
+   font-weight: 750;
+   text-wrap: balance;
+}
+
+@media (max-width: 64rem) {
+   .auth-layout {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+   }
+
+   .auth-workspace {
+      padding-inline: 1.5rem;
+   }
+}
