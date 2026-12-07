@@ -42,6 +42,7 @@
       "release:prepare": "node tools/release/generate-changelog.mjs --write",
       "release:check": "node tools/release/generate-changelog.mjs --check",
       "release:pwa": "pnpm run build:pwa",
+      "capacitor:copy:after": "node -e \"require(require('node:path').join(process.env.CAPACITOR_ROOT_DIR, 'tools/mobile/configure-android-origin.mjs'))\"",
       "android:add": "pnpm exec cap add android",
       "android:sync": "node tools/mobile/sync-android.mjs",
       "android:open": "pnpm run android:sync && pnpm exec cap open android",

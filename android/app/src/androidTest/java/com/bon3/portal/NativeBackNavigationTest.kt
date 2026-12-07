@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.SystemClock
 import android.view.View
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -101,23 +100,9 @@ class NativeBackNavigationTest {
     }
 
     private fun withHistoryActivity(check: (MainActivity, WebView) -> Unit) = withActivity { activity ->
-        // Run this case with APP_DEVELOPMENT_MODE=true when ADB is enabled.
         assumeTrue("A running bridge is required", activity.bridge != null)
         val webView = requireNotNull(activity.bridge?.webView)
-        val loaded = CountDownLatch(1)
-        instrumentation.runOnMainSync {
-            webView.stopLoading()
-            webView.webViewClient = object : WebViewClient() {
-                override fun onPageFinished(view: WebView, url: String) {
-                    loaded.countDown()
-                }
-            }
-            webView.loadDataWithBaseURL(
-                "https://native-back.test/", "<html><body>Back navigation fixture</body></html>",
-                "text/html", "UTF-8", null
-            )
-        }
-        assertTrue("Local fixture did not load", loaded.await(5, TimeUnit.SECONDS))
+        loadHistoryFixture(activity, webView)
         check(activity, webView)
     }
 

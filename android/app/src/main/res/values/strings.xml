@@ -6,10 +6,18 @@
     <string name="custom_url_scheme">com.bon3.portal</string>
     <string name="offline_brand">بن سه</string>
     <string name="offline_title">اینترنت در دسترس نیست</string>
-    <string name="offline_message">برای ادامه استفاده از خدمات، اتصال اینترنت دستگاه را بررسی کنید.</string>
+    <string name="offline_message">اتصال اینترنت دستگاه را بررسی کنید. کد پشتیبانی B3-OFF.</string>
     <string name="offline_hint">پس از برقراری اینترنت، روی دکمه زیر بزنید.</string>
     <string name="offline_retry">تلاش دوباره</string>
     <string name="debugging_title">USB debugging</string>
     <string name="debugging_message">برای حفظ امنیت، استفاده از برنامه هنگام فعال بودن USB debugging امکان‌پذیر نیست.</string>
     <string name="debugging_hint">در تنظیمات دستگاه، بخش گزینه‌های توسعه‌دهنده (Developer options)، گزینه USB debugging را خاموش کنید و دوباره تلاش کنید.</string>
+    <string name="offline_request_title">باز کردن پورتال ممکن نیست</string>
+    <string name="offline_request_connection">ارتباط با پورتال برقرار نشد. کد پشتیبانی B3-NET.</string>
+    <string name="offline_request_timeout">پاسخ پورتال بیش از حد طول کشید. کد پشتیبانی B3-TIME.</string>
+    <string name="offline_request_tls">ارتباط امن با پورتال تأیید نشد. کد پشتیبانی B3-TLS.</string>
+    <string name="offline_request_server">پورتال نتوانست صفحه را برگرداند. کد پشتیبانی B3-HTTP.</string>
+    <string name="offline_request_document">صفحهٔ پورتال بارگذاری نشد. کد پشتیبانی B3-DOC.</string>
+    <string name="offline_request_hint">برای باز کردن پورتال، دوباره تلاش کنید.</string>
+    <string name="offline_request_bootstrap">پورتال شروع به کار نکرد. کد پشتیبانی B3-BOOT.</string>
 </resources>

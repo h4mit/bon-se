@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offline_brand">@string/app_name</string>
+    <string name="offline_title">No internet connection</string>
+    <string name="offline_message">Check your connection. Support code B3-OFF.</string>
+    <string name="offline_hint">Reconnect, then tap Try again.</string>
+    <string name="offline_retry">Try again</string>
+    <string name="offline_request_title">Could not open the portal</string>
+    <string name="offline_request_connection">A connection to the portal could not be established. Support code B3-NET.</string>
+    <string name="offline_request_timeout">The portal took too long to respond. Support code B3-TIME.</string>
+    <string name="offline_request_tls">The secure connection to the portal could not be verified. Support code B3-TLS.</string>
+    <string name="offline_request_server">The portal could not return a page. Support code B3-HTTP.</string>
+    <string name="offline_request_document">The portal page could not be loaded. Support code B3-DOC.</string>
+    <string name="offline_request_hint">Try again to open the portal.</string>
+    <string name="offline_request_bootstrap">The portal could not start. Support code B3-BOOT.</string>
+</resources>
