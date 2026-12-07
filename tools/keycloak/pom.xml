@@ -6,6 +6,7 @@
   <version>1.0.0</version>
   <properties>
     <keycloak.version>26.8.2</keycloak.version>
+    <keycloak.quarkus.version>3.40.1.1</keycloak.quarkus.version>
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>
@@ -13,6 +14,10 @@
     <dependency>
       <groupId>org.keycloak</groupId><artifactId>keycloak-services</artifactId>
       <version>${keycloak.version}</version><scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkus.resteasy.reactive</groupId><artifactId>resteasy-reactive</artifactId>
+      <version>${keycloak.quarkus.version}</version><scope>test</scope>
     </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId>
