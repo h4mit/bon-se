@@ -23,7 +23,10 @@ internal class NativeWebViewClient(
     private val startup = NativePortalStartup(onCommit, ::fail)
 
     fun observeInitialLoad() {
-        start(appUrl)
+        failed = false
+        supersededUrls.clear()
+        mainUrl = appUrl
+        startup.start()
     }
 
     fun stop() {
@@ -32,13 +35,10 @@ internal class NativeWebViewClient(
 
     override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
         super.onPageStarted(view, url, favicon)
-        start(url)
-    }
-
-    private fun start(url: String) {
-        track(url)
-        failed = false
-        startup.start()
+        if (!failed) {
+            track(url)
+            startup.start()
+        }
     }
 
     private fun track(url: String) {

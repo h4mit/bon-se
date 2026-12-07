@@ -52,6 +52,37 @@ class NativeDocumentErrorTest {
     }
 
     @Test
+    fun aLatePageStartCannotRearmAFailedDocument() = withBridge { bridge ->
+        instrumentation.runOnMainSync {
+            val failures = mutableListOf<NativeDocumentFailure>()
+            val client = NativeWebViewClient(bridge, { failures.add(it) }, {})
+            val document = request(true)
+            client.onReceivedHttpError(bridge.webView, document, serverError)
+            client.onPageStarted(bridge.webView, document.url.toString(), null)
+            client.onPageCommitVisible(bridge.webView, document.url.toString())
+            client.onReceivedHttpError(bridge.webView, document, serverError)
+            assertEquals(listOf(NativeDocumentFailure.SERVER), failures)
+            client.stop()
+        }
+    }
+
+    @Test
+    fun retryAllowsEarlyErrorsFromAPreviouslySupersededUrl() = withBridge { bridge ->
+        instrumentation.runOnMainSync {
+            val failures = mutableListOf<NativeDocumentFailure>()
+            val client = NativeWebViewClient(bridge, { failures.add(it) }, {})
+            val document = request(true)
+            client.onPageStarted(bridge.webView, document.url.toString(), null)
+            client.onReceivedHttpError(bridge.webView, document, serverError)
+            client.observeInitialLoad()
+            client.onPageStarted(bridge.webView, bridge.appUrl, null)
+            client.onReceivedHttpError(bridge.webView, document, serverError)
+            assertEquals(listOf(NativeDocumentFailure.SERVER, NativeDocumentFailure.SERVER), failures)
+            client.stop()
+        }
+    }
+
+    @Test
     fun retryWithoutANavigationCallbackTimesOutAfterThePreviousAttemptFailed() = withBridge { bridge ->
         val timedOut = CountDownLatch(1)
         lateinit var client: NativeWebViewClient
