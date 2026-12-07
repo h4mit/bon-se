@@ -14,6 +14,8 @@ class MainActivity : BridgeActivity() {
     private lateinit var network: NativeNetworkMonitor
     private lateinit var offlineView: NativeOfflineView
     private val main = Handler(Looper.getMainLooper())
+    private var usbBlockedAtCreation = false
+    private var recreatingForUsb = false
     private var documentFailure: NativeDocumentFailure? = null
     private var retrying = false
     private var webClient: NativeWebViewClient? = null
@@ -25,7 +27,8 @@ class MainActivity : BridgeActivity() {
 
     override fun load() {
         config = CapConfig.loadDefault(this)
-        if (!isUsbDebuggingBlocked()) {
+        usbBlockedAtCreation = isUsbDebuggingBlocked()
+        if (!usbBlockedAtCreation) {
             super.load()
             WebView.setWebContentsDebuggingEnabled(
                 config.getPluginConfiguration("NativeSecurity").getBoolean("developmentMode", false)
@@ -79,28 +82,33 @@ class MainActivity : BridgeActivity() {
         ) != 0
     }
 
-    private fun updateConnectivity(retryRequested: Boolean) {
-        if (!isDestroyed) {
-            val debugging = isUsbDebuggingBlocked()
-            val online = network.hasValidatedInternet()
-            val wasOffline = offlineView.isVisible
-            if (debugging || !online) {
+    internal fun updateConnectivity(retryRequested: Boolean, debugging: Boolean = isUsbDebuggingBlocked()) {
+        if (isDestroyed || isFinishing || recreatingForUsb) return
+        val online = network.hasValidatedInternet()
+        if (debugging != usbBlockedAtCreation) {
+            recreatingForUsb = true
+            if (debugging) {
                 webClient?.stop()
-                if (retrying) {
-                    bridge?.webView?.stopLoading()
-                    retrying = false
-                }
-            } else if (bridge == null) {
-                load()
-            } else if (!retrying && (retryRequested || (wasOffline && documentFailure == null))) {
-                if (documentFailure != null) {
-                    retrying = true
-                    webClient?.observeInitialLoad()
-                }
-                bridge?.reload()
+                render(true, online)
             }
-            render(debugging, online)
+            recreate()
+            return
         }
+        val wasOffline = offlineView.isVisible
+        if (debugging || !online) {
+            webClient?.stop()
+            if (retrying) {
+                bridge?.webView?.stopLoading()
+                retrying = false
+            }
+        } else if (!retrying && (retryRequested || (wasOffline && documentFailure == null))) {
+            if (documentFailure != null) {
+                retrying = true
+                webClient?.observeInitialLoad()
+            }
+            bridge?.reload()
+        }
+        render(debugging, online)
     }
 
     private fun onMainDocumentFailure(failure: NativeDocumentFailure) {
