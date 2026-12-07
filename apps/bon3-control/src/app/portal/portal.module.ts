@@ -25,7 +25,9 @@ import { PortalResolverGuard } from './common/guard/portal-resolver.guard';
 import { IntentRepository } from './intents/repository/intent.repository';
 import { IntentRepositoryImpl } from './intents/repository/intent.repository.impl';
 import { PortalIntentController } from './intents/controller/portal-intent.controller';
+import { PageCatalogService } from './pages/service/page-catalog.service';
 import { PagePreviewTokenService } from './pages/service/page-preview-token.service';
+import { PageDraftAdminController } from './pages/controller/page-draft.admin.controller';
 import { PageCatalogAdminController } from './pages/controller/page-catalog.admin.controller';
 import { PortalLayoutAdminController } from './pages/controller/portal-layout.admin.controller';
 import { PortalLayoutReleaseEnricher } from './pages/service/portal-layout-release.enricher';
@@ -87,6 +89,7 @@ import { WidgetReleaseService } from './widget-releases/service/widget-release.s
    controllers: [
       ChannelAdminController,
       PageCatalogAdminController,
+      PageDraftAdminController,
       PortalCatalogAdminController,
       PortalConfigController,
       PortalDomainController,
@@ -131,6 +134,7 @@ import { WidgetReleaseService } from './widget-releases/service/widget-release.s
       },
       ChannelAccessService,
       Logger,
+      PageCatalogService,
       PagePreviewTokenService,
       PortalAccessService,
       PortalCatalogService,

@@ -38,3 +38,13 @@ export interface AdministrativeRevisionWriteResult<T> {
 export type AdministrativeRevisionWrite<T> = (
    context: AdministrativeRevisionWriteContext
 ) => Promise<AdministrativeRevisionWriteResult<T> | null>;
+
+export type PageHistoryAction =
+   | 'page.create'
+   | 'page.update'
+   | 'page.publish'
+   | 'page.delete'
+   | 'page.assign-widget'
+   | 'page.set-visibility'
+   | 'page.set-active'
+   | 'page.update-route';

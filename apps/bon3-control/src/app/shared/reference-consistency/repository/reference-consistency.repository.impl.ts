@@ -1,6 +1,6 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
-import type { Connection, Model } from 'mongoose';
+import type { ClientSession, Connection, Model } from 'mongoose';
 import { randomUUID } from 'node:crypto';
 import { ReferenceCoordinationEntity } from '../schema/reference-coordination.schema';
 import type { ReferenceDeletionClaim } from '../types/reference-consistency.types';
@@ -16,52 +16,55 @@ export class ReferenceConsistencyRepositoryImpl implements ReferenceConsistencyR
 
    async withActive<T>(
       keys: readonly string[],
-      work: () => Promise<T>
+      work: (session: ClientSession) => Promise<T>
    ): Promise<T> {
-      return this.transaction(async () => {
+      return this.connection.transaction(async session => {
          for (const key of [...new Set(keys)].sort())
             await this.touchActive(key);
-         return work();
+         return work(session);
       });
    }
 
    async withResolvedActive<T>(
       baseKeys: readonly string[],
       resolveKeys: () => Promise<readonly string[]>,
-      work: () => Promise<T>
+      work: (session: ClientSession) => Promise<T>
    ): Promise<T> {
-      return this.transaction(async () => {
+      return this.connection.transaction(async session => {
          const initial = [...new Set(baseKeys)].sort();
          for (const key of initial) await this.touchActive(key);
          const resolved = [...new Set(await resolveKeys())]
             .filter(key => !initial.includes(key))
             .sort();
          for (const key of resolved) await this.touchActive(key);
-         return work();
+         return work(session);
       });
    }
 
    async withResourceWrite<T>(
       resourceKey: string,
       resolveReferenceKeys: () => Promise<readonly string[]>,
-      work: () => Promise<T>
+      work: (session: ClientSession) => Promise<T>
    ): Promise<T> {
-      return this.transaction(async () => {
+      return this.connection.transaction(async session => {
          await this.touchResource(resourceKey);
          const references = [...new Set(await resolveReferenceKeys())]
             .filter(key => key !== resourceKey)
             .sort();
          for (const key of references) await this.touchActive(key);
-         return work();
+         return work(session);
       });
    }
 
-   async deleteAtomic<T>(key: string, work: () => Promise<T>): Promise<T> {
-      return this.transaction(async () => {
+   async deleteAtomic<T>(
+      key: string,
+      work: (session: ClientSession) => Promise<T>
+   ): Promise<T> {
+      return this.connection.transaction(async session => {
          const existing = await this.model.findOne({ key }).lean();
-         if (existing?.state === 'deleted') return work();
+         if (existing?.state === 'deleted') return work(session);
          await this.claim(key, undefined);
-         const result = await work();
+         const result = await work(session);
          await this.model.updateOne(
             { key, state: 'deleting' },
             {
@@ -78,7 +81,7 @@ export class ReferenceConsistencyRepositoryImpl implements ReferenceConsistencyR
       key: string,
       prepare: () => Promise<TPayload>
    ): Promise<ReferenceDeletionClaim<TPayload>> {
-      return this.transaction(async () => {
+      return this.connection.transaction(async () => {
          const existing = await this.model.findOne({ key }).lean();
          if (existing?.state === 'deleting') {
             const operationId =
@@ -110,7 +113,7 @@ export class ReferenceConsistencyRepositoryImpl implements ReferenceConsistencyR
       finalState: 'active' | 'deleted',
       work: () => Promise<void>
    ): Promise<boolean> {
-      return this.transaction(async () => {
+      return this.connection.transaction(async () => {
          const existing = await this.model.findOne({ key }).lean();
          if (existing?.operationId !== operationId)
             throw new ConflictException('resource_deletion_changed');
@@ -210,10 +213,6 @@ export class ReferenceConsistencyRepositoryImpl implements ReferenceConsistencyR
       if (!existing?.operationId)
          throw new ConflictException('resource_deletion_changed');
       return existing.operationId;
-   }
-
-   private transaction<T>(work: () => Promise<T>): Promise<T> {
-      return this.connection.transaction(work);
    }
 }
 

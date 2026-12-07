@@ -19,3 +19,13 @@ To exercise the repository against an isolated MongoDB replica set, set `MONGODB
 ```sh
 TS_NODE_BASEURL="$PWD" TS_NODE_PROJECT=apps/bon3-control/tsconfig.integration.json node -r ts-node/register -r tsconfig-paths/register apps/bon3-control/integration/page-draft-revision.integration.ts
 ```
+
+## Administrative history
+
+Page mutations and their audit records commit together on the MongoDB replica set. Search administrative history by portal, page name, control-user ID and action. The editor records `page.create`, `page.update`, `page.publish`, `page.delete`, `page.assign-widget`, `page.set-active`, `page.set-visibility` and `page.update-route`. Records include the request ID when available and the numeric revision before and after the operation when applicable. Rejected edits and repeated deletion of an absent page produce no entry.
+
+Run the transaction and rollback checks with an isolated replica-set database whose name begins with `bon3_history_test_`. Set `MONGODB_TEST_URI` to that database, then run the following command at the workspace root.
+
+```sh
+TS_NODE_BASEURL="$PWD" TS_NODE_PROJECT=apps/bon3-control/tsconfig.integration.json node -r ts-node/register -r tsconfig-paths/register apps/bon3-control/integration/page-history.integration.ts
+```

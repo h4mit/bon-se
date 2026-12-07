@@ -12,8 +12,7 @@ import {
 } from '@bon3/control-contracts';
 import { PortalLayoutRepository } from '../repository/portal-layout.repository';
 import { PortalPageAdminRepository } from '../repository/portal-page-admin.repository';
-import { RedisJsonCacheService } from '../../../shared/cache/service/redis-json-cache.service';
-import { serviceCategoryCachePrefix } from '../../service-hub/helper/service-category-cache';
+import { PageCatalogService } from './page-catalog.service';
 import { RouteMetaRepository } from '../../routing/repository/route-meta.repository';
 import { ReferenceConsistencyRepository } from '../../../shared/reference-consistency/repository/reference-consistency.repository';
 import {
@@ -27,6 +26,8 @@ import {
    normalizeRoute,
    valuePath
 } from '../helper/layout-references';
+import type { AdministrativeActor } from '../../../shared/administrative-operation/types/administrative-operation.types';
+import { AdministrativeHistoryService } from '../../../shared/administrative-operation/service/administrative-history.service';
 import { WidgetReleaseRepository } from '../../../widgets/repository/widget-release.repository';
 
 @Injectable()
@@ -37,66 +38,27 @@ export class PortalLayoutService {
       private readonly routeMeta: RouteMetaRepository,
       private readonly releases: WidgetReleaseRepository,
       private readonly consistency: ReferenceConsistencyRepository,
-      private readonly cache: RedisJsonCacheService
+      private readonly catalog: PageCatalogService,
+      private readonly history: AdministrativeHistoryService
    ) {}
 
    listPages(portalName: string): unknown {
       return this.pages.list(portalName);
    }
 
-   /** URL identifiers (page name and path) of an existing page, if any. */
-   async pageIdentifiers(
+   pageIdentifiers(
       portalName: string,
       pageName: string
    ): Promise<string[] | null> {
-      const pages = await this.pages.list(portalName);
-      const page = pages.find(item => item['pageName'] === pageName);
-      if (!page) return null;
-      return [page['pageName'], page['path']]
-         .filter((value): value is string => typeof value === 'string')
-         .map(value => value.replace(/^\/+|\/+$/g, ''))
-         .filter(Boolean);
+      return this.catalog.pageIdentifiers(portalName, pageName);
    }
 
    getLayout(portalName: string, pageName: string): unknown {
       return this.layouts.layout(portalName, pageName);
    }
 
-   async deletePage(
-      portalName: string,
-      pageName: string,
-      expectedDraftRevision: string
-   ): Promise<unknown> {
-      await this.consistency.deleteAtomic(
-         pageReferenceKey(portalName, pageName),
-         async () => {
-            const identifiers = await this.pageIdentifiers(
-               portalName,
-               pageName
-            );
-            if (identifiers) {
-               if (
-                  await this.pages.isPageInServiceMenu(portalName, identifiers)
-               ) {
-                  throw new BadRequestException('page_used_in_service_menu');
-               }
-               if (await this.pages.isPageInActionBar(portalName, pageName)) {
-                  throw new BadRequestException('page_used_in_action_bar');
-               }
-               await this.pages.delete(
-                  portalName,
-                  pageName,
-                  expectedDraftRevision
-               );
-            }
-            await this.routeMeta.deletePage(portalName, pageName);
-         }
-      );
-      await this.invalidate(portalName);
-      return { ok: true };
-   }
-
    async upsertRouteMeta(
+      actor: AdministrativeActor,
       portalName: string,
       lang: SupportedLocale,
       pageName: string,
@@ -105,7 +67,7 @@ export class PortalLayoutService {
    ): Promise<void> {
       await this.consistency.withActive(
          [pageReferenceKey(portalName, pageName)],
-         async () => {
+         async session => {
             if (!(await this.layouts.exists(portalName, pageName))) {
                throw new NotFoundException('page_not_found');
             }
@@ -114,51 +76,19 @@ export class PortalLayoutService {
                path,
                metaJson
             );
+            await this.history.recordPage(
+               session,
+               actor,
+               'page.update-route',
+               portalName,
+               pageName
+            );
          }
       );
    }
 
-   async setMenuVisibility(
-      portalName: string,
-      pageName: string,
-      showInMenu: boolean,
-      expectedDraftRevision: string
-   ): Promise<unknown> {
-      await this.consistency.withActive(
-         [pageReferenceKey(portalName, pageName)],
-         () =>
-            this.pages.setMenuVisibility(
-               portalName,
-               pageName,
-               showInMenu,
-               expectedDraftRevision
-            )
-      );
-      await this.invalidate(portalName);
-      return { ok: true };
-   }
-
-   async setActive(
-      portalName: string,
-      pageName: string,
-      isActive: boolean,
-      expectedDraftRevision: string
-   ): Promise<unknown> {
-      await this.consistency.withActive(
-         [pageReferenceKey(portalName, pageName)],
-         () =>
-            this.pages.setActive(
-               portalName,
-               pageName,
-               isActive,
-               expectedDraftRevision
-            )
-      );
-      await this.invalidate(portalName);
-      return { ok: true };
-   }
-
    async save(
+      actor: AdministrativeActor,
       portalName: string,
       pageName: string,
       schema: PortalLayoutSchema,
@@ -169,23 +99,33 @@ export class PortalLayoutService {
          pageReferenceKey(portalName, pageName),
          () =>
             Promise.resolve(layoutReferenceKeys(portalName, pageName, schema)),
-         async () => {
+         async session => {
             await this.assertPathChangeAllowed(portalName, pageName, metadata);
             await this.assertLayoutReferences(portalName, schema);
-            return this.layouts.save(
+            const saved = await this.layouts.save(
                portalName,
                pageName,
                schema,
                expectedDraftRevision,
                metadata
             );
+            await this.history.recordPage(
+               session,
+               actor,
+               expectedDraftRevision === null ? 'page.create' : 'page.update',
+               portalName,
+               pageName,
+               expectedDraftRevision
+            );
+            return saved;
          }
       );
-      await this.invalidate(portalName);
+      await this.catalog.invalidate(portalName);
       return result;
    }
 
    async assignWidget(
+      actor: AdministrativeActor,
       portalName: string,
       pageName: string,
       sectionId: string,
@@ -195,10 +135,10 @@ export class PortalLayoutService {
    ): Promise<SavedPageDraft> {
       return this.consistency.withActive(
          [pageReferenceKey(portalName, pageName), widgetReferenceKey(widgetId)],
-         async () => {
+         async session => {
             if (!(await this.releases.exists(widgetId)))
                throw new BadRequestException('page_widget_not_found');
-            return this.layouts.assign(
+            const saved = await this.layouts.assign(
                portalName,
                pageName,
                sectionId,
@@ -206,11 +146,21 @@ export class PortalLayoutService {
                widgetId,
                expectedDraftRevision
             );
+            await this.history.recordPage(
+               session,
+               actor,
+               'page.assign-widget',
+               portalName,
+               pageName,
+               expectedDraftRevision
+            );
+            return saved;
          }
       );
    }
 
    async publish(
+      actor: AdministrativeActor,
       portalName: string,
       pageName: string,
       expectedDraftRevision: string
@@ -222,25 +172,27 @@ export class PortalLayoutService {
             schema = await this.layouts.layout(portalName, pageName);
             return layoutReferenceKeys(portalName, pageName, schema);
          },
-         async () => {
+         async session => {
             if (!schema) throw new BadRequestException('invalid_page');
             await this.assertLayoutReferences(portalName, schema);
-            return this.layouts.publish(
+            const saved = await this.layouts.publish(
                portalName,
                pageName,
                expectedDraftRevision
             );
+            await this.history.recordPage(
+               session,
+               actor,
+               'page.publish',
+               portalName,
+               pageName,
+               expectedDraftRevision
+            );
+            return saved;
          }
       );
-      await this.invalidate(portalName);
+      await this.catalog.invalidate(portalName);
       return result;
-   }
-
-   /** Drops the cached service menus, which list published pages. */
-   async invalidate(portalName: string): Promise<void> {
-      await this.cache
-         .deletePrefix(serviceCategoryCachePrefix(portalName))
-         .catch(() => undefined);
    }
 
    private async assertLayoutReferences(

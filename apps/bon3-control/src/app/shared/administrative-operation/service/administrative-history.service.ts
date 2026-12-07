@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { type Model, Types } from 'mongoose';
+import { type ClientSession, type Model, Types } from 'mongoose';
 import type { AuthClaims } from '@bon3/control-contracts';
 import { currentRequestId } from '../../../observability/request-context/middleware/request-context.middleware';
 import { controlAdministrativeActor } from '../policy/administrative-operation.policy';
@@ -9,6 +9,10 @@ import type {
    AdministrativeHistoryFilter,
    AdministrativeHistoryPage
 } from '@bon3/control-contracts';
+import type {
+   AdministrativeActor,
+   PageHistoryAction
+} from '../types/administrative-operation.types';
 
 const PAGE_SIZE = 50;
 
@@ -50,6 +54,41 @@ export class AdministrativeHistoryService {
          entries,
          ...(rows.length > PAGE_SIZE ? { next: entries[PAGE_SIZE - 1].id } : {})
       };
+   }
+
+   async recordPage(
+      session: ClientSession,
+      actor: AdministrativeActor,
+      action: PageHistoryAction,
+      portalName: string,
+      pageName: string,
+      draftRevision?: string | null
+   ): Promise<void> {
+      const expectedRevision = draftRevision
+         ? Number(draftRevision.split(':')[1])
+         : undefined;
+      const resultingRevision =
+         action === 'page.create'
+            ? 1
+            : action !== 'page.delete' && expectedRevision !== undefined
+              ? expectedRevision + 1
+              : undefined;
+      await this.audits.create(
+         [
+            {
+               action,
+               actorType: actor.type,
+               actorId: actor.id,
+               targetType: 'page',
+               targetId: pageName,
+               portalName,
+               expectedRevision,
+               resultingRevision,
+               requestId: currentRequestId()
+            }
+         ],
+         { session }
+      );
    }
 
    async controlUserChange<T extends { id: string }>(

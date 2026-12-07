@@ -1,3 +1,5 @@
+import { ControlActor } from '../../../shared/administrative-operation/decorator/control-actor.decorator';
+import type { AdministrativeActor } from '../../../shared/administrative-operation/types/administrative-operation.types';
 import { Body, Controller, Get, Param, Put } from '@nestjs/common';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import type { SupportedLocale } from '@bon3/control-contracts';
@@ -35,6 +37,7 @@ export class PortalRouterController {
    @Permissions('pages.write')
    @Put(':pageName/meta')
    async upsertMeta(
+      @ControlActor() actor: AdministrativeActor,
       @Param('portalName') portalName: string,
       @Param('lang') lang: SupportedLocale,
       @Param('pageName') pageName: string,
@@ -42,6 +45,7 @@ export class PortalRouterController {
    ): Promise<unknown> {
       const path = `/${lang}/${portalName}/${pageName}${dto.pathSuffix ? `/${dto.pathSuffix}` : ''}`;
       await this.layoutService.upsertRouteMeta(
+         actor,
          portalName,
          lang,
          pageName,
