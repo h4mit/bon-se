@@ -32,14 +32,16 @@
          <label for="setup-password" slot="label"
             >{{ text('control.login.password') }}</label
          >
-         <input
-            id="setup-password"
-            type="password"
-            autocomplete="new-password"
-            [formField]="setupForm.password"
-            [attr.aria-invalid]="!!passwordError"
-            [attr.aria-describedby]="passwordError ? 'setup-password-error' : 'setup-password-hint'"
-         />
+         <mcp-password-input>
+            <input
+               id="setup-password"
+               type="password"
+               autocomplete="new-password"
+               [formField]="setupForm.password"
+               [attr.aria-invalid]="!!passwordError"
+               [attr.aria-describedby]="passwordError ? 'setup-password-error' : 'setup-password-hint'"
+            />
+         </mcp-password-input>
          @if (passwordError) {
          <small slot="error" id="setup-password-error"
             >{{ passwordError }}</small
@@ -56,14 +58,16 @@
          <label for="setup-confirmation" slot="label"
             >{{ text('control.setup.confirmation') }}</label
          >
-         <input
-            id="setup-confirmation"
-            type="password"
-            autocomplete="new-password"
-            [formField]="setupForm.confirmation"
-            [attr.aria-invalid]="!!confirmationError"
-            [attr.aria-describedby]="confirmationError ? 'setup-confirmation-error' : null"
-         />
+         <mcp-password-input>
+            <input
+               id="setup-confirmation"
+               type="password"
+               autocomplete="new-password"
+               [formField]="setupForm.confirmation"
+               [attr.aria-invalid]="!!confirmationError"
+               [attr.aria-describedby]="confirmationError ? 'setup-confirmation-error' : null"
+            />
+         </mcp-password-input>
          @if (confirmationError) {
          <small slot="error" id="setup-confirmation-error"
             >{{ confirmationError }}</small

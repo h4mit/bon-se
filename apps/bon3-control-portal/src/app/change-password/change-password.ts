@@ -17,6 +17,7 @@ import { Bon3Field } from '@bon3/design-system/angular/field';
 import { Router } from '@angular/router';
 import { LocalizationService } from '@bon3/core';
 import { AuthFrame } from '../auth/components/auth-frame';
+import { PasswordInput } from '../auth/components/password-input';
 import {
    ControlAuthError,
    ControlAuthService
@@ -29,7 +30,7 @@ import { ControlPortalSelectionService } from '../services/control-portal-select
 
 @Component({
    selector: 'mcp-change-password',
-   imports: [AuthFrame, Bon3Field, FormField],
+   imports: [AuthFrame, Bon3Field, FormField, PasswordInput],
    templateUrl: './change-password.html',
    changeDetection: ChangeDetectionStrategy.OnPush
 })

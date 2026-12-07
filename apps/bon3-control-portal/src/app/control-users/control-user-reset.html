@@ -1,0 +1,49 @@
+<div
+   class="modal-backdrop"
+   role="presentation"
+   (libBackdropClick)="closed.emit()"
+   (keydown.escape)="closed.emit()"
+>
+   <form
+      class="reset-modal"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="text('control.users.reset_password')"
+      (submit)="$event.preventDefault(); resetPassword()"
+   >
+      <header>
+         <h2>{{ text('control.users.reset_password') }}</h2>
+         <p dir="ltr">{{ user().phone }}</p>
+      </header>
+      <p>{{ text('control.users.reset_hint') }}</p>
+      <div class="credential-field">
+         <label for="control-user-reset-password"
+            >{{ text('control.password.new') }}</label
+         >
+         <mcp-password-input>
+            <input
+               id="control-user-reset-password"
+               type="password"
+               autocomplete="new-password"
+               [formField]="resetForm.password"
+            />
+         </mcp-password-input>
+         @if (resetForm.password().touched() && resetForm.password().invalid())
+         {
+         <small>{{ text('control.users.password_invalid') }}</small>
+         }
+      </div>
+      <div class="actions end">
+         <button type="button" class="secondary" (click)="closed.emit()">
+            {{ text('control.services.cancel') }}
+         </button>
+         <button
+            type="submit"
+            [disabled]="store.saving() || resetForm().invalid()"
+         >
+            {{ text(store.saving() ? 'admin.action.loading' :
+            'control.password.save') }}
+         </button>
+      </div>
+   </form>
+</div>

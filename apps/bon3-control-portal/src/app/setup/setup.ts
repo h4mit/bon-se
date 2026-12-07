@@ -23,6 +23,7 @@ import {
    controlPhoneNumber
 } from '../auth/utils/control-phone';
 import { AuthFrame } from '../auth/components/auth-frame';
+import { PasswordInput } from '../auth/components/password-input';
 import {
    ControlAuthError,
    ControlAuthService
@@ -30,7 +31,7 @@ import {
 
 @Component({
    selector: 'mcp-setup',
-   imports: [AuthFrame, Bon3Field, FormField],
+   imports: [AuthFrame, Bon3Field, FormField, PasswordInput],
    templateUrl: './setup.html',
    changeDetection: ChangeDetectionStrategy.OnPush
 })

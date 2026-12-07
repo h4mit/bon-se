@@ -21,6 +21,7 @@ import {
    controlPhoneNumber
 } from '../auth/utils/control-phone';
 import { AuthFrame } from '../auth/components/auth-frame';
+import { PasswordInput } from '../auth/components/password-input';
 import {
    ControlAuthError,
    ControlAuthService
@@ -32,7 +33,7 @@ import {
 } from '../auth/utils/control-auth-navigation';
 
 @Component({
-   imports: [AuthFrame, Bon3Field, FormField],
+   imports: [AuthFrame, Bon3Field, FormField, PasswordInput],
    selector: 'mcp-login',
    templateUrl: './login.html',
    styleUrl: './login.scss',
@@ -46,7 +47,6 @@ export class Login {
 
    readonly loading = signal(false);
    readonly submitted = signal(false);
-   readonly passwordVisible = signal(false);
    readonly errorKey = signal<string | null>(null);
    readonly model = signal({ phone: '', password: '' });
    readonly loginForm = form(this.model, path => {
@@ -61,10 +61,6 @@ export class Login {
 
    text(key: string): string {
       return this.i18n.t(key);
-   }
-
-   togglePassword(): void {
-      this.passwordVisible.update(visible => !visible);
    }
 
    fieldError(field: 'phone' | 'password'): string | null {

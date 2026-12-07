@@ -92,7 +92,9 @@ describe('Login', () => {
       await fixture.whenStable();
       const host: HTMLElement = fixture.nativeElement;
       const field = host.querySelector<HTMLInputElement>('#login-password')!;
-      const toggle = host.querySelector<HTMLButtonElement>('.login-reveal')!;
+      const toggle = host.querySelector<HTMLButtonElement>(
+         'mcp-password-input button'
+      )!;
       field.value = 'example-password';
       field.dispatchEvent(new Event('input', { bubbles: true }));
       toggle.click();

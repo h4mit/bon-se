@@ -1,0 +1,135 @@
+<form
+   class="filters"
+   [attr.aria-label]="text('control.users.filters')"
+   (submit)="$event.preventDefault()"
+>
+   <label class="search">
+      <span>{{ text('control.users.search') }}</span>
+      <input
+         type="search"
+         autocomplete="off"
+         [placeholder]="text('control.users.search_placeholder')"
+         [formField]="filterForm.query"
+      />
+   </label>
+   <label>
+      <span>{{ text('control.user.role') }}</span>
+      <select [formField]="filterForm.role">
+         <option value="all">{{ text('control.users.all_roles') }}</option>
+         <option value="super-admin">
+            {{ text('admin.login.role.super-admin') }}
+         </option>
+         <option value="admin">{{ text('admin.login.role.admin') }}</option>
+         <option value="editor">{{ text('admin.login.role.editor') }}</option>
+         <option value="viewer">{{ text('admin.login.role.viewer') }}</option>
+      </select>
+   </label>
+   <label>
+      <span>{{ text('control.users.status') }}</span>
+      <select [formField]="filterForm.status">
+         <option value="all">{{ text('control.users.all_statuses') }}</option>
+         <option value="active">{{ text('control.users.active') }}</option>
+         <option value="inactive">{{ text('control.users.inactive') }}</option>
+      </select>
+   </label>
+</form>
+
+<div class="users-list">
+   @if (store.loading()) {
+   <p class="empty-state">{{ text('admin.action.loading') }}</p>
+   } @else {
+   <div class="table-wrap">
+      <table>
+         <thead>
+            <tr>
+               <th>{{ text('control.user.phone') }}</th>
+               <th>{{ text('control.user.role') }}</th>
+               <th>{{ text('control.users.status') }}</th>
+               <th>{{ text('control.users.last_login') }}</th>
+               <th>{{ text('control.users.created_at') }}</th>
+               <th>{{ text('control.users.actions') }}</th>
+            </tr>
+         </thead>
+         <tbody>
+            @for (user of filteredUsers(); track user.id) {
+            <tr [class.row-inactive]="!user.active">
+               <td>
+                  <strong dir="ltr">{{ user.phone }}</strong>
+                  @if (user.mustChangePassword) {
+                  <small class="pending"
+                     >{{ text('control.users.password_change_pending') }}</small
+                  >
+                  }
+               </td>
+               <td>
+                  @if (canManage() && user.role !== 'super-admin') {
+                  <select
+                     [value]="user.role"
+                     [disabled]="store.busyUserId() === user.id"
+                     (change)="store.update(user, { role: $any($event.target).value })"
+                     [attr.aria-label]="text('control.users.change_role')"
+                  >
+                     <option value="admin">
+                        {{ text('admin.login.role.admin') }}
+                     </option>
+                     <option value="editor">
+                        {{ text('admin.login.role.editor') }}
+                     </option>
+                     <option value="viewer">
+                        {{ text('admin.login.role.viewer') }}
+                     </option>
+                  </select>
+                  } @else {
+                  <span class="role-badge">{{ roleLabel(user.role) }}</span>
+                  }
+               </td>
+               <td>
+                  <span class="status" [class.status-inactive]="!user.active">
+                     {{ text(user.active ? 'control.users.active' :
+                     'control.users.inactive') }}
+                  </span>
+               </td>
+               <td>{{ formatDate(user.lastLoginAt) }}</td>
+               <td>{{ formatDate(user.createdAt) }}</td>
+               <td>
+                  @if (canManage() && user.role !== 'super-admin') {
+                  <div class="actions">
+                     <button
+                        type="button"
+                        class="secondary compact"
+                        [disabled]="store.busyUserId() === user.id"
+                        (click)="resetRequested.emit(user)"
+                     >
+                        {{ text('control.users.reset_password') }}
+                     </button>
+                     <button
+                        type="button"
+                        class="compact"
+                        [class.danger]="user.active"
+                        [disabled]="store.busyUserId() === user.id"
+                        (click)="store.update(user, { active: !user.active })"
+                     >
+                        {{ text(user.active ? 'control.users.deactivate' :
+                        'control.users.activate') }}
+                     </button>
+                  </div>
+                  } @else {
+                  <span class="protected"
+                     >{{ text(user.role === 'super-admin' ?
+                     'control.users.protected' :
+                     'control.users.read_only_short') }}</span
+                  >
+                  }
+               </td>
+            </tr>
+            }
+         </tbody>
+      </table>
+   </div>
+   @if (filteredUsers().length === 0) {
+   <p class="empty-state">
+      {{ text(store.users().length ? 'control.users.no_results' :
+      'control.users.empty') }}
+   </p>
+   } }
+</div>

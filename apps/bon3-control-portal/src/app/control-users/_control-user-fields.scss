@@ -1,0 +1,97 @@
+.page-header,
+.create-card,
+.filters,
+.users-list,
+.reset-modal {
+   border: 1px solid #dce5ef;
+   border-radius: 14px;
+   background: #fff;
+   box-shadow: 0 12px 32px rgb(26 46 77 / 6%);
+}
+
+h1,
+h2,
+p {
+   margin: 0;
+}
+
+.page-header p,
+.card-heading p,
+.reset-modal > p {
+   margin-top: 0.4rem;
+   color: #66758f;
+}
+
+label,
+.credential-field {
+   display: grid;
+   gap: 0.4rem;
+   color: #344054;
+   font-size: 0.88rem;
+   font-weight: 750;
+}
+
+input,
+select,
+button {
+   min-height: 2.75rem;
+   border: 1px solid #b8c8da;
+   border-radius: 9px;
+   padding-inline: 0.75rem;
+   background: #fff;
+   color: inherit;
+   font: inherit;
+}
+
+input:focus,
+select:focus {
+   border-color: #2869a7;
+   box-shadow: 0 0 0 3px rgb(40 105 167 / 12%);
+   outline: none;
+}
+
+button {
+   border-color: #2869a7;
+   background: #2869a7;
+   color: #fff;
+   font-weight: 800;
+   cursor: pointer;
+}
+
+button.secondary {
+   background: #fff;
+   color: #2869a7;
+}
+
+button.danger {
+   border-color: #f1b4b0;
+   background: #fff5f4;
+   color: #b42318;
+}
+
+button.compact {
+   min-height: 2.25rem;
+   padding-inline: 0.65rem;
+   font-size: 0.8rem;
+}
+
+button:disabled,
+select:disabled {
+   cursor: not-allowed;
+   opacity: 0.55;
+}
+
+small,
+.error {
+   color: #b42318;
+}
+
+.actions {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.5rem;
+}
+
+.actions.end {
+   justify-content: flex-end;
+}
