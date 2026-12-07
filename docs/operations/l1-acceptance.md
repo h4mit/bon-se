@@ -50,6 +50,15 @@ APK و AAB ساخت و اثرانگشت گواهی و امضای هر دو را 
 مالک انتشار باید پروژهٔ GitLab متصل به کامیت منبع، runner محافظت‌شده و کلید و
 اثرانگشت ثبت‌شدهٔ هر پورتال را فراهم کند. [شرایط و شواهد خط امضا](android-release.md)
 
+در `2273dcd`، هنگام اجرای سرد و پیش از دریافت پاسخ، نمای بومیِ قابل خواندن برای
+صفحه‌خوان دیده شد. هر ۱۵ آزمون دستگاه برای نسخهٔ اصلی روی Android 11 و برای همکار
+روی Android 15 گذشتند. در نسخهٔ امضاشده نیز قبل از تکمیل TLS، متن فارسی و انگلیسی
+نمایش داده شد. سرور آزمایش پیش از TLS اتصال را ده ثانیه معطل کرد. سپس هر دو اپ گواهی نامعتبر را رد کردند و در تصویر ثانیهٔ ۱۴ کد `B3-TLS` دیده شد. [تصاویر و آزمون‌های شروع سرد](native-mobile-recovery.md)
+
+نصب APKهای تولیدشده از AAB و تمرین بازگرداندن رفتار نسخهٔ پایدار با کد نسخهٔ
+بالاتر برای هر دو پورتال روی Android 15 انجام شد.
+[مسیر بازیابی و شواهد ارتقا](android-release-recovery.md)
+
 ## ورودی‌های لازم برای تصمیم انتشار
 
 | مسئول               | مدرک مورد نیاز                                                                                                                                             |
@@ -87,3 +96,5 @@ APK و AAB ساخت و اثرانگشت گواهی و امضای هر دو را 
 | `2b45410` | ci(mobile): add protected Android signing jobs                        |
 | `aaed1bf` | fix(mobile): preserve document errors until Android retries           |
 | `ac65c40` | fix(mobile): recreate the Android activity when USB policy changes    |
+| `2273dcd` | fix(mobile): show native loading status until the portal is ready     |
+| `6b8b294` | docs(mobile): record Android cold startup and retry acceptance        |

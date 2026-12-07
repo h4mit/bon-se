@@ -39,6 +39,8 @@ keytool -printcert -jarfile android/app/build/outputs/bundle/release/app-release
 برای توزیع، نسخه، شناسهٔ کامیت، اثرانگشت گواهی، SHA-256 بسته‌ها و نتیجهٔ نصب روی دستگاه
 مقصد را همراه انتشار ثبت کنید. مالک انتشار کلید آپلود و تحویل بسته به استور را مدیریت می‌کند.
 
+مراحل توقف عرضه و تحویل نسخهٔ اصلاحی به کاربرانِ به‌روزشده در [راهنمای بازیابی انتشار Android](android-release-recovery.md) آمده است.
+
 ## ساخت دستی در GitLab CI
 
 در پروژهٔ عملیاتی GitLab، مالک انتشار از **Build → Pipelines → New pipeline** شاخهٔ پیش‌فرض
