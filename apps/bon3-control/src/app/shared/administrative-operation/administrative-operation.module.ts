@@ -8,7 +8,11 @@ import {
 } from './schema/administrative-audit.schema';
 import { AdministrativeOperationService } from './service/administrative-operation.service';
 
+import { AdministrativeHistoryController } from './controller/administrative-history.controller';
+import { AdministrativeHistoryService } from './service/administrative-history.service';
+
 @Module({
+   controllers: [AdministrativeHistoryController],
    imports: [
       MongooseModule.forFeature([
          {
@@ -22,8 +26,9 @@ import { AdministrativeOperationService } from './service/administrative-operati
          provide: AdministrativeAuditRepository,
          useClass: AdministrativeAuditRepositoryImpl
       },
+      AdministrativeHistoryService,
       AdministrativeOperationService
    ],
-   exports: [AdministrativeOperationService]
+   exports: [AdministrativeHistoryService, AdministrativeOperationService]
 })
 export class AdministrativeOperationModule {}

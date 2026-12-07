@@ -11,6 +11,7 @@ import {
    UnauthorizedException
 } from '@nestjs/common';
 
+import { AdministrativeHistoryService } from '../../../shared/administrative-operation/service/administrative-history.service';
 import { ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { Permissions } from '../../access/decorator/permissions.decorator';
 import {
@@ -25,7 +26,10 @@ import { ControlUserService } from '../service/control-user.service';
 @ApiCookieAuth('b3_access')
 @Controller('admin/control-users')
 export class ControlUserAdminController {
-   constructor(private readonly users: ControlUserService) {}
+   constructor(
+      private readonly users: ControlUserService,
+      private readonly history: AdministrativeHistoryService
+   ) {}
 
    @Permissions('users.read')
    @Get()
@@ -39,7 +43,9 @@ export class ControlUserAdminController {
       @Body() dto: CreateControlUserDto,
       @Req() req: ControlRequest
    ): Promise<ControlUserRecord> {
-      return this.users.create(dto, this.actor(req));
+      return this.history.controlUserChange(req.user, 'user.create', () =>
+         this.users.create(dto, this.actor(req))
+      );
    }
 
    @Permissions('users.manage')
@@ -49,7 +55,9 @@ export class ControlUserAdminController {
       @Body() dto: UpdateControlUserDto,
       @Req() req: ControlRequest
    ): Promise<ControlUserRecord> {
-      return this.users.update(id, dto, this.actor(req));
+      return this.history.controlUserChange(req.user, 'user.update', () =>
+         this.users.update(id, dto, this.actor(req))
+      );
    }
 
    @Permissions('users.manage')
@@ -59,7 +67,11 @@ export class ControlUserAdminController {
       @Body() dto: ResetControlUserPasswordDto,
       @Req() req: ControlRequest
    ): Promise<ControlUserRecord> {
-      return this.users.resetPassword(id, dto.password, this.actor(req));
+      return this.history.controlUserChange(
+         req.user,
+         'user.reset-password',
+         () => this.users.resetPassword(id, dto.password, this.actor(req))
+      );
    }
 
    private actor(req: ControlRequest): string {

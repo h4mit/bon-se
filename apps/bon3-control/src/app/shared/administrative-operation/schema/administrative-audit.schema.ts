@@ -8,8 +8,9 @@ export class AdministrativeAuditEntity {
    @Prop({ required: true, maxlength: 64 }) targetType!: string;
    @Prop({ required: true, maxlength: 256 }) targetId!: string;
    @Prop({ maxlength: 128 }) portalName?: string;
-   @Prop({ required: true }) expectedRevision!: number;
-   @Prop({ required: true }) resultingRevision!: number;
+   declare createdAt: Date;
+   @Prop({ type: Number }) expectedRevision?: number;
+   @Prop({ type: Number }) resultingRevision?: number;
    @Prop({ maxlength: 128 }) requestId?: string;
 }
 

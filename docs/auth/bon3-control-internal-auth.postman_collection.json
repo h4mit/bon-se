@@ -168,6 +168,13 @@
          }
       },
       {
+         "name": "8.2 Search administrative history",
+         "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/admin/audit?action=user.create"
+         }
+      },
+      {
          "name": "9. Logout",
          "request": {
             "method": "POST",

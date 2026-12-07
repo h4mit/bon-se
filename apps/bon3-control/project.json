@@ -90,6 +90,13 @@
             "command": "node tools/acceptance/bon3-control-production.mjs"
          }
       },
+      "administrative-history-integration": {
+         "executor": "nx:run-commands",
+         "options": {
+            "command": "TS_NODE_PROJECT=apps/bon3-control/tsconfig.integration.json node -r ts-node/register apps/bon3-control/integration/administrative-history.integration.ts",
+            "cwd": "{workspaceRoot}"
+         }
+      },
       "communications-integration": {
          "executor": "nx:run-commands",
          "options": {
