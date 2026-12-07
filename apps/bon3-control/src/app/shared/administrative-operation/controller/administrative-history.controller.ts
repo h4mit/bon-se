@@ -8,7 +8,7 @@ import {
 import { Permissions } from '../../../auth/access/decorator/permissions.decorator';
 import { AdministrativeHistoryQueryDto } from '../dto/administrative-history-query.dto';
 import { AdministrativeHistoryService } from '../service/administrative-history.service';
-import type { AdministrativeHistoryPage } from '../types/administrative-history.types';
+import type { AdministrativeHistoryPage } from '@bon3/control-contracts';
 
 @ApiTags('Admin / Audit history')
 @ApiCookieAuth('b3_access')

@@ -1,0 +1,64 @@
+:host {
+   display: block;
+   color: var(--ink);
+}
+section {
+   max-width: 90rem;
+   margin-inline: auto;
+}
+h1 {
+   margin-block: 0 1.5rem;
+}
+form,
+nav {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.75rem;
+   align-items: end;
+   margin-block: 1rem;
+}
+label {
+   display: grid;
+   gap: 0.35rem;
+   flex: 1 1 9rem;
+}
+input,
+button {
+   font: inherit;
+   border: 1px solid var(--line);
+   padding: 0.6rem 0.8rem;
+   border-radius: 0.5rem;
+}
+input {
+   min-width: 0;
+   background: white;
+}
+button {
+   cursor: pointer;
+   color: white;
+   background: #2f4264;
+}
+button:disabled {
+   opacity: 0.55;
+   cursor: default;
+}
+.table-wrap {
+   overflow-x: auto;
+   background: white;
+   border: 1px solid var(--line);
+   border-radius: 0.5rem;
+}
+table {
+   border-collapse: collapse;
+   width: 100%;
+}
+td,
+th {
+   text-align: start;
+   padding: 0.8rem;
+   border-bottom: 1px solid var(--line);
+}
+time,
+bdi {
+   white-space: nowrap;
+}

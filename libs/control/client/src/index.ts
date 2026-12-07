@@ -36,3 +36,4 @@ export * from './lib/widget-release/utils/release-zip.util';
 export { bon3ApiUrl } from '@bon3/core';
 
 export * from './lib/realtime/portal-communications.service';
+export { AdministrativeHistoryClient } from './lib/services/administrative-history.client';

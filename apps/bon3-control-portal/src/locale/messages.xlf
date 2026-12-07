@@ -2,6 +2,118 @@
 <xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
   <file source-language="fa" datatype="plaintext" original="ng2.template">
     <body>
+      <trans-unit id="control.audit.title" datatype="html">
+        <source>سابقهٔ عملیات مدیریتی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-audit.ts</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.audit.nav_hint" datatype="html">
+        <source>جست‌وجوی سابقهٔ تغییرات مدیران</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-audit.ts</context>
+          <context context-type="linenumber">3</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.audit.action" datatype="html">
+        <source>عملیات</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-audit.ts</context>
+          <context context-type="linenumber">4</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.audit.actor" datatype="html">
+        <source>شناسهٔ مدیر</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-audit.ts</context>
+          <context context-type="linenumber">5</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.audit.portal" datatype="html">
+        <source>نام پورتال</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-audit.ts</context>
+          <context context-type="linenumber">6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.audit.target" datatype="html">
+        <source>شناسهٔ مورد تغییر</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-audit.ts</context>
+          <context context-type="linenumber">7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.audit.time" datatype="html">
+        <source>زمان</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-audit.ts</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.audit.request" datatype="html">
+        <source>شناسهٔ درخواست</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-audit.ts</context>
+          <context context-type="linenumber">9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.audit.search" datatype="html">
+        <source>جست‌وجو</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-audit.ts</context>
+          <context context-type="linenumber">10</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.audit.loading" datatype="html">
+        <source>در حال دریافت سوابق…</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-audit.ts</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.audit.error" datatype="html">
+        <source>دریافت سوابق انجام نشد.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-audit.ts</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.audit.retry" datatype="html">
+        <source>تلاش دوباره</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-audit.ts</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.audit.empty" datatype="html">
+        <source>سابقه‌ای با این مشخصات پیدا نشد.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-audit.ts</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.audit.pagination" datatype="html">
+        <source>صفحه‌های سوابق</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-audit.ts</context>
+          <context context-type="linenumber">15</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.audit.previous" datatype="html">
+        <source>صفحهٔ قبل</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-audit.ts</context>
+          <context context-type="linenumber">16</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.audit.next" datatype="html">
+        <source>صفحهٔ بعد</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-audit.ts</context>
+          <context context-type="linenumber">17</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="control.nav.pages" datatype="html">
         <source>صفحات</source>
         <context-group purpose="location">

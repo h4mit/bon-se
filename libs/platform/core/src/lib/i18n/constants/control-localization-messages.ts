@@ -1,3 +1,4 @@
+import { CONTROL_AUDIT_MESSAGES } from './messages-control-audit';
 import { PORTAL_LOCALIZATION_MESSAGES } from '../utils/localization-messages';
 import type { LocalizationMessages } from '../types/localization-messages.types';
 import { CONTROL_MESSAGES } from './messages-control';
@@ -8,6 +9,7 @@ import { CONTROL_WIDGET_MESSAGES } from './messages-control-widgets';
 export const CONTROL_LOCALIZATION_MESSAGES: LocalizationMessages = {
    ...PORTAL_LOCALIZATION_MESSAGES,
    ...CONTROL_MESSAGES,
+   ...CONTROL_AUDIT_MESSAGES,
    ...CONTROL_PAGE_MESSAGES,
    ...CONTROL_PORTAL_MESSAGES,
    ...CONTROL_WIDGET_MESSAGES

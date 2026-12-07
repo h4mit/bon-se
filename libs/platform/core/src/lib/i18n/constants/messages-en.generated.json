@@ -501,5 +501,21 @@
    "control.dashboard.tools": "Portal management tools",
    "control.pages.error.changed": "This page has changed. Compare your edits with the latest version.",
    "control.pages.reload_draft": "Discard local edits and reload draft",
-   "control.pages.unpublished_changes": "Unpublished changes"
+   "control.pages.unpublished_changes": "Unpublished changes",
+   "control.audit.title": "Administrative history",
+   "control.audit.nav_hint": "Search changes made by administrators",
+   "control.audit.action": "Action",
+   "control.audit.actor": "Administrator ID",
+   "control.audit.portal": "Portal name",
+   "control.audit.target": "Target ID",
+   "control.audit.time": "Time",
+   "control.audit.request": "Request ID",
+   "control.audit.search": "Search",
+   "control.audit.loading": "Loading history…",
+   "control.audit.error": "Could not load the history.",
+   "control.audit.retry": "Try again",
+   "control.audit.empty": "No matching entries.",
+   "control.audit.pagination": "History pages",
+   "control.audit.previous": "Previous page",
+   "control.audit.next": "Next page"
 }

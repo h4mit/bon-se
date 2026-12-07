@@ -8,7 +8,7 @@ import { AdministrativeAuditEntity } from '../schema/administrative-audit.schema
 import type {
    AdministrativeHistoryFilter,
    AdministrativeHistoryPage
-} from '../types/administrative-history.types';
+} from '@bon3/control-contracts';
 
 const PAGE_SIZE = 50;
 

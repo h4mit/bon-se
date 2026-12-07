@@ -66,11 +66,17 @@ describe('ControlShell', () => {
       const fixture = TestBed.createComponent(ControlShell);
       const globalRoutes = [
          '/users',
+         '/audit',
          '/services/registry',
          '/services/portals',
          '/services/releases',
          '/services/docs'
       ];
+      expect(
+         fixture.componentInstance.navItems.find(
+            item => item.route === '/audit'
+         )?.permission
+      ).toBe('admin.manage');
       expect(
          fixture.componentInstance.navItems
             .filter(item => globalRoutes.includes(item.route))

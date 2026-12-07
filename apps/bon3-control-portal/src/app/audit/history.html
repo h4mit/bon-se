@@ -1,0 +1,83 @@
+<section aria-labelledby="audit-title">
+   <h1 id="audit-title">{{ i18n.t('control.audit.title') }}</h1>
+   <form (submit)="search($event)">
+      <label
+         >{{ i18n.t('control.audit.action') }}<input
+            name="action"
+            dir="ltr"
+            maxlength="128"
+      /></label>
+      <label
+         >{{ i18n.t('control.audit.actor') }}<input
+            name="actorId"
+            dir="ltr"
+            pattern="[0-9a-fA-F]{24}"
+            maxlength="24"
+      /></label>
+      <label
+         >{{ i18n.t('control.audit.portal') }}<input
+            name="portalName"
+            dir="auto"
+            maxlength="128"
+      /></label>
+      <label
+         >{{ i18n.t('control.audit.target') }}<input
+            name="targetId"
+            dir="auto"
+            maxlength="256"
+      /></label>
+      <button type="submit">{{ i18n.t('control.audit.search') }}</button>
+   </form>
+   @if (page.isLoading()) {
+   <p role="status">{{ i18n.t('control.audit.loading') }}</p>
+   } @else if (page.error()) {
+   <p role="alert">{{ i18n.t('control.audit.error') }}</p>
+   <button type="button" (click)="page.reload()">
+      {{ i18n.t('control.audit.retry') }}
+   </button>
+   } @else if (page.hasValue()) { @if (page.value().entries.length) {
+   <div class="table-wrap">
+      <table aria-labelledby="audit-title">
+         <thead>
+            <tr>
+               <th scope="col">{{ i18n.t('control.audit.time') }}</th>
+               <th scope="col">{{ i18n.t('control.audit.action') }}</th>
+               <th scope="col">{{ i18n.t('control.audit.actor') }}</th>
+               <th scope="col">{{ i18n.t('control.audit.target') }}</th>
+               <th scope="col">{{ i18n.t('control.audit.portal') }}</th>
+               <th scope="col">{{ i18n.t('control.audit.request') }}</th>
+            </tr>
+         </thead>
+         <tbody>
+            @for (entry of page.value().entries; track entry.id) {
+            <tr>
+               <td>
+                  <time [attr.datetime]="entry.at">{{ when(entry.at) }}</time>
+               </td>
+               <td><bdi>{{ entry.action }}</bdi></td>
+               <td><bdi>{{ entry.actorId }}</bdi></td>
+               <td><bdi>{{ entry.targetType }} / {{ entry.targetId }}</bdi></td>
+               <td><bdi>{{ entry.portalName ?? '—' }}</bdi></td>
+               <td><bdi>{{ entry.requestId ?? '—' }}</bdi></td>
+            </tr>
+            }
+         </tbody>
+      </table>
+   </div>
+   } @else {
+   <p role="status">{{ i18n.t('control.audit.empty') }}</p>
+   } } @if (hasPrevious() || (page.hasValue() && page.value().next)) {
+   <nav [attr.aria-label]="i18n.t('control.audit.pagination')">
+      <button type="button" [disabled]="!hasPrevious()" (click)="previous()">
+         {{ i18n.t('control.audit.previous') }}
+      </button>
+      <button
+         type="button"
+         [disabled]="!page.hasValue() || !page.value().next"
+         (click)="next()"
+      >
+         {{ i18n.t('control.audit.next') }}
+      </button>
+   </nav>
+   }
+</section>

@@ -56,3 +56,8 @@ export * from './lib/shared/types/api-response.types';
 export * from './lib/shared/types/control.types';
 
 export * from './lib/communications/types/communications.types';
+export type {
+   AdministrativeHistoryFilter,
+   AdministrativeHistoryPage,
+   AdministrativeHistoryEntry
+} from './lib/shared/types/administrative-history.types';

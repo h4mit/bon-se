@@ -687,6 +687,8 @@ The host uses its mounted release ID as `ServiceIntentContext.sourceServiceId`; 
 
 ### سابقهٔ عملیات مدیریتی
 
+در پنل کنترل، «سابقهٔ عملیات مدیریتی» از منوی اصلی در دسترس مدیر دارای مجوز `admin.manage` است. برای جست‌وجو، نوع عملیات، شناسهٔ مدیر، نام پورتال یا شناسهٔ مورد تغییر را وارد کنید.
+
 مدیر داخلی دارای مجوز `admin.manage` می‌تواند با `GET /api/admin/audit`
 سوابق را بخواند. فیلترهای `actorId`، `action`، `targetType`، `targetId`
 و `portalName` تطبیق دقیق دارند. پاسخ تا ۵۰ رکورد برمی‌گرداند. اگر `next`
