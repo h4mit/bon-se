@@ -1,51 +1,21 @@
-.tool-grid {
-   display: grid;
-   grid-template-columns: repeat(auto-fit, minmax(min(100%, 238px), 1fr));
-   gap: clamp(12px, 1.5vw, 18px);
+.quick-tools h2 {
+   padding-block-end: 1rem;
 }
-
-.tool-card {
+.quick-tools a {
    display: flex;
-   align-items: flex-start;
+   align-items: center;
    justify-content: space-between;
-   gap: 14px;
-   min-height: 106px;
-   padding: 18px;
-   border: 1px solid #dfe3ef;
-   border-radius: 14px;
-   background: #fff;
-   color: #1d2341;
+   gap: 1rem;
+   min-block-size: 4.5rem;
+   padding-block: 0.85rem;
+   border-block-start: 1px solid var(--dashboard-line);
+   color: var(--dashboard-link);
 }
 
-.tool-card:hover {
-   border-color: #9daaf1;
-   background: #f9faff;
-}
-
-.tool-description {
+.quick-tools small {
    display: block;
-   margin-block-start: 5px;
-   color: #535e7a;
-   font-size: 0.9rem;
-   line-height: 1.65;
-}
-
-.link-arrow {
-   display: inline-grid;
-   flex: none;
-   place-items: center;
-   font-size: 1.2rem;
-   line-height: 1;
-}
-
-.tool-card .link-arrow {
-   width: 32px;
-   height: 32px;
-   border-radius: 8px;
-   background: #eef0ff;
-   color: #394bd1;
-}
-
-.link-arrow:dir(rtl) {
-   transform: scaleX(-1);
+   margin-block-start: 0.3rem;
+   color: var(--b3-muted);
+   font-size: 0.85rem;
+   line-height: 1.6;
 }

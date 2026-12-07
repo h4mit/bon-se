@@ -1,0 +1,119 @@
+.context-bar {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 1.5rem;
+   min-block-size: 4.5rem;
+   padding: 0.6rem var(--shell-gutter);
+   background: #102b53;
+   color: #fff;
+}
+
+.context-picker {
+   display: grid;
+   grid-template-columns: auto minmax(0, 1fr);
+   align-content: center;
+   align-items: center;
+   gap: 0 0.8rem;
+   min-inline-size: 0;
+}
+
+.context-icon {
+   grid-row: span 2;
+   display: grid;
+   place-items: center;
+   inline-size: 2.6rem;
+   block-size: 2.6rem;
+   border: 1px solid #ffffff3d;
+   border-radius: 0.625rem;
+   color: #deedff;
+}
+
+.context-picker label {
+   color: #c4d6ee;
+   font-size: 0.75rem;
+   font-weight: 550;
+   line-height: 1.4;
+}
+
+.select-wrap {
+   position: relative;
+   display: flex;
+   align-items: center;
+   min-inline-size: 0;
+}
+
+.select-wrap select {
+   appearance: none;
+   max-inline-size: min(45vw, 26rem);
+   min-inline-size: 5.5rem;
+   min-block-size: 2.75rem;
+   padding: 0 0 0.1rem;
+   padding-inline-end: 1.65rem;
+   border: 0;
+   border-radius: 0.25rem;
+   background: transparent;
+   color: #fff;
+   font: inherit;
+   font-size: 1.125rem;
+   font-weight: 720;
+   text-overflow: ellipsis;
+   cursor: pointer;
+}
+
+.select-wrap mcp-shell-icon {
+   position: absolute;
+   inset-inline-end: 0.1rem;
+   inline-size: 1rem;
+   pointer-events: none;
+}
+
+.select-wrap select:disabled {
+   opacity: 1;
+   cursor: default;
+}
+
+.select-wrap:has(select:disabled) mcp-shell-icon {
+   visibility: hidden;
+}
+
+.select-wrap option {
+   background: var(--b3-surface);
+   color: var(--b3-text);
+}
+
+.context-action {
+   display: inline-flex;
+   align-items: center;
+   flex: none;
+   gap: 0.6rem;
+   min-block-size: 2.75rem;
+   padding-inline: 1.1rem;
+   border: 1px solid #78a7ff;
+   background: #1759d1;
+   border-radius: 2rem;
+   color: white;
+   font-size: 0.9rem;
+   font-weight: 650;
+   text-decoration: none;
+}
+
+.context-action:hover {
+   background: #124bb8;
+}
+
+.context-action:focus-visible,
+.select-wrap select:focus-visible {
+   outline: 3px solid #a9d8ff;
+   outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+   .select-wrap select {
+      appearance: auto;
+   }
+
+   .select-wrap mcp-shell-icon {
+      display: none;
+   }
+}

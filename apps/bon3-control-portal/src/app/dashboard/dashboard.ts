@@ -6,43 +6,22 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LocalizationService } from '@bon3/core';
+import { Bon3Icon } from '@bon3/design-system/angular/icon';
 import { ControlAuthService } from '../auth/services/control-auth.service';
+import { controlNavigation } from '../control-shell/control-navigation';
 import { ControlPortalSelectionService } from '../services/control-portal-selection.service';
+import { DashboardPages } from './dashboard-pages';
 
-const DASHBOARD_TOOLS = [
-   {
-      route: '/services/layouts',
-      title: 'control.nav.layouts',
-      description: 'control.nav.layouts_hint',
-      permission: 'pages.write',
-      requiresPortal: true
-   },
-   {
-      route: '/services/registry',
-      title: 'control.nav.service_registry',
-      description: 'control.nav.service_registry_hint',
-      permission: 'admin.manage',
-      requiresPortal: false
-   },
-   {
-      route: '/services/releases',
-      title: 'control.nav.widget_releases',
-      description: 'control.nav.widget_releases_hint',
-      permission: 'widgets.write',
-      requiresPortal: false
-   },
-   {
-      route: '/services/docs',
-      title: 'control.nav.widget_docs',
-      description: 'control.nav.widget_docs_hint',
-      permission: 'pages.read',
-      requiresPortal: false
-   }
-] as const;
+const quickRoutes = new Set([
+   '/services/layouts',
+   '/services/registry',
+   '/services/releases',
+   '/services/docs'
+]);
 
 @Component({
    selector: 'mcp-dashboard',
-   imports: [RouterLink],
+   imports: [Bon3Icon, RouterLink, DashboardPages],
    templateUrl: './dashboard.html',
    changeDetection: ChangeDetectionStrategy.OnPush,
    styleUrls: ['./dashboard.layout.scss', './dashboard.widgets.scss']
@@ -50,23 +29,33 @@ const DASHBOARD_TOOLS = [
 export class Dashboard {
    private readonly i18n = inject(LocalizationService);
    private readonly auth = inject(ControlAuthService);
-   private readonly portalSelection = inject(ControlPortalSelectionService);
-   readonly portalName = this.portalSelection.selectedPortalName;
-   readonly portal = computed(() => this.portalSelection.selectedPortal());
+   private readonly selection = inject(ControlPortalSelectionService);
+   readonly portalName = this.selection.selectedPortalName;
+   readonly portal = computed(() => this.selection.selectedPortal());
    readonly portalLabel = computed(
       () =>
          this.portal()?.branding?.displayName ||
          this.portal()?.displayName ||
          this.portalName()
    );
+   readonly languages = computed(() => {
+      const portal = this.portal();
+      if (portal?.supportedLanguages?.length) return portal.supportedLanguages;
+      return portal?.defaultLang ? [portal.defaultLang] : [];
+   });
+   readonly canManage = computed(() => this.auth.hasPermission('admin.manage'));
+   readonly canEditPages = computed(() =>
+      this.auth.hasPermission('pages.write')
+   );
    readonly canOpenPages = computed(
       () => !!this.portalName() && this.auth.hasPermission('pages.read')
    );
    readonly tools = computed(() =>
-      DASHBOARD_TOOLS.filter(
-         tool =>
-            (!tool.requiresPortal || this.portalName()) &&
-            this.auth.hasPermission(tool.permission)
+      controlNavigation.filter(
+         item =>
+            quickRoutes.has(item.route) &&
+            (!item.requiresPortal || this.portalName()) &&
+            this.auth.hasPermission(item.permission)
       )
    );
 

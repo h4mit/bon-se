@@ -1,48 +1,45 @@
-<section class="theme-editor" aria-label="تعریف پالت‌های پورتال">
+<div class="theme-editor">
    <header>
       <div>
-         <h3>پالت‌ها و توکن‌های رنگ</h3>
-         <p>
-            پالت اولیه با نام <bdi dir="ltr">default</bdi> ساخته می‌شود و نام آن
-            قابل تغییر است. پالت جدید تمام متغیرهای پالت انتخاب‌شده را کپی
-            می‌کند.
-         </p>
+         <h3>{{ i18n.t('control.theme.title') }}</h3>
+         <p>{{ i18n.t('control.theme.intro') }}</p>
       </div>
       <div class="add-row">
          <label>
-            <span>نام پالت جدید</span>
+            <span>{{ i18n.t('control.theme.new_name') }}</span>
             <input
                dir="ltr"
                [value]="themeName()"
                (input)="themeName.set($any($event.target).value)"
-               placeholder="مثال: night"
+               [placeholder]="i18n.t('control.theme.name_example')"
             />
          </label>
-         <button type="button" (click)="addTheme()">افزودن پالت</button>
+         <button type="button" (click)="addTheme()">
+            {{ i18n.t('control.theme.add') }}
+         </button>
       </div>
    </header>
-
-   @if (error()) {
-   <p class="error" role="alert">{{ error() }}</p>
+   @if (error(); as key) {
+   <p class="error" role="alert">{{ i18n.t('control.theme.' + key) }}</p>
    }
-
-   <nav class="theme-tabs" aria-label="پالت‌های تعریف شده">
+   <nav class="theme-tabs" [attr.aria-label]="i18n.t('control.theme.list')">
       @for (theme of themes(); track theme.name) {
       <button
          type="button"
          [class.active]="theme.name === activeName()"
+         [attr.aria-pressed]="theme.name === activeName()"
          (click)="selectTheme(theme.name)"
       >
-         <span dir="ltr">{{ theme.name }}</span>
-         @if (theme.name === defaultTheme()) { <small>پیش‌فرض</small> }
+         <bdi dir="ltr">{{ theme.name }}</bdi>
+         @if (theme.name === defaultTheme()) {
+         <small>{{ i18n.t('control.theme.default') }}</small> }
       </button>
       }
    </nav>
-
    @if (activeTheme(); as theme) {
    <div class="theme-toolbar">
       <label class="rename-field">
-         <span>نام پالت</span>
+         <span>{{ i18n.t('control.theme.name') }}</span>
          <input
             dir="ltr"
             [value]="theme.name"
@@ -51,50 +48,51 @@
          />
       </label>
       @if (theme.name !== defaultTheme()) {
-      <button type="button" (click)="setDefault(theme.name)">
-         انتخاب به‌عنوان پیش‌فرض
+      <button type="button" (click)="defaultTheme.set(theme.name)">
+         {{ i18n.t('control.theme.make_default') }}
       </button>
       } @else {
-      <span class="default-badge">پالت پیش‌فرض پورتال</span>
+      <span class="default-badge"
+         >{{ i18n.t('control.theme.default_palette') }}</span
+      >
       }
-      <button type="button" (click)="exportTokens()">خروجی JSON توکن‌ها</button>
+      <button type="button" (click)="exportTokens(theme)">
+         {{ i18n.t('control.theme.export') }}
+      </button>
       <button type="button" class="danger" (click)="removeTheme(theme.name)">
-         حذف پالت
+         {{ i18n.t('control.theme.remove') }}
       </button>
    </div>
-
    <p id="theme-activation-note" class="activation-note" aria-live="polite">
-      با فعال‌شدن پالت <bdi dir="ltr">{{ theme.name }}</bdi>، هر {{
-      tokens().length }} متغیر CSS این مجموعه هم‌زمان روی پورتال و تمام ویجت‌ها
-      اعمال می‌شود.
+      {{ i18n.t('control.theme.activation', { name: theme.name, count:
+      tokens().length }) }}
    </p>
-
    <div class="token-list">
       @for (token of tokens(); track token.name) {
       <div class="token-row">
          <code dir="ltr">{{ token.name }}</code>
-         @if (isHex(token.value)) {
+         @if (token.isColor) {
          <input
             type="color"
             [value]="token.value"
-            [attr.aria-label]="'انتخاب رنگ ' + token.name"
+            [attr.aria-label]="i18n.t('control.theme.pick_color', { name: token.name })"
             (input)="updateToken(token.name, $any($event.target).value)"
          />
          }
          <input
             dir="ltr"
             [value]="token.value"
-            [attr.aria-label]="'مقدار ' + token.name"
+            [attr.aria-label]="i18n.t('control.theme.token_value', { name: token.name })"
             [attr.aria-describedby]="'token-use-' + token.name"
             (change)="updateToken(token.name, $any($event.target).value)"
          />
          <button
             type="button"
             class="danger"
-            [attr.aria-label]="'حذف ' + token.name"
+            [attr.aria-label]="i18n.t('control.theme.remove_token', { name: token.name })"
             (click)="removeToken(token.name)"
          >
-            حذف
+            {{ i18n.t('control.theme.delete') }}
          </button>
          <p class="token-use" [id]="'token-use-' + token.name">
             {{ token.description }}
@@ -102,23 +100,24 @@
       </div>
       }
    </div>
-
    <div class="add-row token-add">
       <input
          dir="ltr"
          [value]="tokenName()"
          (input)="tokenName.set($any($event.target).value)"
          placeholder="--custom-token"
-         aria-label="نام توکن جدید"
+         [attr.aria-label]="i18n.t('control.theme.new_token')"
       />
       <input
          dir="ltr"
          [value]="tokenValue()"
          (input)="tokenValue.set($any($event.target).value)"
          placeholder="#26619C"
-         aria-label="مقدار توکن جدید"
+         [attr.aria-label]="i18n.t('control.theme.new_value')"
       />
-      <button type="button" (click)="addToken()">افزودن توکن</button>
+      <button type="button" (click)="addToken()">
+         {{ i18n.t('control.theme.add_token') }}
+      </button>
    </div>
    }
-</section>
+</div>

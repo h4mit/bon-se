@@ -1,0 +1,20 @@
+.section {
+   min-inline-size: 0;
+   border: 1px solid var(--pm-line);
+   border-radius: 1rem;
+   background: var(--pm-surface);
+   box-shadow: 0 2px 6px rgb(23 45 76 / 3%);
+   padding: clamp(1.25rem, 2.4cqi, 2rem);
+}
+.section > h2 {
+   margin: 0 0 1.35rem;
+   padding-block-end: 0.85rem;
+   border-block-end: 1px solid var(--pm-line);
+   font-size: 1.35rem;
+   line-height: 1.5;
+   scroll-margin-block-start: 2rem;
+}
+.section > h2:focus-visible {
+   outline: 2px solid var(--pm-blue);
+   outline-offset: 3px;
+}

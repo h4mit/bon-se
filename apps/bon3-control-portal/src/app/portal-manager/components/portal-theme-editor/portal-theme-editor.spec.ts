@@ -1,7 +1,58 @@
 import { TestBed } from '@angular/core/testing';
-import { PortalThemeEditor, themeTokensJson } from './portal-theme-editor';
+import {
+   CONTROL_LOCALIZATION_MESSAGES,
+   LOCALIZATION_MESSAGES,
+   RuntimeConfigService
+} from '@bon3/core';
+import { PortalThemeEditor } from './portal-theme-editor';
+import { themeTokensJson } from '../../utils/portal-theme-actions';
 
 describe('PortalThemeEditor', () => {
+   let locale: 'fa' | 'en';
+   beforeEach(() => {
+      locale = 'fa';
+      TestBed.configureTestingModule({
+         providers: [
+            {
+               provide: LOCALIZATION_MESSAGES,
+               useValue: CONTROL_LOCALIZATION_MESSAGES
+            },
+            {
+               provide: RuntimeConfigService,
+               useValue: { config: () => ({ locale }) }
+            }
+         ]
+      });
+   });
+
+   it('localizes palette actions, validation and token names in English', async () => {
+      locale = 'en';
+      const fixture = TestBed.createComponent(PortalThemeEditor);
+      fixture.componentRef.setInput('themes', [
+         { name: 'night', tokens: { '--color-surface': '#ffffff' } }
+      ]);
+      fixture.componentRef.setInput('defaultTheme', 'night');
+      await fixture.whenStable();
+      const node: HTMLElement = fixture.nativeElement;
+      const remove = node.querySelector<HTMLButtonElement>(
+         '.theme-toolbar button.danger'
+      );
+      expect(remove?.textContent?.trim()).toBe('Delete palette');
+      remove?.click();
+      await fixture.whenStable();
+      expect(node.querySelector('[role=alert]')?.textContent).toContain(
+         'one palette'
+      );
+      expect(node.querySelector('.activation-note')?.textContent).toContain(
+         '1 CSS'
+      );
+      expect(
+         node.querySelector('input[type=color]')?.getAttribute('aria-label')
+      ).toContain('--color-surface');
+      expect(node.textContent).not.toMatch(
+         /\p{Script=Arabic}|control\.theme\.|:name:|:count:/u
+      );
+   });
    it('adds named themes and keeps the default valid', async () => {
       const fixture = TestBed.createComponent(PortalThemeEditor);
       fixture.componentRef.setInput('themes', [
@@ -13,7 +64,8 @@ describe('PortalThemeEditor', () => {
       const component = fixture.componentInstance;
       component.themeName.set('night');
       component.addTheme();
-      component.setDefault('night');
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('.theme-toolbar button').click();
 
       expect(component.themes().map(theme => theme.name)).toEqual([
          'default',

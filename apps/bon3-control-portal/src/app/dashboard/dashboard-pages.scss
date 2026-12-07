@@ -1,0 +1,52 @@
+@use './dashboard-panel';
+
+:host {
+   min-inline-size: 0;
+}
+p {
+   margin: 0;
+   color: var(--b3-muted);
+}
+.page-list .section-heading {
+   margin-block-end: 1rem;
+}
+.page-list table {
+   width: 100%;
+   border-collapse: collapse;
+}
+.page-list th,
+.page-list td {
+   padding: 0.85rem 0.4rem;
+   text-align: start;
+   border-block-end: 1px solid var(--dashboard-line);
+}
+.page-list th {
+   color: var(--b3-muted);
+   font-weight: 600;
+   font-size: 0.85rem;
+}
+.page-list tbody tr:last-child td {
+   border: 0;
+}
+.page-title,
+.path {
+   display: block;
+   overflow-wrap: anywhere;
+}
+.page-title {
+   font-weight: 650;
+}
+a.page-title {
+   color: var(--dashboard-link);
+}
+.path {
+   width: fit-content;
+   margin-block-start: 0.2rem;
+   font-size: 0.82rem;
+}
+.page-error {
+   display: flex;
+   align-items: center;
+   flex-wrap: wrap;
+   gap: 0.8rem;
+}

@@ -1,0 +1,102 @@
+@use 'workspace';
+@use 'fields';
+@use 'section';
+
+:host {
+   container-type: inline-size;
+}
+.back-link {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.6rem;
+   padding-block: 0.4rem;
+   margin-block-end: 0.65rem;
+   color: var(--pm-blue);
+   font-weight: 650;
+}
+.back-link span {
+   inline-size: 0.5rem;
+   block-size: 0.5rem;
+   border-block-end: 2px solid;
+   border-inline-start: 2px solid;
+   transform: rotate(45deg);
+}
+:host-context([dir='rtl']) .back-link span {
+   transform: rotate(-45deg);
+}
+.page-actions {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 0.65rem;
+}
+.editor-layout {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr) clamp(11.25rem, 19cqi, 15rem);
+   gap: clamp(1rem, 2cqi, 1.75rem);
+   align-items: start;
+}
+form {
+   display: grid;
+   min-inline-size: 0;
+   gap: 1.25rem;
+   grid-area: 1 / 1;
+}
+.outline {
+   min-inline-size: 0;
+   border: 1px solid var(--pm-line);
+   border-radius: 1rem;
+   background: var(--pm-surface);
+   box-shadow: 0 2px 6px rgb(23 45 76 / 3%);
+}
+.outline {
+   position: sticky;
+   inset-block-start: 1rem;
+   grid-area: 1 / 2;
+   padding: 1rem;
+}
+.outline h2 {
+   margin: 0 0 0.65rem;
+   padding-inline-start: 0.55rem;
+   font-size: 1rem;
+}
+.outline button {
+   display: flex;
+   inline-size: 100%;
+   min-inline-size: 0;
+   justify-content: flex-start;
+   min-block-size: 40px;
+   padding: 0.3rem 0.6rem;
+   color: var(--pm-muted);
+   background: transparent;
+   text-align: start;
+   font-weight: 500;
+}
+.outline button:hover:not(:disabled),
+.outline button:focus-visible {
+   background: color-mix(in srgb, var(--pm-blue) 9%, var(--pm-surface));
+   color: var(--pm-blue);
+   box-shadow: none;
+   transform: none;
+}
+footer {
+   justify-content: flex-end;
+}
+@container (max-width: 48rem) {
+   .editor-layout {
+      display: block;
+   }
+   .outline {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.4rem;
+      margin-block-end: 1rem;
+   }
+   .outline h2 {
+      width: 100%;
+   }
+   .outline button {
+      inline-size: auto;
+   }
+}

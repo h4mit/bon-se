@@ -1,0 +1,38 @@
+<div class="fields" [formGroup]="form">
+   <p class="hint wide">{{ i18n.t('control.portals.auth.description') }}</p>
+   <label class="wide">
+      {{ i18n.t('control.portals.auth.widget') }}
+      <select formControlName="authWidgetId" aria-describedby="widget-note">
+         <option value="">
+            {{ i18n.t('control.portals.auth.widget.none') }}
+         </option>
+         @for (widget of widgets(); track widget.widgetId + ':' +
+         widget.version) {
+         <option [value]="widget.widgetId">
+            {{ widget.displayName || widget.widgetId }} ({{ widget.version }})
+         </option>
+         }
+      </select>
+      <small id="widget-note"
+         >{{ i18n.t('control.portals.auth.widget.hint') }}</small
+      >
+   </label>
+   @for (field of profileFields; track field.name) {
+   <label
+      >{{ i18n.t('control.portals.auth.' + field.label) }}<input
+         [formControlName]="field.name"
+         [placeholder]="field.example"
+         dir="ltr"
+   /></label>
+   }
+   <fieldset class="wide" aria-describedby="kyc-note">
+      <legend>{{ i18n.t('control.portals.auth.kyc') }}</legend>
+      <small id="kyc-note">{{ i18n.t('control.portals.auth.kyc.hint') }}</small>
+      @for (check of policyChecks; track check.name) {
+      <label class="check"
+         ><input type="checkbox" [formControlName]="check.name" />{{
+         i18n.t('control.portals.auth.kyc.' + check.label) }}</label
+      >
+      }
+   </fieldset>
+</div>

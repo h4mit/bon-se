@@ -1,0 +1,37 @@
+.primary-nav {
+   display: flex;
+   align-self: stretch;
+   gap: clamp(0.5rem, 1.65vw, 2rem);
+}
+
+.primary-nav a {
+   display: inline-flex;
+   align-items: center;
+   min-block-size: 2.75rem;
+   padding: 0.1875rem 0.4rem 0;
+   border-block-end: 0.1875rem solid transparent;
+   color: var(--b3-muted);
+   font-size: 0.9375rem;
+   font-weight: 600;
+   text-decoration: none;
+   white-space: nowrap;
+}
+
+.primary-nav a:hover,
+.primary-nav a.current {
+   color: var(--shell-accent);
+}
+
+.primary-nav a.current {
+   border-block-end-color: currentColor;
+   font-weight: 750;
+}
+
+.primary-nav a:focus-visible {
+   outline: 3px solid var(--b3-focus);
+   outline-offset: -3px;
+}
+
+mcp-control-profile {
+   margin-inline-start: auto;
+}

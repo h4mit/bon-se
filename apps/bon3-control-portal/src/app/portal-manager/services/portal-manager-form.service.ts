@@ -5,6 +5,7 @@ import {
    Validators
 } from '@angular/forms';
 import { inject, Injectable } from '@angular/core';
+import { isPortalName } from '@bon3/control-validators';
 import {
    BRAND_COLOR_GROUPS,
    DEFAULT_THEME_TOKENS,
@@ -29,7 +30,8 @@ export class PortalManagerFormService {
          '',
          [
             Validators.required,
-            Validators.pattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/i)
+            control =>
+               isPortalName(control.value) ? null : { portalName: true }
          ]
       ],
       displayName: ['', [Validators.required]],

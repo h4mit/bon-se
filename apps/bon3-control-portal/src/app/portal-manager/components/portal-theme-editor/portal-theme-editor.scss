@@ -1,15 +1,12 @@
 :host {
    display: block;
    grid-column: 1 / -1;
+   container-type: inline-size;
 }
 
 .theme-editor {
    display: grid;
    gap: 16px;
-   padding: 20px;
-   border: 1px solid var(--color-border);
-   border-radius: 12px;
-   background: var(--color-surface, #fff);
 }
 
 header,
@@ -136,7 +133,7 @@ button.danger {
    color: var(--color-error-600, #9c082b);
 }
 
-@media (max-width: 720px) {
+@container (max-width: 37rem) {
    .token-row {
       grid-template-columns: 1fr 52px;
    }

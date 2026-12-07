@@ -1,58 +1,103 @@
 <section class="overview" [attr.aria-label]="text('control.dashboard.aria')">
-   <header class="overview-hero">
-      <div class="hero-copy">
-         <h1>{{ text('control.dashboard.title') }}</h1>
-         <p>{{ text('control.dashboard.subtitle') }}</p>
-         @if (canOpenPages()) {
-         <a class="pages-link" routerLink="/services/pages">
-            {{ text('control.nav.pages') }}
-            <span class="link-arrow" aria-hidden="true">→</span>
-         </a>
-         }
-      </div>
-
-      <section
-         class="portal-context"
-         [attr.aria-label]="text('control.portals.selector')"
-      >
-         <img src="/logos/Bon3-Symbol.svg" width="48" height="32" alt="" />
-         <div>
-            <h2>{{ text('control.portals.selector') }}</h2>
+   <h1>{{ text('control.nav.overview') }}</h1>
+   <div class="workspace-grid">
+      <div class="main-column">
+         <section class="panel portal-context" aria-labelledby="portal-title">
             @if (portalName()) {
-            <strong><bdi>{{ portalLabel() }}</bdi></strong>
+            <header class="portal-heading">
+               <span class="portal-emblem" aria-hidden="true"
+                  ><bon3-icon name="home"
+               /></span>
+               <div class="identity">
+                  <span>{{ text('control.portals.sections.identity') }}</span>
+                  <h2 id="portal-title"><bdi>{{ portalLabel() }}</bdi></h2>
+               </div>
+               @if (canManage()) {
+               <a
+                  class="edit-link"
+                  [routerLink]="['/services/portals', portalName()]"
+                  >{{ text('control.portals.edit_title') }}</a
+               >
+               }
+            </header>
             @if (portal(); as selected) {
-            <dl>
+            <dl class="facts">
+               <div>
+                  <dt>{{ text('control.portals.name') }}</dt>
+                  <dd><bdi>{{ portalName() }}</bdi></dd>
+               </div>
                <div>
                   <dt>{{ text('control.portals.status') }}</dt>
                   <dd>
-                     {{ text('control.portals.status.' + selected.status) }}
+                     <span
+                        class="state"
+                        [class.active]="selected.status === 'active'"
+                        >{{ text('control.portals.status.' + selected.status)
+                        }}</span
+                     >
                   </dd>
                </div>
+               @if (languages().length) {
                <div>
-                  <dt>{{ text('control.portals.lang') }}</dt>
+                  <dt>{{ text('control.portals.supportedLanguages') }}</dt>
                   <dd>
-                     {{ text('control.portals.lang.' + selected.defaultLang) }}
+                     @for (language of languages(); track language) {<span
+                        class="language"
+                        >{{ text('control.portals.lang.' + language) }}</span
+                     >}
                   </dd>
                </div>
+               } @if (selected.portalType) {
+               <div>
+                  <dt>{{ text('control.portals.type') }}</dt>
+                  <dd>
+                     {{ text('control.portals.type.' + selected.portalType) }}
+                  </dd>
+               </div>
+               }
             </dl>
+            <details class="domains">
+               <summary>
+                  {{ text('control.portals.domains') }}
+                  <span class="counter"
+                     >{{ selected.domains?.length || 0 }}</span
+                  >
+               </summary>
+               @if (selected.domains?.length) {
+               <ul>
+                  @for (domain of selected.domains; track domain) {
+                  <li><bdi>{{ domain }}</bdi></li>
+                  }
+               </ul>
+               } @else {
+               <p>{{ text('control.portals.domains_empty') }}</p>
+               }
+            </details>
             } } @else {
+            <h2 id="portal-title">{{ text('control.portals.selector') }}</h2>
             <p>{{ text('control.portals.no_portal_selected') }}</p>
             }
-         </div>
-      </section>
-   </header>
+         </section>
 
-   @if (tools().length) {
-   <nav class="tool-grid" [attr.aria-label]="text('control.dashboard.tools')">
-      @for (tool of tools(); track tool.route) {
-      <a class="tool-card" [routerLink]="tool.route">
-         <span>
-            <strong>{{ text(tool.title) }}</strong>
-            <span class="tool-description">{{ text(tool.description) }}</span>
-         </span>
-         <span class="link-arrow" aria-hidden="true">→</span>
-      </a>
+         @if (canOpenPages()) {
+         <mcp-dashboard-pages
+            [portalName]="portalName()"
+            [canEditPages]="canEditPages()"
+         />
+         }
+      </div>
+      @if (tools().length) {
+      <nav class="panel quick-tools" aria-labelledby="quick-tools">
+         <h2 id="quick-tools">{{ text('control.dashboard.tools') }}</h2>
+         @for (tool of tools(); track tool.route) {
+         <a [routerLink]="tool.route"
+            ><span
+               ><strong>{{ text(tool.key) }}</strong
+               ><small>{{ text(tool.hintKey) }}</small></span
+            ><span class="arrow" aria-hidden="true">→</span></a
+         >
+         }
+      </nav>
       }
-   </nav>
-   }
+   </div>
 </section>

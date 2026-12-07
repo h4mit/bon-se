@@ -1,0 +1,37 @@
+<button
+   #profileButton
+   type="button"
+   class="profile-toggle"
+   aria-controls="control-profile-panel"
+   [attr.aria-label]="text('control.user.aria') + ' ' + phone()"
+   [attr.aria-expanded]="open()"
+   (click)="toggle()"
+>
+   <span class="avatar"><mcp-shell-icon name="profile" /></span>
+   <bdi dir="ltr">{{ phone() }}</bdi>
+   <mcp-shell-icon name="chevron" class="chevron" />
+</button>
+<section
+   id="control-profile-panel"
+   class="profile-panel"
+   [hidden]="!open()"
+   [attr.aria-label]="text('control.user.aria')"
+>
+   <dl>
+      <div>
+         <dt>{{ text('control.user.role') }}</dt>
+         <dd>
+            @for (role of roles(); track $index) { <bdi>{{ role }}</bdi> }
+            @empty { {{ text('control.user.role_unknown') }} }
+         </dd>
+      </div>
+      <div>
+         <dt>{{ text('control.user.permissions') }}</dt>
+         <dd>{{ permissionCount() }}</dd>
+      </div>
+   </dl>
+   <button type="button" class="logout" [disabled]="busy()" (click)="logout()">
+      <mcp-shell-icon name="logout" />
+      {{ text(busy() ? 'admin.action.loading' : 'control.dashboard.logout') }}
+   </button>
+</section>

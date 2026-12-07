@@ -5,6 +5,7 @@ import { CONTROL_AUTH_MESSAGES } from './messages-control-auth';
 import { CONTROL_MESSAGES } from './messages-control';
 import { CONTROL_PAGE_MESSAGES } from './messages-control-pages';
 import { CONTROL_PORTAL_MESSAGES } from './messages-control-portals';
+import { CONTROL_THEME_MESSAGES } from './messages-control-theme';
 import { CONTROL_WIDGET_MESSAGES } from './messages-control-widgets';
 
 export const CONTROL_LOCALIZATION_MESSAGES: LocalizationMessages = {
@@ -14,5 +15,6 @@ export const CONTROL_LOCALIZATION_MESSAGES: LocalizationMessages = {
    ...CONTROL_AUDIT_MESSAGES,
    ...CONTROL_PAGE_MESSAGES,
    ...CONTROL_PORTAL_MESSAGES,
+   ...CONTROL_THEME_MESSAGES,
    ...CONTROL_WIDGET_MESSAGES
 };

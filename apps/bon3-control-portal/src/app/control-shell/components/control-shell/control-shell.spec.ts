@@ -54,12 +54,76 @@ describe('ControlShell', () => {
       await fixture.whenStable();
       fixture.componentInstance.selectPortal('bon3');
       await fixture.whenStable();
-      const brand = fixture.nativeElement.querySelector('.brand');
-      expect(brand.textContent).toContain('Bon3 Control');
-      expect(brand.textContent).toContain('Bon3');
-      expect(brand.querySelector('img')?.getAttribute('src')).toBe(
+      const host: HTMLElement = fixture.nativeElement;
+      const brand = host.querySelector('.brand')!;
+      expect(brand.querySelector('.brand-wordmark')?.getAttribute('alt')).toBe(
+         'Bon3 Control'
+      );
+      expect(brand.querySelector('.brand-symbol')?.getAttribute('src')).toBe(
          '/logos/Bon3-Symbol.svg'
       );
+      const picker = host.querySelector<HTMLSelectElement>(
+         '#control-portal-picker'
+      )!;
+      expect(picker.selectedOptions[0].textContent?.trim()).toBe('Bon3');
+      expect(host.querySelector('.context-action')?.getAttribute('href')).toBe(
+         '/services/portals/bon3'
+      );
+   });
+
+   it('disables portal-specific links until selection and excludes unauthorized routes', async () => {
+      vi.mocked(authMock.hasPermission).mockImplementation(
+         permission => permission === 'pages.read'
+      );
+      const fixture = TestBed.createComponent(ControlShell);
+      try {
+         fixture.componentInstance.selectPortal('');
+         await fixture.whenStable();
+         const host: HTMLElement = fixture.nativeElement;
+         expect(
+            host
+               .querySelector('nav [aria-disabled="true"]')
+               ?.hasAttribute('href')
+         ).toBe(false);
+         expect(host.querySelector('nav a[href="/users"]')).toBeNull();
+         expect(
+            host.querySelector('nav a[href="/services/docs"]')
+         ).not.toBeNull();
+         expect(host.querySelector('.context-action')).toBeNull();
+         expect(host.querySelector('.primary-nav')).toBeNull();
+         fixture.componentInstance.selectPortal('bon3');
+         await fixture.whenStable();
+         expect(
+            host.querySelector('.primary-nav a')?.getAttribute('href')
+         ).toBe('/dashboard');
+      } finally {
+         vi.mocked(authMock.hasPermission).mockReturnValue(true);
+      }
+   });
+
+   it('opens the actual profile with keyboard dismissal and logout', async () => {
+      const fixture = TestBed.createComponent(ControlShell);
+      await fixture.whenStable();
+      const host: HTMLElement = fixture.nativeElement;
+      const trigger = host.querySelector<HTMLButtonElement>('.profile-toggle')!;
+      const panel = host.querySelector<HTMLElement>('#control-profile-panel')!;
+      trigger.click();
+      await fixture.whenStable();
+      expect(panel.hidden).toBe(false);
+      expect(trigger.getAttribute('aria-expanded')).toBe('true');
+      const logout = panel.querySelector('button')!;
+      logout.focus();
+      logout.dispatchEvent(
+         new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+      );
+      await fixture.whenStable();
+      expect(panel.hidden).toBe(true);
+      expect(document.activeElement).toBe(trigger);
+      trigger.click();
+      await fixture.whenStable();
+      logout.click();
+      await fixture.whenStable();
+      expect(authMock.logout).toHaveBeenCalledOnce();
    });
 
    it('keeps global management navigation independent from portal selection', () => {

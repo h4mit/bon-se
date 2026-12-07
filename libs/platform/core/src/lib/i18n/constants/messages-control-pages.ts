@@ -45,5 +45,8 @@ export const CONTROL_PAGE_MESSAGES: Record<string, string> = {
    'control.pages.no_results': $localize`:@@control.pages.no_results:صفحه‌ای مطابق فیلتر پیدا نشد.`,
    'control.pages.error.changed': $localize`:@@control.pages.error.changed:نسخهٔ صفحه تغییر کرده است. تغییرات خود را با آخرین نسخه مقایسه کنید.`,
    'control.pages.reload_draft': $localize`:@@control.pages.reload_draft:کنار گذاشتن تغییرات محلی و بازخوانی پیش‌نویس`,
-   'control.pages.unpublished_changes': $localize`:@@control.pages.unpublished_changes:تغییرات منتشرنشده`
+   'control.pages.unpublished_changes': $localize`:@@control.pages.unpublished_changes:تغییرات منتشرنشده`,
+   'control.dashboard.all_pages': $localize`:@@control.dashboard.all_pages:همهٔ صفحات`,
+   'control.dashboard.page_name': $localize`:@@control.dashboard.page_name:نام صفحه`,
+   'control.nav.primary': $localize`:@@control.nav.primary:ناوبری اصلی`
 };

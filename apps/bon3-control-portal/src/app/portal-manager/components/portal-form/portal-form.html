@@ -1,0 +1,107 @@
+<a class="back-link" routerLink="/services/portals"
+   ><span aria-hidden="true"></span>{{ i18n.t('control.portals.back') }}</a
+>
+<header class="page-heading">
+   <div>
+      <h1>
+         {{ i18n.t(portal() ? 'control.portals.edit_title' :
+         'control.portals.create_title') }}
+      </h1>
+      <p>{{ i18n.t('control.portals.subtitle') }}</p>
+   </div>
+   <div class="page-actions">
+      @if (portal()) {
+      <a
+         class="quiet-action"
+         [href]="portalUrl()"
+         target="_blank"
+         rel="noreferrer"
+         >{{ i18n.t('control.portals.open') }}</a
+      >
+      }
+      <button
+         form="portal-settings"
+         class="primary"
+         type="submit"
+         [disabled]="busy() || form.invalid"
+      >
+         {{ i18n.t('control.portals.save') }}
+      </button>
+   </div>
+</header>
+@if (error(); as message) {
+<p class="feedback" role="alert">{{ i18n.t(message) }}</p>
+}
+<div class="editor-layout">
+   <nav class="outline" aria-labelledby="outline-title">
+      <h2 id="outline-title">
+         {{ i18n.t('control.portals.sections.outline') }}
+      </h2>
+      @for (section of sections; track section.id) {
+      <button
+         type="button"
+         [attr.aria-controls]="'portal-' + section.id"
+         (click)="jump(section.id)"
+      >
+         {{ i18n.t('control.portals.' + section.title) }}
+      </button>
+      }
+   </nav>
+   <form id="portal-settings" [formGroup]="form" (ngSubmit)="save()">
+      <mcp-portal-details
+         [privatePortal]="form.controls.portalType.value === 'private'"
+      />
+      <section class="section" aria-labelledby="portal-delivery">
+         <h2 tabindex="-1" id="portal-delivery">
+            {{ i18n.t('control.portals.sections.delivery') }}
+         </h2>
+         <mcp-portal-delivery />
+      </section>
+      <section class="section" aria-labelledby="portal-assets">
+         <h2 tabindex="-1" id="portal-assets">
+            {{ i18n.t('control.portals.sections.brand') }}
+         </h2>
+         <div class="fields">
+            <mcp-portal-asset
+               kind="logo"
+               [target]="portal()?.portalName ?? draftName"
+               [enabled]="ready() && !saving()"
+               (failed)="error.set('error.unexpected')"
+            />
+            <mcp-portal-asset
+               kind="favicon"
+               [target]="portal()?.portalName ?? draftName"
+               [enabled]="ready() && !saving()"
+               (failed)="error.set('error.unexpected')"
+            />
+         </div>
+      </section>
+      <section class="section" aria-labelledby="portal-policy">
+         <h2 tabindex="-1" id="portal-policy">
+            {{ i18n.t('control.portals.auth.title') }}
+         </h2>
+         <mcp-portal-policy [widgets]="widgets()" />
+      </section>
+      <section class="section" aria-labelledby="portal-themes">
+         <h2 tabindex="-1" id="portal-themes">
+            {{ i18n.t('control.portals.brandbook') }}
+         </h2>
+         <mcp-portal-theme-editor
+            [(themes)]="themes"
+            [(defaultTheme)]="defaultTheme"
+         />
+      </section>
+      <footer class="page-actions">
+         <a class="quiet-action" routerLink="/services/portals"
+            >{{ i18n.t('control.portals.back') }}</a
+         >
+         <button
+            class="primary"
+            type="submit"
+            [disabled]="busy() || form.invalid"
+         >
+            {{ i18n.t('control.portals.save') }}
+         </button>
+      </footer>
+   </form>
+</div>

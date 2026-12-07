@@ -5,7 +5,7 @@ export const controlNavigation: NavItem[] = [
       route: '/dashboard',
       key: 'control.nav.overview',
       hintKey: 'control.nav.overview_hint',
-      icon: '⌁',
+      icon: 'overview',
       permission: 'pages.read',
       requiresPortal: true
    },
@@ -13,7 +13,7 @@ export const controlNavigation: NavItem[] = [
       route: '/users',
       key: 'control.nav.users',
       hintKey: 'control.nav.users_hint',
-      icon: '◎',
+      icon: 'users',
       permission: 'users.read',
       requiresPortal: false
    },
@@ -21,7 +21,7 @@ export const controlNavigation: NavItem[] = [
       route: '/audit',
       key: 'control.audit.title',
       hintKey: 'control.audit.nav_hint',
-      icon: '≡',
+      icon: 'audit',
       permission: 'admin.manage',
       requiresPortal: false
    },
@@ -29,7 +29,7 @@ export const controlNavigation: NavItem[] = [
       route: '/services/registry',
       key: 'control.nav.service_registry',
       hintKey: 'control.nav.service_registry_hint',
-      icon: '⌘',
+      icon: 'registry',
       permission: 'admin.manage',
       requiresPortal: false
    },
@@ -37,7 +37,7 @@ export const controlNavigation: NavItem[] = [
       route: '/services/portals',
       key: 'control.nav.portals',
       hintKey: 'control.nav.portals_hint',
-      icon: '◈',
+      icon: 'portals',
       permission: 'admin.manage',
       requiresPortal: false
    },
@@ -45,7 +45,7 @@ export const controlNavigation: NavItem[] = [
       route: '/services/categories',
       key: 'control.nav.service_menu',
       hintKey: 'control.nav.service_menu_hint',
-      icon: '▦',
+      icon: 'services',
       permission: 'pages.write',
       requiresPortal: true
    },
@@ -53,7 +53,7 @@ export const controlNavigation: NavItem[] = [
       route: '/services/pages',
       key: 'control.nav.pages',
       hintKey: 'control.nav.pages_hint',
-      icon: '☷',
+      icon: 'pages',
       permission: 'pages.read',
       requiresPortal: true
    },
@@ -61,7 +61,7 @@ export const controlNavigation: NavItem[] = [
       route: '/services/layouts',
       key: 'control.nav.layouts',
       hintKey: 'control.nav.layouts_hint',
-      icon: '▤',
+      icon: 'layouts',
       permission: 'pages.write',
       requiresPortal: true
    },
@@ -69,7 +69,7 @@ export const controlNavigation: NavItem[] = [
       route: '/services/releases',
       key: 'control.nav.widget_releases',
       hintKey: 'control.nav.widget_releases_hint',
-      icon: '⇧',
+      icon: 'releases',
       permission: 'widgets.write',
       requiresPortal: false
    },
@@ -77,7 +77,7 @@ export const controlNavigation: NavItem[] = [
       route: '/services/docs',
       key: 'control.nav.widget_docs',
       hintKey: 'control.nav.widget_docs_hint',
-      icon: '§',
+      icon: 'docs',
       permission: 'pages.read',
       requiresPortal: false
    }

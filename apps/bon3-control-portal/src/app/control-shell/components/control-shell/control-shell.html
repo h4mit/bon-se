@@ -1,105 +1,103 @@
-<main class="control-shell">
-   <aside class="sidebar" [attr.aria-label]="text('control.sidebar.aria')">
-      <a class="brand" routerLink="/dashboard">
-         <img src="/logos/Bon3-Symbol.svg" width="62" height="42" alt="" />
-         <span>
-            <strong>{{ text('control.brand.name') }}</strong>
-            @if (hasPortal()) {
-            <small>{{ activePortalLabel() }}</small>
-            }
-         </span>
+<div class="control-shell">
+   <header class="shell-header">
+      <a class="brand" [routerLink]="homeRoute()">
+         <img
+            class="brand-symbol"
+            src="/logos/Bon3-Symbol.svg"
+            alt=""
+            width="45"
+            height="30"
+         />
+         <img
+            class="brand-wordmark"
+            [src]="wordmark"
+            [alt]="text('control.brand.name')"
+         />
       </a>
+      @if (primaryNavItems().length) {
+      <nav class="primary-nav" [attr.aria-label]="text('control.nav.primary')">
+         @for (item of primaryNavItems(); track item.route) {
+         <a
+            [routerLink]="item.route"
+            routerLinkActive="current"
+            ariaCurrentWhenActive="page"
+            >{{ text(item.key) }}</a
+         >
+         }
+      </nav>
+      }
+      <mcp-control-profile />
+   </header>
 
-      <section
-         class="portal-switcher"
-         [attr.aria-label]="text('control.portals.selector_aria')"
-      >
+   <section
+      class="context-bar"
+      [attr.aria-label]="text('control.portals.selector_aria')"
+   >
+      <div class="context-picker">
+         <span class="context-icon"><mcp-shell-icon name="stack" /></span>
          <label for="control-portal-picker"
             >{{ text('control.portals.selector') }}</label
          >
-         <select
-            id="control-portal-picker"
-            [ngModel]="selectedPortalName()"
-            [disabled]="portalLoading() || !activePortals().length"
-            (ngModelChange)="selectPortal($event)"
-         >
-            @if (!hasPortal()) {
-            <option value="">
-               {{ text('control.portals.select_placeholder') }}
-            </option>
-            } @if (!activePortals().length) {
-            <option value="" disabled>
-               {{ text(portalLoading() ? 'admin.action.loading' :
-               'control.portals.empty') }}
-            </option>
-            } @for (portal of activePortals(); track portal.portalName) {
-            <option [value]="portal.portalName">
-               {{ portal.branding?.displayName || portal.displayName ||
-               portal.portalName }}
-            </option>
-            }
-         </select>
-         @if (auth.hasPermission('admin.manage')) {
-         <a [routerLink]="selectedPortalRoute()"
-            >{{ text('control.portals.manage') }}</a
-         >
-         }
-      </section>
-
-      <nav>
-         @for (item of visibleNavItems(); track item.route) { @if
-         (!item.requiresPortal || hasPortal()) {
-         <a
-            [routerLink]="item.route"
-            routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: true }"
-            [attr.aria-label]="text(item.hintKey)"
-         >
-            <span class="icon" aria-hidden="true">{{ item.icon }}</span>
-            <span>{{ text(item.key) }}</span>
-         </a>
-         } @else {
-         <a
-            class="nav-disabled"
-            [attr.aria-label]="text(item.hintKey)"
-            [attr.aria-disabled]="true"
-         >
-            <span class="icon" aria-hidden="true">{{ item.icon }}</span>
-            <span>{{ text(item.key) }}</span>
-         </a>
-         } }
-      </nav>
-
-      <section
-         class="profile-card"
-         [attr.aria-label]="text('control.user.aria')"
-      >
-         <div class="avatar" aria-hidden="true">{{ initials() }}</div>
-         <div class="profile-main">
-            <small>{{ text('control.user.phone') }}</small>
-            <strong>{{ displayName() }}</strong>
-         </div>
-         <div class="profile-meta">
-            <span>{{ text(roleLabelKey()) }}</span>
-            <small
-               >{{ permissionCount() }} {{ text('control.user.permissions')
-               }}</small
+         <div class="select-wrap">
+            <select
+               id="control-portal-picker"
+               [ngModel]="selectedPortalName()"
+               [disabled]="!activePortals().length"
+               (ngModelChange)="selectPortal($event)"
             >
+               @if (!activePortals().length) {
+               <option value="">
+                  {{ text(portalLoading() ? 'admin.action.loading' :
+                  portalLoadFailed() ? 'control.portals.load_failed' :
+                  'control.portals.empty') }}
+               </option>
+               } @else if (!hasPortal()) {
+               <option value="">
+                  {{ text('control.portals.select_placeholder') }}
+               </option>
+               } @for (portal of activePortals(); track portal.portalName) {
+               <option [value]="portal.portalName">
+                  {{ portal.branding?.displayName || portal.displayName ||
+                  portal.portalName }}
+               </option>
+               }
+            </select>
+            <mcp-shell-icon name="chevron" />
          </div>
-      </section>
-
-      <button type="button" (click)="logout()" [disabled]="logoutBusy()">
-         {{ text(logoutBusy() ? 'admin.action.loading' :
-         'control.dashboard.logout') }}
-      </button>
-   </aside>
-
-   <section
-      class="workspace"
-      [attr.aria-label]="text('control.dashboard.aria')"
-   >
-      <router-outlet />
+      </div>
+      @if (auth.hasPermission('admin.manage')) {
+      <a class="context-action" [routerLink]="selectedPortalRoute()">
+         <mcp-shell-icon name="settings" />
+         {{ text('control.portals.manage') }}
+      </a>
+      }
    </section>
 
+   <div class="shell-body">
+      <nav class="sidebar" [attr.aria-label]="text('control.sidebar.aria')">
+         @for (group of navigationGroups(); track group[0].route) {
+         <ul>
+            @for (item of group; track item.route) { @let available =
+            !item.requiresPortal || hasPortal();
+            <li>
+               <a
+                  [routerLink]="available ? item.route : null"
+                  routerLinkActive="active"
+                  ariaCurrentWhenActive="page"
+                  [attr.aria-disabled]="available ? null : 'true'"
+                  [attr.role]="available ? null : 'link'"
+                  [attr.tabindex]="available ? null : -1"
+                  [title]="text(item.hintKey)"
+               >
+                  <mcp-shell-icon [name]="item.icon" />
+                  <span>{{ text(item.key) }}</span>
+               </a>
+            </li>
+            }
+         </ul>
+         }
+      </nav>
+      <div class="workspace"><router-outlet /></div>
+   </div>
    <lib-toast />
-</main>
+</div>

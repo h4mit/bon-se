@@ -90,7 +90,9 @@ export interface AdminPortalItem {
    portalName: string;
    displayName: string;
    status: string;
-   defaultLang: string;
+   defaultLang?: string;
+   supportedLanguages?: string[];
+   portalType?: string;
    /** Public hostnames of the portal, without scheme. */
    domains?: string[];
    branding?: {

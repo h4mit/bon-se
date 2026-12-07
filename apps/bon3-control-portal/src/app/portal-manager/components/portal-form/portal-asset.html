@@ -1,0 +1,25 @@
+<div class="asset">
+   @if (preview(); as url) {
+   <img
+      [src]="url"
+      [alt]="i18n.t('control.portals.' + kind() + '_preview_alt')"
+   />
+   }
+   <strong>{{ i18n.t('control.portals.' + kind()) }}</strong>
+   <small [id]="kind() + '-hint'"
+      >{{ i18n.t(kind() === 'logo' ? 'control.portals.logo_svg_hint' :
+      'control.portals.favicon_hint') }}</small
+   >
+   <label [class.busy]="uploading()">
+      {{ i18n.t(uploading() ? 'loading.default' : 'control.portals.' + kind() +
+      '_upload') }}
+      <input
+         #file
+         type="file"
+         [accept]="accept"
+         [disabled]="!enabled() || uploading()"
+         [attr.aria-describedby]="kind() + '-hint'"
+         (change)="upload(file)"
+      />
+   </label>
+</div>

@@ -1,0 +1,90 @@
+<div class="fields" [formGroup]="form">
+   <label
+      >{{ i18n.t('control.portals.type') }}
+      <select formControlName="portalType">
+         @for (type of types; track type) {
+         <option [value]="type">
+            {{ i18n.t('control.portals.type.' + type) }}
+         </option>
+         }
+      </select>
+   </label>
+   <label
+      >{{ i18n.t('control.portals.status') }}
+      <select formControlName="status">
+         @for (status of statuses; track status) {
+         <option [value]="status">
+            {{ i18n.t('control.portals.status.' + status) }}
+         </option>
+         }
+      </select>
+   </label>
+   <fieldset>
+      <legend>{{ i18n.t('control.portals.supportedLanguages') }}</legend>
+      <div class="choices">
+         @for (lang of languages; track lang) {
+         <label class="check"
+            ><input
+               type="checkbox"
+               [value]="lang"
+               [checked]="form.controls.supportedLanguages.value.includes(lang)"
+               (change)="toggle('supportedLanguages', lang, $any($event.target).checked)"
+            />{{ i18n.t('control.portals.lang.' + lang) }}</label
+         >
+         }
+      </div>
+   </fieldset>
+   <fieldset>
+      <legend>{{ i18n.t('control.portals.channels') }}</legend>
+      <div class="choices">
+         @for (channel of channels; track channel) {
+         <label class="check"
+            ><input
+               type="checkbox"
+               [value]="channel"
+               [checked]="form.controls.channels.value.includes(channel)"
+               (change)="toggle('channels', channel, $any($event.target).checked)"
+            /><bdi>{{ channel }}</bdi></label
+         >
+         }
+      </div>
+   </fieldset>
+   <div class="wide">
+      <label for="domain-input">{{ i18n.t('control.portals.domains') }}</label>
+      <div class="domain-entry">
+         <input
+            id="domain-input"
+            #domain
+            type="text"
+            dir="ltr"
+            spellcheck="false"
+            autocapitalize="off"
+            (keydown.enter)="$event.preventDefault(); addDomain(domain)"
+         />
+         <button
+            type="button"
+            class="domain-action"
+            (click)="addDomain(domain)"
+         >
+            {{ i18n.t('control.portals.domains_add') }}
+         </button>
+      </div>
+      @if (form.controls.domains.value.length) {
+      <ul class="domains">
+         @for (item of form.controls.domains.value; track item) {
+         <li>
+            <bdi dir="ltr">{{ item }}</bdi
+            ><button
+               type="button"
+               class="remove"
+               [attr.aria-label]="i18n.t('control.portals.domains_remove') + ' ' + item"
+               (click)="removeDomain(item)"
+            >
+               ×
+            </button>
+         </li>
+         }
+      </ul>
+      } @else { <small>{{ i18n.t('control.portals.domains_empty') }}</small> }
+   </div>
+</div>

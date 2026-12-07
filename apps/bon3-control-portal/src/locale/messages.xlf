@@ -570,7 +570,7 @@
         </context-group>
       </trans-unit>
       <trans-unit id="control.portals.no_portal_selected" datatype="html">
-        <source>لطفاً از منوی سمت راست، پورتال مورد نظر خود را انتخاب کنید</source>
+        <source>برای مدیریت صفحات، یک پورتال را از بالای صفحه انتخاب کنید.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-portals.ts</context>
           <context context-type="linenumber">20</context>
@@ -6331,6 +6331,587 @@
         <context-group purpose="location">
           <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-ui.ts</context>
           <context context-type="linenumber">201</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.dashboard.all_pages" datatype="html">
+        <source>همهٔ صفحات</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-pages.ts</context>
+          <context context-type="linenumber">49</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.dashboard.page_name" datatype="html">
+        <source>نام صفحه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-pages.ts</context>
+          <context context-type="linenumber">50</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.nav.primary" datatype="html">
+        <source>ناوبری اصلی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-pages.ts</context>
+          <context context-type="linenumber">51</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.portals.domains_empty" datatype="html">
+        <source>دامنه‌ای اضافه نشده است</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-portals.ts</context>
+          <context context-type="linenumber">107</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.portals.sections.identity" datatype="html">
+        <source>مشخصات پورتال</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-portals.ts</context>
+          <context context-type="linenumber">108</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.portals.sections.delivery" datatype="html">
+        <source>کانال‌ها و دامنه‌ها</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-portals.ts</context>
+          <context context-type="linenumber">109</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.portals.sections.brand" datatype="html">
+        <source>فایل‌های برند</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-portals.ts</context>
+          <context context-type="linenumber">110</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.portals.sections.outline" datatype="html">
+        <source>در این صفحه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-portals.ts</context>
+          <context context-type="linenumber">111</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.portals.domains_add" datatype="html">
+        <source>افزودن دامنه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-portals.ts</context>
+          <context context-type="linenumber">112</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.portals.domains_remove" datatype="html">
+        <source>حذف دامنه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-portals.ts</context>
+          <context context-type="linenumber">113</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.portals.name_hint" datatype="html">
+        <source>شناسه باید ۲ تا ۶۴ نویسه داشته باشد. از حروف لاتین و عدد استفاده کنید و بین واژه‌ها خط تیره بگذارید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-portals.ts</context>
+          <context context-type="linenumber">114</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.portals.name_unavailable" datatype="html">
+        <source>این شناسهٔ پورتال در دسترس نیست. شناسهٔ دیگری وارد کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-portals.ts</context>
+          <context context-type="linenumber">115</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.title" datatype="html">
+        <source>پالت‌ها و توکن‌های رنگ</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.intro" datatype="html">
+        <source>پالت اولیه با نام default ساخته می‌شود و می‌توانید نام آن را تغییر دهید. هر پالت جدید، توکن‌های پالت انتخاب‌شده را کپی می‌کند.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">3</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.new_name" datatype="html">
+        <source>نام پالت جدید</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">4</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.name_example" datatype="html">
+        <source>مثال: night</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">5</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.add" datatype="html">
+        <source>افزودن پالت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.list" datatype="html">
+        <source>پالت‌های تعریف‌شده</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.default" datatype="html">
+        <source>پیش‌فرض</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.name" datatype="html">
+        <source>نام پالت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.make_default" datatype="html">
+        <source>انتخاب به‌عنوان پیش‌فرض</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">10</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.default_palette" datatype="html">
+        <source>پالت پیش‌فرض پورتال</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.export" datatype="html">
+        <source>خروجی JSON توکن‌ها</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.remove" datatype="html">
+        <source>حذف پالت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.activation" datatype="html">
+        <source>با فعال‌شدن پالت ⁨:name:⁩، هر :count: متغیر CSS این مجموعه روی پورتال و همهٔ ویجت‌ها اعمال می‌شود.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.pick_color" datatype="html">
+        <source>انتخاب رنگ ⁨:name:⁩</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">15</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token_value" datatype="html">
+        <source>مقدار ⁨:name:⁩</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">16</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.remove_token" datatype="html">
+        <source>حذف ⁨:name:⁩</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.delete" datatype="html">
+        <source>حذف</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.new_token" datatype="html">
+        <source>نام توکن جدید</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">19</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.new_value" datatype="html">
+        <source>مقدار توکن جدید</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">20</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.add_token" datatype="html">
+        <source>افزودن توکن</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">21</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.error.limit" datatype="html">
+        <source>حداکثر ۱۲ پالت برای هر پورتال قابل تعریف است.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.error.name" datatype="html">
+        <source>نام پالت را با حرف لاتین شروع کنید. حداکثر ۴۰ حرف کوچک لاتین، عدد یا خط تیره وارد کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.error.duplicate" datatype="html">
+        <source>این نام پالت قبلاً ثبت شده است.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.error.last" datatype="html">
+        <source>هر پورتال باید حداقل یک پالت داشته باشد.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.error.value" datatype="html">
+        <source>مقدار توکن باید بین ۱ تا ۲۰۰ نویسه باشد.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">26</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.error.token" datatype="html">
+        <source>نام توکن را با -- شروع کنید و برای آن مقدار وارد کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">27</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.error.token_limit" datatype="html">
+        <source>حداکثر ۱۵۰ توکن برای هر پالت قابل تعریف است.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">28</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.custom" datatype="html">
+        <source>توکن سفارشی فقط روی ویجت یا صفحه‌ای اثر دارد که آن را به‌کار می‌برد.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">29</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.shade" datatype="html">
+        <source>:role:؛ :use:</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">30</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-primary" datatype="html">
+        <source>رنگ اصلی برند (همان primary-500): دکمهٔ اصلی، لینک، تب و آیتم فعال، حلقهٔ focus و نوار پیشرفت در پورتال، ویجت‌ها.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">31</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-secondary" datatype="html">
+        <source>رنگ مکمل برند (همان secondary-500): تأکید دوم، مثل radio انتخاب‌شده و پس‌زمینهٔ آیکون منو.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-accent" datatype="html">
+        <source>رنگ تأکید برای برجسته‌سازی در پنل مدیریت.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">33</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-bg" datatype="html">
+        <source>زمینهٔ کل صفحهٔ پورتال پشت کارت‌ها و ویجت‌ها (gradient پوسته و صفحهٔ ورود). ویجت‌ها زمینهٔ خودشان را نمی‌گذارند و همین دیده می‌شود.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">34</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-surface" datatype="html">
+        <source>زمینهٔ کارت، پنل، فیلد فرم، dropdown، drawer و dialog؛ هر چیزی که روی زمینهٔ صفحه قرار می‌گیرد.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">35</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.surface-secondary" datatype="html">
+        <source>سطح ثانویه: hover ردیف لیست و دکمه، ردیف انتخاب‌شده و زمینهٔ فیلد غیرفعال.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">36</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.text-primary" datatype="html">
+        <source>متن اصلی: عنوان، متن بدنه و مقدار فیلدها در ویجت‌ها.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">37</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.text-secondary" datatype="html">
+        <source>متن ثانویه: label فیلد، توضیح، زیرنویس و تاریخ. کم‌رنگ‌ترین رنگی که برای متن خواندنی مجاز است.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">38</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.text-muted" datatype="html">
+        <source>placeholder و متن غیرفعال. باید روی surface کنتراست ۴٫۵ داشته باشد (روشن ‎#64748B‎)؛ برای label و توضیح از text-secondary استفاده شود.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">39</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.border" datatype="html">
+        <source>کادر فیلدها، کارت‌ها و جداکننده‌ها در ویجت‌ها.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">40</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.border-light" datatype="html">
+        <source>کادر و جداکنندهٔ کم‌رنگ: خط بین ردیف‌های لیست، دور avatar و skeleton.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">41</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-border" datatype="html">
+        <source>کادر صفحات پنل و پوستهٔ پورتال. اجزای رابط و ویجت‌ها کادر را از --border می‌خوانند؛ هر دو را هم‌رنگ نگه دارید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">42</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-text" datatype="html">
+        <source>متن اصلی صفحات پنل و پوستهٔ پورتال (قدیمی). ویجت‌ها از --text-primary استفاده می‌کنند.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">43</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-muted" datatype="html">
+        <source>متن کم‌رنگ صفحات پنل و پوستهٔ پورتال (قدیمی). ویجت‌ها از --text-secondary استفاده می‌کنند.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">44</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.brand-primary" datatype="html">
+        <source>رنگ برند در منوی پنل مدیریت و دسته‌بندی خدمات.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">45</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.brand-gradient" datatype="html">
+        <source>gradient برند: پس‌زمینهٔ لوگو در پوسته و بنر بالای صفحه.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">46</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-error" datatype="html">
+        <source>خطا (همان error-500): متن و کادر فیلد نامعتبر، پیام خطا، alert و badge خطا و دکمهٔ حذف.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">47</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-warning" datatype="html">
+        <source>هشدار (همان warning-500): alert و badge هشدار و نوار پیشرفت در حالت هشدار.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">48</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-info" datatype="html">
+        <source>اطلاع‌رسانی (همان info-500): alert و badge اطلاعاتی.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">49</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-success" datatype="html">
+        <source>موفقیت (همان success-500): alert و badge موفق، آیکون و نتیجهٔ تراکنش موفق در پورتال، ویجت‌ها.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">50</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.text-on-primary" datatype="html">
+        <source>متن و آیکون روی زمینهٔ رنگی (دکمهٔ اصلی، badge و radio پررنگ، tooltip). در حالت روشن و تاریک یکی است؛ روشن بماند.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">51</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-scrim" datatype="html">
+        <source>تیرهٔ ثابت: پرده و پس‌زمینهٔ دوربین، سایه‌ها و متن روی زمینه‌های روشن وضعیت (هشدار، اطلاع). در حالت روشن و تاریک یکی است؛ تیره بماند.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">52</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.field-height-small" datatype="html">
+        <source>ارتفاع فیلدهای فرم در اندازهٔ small.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">53</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.field-height-medium" datatype="html">
+        <source>ارتفاع فیلدهای فرم در اندازهٔ medium (پیش‌فرض).</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">54</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.token.field-height-large" datatype="html">
+        <source>ارتفاع فیلدهای فرم در اندازهٔ large.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">55</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.role.primary" datatype="html">
+        <source>طیف رنگ برند</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">56</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.role.secondary" datatype="html">
+        <source>طیف رنگ مکمل (منو، پلاک خودرو، radio)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">57</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.role.neutral" datatype="html">
+        <source>طیف خاکستری؛ پایهٔ متن، کادر و زمینه (تغییر آن text-* و border را عوض نمی‌کند؛ آن‌ها جدا تنظیم می‌شوند). در حالت تاریک برعکس می‌شود: ۵۰ تیره و ۹۰۰ روشن است، پس برای سفید یا مشکی ثابت از text-on-primary و color-scrim استفاده شود</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">58</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.role.error" datatype="html">
+        <source>طیف خطا</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">59</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.role.warning" datatype="html">
+        <source>طیف هشدار</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">60</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.role.info" datatype="html">
+        <source>طیف اطلاع‌رسانی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">61</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.role.success" datatype="html">
+        <source>طیف موفقیت</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">62</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.step.50" datatype="html">
+        <source>روشن‌ترین tint: زمینهٔ کارت یا ردیف انتخاب‌شده و alert. برای زمینهٔ وابسته به حالت روشن و تاریک از توکن surface استفاده کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">63</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.step.100" datatype="html">
+        <source>tint خیلی روشن: زمینهٔ دکمه و badge نوع soft و گزینهٔ انتخاب‌شده. برای زمینهٔ وابسته به حالت روشن و تاریک از توکن surface استفاده کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">64</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.step.200" datatype="html">
+        <source>tint روشن: کادر حالت انتخاب و زمینهٔ نوار پیشرفت. برای زمینهٔ وابسته به حالت روشن و تاریک از توکن surface استفاده کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">65</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.step.300" datatype="html">
+        <source>کادر و آیکون کم‌تأکید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">66</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.step.400" datatype="html">
+        <source>آیکون و نشانگر فعال روی زمینهٔ تیره (نوار پایین، تقویم).</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">67</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.step.500" datatype="html">
+        <source>رنگ اصلی همین طیف: دکمه، لینک، آیکون و نشانگر.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">68</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.step.600" datatype="html">
+        <source>hover دکمه و لینک؛ متن همین رنگ روی زمینهٔ روشن.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">69</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.step.700" datatype="html">
+        <source>حالت فشرده (active) دکمه؛ متن پررنگ همین رنگ.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">70</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.step.800" datatype="html">
+        <source>متن و عنوان با کنتراست بالا (مثل رسید).</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">71</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.theme.step.900" datatype="html">
+        <source>تیره‌ترین: متن روی tint روشن همین طیف.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-theme.ts</context>
+          <context context-type="linenumber">72</context>
         </context-group>
       </trans-unit>
     </body>

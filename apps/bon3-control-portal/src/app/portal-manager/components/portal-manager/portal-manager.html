@@ -1,612 +1,107 @@
-<section
-   class="portal-manager"
-   [attr.aria-label]="text('control.portals.aria')"
->
-   <header>
+@if (errorKey(); as key) {
+<p class="feedback" role="alert">{{ i18n.t(key) }}</p>
+} @if (mode() !== 'list') {
+<mcp-portal-form
+   [portal]="portal()"
+   [widgets]="widgets()"
+   [catalog]="portals()"
+   [ready]="ready()"
+   (saved)="saved($event)"
+/>
+} @else {
+<section aria-labelledby="portals-title">
+   <header class="page-heading">
       <div>
-         <h2>
-            {{ text(isFormMode() ? (isEditMode() ? 'control.portals.edit_title'
-            : 'control.portals.create_title') : 'control.portals.title') }}
-         </h2>
-         <p>{{ text('control.portals.subtitle') }}</p>
+         <h1 id="portals-title">{{ i18n.t('control.portals.title') }}</h1>
+         <p>{{ i18n.t('control.portals.subtitle') }}</p>
       </div>
-      @if (!isFormMode()) {
-      <a routerLink="/services/portals/new" class="btn-primary"
-         >{{ text('control.portals.create') }}</a
+      <a routerLink="/services/portals/new" class="primary"
+         >{{ i18n.t('control.portals.create') }}</a
       >
-      }
    </header>
-
-   @if (errorKey(); as key) {
-   <p class="error" role="alert">{{ text(key) }}</p>
-   } @if (!isFormMode()) {
    <section
       class="portal-grid"
-      [attr.aria-label]="text('control.portals.list_aria')"
+      [attr.aria-label]="i18n.t('control.portals.list_aria')"
    >
-      @for (portal of portals(); track portal.portalName) {
+      @for (item of portals(); track item.portalName) {
       <article class="portal-card">
-         <header class="card-header">
-            <div class="title-wrapper">
-               <strong
-                  >{{ portal.branding?.displayName || portal.displayName ||
-                  portal.portalName }}</strong
-               >
-               <small dir="ltr">{{ portal.portalName }}</small>
-            </div>
-            <span class="status-badge status-{{ portal.status }}">
-               {{ text('control.portals.status.' + portal.status) }}
-            </span>
-            <span class="status-badge">
-               {{ text(hasAuthentication(portal) ?
-               'control.portals.auth.login_on' :
-               'control.portals.auth.login_off') }}
-            </span>
+         <header>
+            <h2>
+               {{ item.branding?.displayName || item.displayName ||
+               item.portalName }}
+            </h2>
+            <bdi dir="ltr">{{ item.portalName }}</bdi>
          </header>
-
-         <div class="card-body">
-            <div class="meta-data">
-               <div class="meta-item">
-                  <span class="meta-label"
-                     >{{ text('control.portals.createdAt') }}:</span
-                  >
-                  <span class="meta-value" dir="ltr"
-                     >{{ portal.createdAt | jalali }}</span
-                  >
-               </div>
-               <div class="meta-item">
-                  <span class="meta-label"
-                     >{{ text('control.portals.updatedAt') }}:</span
-                  >
-                  <span class="meta-value" dir="ltr"
-                     >{{ portal.updatedAt | jalali }}</span
-                  >
-               </div>
-            </div>
+         <div class="badges">
+            <span [class.active]="item.status === 'active'"
+               >{{ i18n.t('control.portals.status.' + item.status) }}</span
+            >
+            <span
+               >{{ i18n.t(item.authWidgetId ? 'control.portals.auth.login_on' :
+               'control.portals.auth.login_off') }}</span
+            >
          </div>
+         <dl>
+            <div>
+               <dt>{{ i18n.t('control.portals.createdAt') }}</dt>
+               <dd dir="ltr">{{ item.createdAt | jalali }}</dd>
+            </div>
+            <div>
+               <dt>{{ i18n.t('control.portals.updatedAt') }}</dt>
+               <dd dir="ltr">{{ item.updatedAt | jalali }}</dd>
+            </div>
+         </dl>
          <footer class="card-footer">
             <button
+               class="danger"
                type="button"
-               (click)="deleteCandidate.set(portal.portalName)"
+               (click)="deleteCandidate.set(item.portalName)"
             >
-               {{ text('control.portals.delete') }}
+               {{ i18n.t('control.portals.delete') }}
             </button>
             <a
-               [routerLink]="['/services/portals', portal.portalName]"
-               class="btn-primary"
+               class="quiet-action"
+               [routerLink]="['/services/portals', item.portalName]"
+               >{{ i18n.t('control.portals.edit') }}</a
             >
-               {{ text('control.portals.edit') }}
-            </a>
          </footer>
       </article>
       }
    </section>
-   @if (deleteCandidate(); as portalName) {
-   <div class="delete-backdrop" role="presentation">
+   @if (deleteCandidate(); as name) {
+   <div class="delete-backdrop">
       <section
          class="delete-dialog"
          role="alertdialog"
          aria-modal="true"
-         [attr.aria-label]="text('control.portals.delete')"
+         aria-labelledby="delete-title"
+         aria-describedby="delete-note"
       >
-         <p>
-            {{ text('control.portals.delete_confirm') }}
-            <strong dir="ltr">{{ portalName }}</strong>
+         <h2 id="delete-title">{{ i18n.t('control.portals.delete') }}</h2>
+         <p id="delete-note">
+            {{ i18n.t('control.portals.delete_confirm') }}
+            <bdi dir="ltr">{{ name }}</bdi>
          </p>
-         <button
-            type="button"
-            (click)="deleteCandidate.set(null)"
-            [disabled]="deleting()"
-         >
-            {{ text('control.portals.cancel') }}
-         </button>
-         <button type="button" (click)="deletePortal()" [disabled]="deleting()">
-            {{ text('control.portals.delete') }}
-         </button>
+         <div class="card-footer">
+            <button
+               type="button"
+               class="quiet-action"
+               (click)="deleteCandidate.set(null)"
+               [disabled]="deleting()"
+            >
+               {{ i18n.t('control.portals.cancel') }}
+            </button>
+            <button
+               type="button"
+               class="danger"
+               (click)="deletePortal()"
+               [disabled]="deleting()"
+            >
+               {{ i18n.t('control.portals.delete') }}
+            </button>
+         </div>
       </section>
    </div>
-   } } @else {
-   <form [formGroup]="form" (ngSubmit)="save()" class="portal-form">
-      <label
-         ><span>{{ text('control.portals.name') }}</span
-         ><input formControlName="portalName"
-      /></label>
-      <label
-         ><span>{{ text('control.portals.display') }}</span
-         ><input formControlName="displayName"
-      /></label>
-      <label
-         ><span>{{ text('control.portals.short') }}</span
-         ><input formControlName="shortName"
-      /></label>
-      <label
-         ><span>{{ text('control.portals.slogan') }}</span
-         ><input formControlName="slogan"
-      /></label>
-      <fieldset class="seo-config wide">
-         <legend>{{ text('control.portals.seo.title') }}</legend>
-         <label
-            ><span>{{ text('control.portals.seo.seo_title') }}</span
-            ><input formControlName="seoTitle" maxlength="120"
-         /></label>
-         <label class="wide"
-            ><span>{{ text('control.portals.seo.description') }}</span
-            ><textarea
-               formControlName="seoDescription"
-               maxlength="320"
-            ></textarea>
-         </label>
-         <label class="wide"
-            ><span>{{ text('control.portals.seo.keywords') }}</span
-            ><input formControlName="keywords"
-         /></label>
-         <label class="wide"
-            ><span>{{ text('control.portals.seo.share_image') }}</span
-            ><input formControlName="shareImage" dir="ltr"
-         /></label>
-         <label class="seo-indexable">
-            <input
-               type="checkbox"
-               formControlName="indexable"
-               [attr.disabled]="form.controls.portalType.value === 'private' ? true : null"
-            />
-            <span>{{ text('control.portals.seo.indexable') }}</span>
-         </label>
-         <small class="wide"
-            >{{ text('control.portals.seo.indexable_hint') }}</small
-         >
-      </fieldset>
-      <div class="cdk-multi-select">
-         <span id="type-label">{{ text('control.portals.type') }}</span>
-         <div
-            class="dropdown-trigger"
-            role="combobox"
-            tabindex="0"
-            aria-labelledby="type-label"
-            [attr.aria-expanded]="typeDropdownOpen()"
-            aria-controls="type-listbox"
-            cdkOverlayOrigin
-            #typeTrigger="cdkOverlayOrigin"
-            (click)="toggleDropdown(typeDropdownOpen, typeTrigger)"
-            (keydown.enter)="toggleDropdown(typeDropdownOpen, typeTrigger)"
-         >
-            {{ text('control.portals.type.' + form.controls.portalType.value) }}
-         </div>
-         <ng-template
-            cdkConnectedOverlay
-            [cdkConnectedOverlayOrigin]="typeTrigger"
-            [cdkConnectedOverlayOpen]="typeDropdownOpen()"
-            [cdkConnectedOverlayWidth]="triggerWidth()"
-            (overlayOutsideClick)="typeDropdownOpen.set(false)"
-         >
-            <div id="type-listbox" role="listbox" class="cdk-dropdown-panel">
-               @for (type of availableTypes(); track type) {
-               <label class="checkbox-item radio-item" [for]="'type-' + type">
-                  <input
-                     [id]="'type-' + type"
-                     type="radio"
-                     [value]="type"
-                     formControlName="portalType"
-                     (change)="typeDropdownOpen.set(false)"
-                  />
-                  <span>{{ text('control.portals.type.' + type) }}</span>
-               </label>
-               }
-            </div>
-         </ng-template>
-      </div>
-      <div class="cdk-multi-select">
-         <span id="status-label">{{ text('control.portals.status') }}</span>
-         <div
-            class="dropdown-trigger"
-            role="combobox"
-            tabindex="0"
-            aria-labelledby="status-label"
-            [attr.aria-expanded]="statusDropdownOpen()"
-            aria-controls="status-listbox"
-            cdkOverlayOrigin
-            #statusTrigger="cdkOverlayOrigin"
-            (click)="toggleDropdown(statusDropdownOpen, statusTrigger)"
-            (keydown.enter)="toggleDropdown(statusDropdownOpen, statusTrigger)"
-         >
-            {{ text('control.portals.status.' + form.controls.status.value) }}
-         </div>
-         <ng-template
-            cdkConnectedOverlay
-            [cdkConnectedOverlayOrigin]="statusTrigger"
-            [cdkConnectedOverlayOpen]="statusDropdownOpen()"
-            [cdkConnectedOverlayWidth]="triggerWidth()"
-            (overlayOutsideClick)="statusDropdownOpen.set(false)"
-         >
-            <div id="status-listbox" role="listbox" class="cdk-dropdown-panel">
-               @for (st of availableStatuses(); track st) {
-               <label class="checkbox-item radio-item" [for]="'status-' + st">
-                  <input
-                     [id]="'status-' + st"
-                     type="radio"
-                     [value]="st"
-                     formControlName="status"
-                     (change)="statusDropdownOpen.set(false)"
-                  />
-                  <span>{{ text('control.portals.status.' + st) }}</span>
-               </label>
-               }
-            </div>
-         </ng-template>
-      </div>
-      <div class="cdk-multi-select">
-         <span id="lang-label"
-            >{{ text('control.portals.supportedLanguages') }}</span
-         >
-         <div
-            class="dropdown-trigger"
-            role="combobox"
-            tabindex="0"
-            aria-labelledby="lang-label"
-            [attr.aria-expanded]="langDropdownOpen()"
-            aria-controls="lang-listbox"
-            cdkOverlayOrigin
-            #langTrigger="cdkOverlayOrigin"
-            (click)="toggleDropdown(langDropdownOpen, langTrigger)"
-            (keydown.enter)="toggleDropdown(langDropdownOpen, langTrigger)"
-         >
-            {{ selectedLanguagesText }}
-         </div>
-         <ng-template
-            cdkConnectedOverlay
-            [cdkConnectedOverlayOrigin]="langTrigger"
-            [cdkConnectedOverlayOpen]="langDropdownOpen()"
-            [cdkConnectedOverlayWidth]="triggerWidth()"
-            (overlayOutsideClick)="langDropdownOpen.set(false)"
-         >
-            <div
-               id="lang-listbox"
-               role="listbox"
-               aria-multiselectable="true"
-               class="cdk-dropdown-panel"
-            >
-               @for (lang of availableLangs(); track lang.code) {
-               <label class="checkbox-item" [for]="'lang-' + lang.code">
-                  <input
-                     [id]="'lang-' + lang.code"
-                     type="checkbox"
-                     [value]="lang.code"
-                     [checked]="form.controls.supportedLanguages.value.includes(lang.code)"
-                     (change)="toggleLang(lang.code, $event)"
-                  />
-                  <span
-                     >{{ text('control.portals.lang.' + lang.code) || lang.label
-                     }}</span
-                  >
-               </label>
-               }
-            </div>
-         </ng-template>
-      </div>
-      <div class="cdk-multi-select">
-         <span id="domains-label">{{ text('control.portals.domains') }}</span>
-         <div
-            class="dropdown-trigger"
-            role="combobox"
-            tabindex="0"
-            aria-labelledby="domains-label"
-            [attr.aria-expanded]="domainsDropdownOpen()"
-            aria-controls="domains-listbox"
-            cdkOverlayOrigin
-            #domainsTrigger="cdkOverlayOrigin"
-            (click)="toggleDropdown(domainsDropdownOpen, domainsTrigger)"
-            (keydown.enter)="toggleDropdown(domainsDropdownOpen, domainsTrigger)"
-         >
-            <span class="trigger-text" dir="ltr">{{ domainsText }}</span>
-         </div>
-         <ng-template
-            cdkConnectedOverlay
-            [cdkConnectedOverlayOrigin]="domainsTrigger"
-            [cdkConnectedOverlayOpen]="domainsDropdownOpen()"
-            [cdkConnectedOverlayWidth]="triggerWidth()"
-            (overlayOutsideClick)="domainsDropdownOpen.set(false)"
-         >
-            <div
-               id="domains-listbox"
-               role="listbox"
-               class="cdk-dropdown-panel domains-panel"
-            >
-               <div
-                  class="domain-input-group"
-                  role="presentation"
-                  (click)="$event.stopPropagation()"
-               >
-                  <input
-                     #domainInput
-                     type="text"
-                     dir="ltr"
-                     [placeholder]="text('control.portals.domains')"
-                     (keydown.enter)="addDomain(domainInput.value); domainInput.value = ''; $event.preventDefault()"
-                  />
-                  <button
-                     type="button"
-                     class="btn-add"
-                     (click)="addDomain(domainInput.value); domainInput.value = ''"
-                  >
-                     +
-                  </button>
-               </div>
-               <div role="presentation" (click)="$event.stopPropagation()">
-                  <ul class="domain-list">
-                     @for (domain of form.controls.domains.value; track domain)
-                     {
-                     <li>
-                        <span dir="ltr">{{ domain }}</span>
-                        <button
-                           type="button"
-                           class="btn-remove"
-                           (click)="removeDomain(domain)"
-                        >
-                           <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2"
-                           >
-                              <line x1="5" y1="12" x2="19" y2="12" />
-                           </svg>
-                        </button>
-                     </li>
-                     }
-                  </ul>
-               </div>
-            </div>
-         </ng-template>
-      </div>
-      <div class="cdk-multi-select">
-         <span id="channels-label">{{ text('control.portals.channels') }}</span>
-
-         <div
-            class="dropdown-trigger"
-            role="combobox"
-            tabindex="0"
-            aria-labelledby="channels-label"
-            [attr.aria-expanded]="channelDropdownOpen()"
-            aria-controls="channels-listbox"
-            cdkOverlayOrigin
-            #trigger="cdkOverlayOrigin"
-            (click)="toggleDropdown(channelDropdownOpen, trigger)"
-            (keydown.enter)="toggleDropdown(channelDropdownOpen, trigger)"
-         >
-            {{ form.controls.channels.value }}
-         </div>
-
-         <ng-template
-            cdkConnectedOverlay
-            [cdkConnectedOverlayOrigin]="trigger"
-            [cdkConnectedOverlayOpen]="channelDropdownOpen()"
-            [cdkConnectedOverlayWidth]="triggerWidth()"
-            (overlayOutsideClick)="channelDropdownOpen.set(false)"
-         >
-            <div
-               id="channels-listbox"
-               role="listbox"
-               aria-multiselectable="true"
-               class="cdk-dropdown-panel"
-            >
-               @for (ch of availableChannels(); track ch) {
-               <label class="checkbox-item" [for]="'ch-' + ch">
-                  <input
-                     [id]="'ch-' + ch"
-                     type="checkbox"
-                     [value]="ch"
-                     [checked]="form.controls.channels.value.includes(ch)"
-                     (change)="toggleChannel(ch, $event)"
-                  />
-                  <span>{{ ch }}</span>
-               </label>
-               }
-            </div>
-         </ng-template>
-      </div>
-
-      <div class="logo-section">
-         <label
-            class="logo-preview-box"
-            [class.uploading]="uploadingLogo()"
-            [title]="text('control.portals.logo_upload')"
-         >
-            @if (logoPreviewUrl()) {
-            <img
-               [src]="logoPreviewUrl()"
-               [alt]="text('control.portals.logo_preview_alt')"
-               class="logo-preview-img"
-            />
-            <div class="overlay">
-               <span>{{ text('control.portals.logo_upload') }}</span>
-            </div>
-            } @else {
-            <div class="empty-state">
-               <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-               >
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="17 8 12 3 7 8" />
-                  <line x1="12" y1="3" x2="12" y2="15" />
-               </svg>
-               <span>{{ text('control.portals.logo_upload') }}</span>
-            </div>
-            } @if (uploadingLogo()) {
-            <div class="spinner-overlay">
-               <div class="spinner"></div>
-            </div>
-            }
-            <input
-               type="file"
-               [accept]="imageFileAccept"
-               class="hidden-file-input"
-               (change)="uploadLogo($event)"
-               [disabled]="uploadingLogo()"
-            />
-         </label>
-         <div class="logo-info">
-            <span class="section-title"
-               >{{ text('control.portals.logo') }}</span
-            >
-            <p class="help-text">{{ text('control.portals.logo_svg_hint') }}</p>
-         </div>
-      </div>
-
-      <div class="logo-section">
-         <label
-            class="logo-preview-box"
-            [class.uploading]="uploadingFavicon()"
-            [title]="text('control.portals.favicon_upload')"
-         >
-            @if (faviconPreviewUrl()) {
-            <img
-               [src]="faviconPreviewUrl()"
-               [alt]="text('control.portals.favicon_preview_alt')"
-               class="logo-preview-img"
-            />
-            <div class="overlay">
-               <span>{{ text('control.portals.favicon_upload') }}</span>
-            </div>
-            } @else {
-            <div class="empty-state">
-               <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-               >
-                  <path d="M12 2v20M2 12h20" />
-               </svg>
-               <span>{{ text('control.portals.favicon_upload') }}</span>
-            </div>
-            } @if (uploadingFavicon()) {
-            <div class="spinner-overlay"><div class="spinner"></div></div>
-            }
-            <input
-               type="file"
-               [accept]="imageFileAccept"
-               class="hidden-file-input"
-               (change)="uploadFavicon($event)"
-               [disabled]="uploadingFavicon()"
-            />
-         </label>
-         <div class="logo-info">
-            <span class="section-title"
-               >{{ text('control.portals.favicon') }}</span
-            >
-            <p class="help-text">{{ text('control.portals.favicon_hint') }}</p>
-         </div>
-      </div>
-
-      <fieldset class="auth-config">
-         <legend>{{ text('control.portals.auth.title') }}</legend>
-         <p class="help-text">{{ text('control.portals.auth.description') }}</p>
-         <label class="auth-widget-select">
-            <span>{{ text('control.portals.auth.widget') }}</span>
-            <select formControlName="authWidgetId">
-               <option value="">
-                  {{ text('control.portals.auth.widget.none') }}
-               </option>
-               @for (widget of availableAuthWidgets(); track widget.widgetId +
-               ':' + widget.version) {
-               <option [value]="widget.widgetId">
-                  {{ widget.displayName || widget.widgetId }} ({{ widget.version
-                  }})
-               </option>
-               }
-            </select>
-            <small>{{ text('control.portals.auth.widget.hint') }}</small>
-         </label>
-         <div class="profile-policy-grid">
-            <label>
-               <span>{{ text('control.portals.auth.profile_endpoint') }}</span>
-               <input
-                  formControlName="profileEndpointPath"
-                  placeholder="/bon3/me"
-                  dir="ltr"
-               />
-            </label>
-            <label>
-               <span
-                  >{{ text('control.portals.auth.profile_decision_path')
-                  }}</span
-               >
-               <input
-                  formControlName="profileDecisionPath"
-                  placeholder="attributes.has_account"
-                  dir="ltr"
-               />
-            </label>
-            <label>
-               <span
-                  >{{ text('control.portals.auth.profile_registered_values')
-                  }}</span
-               >
-               <input
-                  formControlName="profileRegisteredValues"
-                  placeholder="false"
-                  dir="ltr"
-               />
-            </label>
-            <label>
-               <span
-                  >{{ text('control.portals.auth.profile_verified_values')
-                  }}</span
-               >
-               <input
-                  formControlName="profileVerifiedValues"
-                  placeholder="true"
-                  dir="ltr"
-               />
-            </label>
-         </div>
-         <div class="kyc-policy-list" role="group" aria-labelledby="kyc-title">
-            <span class="kyc-policy-heading">
-               <strong id="kyc-title"
-                  >{{ text('control.portals.auth.kyc') }}</strong
-               >
-               <small>{{ text('control.portals.auth.kyc.hint') }}</small>
-            </span>
-            <label class="kyc-policy-toggle">
-               <input type="checkbox" formControlName="kycRouteCheck" />
-               <span>{{ text('control.portals.auth.kyc.route') }}</span>
-            </label>
-            <label class="kyc-policy-toggle">
-               <input type="checkbox" formControlName="kycLayoutCheck" />
-               <span>{{ text('control.portals.auth.kyc.layout') }}</span>
-            </label>
-            <label class="kyc-policy-toggle">
-               <input type="checkbox" formControlName="kycProxyCheck" />
-               <span>{{ text('control.portals.auth.kyc.proxy') }}</span>
-            </label>
-         </div>
-      </fieldset>
-      <mcp-portal-theme-editor
-         [(themes)]="themes"
-         [(defaultTheme)]="defaultTheme"
-      />
-      <div class="actions">
-         <a routerLink="/services/portals"
-            >{{ text('control.portals.back') }}</a
-         >
-         @if (isEditMode()) {
-         <a [href]="portalUrl()" target="_blank" rel="noreferrer"
-            >{{ text('control.portals.open') }}</a
-         >
-         }
-         <button type="submit" [disabled]="saving() || form.invalid">
-            {{ text('control.portals.save') }}
-         </button>
-      </div>
-   </form>
    }
 </section>
+}

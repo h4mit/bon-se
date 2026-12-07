@@ -1,0 +1,49 @@
+.asset {
+   display: grid;
+   align-content: start;
+   gap: 0.65rem;
+   height: 100%;
+   padding: 1rem;
+   border: 1px dashed var(--b3-field-border, #8898ac);
+   border-radius: 0.7rem;
+}
+img {
+   max-width: 100%;
+   width: 4.5rem;
+   height: 4.5rem;
+   object-fit: contain;
+}
+small {
+   color: var(--pm-muted);
+   line-height: 1.65;
+}
+label {
+   position: relative;
+   display: inline-flex;
+   justify-self: start;
+   min-block-size: 44px;
+   align-items: center;
+   color: var(--pm-blue);
+   font-weight: 700;
+}
+input {
+   position: absolute;
+   inset: 0;
+   width: 100%;
+   height: 100%;
+   opacity: 0;
+   cursor: pointer;
+}
+label:focus-within {
+   outline: 3px solid var(--pm-blue);
+   outline-offset: 3px;
+}
+.busy {
+   opacity: 0.7;
+}
+label:has(input:disabled) {
+   color: var(--pm-muted);
+}
+input:disabled {
+   cursor: not-allowed;
+}

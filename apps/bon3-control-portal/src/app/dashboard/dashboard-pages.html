@@ -1,0 +1,53 @@
+<section class="panel page-list" aria-labelledby="pages-title">
+   <header class="section-heading">
+      <h2 id="pages-title">{{ text('control.pages.title') }}</h2>
+      <a class="text-link" routerLink="/services/pages"
+         >{{ text('control.dashboard.all_pages') }}
+         <span class="arrow" aria-hidden="true">→</span></a
+      >
+   </header>
+   @if (catalog.isLoading()) {
+   <p role="status">{{ text('admin.action.loading') }}</p>
+   } @else if (catalog.error()) {
+   <div class="page-error">
+      <p role="status">{{ text('control.api.load_error') }}</p>
+      <button class="edit-link" type="button" (click)="catalog.reload()">
+         {{ text('control.audit.retry') }}
+      </button>
+   </div>
+   } @else if (catalog.hasValue() && catalog.value().length) {
+   <table>
+      <thead>
+         <tr>
+            <th scope="col">{{ text('control.dashboard.page_name') }}</th>
+            <th scope="col">{{ text('control.pages.status') }}</th>
+            <th scope="col">{{ text('control.pages.version') }}</th>
+         </tr>
+      </thead>
+      <tbody>
+         @for (page of catalog.value().slice(0, 5); track page.pageName) {
+         <tr>
+            <td>
+               @if (canEditPages()) {<a
+                  class="page-title"
+                  [routerLink]="['/services/layouts', page.pageName]"
+                  >{{ pageLabel(page) }}</a
+               >} @else {<strong class="page-title"
+                  >{{ pageLabel(page) }}</strong
+               >}
+               <bdi class="path">{{ page.path }}</bdi>
+            </td>
+            <td>
+               <span class="state" [class.active]="page.status === 'published'"
+                  >{{ text('control.pages.status.' + page.status) }}</span
+               >
+            </td>
+            <td>{{ page.version }}</td>
+         </tr>
+         }
+      </tbody>
+   </table>
+   } @else {
+   <p>{{ text('control.pages.empty') }}</p>
+   }
+</section>

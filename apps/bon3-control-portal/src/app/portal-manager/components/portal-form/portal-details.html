@@ -1,0 +1,98 @@
+<section [formGroup]="form" class="section" aria-labelledby="portal-identity">
+   <h2 tabindex="-1" id="portal-identity">
+      {{ i18n.t('control.portals.sections.identity') }}
+   </h2>
+   <div class="fields">
+      @let slug = form.controls.portalName; @let title =
+      form.controls.displayName;
+      <label>
+         <span
+            >{{ i18n.t('control.portals.name') }}
+            <b aria-hidden="true">*</b></span
+         >
+         <input
+            formControlName="portalName"
+            dir="ltr"
+            required
+            spellcheck="false"
+            autocapitalize="off"
+            aria-describedby="portal-name-hint"
+            [attr.aria-invalid]="slug.invalid && slug.touched || null"
+         />
+         <small
+            id="portal-name-hint"
+            [class.error]="slug.hasError('unavailable')"
+            >{{ i18n.t(slug.hasError('unavailable') ?
+            'control.portals.name_unavailable' : 'control.portals.name_hint')
+            }}</small
+         >
+      </label>
+      <label>
+         <span
+            >{{ i18n.t('control.portals.display') }}
+            <b aria-hidden="true">*</b></span
+         >
+         <input
+            formControlName="displayName"
+            required
+            [attr.aria-invalid]="title.invalid && title.touched || null"
+            [attr.aria-describedby]="title.invalid && title.touched ? 'portal-display-error' : null"
+         />
+         @if (title.invalid && title.touched) {
+         <small class="error" id="portal-display-error"
+            >{{ i18n.t('validation.required') }}</small
+         >
+         }
+      </label>
+      <label
+         >{{ i18n.t('control.portals.short') }}<input
+            formControlName="shortName"
+      /></label>
+      <label
+         >{{ i18n.t('control.portals.slogan') }}<input formControlName="slogan"
+      /></label>
+   </div>
+</section>
+<section [formGroup]="form" class="section" aria-labelledby="portal-discovery">
+   <h2 tabindex="-1" id="portal-discovery">
+      {{ i18n.t('control.portals.seo.title') }}
+   </h2>
+   <div class="fields">
+      <label class="wide"
+         >{{ i18n.t('control.portals.seo.seo_title') }}<input
+            formControlName="seoTitle"
+            maxlength="120"
+      /></label>
+      <label class="wide"
+         >{{ i18n.t('control.portals.seo.description') }}<textarea
+            formControlName="seoDescription"
+            maxlength="320"
+            rows="3"
+         ></textarea>
+      </label>
+      <label
+         >{{ i18n.t('control.portals.seo.keywords') }}<input
+            formControlName="keywords"
+      /></label>
+      <label
+         >{{ i18n.t('control.portals.seo.share_image') }}<input
+            formControlName="shareImage"
+            dir="ltr"
+      /></label>
+      <div class="wide">
+         <label class="check">
+            <input
+               type="checkbox"
+               [checked]="!privatePortal() && form.controls.indexable.value"
+               [disabled]="privatePortal()"
+               aria-describedby="indexable-note"
+               (change)="form.controls.indexable.setValue($any($event.target).checked)"
+            />
+            {{ i18n.t('control.portals.seo.indexable') }}
+         </label>
+         <small id="indexable-note"
+            >{{ i18n.t('control.portals.seo.indexable_hint') }}</small
+         >
+      </div>
+   </div>
+</section>

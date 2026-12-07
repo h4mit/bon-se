@@ -359,7 +359,7 @@
       </trans-unit>
 
       <trans-unit id="control.portals.no_portal_selected" datatype="html">
-        <source>لطفاً از منوی سمت راست، پورتال مورد نظر خود را انتخاب کنید</source>
+        <source>برای مدیریت صفحات، یک پورتال را از بالای صفحه انتخاب کنید.</source>
         <target state="translated">Select a portal to manage its pages.</target>
       </trans-unit>
 
@@ -509,6 +509,678 @@
       <trans-unit id="error.unexpected" datatype="html">
         <source>مشکلی پیش آمد. دوباره امتحان کنید.</source>
         <target state="translated">Something went wrong. Please try again.</target>
+      </trans-unit>
+      <trans-unit id="control.portals.domains_empty" datatype="html">
+        <source>دامنه‌ای اضافه نشده است</source>
+        <target state="translated">No domains added</target>
+      </trans-unit>
+      <trans-unit id="control.portals.sections.identity" datatype="html">
+        <source>مشخصات پورتال</source>
+        <target state="translated">Portal details</target>
+      </trans-unit>
+      <trans-unit id="control.portals.sections.delivery" datatype="html">
+        <source>کانال‌ها و دامنه‌ها</source>
+        <target state="translated">Channels and domains</target>
+      </trans-unit>
+      <trans-unit id="control.portals.sections.brand" datatype="html">
+        <source>فایل‌های برند</source>
+        <target state="translated">Brand assets</target>
+      </trans-unit>
+      <trans-unit id="control.portals.sections.outline" datatype="html">
+        <source>در این صفحه</source>
+        <target state="translated">On this page</target>
+      </trans-unit>
+      <trans-unit id="control.portals.domains_add" datatype="html">
+        <source>افزودن دامنه</source>
+        <target state="translated">Add domain</target>
+      </trans-unit>
+      <trans-unit id="control.portals.domains_remove" datatype="html">
+        <source>حذف دامنه</source>
+        <target state="translated">Remove domain</target>
+      </trans-unit>
+      <trans-unit id="control.portals.name_hint" datatype="html">
+        <source>شناسه باید ۲ تا ۶۴ نویسه داشته باشد. از حروف لاتین و عدد استفاده کنید و بین واژه‌ها خط تیره بگذارید.</source>
+        <target state="translated">Use 2 to 64 Latin letters or digits, with a hyphen between words.</target>
+      </trans-unit>
+      <trans-unit id="control.dashboard.all_pages" datatype="html">
+        <source>همهٔ صفحات</source>
+        <target state="translated">All pages</target>
+      </trans-unit>
+      <trans-unit id="control.dashboard.page_name" datatype="html">
+        <source>نام صفحه</source>
+        <target state="translated">Page name</target>
+      </trans-unit>
+      <trans-unit id="control.nav.portals" datatype="html">
+        <source>پورتال‌ها</source>
+        <target state="translated">Portals</target>
+      </trans-unit>
+      <trans-unit id="control.nav.portals_hint" datatype="html">
+        <source>مدیریت برند، رنگ و وایت‌لیبل پورتال‌ها</source>
+        <target state="translated">Manage portal branding and appearance</target>
+      </trans-unit>
+      <trans-unit id="control.portals.aria" datatype="html">
+        <source>مدیریت پورتال‌ها</source>
+        <target state="translated">Portal management</target>
+      </trans-unit>
+      <trans-unit id="control.portals.title" datatype="html">
+        <source>مدیریت پورتال و وایت‌لیبل</source>
+        <target state="translated">Portal management</target>
+      </trans-unit>
+      <trans-unit id="control.portals.create_title" datatype="html">
+        <source>ایجاد پورتال</source>
+        <target state="translated">Create portal</target>
+      </trans-unit>
+      <trans-unit id="control.portals.edit_title" datatype="html">
+        <source>ویرایش پورتال</source>
+        <target state="translated">Edit portal</target>
+      </trans-unit>
+      <trans-unit id="control.portals.subtitle" datatype="html">
+        <source>نام، برند، شعار، لوگو، رنگ‌ها، دامنه‌ها و کانال‌های هر پورتال را تنظیم کنید.</source>
+        <target state="translated">Configure the portal name, branding, domains and channels.</target>
+      </trans-unit>
+      <trans-unit id="control.portals.list_aria" datatype="html">
+        <source>فهرست پورتال‌ها</source>
+        <target state="translated">Portal list</target>
+      </trans-unit>
+      <trans-unit id="control.portals.portal" datatype="html">
+        <source>پورتال</source>
+        <target state="translated">Portal</target>
+      </trans-unit>
+      <trans-unit id="control.portals.selector_aria" datatype="html">
+        <source>انتخاب پورتال فعال</source>
+        <target state="translated">Select active portal</target>
+      </trans-unit>
+      <trans-unit id="control.portals.select_placeholder" datatype="html">
+        <source>انتخاب پورتال</source>
+        <target state="translated">Select a portal</target>
+      </trans-unit>
+      <trans-unit id="control.portals.empty" datatype="html">
+        <source>پورتالی ثبت نشده است</source>
+        <target state="translated">No portals have been created.</target>
+      </trans-unit>
+      <trans-unit id="control.portals.name" datatype="html">
+        <source>شناسه پورتال</source>
+        <target state="translated">Portal ID</target>
+      </trans-unit>
+      <trans-unit id="control.portals.display" datatype="html">
+        <source>نام نمایشی</source>
+        <target state="translated">Display name</target>
+      </trans-unit>
+      <trans-unit id="control.portals.short" datatype="html">
+        <source>نام کوتاه برند</source>
+        <target state="translated">Short brand name</target>
+      </trans-unit>
+      <trans-unit id="control.portals.slogan" datatype="html">
+        <source>شعار برند</source>
+        <target state="translated">Tagline</target>
+      </trans-unit>
+      <trans-unit id="control.portals.seo.title" datatype="html">
+        <source>تنظیمات SEO پورتال</source>
+        <target state="translated">Search and sharing</target>
+      </trans-unit>
+      <trans-unit id="control.portals.seo.seo_title" datatype="html">
+        <source>عنوان صفحه برای موتور جستجو</source>
+        <target state="translated">Search title</target>
+      </trans-unit>
+      <trans-unit id="control.portals.seo.description" datatype="html">
+        <source>توضیحات صفحه</source>
+        <target state="translated">Page description</target>
+      </trans-unit>
+      <trans-unit id="control.portals.seo.keywords" datatype="html">
+        <source>کلمات کلیدی (با ویرگول جدا کنید)</source>
+        <target state="translated">Keywords (comma-separated)</target>
+      </trans-unit>
+      <trans-unit id="control.portals.seo.share_image" datatype="html">
+        <source>شناسه یا مسیر داخلی تصویر اشتراک‌گذاری</source>
+        <target state="translated">Share image ID or internal path</target>
+      </trans-unit>
+      <trans-unit id="control.portals.seo.indexable" datatype="html">
+        <source>اجازه نمایش در موتورهای جستجو</source>
+        <target state="translated">Allow search engines to index this portal</target>
+      </trans-unit>
+      <trans-unit id="control.portals.seo.indexable_hint" datatype="html">
+        <source>پورتال‌های اختصاصی و غیرفعال همیشه noindex هستند؛ برای پورتال آزمایشی این گزینه را خاموش کنید.</source>
+        <target state="translated">Private and inactive portals always use noindex. Turn this off for test portals.</target>
+      </trans-unit>
+      <trans-unit id="control.portals.type" datatype="html">
+        <source>نوع پورتال</source>
+        <target state="translated">Portal type</target>
+      </trans-unit>
+      <trans-unit id="control.portals.theme.light" datatype="html">
+        <source>روشن</source>
+        <target state="translated">Light</target>
+      </trans-unit>
+      <trans-unit id="control.portals.theme.dark" datatype="html">
+        <source>تیره</source>
+        <target state="translated">Dark</target>
+      </trans-unit>
+      <trans-unit id="control.portals.supportedThemes" datatype="html">
+        <source>تم‌های پشتیبانی شده</source>
+        <target state="translated">Supported themes</target>
+      </trans-unit>
+      <trans-unit id="control.portals.supportedLanguages" datatype="html">
+        <source>زبان‌های پشتیبانی شده</source>
+        <target state="translated">Supported languages</target>
+      </trans-unit>
+      <trans-unit id="control.portals.domains" datatype="html">
+        <source>دامنه‌ها</source>
+        <target state="translated">Domains</target>
+      </trans-unit>
+      <trans-unit id="control.portals.channels" datatype="html">
+        <source>کانال‌ها</source>
+        <target state="translated">Channels</target>
+      </trans-unit>
+      <trans-unit id="control.portals.logo" datatype="html">
+        <source>لوگوی پورتال</source>
+        <target state="translated">Portal logo</target>
+      </trans-unit>
+      <trans-unit id="control.portals.logo_upload" datatype="html">
+        <source>آپلود لوگو</source>
+        <target state="translated">Upload logo</target>
+      </trans-unit>
+      <trans-unit id="control.portals.primary" datatype="html">
+        <source>رنگ اصلی</source>
+        <target state="translated">Primary color</target>
+      </trans-unit>
+      <trans-unit id="control.portals.accent" datatype="html">
+        <source>رنگ تاکید</source>
+        <target state="translated">Accent color</target>
+      </trans-unit>
+      <trans-unit id="control.portals.bg" datatype="html">
+        <source>رنگ پس‌زمینه</source>
+        <target state="translated">Background color</target>
+      </trans-unit>
+      <trans-unit id="control.portals.brandbook" datatype="html">
+        <source>برندبوک رنگ پورتال</source>
+        <target state="translated">Brand colors</target>
+      </trans-unit>
+      <trans-unit id="control.portals.palette.primary" datatype="html">
+        <source>طیف اصلی</source>
+        <target state="translated">Primary palette</target>
+      </trans-unit>
+      <trans-unit id="control.portals.palette.secondary" datatype="html">
+        <source>پالت ثانویه</source>
+        <target state="translated">Secondary palette</target>
+      </trans-unit>
+      <trans-unit id="control.portals.palette.neutral" datatype="html">
+        <source>سیستم خنثی</source>
+        <target state="translated">Neutral palette</target>
+      </trans-unit>
+      <trans-unit id="control.portals.palette.warning" datatype="html">
+        <source>پالت هشدار</source>
+        <target state="translated">Warning palette</target>
+      </trans-unit>
+      <trans-unit id="control.portals.palette.error" datatype="html">
+        <source>پالت خطا</source>
+        <target state="translated">Error palette</target>
+      </trans-unit>
+      <trans-unit id="control.portals.palette.info" datatype="html">
+        <source>پالت اطلاع‌رسانی</source>
+        <target state="translated">Information palette</target>
+      </trans-unit>
+      <trans-unit id="control.portals.save" datatype="html">
+        <source>ذخیره پورتال</source>
+        <target state="translated">Save portal</target>
+      </trans-unit>
+      <trans-unit id="control.portals.load" datatype="html">
+        <source>بارگذاری</source>
+        <target state="translated">Load</target>
+      </trans-unit>
+      <trans-unit id="control.portals.open" datatype="html">
+        <source>باز کردن پورتال</source>
+        <target state="translated">Open portal</target>
+      </trans-unit>
+      <trans-unit id="control.portals.manage" datatype="html">
+        <source>مدیریت پورتال</source>
+        <target state="translated">Manage portal</target>
+      </trans-unit>
+      <trans-unit id="control.portals.create" datatype="html">
+        <source>ایجاد پورتال</source>
+        <target state="translated">Create portal</target>
+      </trans-unit>
+      <trans-unit id="control.portals.edit" datatype="html">
+        <source>ویرایش</source>
+        <target state="translated">Edit</target>
+      </trans-unit>
+      <trans-unit id="control.portals.back" datatype="html">
+        <source>بازگشت به فهرست</source>
+        <target state="translated">Back to portals</target>
+      </trans-unit>
+      <trans-unit id="control.portals.not_found" datatype="html">
+        <source>پورتال پیدا نشد.</source>
+        <target state="translated">Portal not found.</target>
+      </trans-unit>
+      <trans-unit id="control.portals.type.retail" datatype="html">
+        <source>خرده‌بانک</source>
+        <target state="translated">Retail banking</target>
+      </trans-unit>
+      <trans-unit id="control.portals.type.business" datatype="html">
+        <source>کسب‌وکار</source>
+        <target state="translated">Business banking</target>
+      </trans-unit>
+      <trans-unit id="control.portals.type.family" datatype="html">
+        <source>خانواده</source>
+        <target state="translated">Family</target>
+      </trans-unit>
+      <trans-unit id="control.portals.type.private" datatype="html">
+        <source>اختصاصی</source>
+        <target state="translated">Private</target>
+      </trans-unit>
+      <trans-unit id="control.portals.type.partner" datatype="html">
+        <source>همکار</source>
+        <target state="translated">Partner</target>
+      </trans-unit>
+      <trans-unit id="control.portals.show_theme_toggle" datatype="html">
+        <source>نمایش دکمه تغییر تم در پورتال</source>
+        <target state="translated">Show the theme switcher in the portal</target>
+      </trans-unit>
+      <trans-unit id="control.portals.createdAt" datatype="html">
+        <source>تاریخ ایجاد</source>
+        <target state="translated">Created</target>
+      </trans-unit>
+      <trans-unit id="control.portals.updatedAt" datatype="html">
+        <source>آخرین بروزرسانی</source>
+        <target state="translated">Last updated</target>
+      </trans-unit>
+      <trans-unit id="control.portals.logo_preview_alt" datatype="html">
+        <source>پیش‌نمایش لوگوی پورتال</source>
+        <target state="translated">Portal logo preview</target>
+      </trans-unit>
+      <trans-unit id="control.portals.logo_placeholder" datatype="html">
+        <source>مثال: portal-logos/...</source>
+        <target state="translated">e.g. portal-logos/…</target>
+      </trans-unit>
+      <trans-unit id="control.portals.logo_svg_error" datatype="html">
+        <source>فرمت فایل مجاز نیست. لطفاً از SVG، PNG یا WebP استفاده کنید.</source>
+        <target state="translated">Choose an SVG, PNG or WebP image.</target>
+      </trans-unit>
+      <trans-unit id="control.portals.logo_svg_hint" datatype="html">
+        <source>فرمت‌های مجاز: SVG، PNG و WebP</source>
+        <target state="translated">Supported formats: SVG, PNG and WebP</target>
+      </trans-unit>
+      <trans-unit id="control.portals.auth.profile_endpoint" datatype="html">
+        <source>مسیر دریافت پروفایل</source>
+        <target state="translated">Profile endpoint</target>
+      </trans-unit>
+      <trans-unit id="control.portals.auth.profile_decision_path" datatype="html">
+        <source>مسیر مقدار تصمیم در پاسخ</source>
+        <target state="translated">Decision field in the response</target>
+      </trans-unit>
+      <trans-unit id="control.portals.auth.profile_registered_values" datatype="html">
+        <source>مقادیر سطح registered</source>
+        <target state="translated">Values for registered profiles</target>
+      </trans-unit>
+      <trans-unit id="control.portals.auth.profile_verified_values" datatype="html">
+        <source>مقادیر سطح verified</source>
+        <target state="translated">Values for verified profiles</target>
+      </trans-unit>
+      <trans-unit id="control.user.aria" datatype="html">
+        <source>مشخصات کاربر</source>
+        <target state="translated">Account details</target>
+      </trans-unit>
+      <trans-unit id="control.user.phone" datatype="html">
+        <source>شماره موبایل</source>
+        <target state="translated">Mobile number</target>
+      </trans-unit>
+      <trans-unit id="control.user.role" datatype="html">
+        <source>نقش</source>
+        <target state="translated">Role</target>
+      </trans-unit>
+      <trans-unit id="control.user.permissions" datatype="html">
+        <source>دسترسی</source>
+        <target state="translated">Permissions</target>
+      </trans-unit>
+      <trans-unit id="control.user.unknown" datatype="html">
+        <source>نامشخص</source>
+        <target state="translated">Unknown user</target>
+      </trans-unit>
+      <trans-unit id="control.user.role_unknown" datatype="html">
+        <source>نقش نامشخص</source>
+        <target state="translated">Unknown role</target>
+      </trans-unit>
+      <trans-unit id="control.nav.overview" datatype="html">
+        <source>نمای کلان</source>
+        <target state="translated">Overview</target>
+      </trans-unit>
+      <trans-unit id="control.nav.overview_hint" datatype="html">
+        <source>بخش نمای کلان سامانه</source>
+        <target state="translated">View the portal overview</target>
+      </trans-unit>
+      <trans-unit id="control.nav.services" datatype="html">
+        <source>سرویس‌ها</source>
+        <target state="translated">Services</target>
+      </trans-unit>
+      <trans-unit id="control.nav.service_menu" datatype="html">
+        <source>مدیریت خدمات</source>
+        <target state="translated">Service menu</target>
+      </trans-unit>
+      <trans-unit id="control.nav.security" datatype="html">
+        <source>امنیت</source>
+        <target state="translated">Security</target>
+      </trans-unit>
+      <trans-unit id="control.nav.pages_hint" datatype="html">
+        <source>مدیریت صفحات جاری پورتال‌ها</source>
+        <target state="translated">Manage the pages in this portal</target>
+      </trans-unit>
+      <trans-unit id="control.pages.title" datatype="html">
+        <source>صفحات جاری</source>
+        <target state="translated">Portal pages</target>
+      </trans-unit>
+      <trans-unit id="control.pages.empty" datatype="html">
+        <source>صفحه‌ای برای این پورتال ثبت نشده است.</source>
+        <target state="translated">This portal has no pages yet.</target>
+      </trans-unit>
+      <trans-unit id="control.pages.status" datatype="html">
+        <source>وضعیت</source>
+        <target state="translated">Status</target>
+      </trans-unit>
+      <trans-unit id="control.pages.version" datatype="html">
+        <source>نسخه</source>
+        <target state="translated">Version</target>
+      </trans-unit>
+      <trans-unit id="control.pages.status.published" datatype="html">
+        <source>منتشرشده</source>
+        <target state="translated">Published</target>
+      </trans-unit>
+      <trans-unit id="control.pages.status.draft" datatype="html">
+        <source>پیش‌نویس</source>
+        <target state="translated">Draft</target>
+      </trans-unit>
+      <trans-unit id="control.pages.status.inactive" datatype="html">
+        <source>غیرفعال</source>
+        <target state="translated">Inactive</target>
+      </trans-unit>
+      <trans-unit id="control.theme.title" datatype="html">
+        <source>پالت‌ها و توکن‌های رنگ</source>
+        <target state="translated">Color palettes and tokens</target>
+      </trans-unit>
+      <trans-unit id="control.theme.intro" datatype="html">
+        <source>پالت اولیه با نام default ساخته می‌شود و می‌توانید نام آن را تغییر دهید. هر پالت جدید، توکن‌های پالت انتخاب‌شده را کپی می‌کند.</source>
+        <target state="translated">The first palette is named default. You can rename it. Each new palette copies the selected palette’s tokens.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.new_name" datatype="html">
+        <source>نام پالت جدید</source>
+        <target state="translated">New palette name</target>
+      </trans-unit>
+      <trans-unit id="control.theme.name_example" datatype="html">
+        <source>مثال: night</source>
+        <target state="translated">Example: night</target>
+      </trans-unit>
+      <trans-unit id="control.theme.add" datatype="html">
+        <source>افزودن پالت</source>
+        <target state="translated">Add palette</target>
+      </trans-unit>
+      <trans-unit id="control.theme.list" datatype="html">
+        <source>پالت‌های تعریف‌شده</source>
+        <target state="translated">Available palettes</target>
+      </trans-unit>
+      <trans-unit id="control.theme.default" datatype="html">
+        <source>پیش‌فرض</source>
+        <target state="translated">Default</target>
+      </trans-unit>
+      <trans-unit id="control.theme.name" datatype="html">
+        <source>نام پالت</source>
+        <target state="translated">Palette name</target>
+      </trans-unit>
+      <trans-unit id="control.theme.make_default" datatype="html">
+        <source>انتخاب به‌عنوان پیش‌فرض</source>
+        <target state="translated">Set as default</target>
+      </trans-unit>
+      <trans-unit id="control.theme.default_palette" datatype="html">
+        <source>پالت پیش‌فرض پورتال</source>
+        <target state="translated">Default portal palette</target>
+      </trans-unit>
+      <trans-unit id="control.theme.export" datatype="html">
+        <source>خروجی JSON توکن‌ها</source>
+        <target state="translated">Export tokens as JSON</target>
+      </trans-unit>
+      <trans-unit id="control.theme.remove" datatype="html">
+        <source>حذف پالت</source>
+        <target state="translated">Delete palette</target>
+      </trans-unit>
+      <trans-unit id="control.theme.activation" datatype="html">
+        <source>با فعال‌شدن پالت ⁨:name:⁩، هر :count: متغیر CSS این مجموعه روی پورتال و همهٔ ویجت‌ها اعمال می‌شود.</source>
+        <target state="translated">Activating the ⁨:name:⁩ palette applies all :count: CSS variables to the portal and its widgets.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.pick_color" datatype="html">
+        <source>انتخاب رنگ ⁨:name:⁩</source>
+        <target state="translated">Choose a color for ⁨:name:⁩</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token_value" datatype="html">
+        <source>مقدار ⁨:name:⁩</source>
+        <target state="translated">Value for ⁨:name:⁩</target>
+      </trans-unit>
+      <trans-unit id="control.theme.remove_token" datatype="html">
+        <source>حذف ⁨:name:⁩</source>
+        <target state="translated">Delete ⁨:name:⁩</target>
+      </trans-unit>
+      <trans-unit id="control.theme.delete" datatype="html">
+        <source>حذف</source>
+        <target state="translated">Delete</target>
+      </trans-unit>
+      <trans-unit id="control.theme.new_token" datatype="html">
+        <source>نام توکن جدید</source>
+        <target state="translated">New token name</target>
+      </trans-unit>
+      <trans-unit id="control.theme.new_value" datatype="html">
+        <source>مقدار توکن جدید</source>
+        <target state="translated">New token value</target>
+      </trans-unit>
+      <trans-unit id="control.theme.add_token" datatype="html">
+        <source>افزودن توکن</source>
+        <target state="translated">Add token</target>
+      </trans-unit>
+      <trans-unit id="control.theme.error.limit" datatype="html">
+        <source>حداکثر ۱۲ پالت برای هر پورتال قابل تعریف است.</source>
+        <target state="translated">A portal can have up to 12 palettes.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.error.name" datatype="html">
+        <source>نام پالت را با حرف لاتین شروع کنید. حداکثر ۴۰ حرف کوچک لاتین، عدد یا خط تیره وارد کنید.</source>
+        <target state="translated">Start with a Latin letter. Use up to 40 lowercase letters, digits or hyphens.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.error.duplicate" datatype="html">
+        <source>این نام پالت قبلاً ثبت شده است.</source>
+        <target state="translated">A palette with this name already exists.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.error.last" datatype="html">
+        <source>هر پورتال باید حداقل یک پالت داشته باشد.</source>
+        <target state="translated">Keep at least one palette for this portal.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.error.value" datatype="html">
+        <source>مقدار توکن باید بین ۱ تا ۲۰۰ نویسه باشد.</source>
+        <target state="translated">Enter a token value between 1 and 200 characters.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.error.token" datatype="html">
+        <source>نام توکن را با -- شروع کنید و برای آن مقدار وارد کنید.</source>
+        <target state="translated">Start the token name with -- and enter a value.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.error.token_limit" datatype="html">
+        <source>حداکثر ۱۵۰ توکن برای هر پالت قابل تعریف است.</source>
+        <target state="translated">A palette can have up to 150 tokens.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.custom" datatype="html">
+        <source>توکن سفارشی فقط روی ویجت یا صفحه‌ای اثر دارد که آن را به‌کار می‌برد.</source>
+        <target state="translated">This custom token affects the widgets and pages that use it.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.shade" datatype="html">
+        <source>:role:؛ :use:</source>
+        <target state="translated">:role:. :use:</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-primary" datatype="html">
+        <source>رنگ اصلی برند (همان primary-500): دکمهٔ اصلی، لینک، تب و آیتم فعال، حلقهٔ focus و نوار پیشرفت در پورتال، ویجت‌ها.</source>
+        <target state="translated">Main brand color (primary-500) for primary buttons, links, active tabs and items, focus rings and progress bars in the portal and widgets.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-secondary" datatype="html">
+        <source>رنگ مکمل برند (همان secondary-500): تأکید دوم، مثل radio انتخاب‌شده و پس‌زمینهٔ آیکون منو.</source>
+        <target state="translated">Secondary brand color (secondary-500) for selected radio buttons and menu icon backgrounds.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-accent" datatype="html">
+        <source>رنگ تأکید برای برجسته‌سازی در پنل مدیریت.</source>
+        <target state="translated">Accent color for highlighting content in the control portal.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-bg" datatype="html">
+        <source>زمینهٔ کل صفحهٔ پورتال پشت کارت‌ها و ویجت‌ها (gradient پوسته و صفحهٔ ورود). ویجت‌ها زمینهٔ خودشان را نمی‌گذارند و همین دیده می‌شود.</source>
+        <target state="translated">Page background behind cards and widgets. The shell and sign-in gradients use it, and widgets let it show through.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-surface" datatype="html">
+        <source>زمینهٔ کارت، پنل، فیلد فرم، dropdown، drawer و dialog؛ هر چیزی که روی زمینهٔ صفحه قرار می‌گیرد.</source>
+        <target state="translated">Background for cards, panels, form fields, dropdowns, drawers and dialogs.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.surface-secondary" datatype="html">
+        <source>سطح ثانویه: hover ردیف لیست و دکمه، ردیف انتخاب‌شده و زمینهٔ فیلد غیرفعال.</source>
+        <target state="translated">Secondary surface for hover and selected rows, button hover and disabled fields.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.text-primary" datatype="html">
+        <source>متن اصلی: عنوان، متن بدنه و مقدار فیلدها در ویجت‌ها.</source>
+        <target state="translated">Main text color for headings, body copy and widget field values.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.text-secondary" datatype="html">
+        <source>متن ثانویه: label فیلد، توضیح، زیرنویس و تاریخ. کم‌رنگ‌ترین رنگی که برای متن خواندنی مجاز است.</source>
+        <target state="translated">Secondary text for field labels, descriptions, captions and dates. This is the lightest color intended for readable text.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.text-muted" datatype="html">
+        <source>placeholder و متن غیرفعال. باید روی surface کنتراست ۴٫۵ داشته باشد (روشن ‎#64748B‎)؛ برای label و توضیح از text-secondary استفاده شود.</source>
+        <target state="translated">Placeholder and disabled text. Aim for 4.5:1 contrast on the surface (#64748B in light mode). Use text-secondary for labels and descriptions.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.border" datatype="html">
+        <source>کادر فیلدها، کارت‌ها و جداکننده‌ها در ویجت‌ها.</source>
+        <target state="translated">Borders on widget fields and cards, and widget dividers.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.border-light" datatype="html">
+        <source>کادر و جداکنندهٔ کم‌رنگ: خط بین ردیف‌های لیست، دور avatar و skeleton.</source>
+        <target state="translated">Subtle dividers between rows and light borders around avatars and skeletons.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-border" datatype="html">
+        <source>کادر صفحات پنل و پوستهٔ پورتال. اجزای رابط و ویجت‌ها کادر را از --border می‌خوانند؛ هر دو را هم‌رنگ نگه دارید.</source>
+        <target state="translated">Borders in the control portal and portal shell. Keep this aligned with --border, which components and widgets use.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-text" datatype="html">
+        <source>متن اصلی صفحات پنل و پوستهٔ پورتال (قدیمی). ویجت‌ها از --text-primary استفاده می‌کنند.</source>
+        <target state="translated">Legacy primary text color for the control portal and shell. Widgets use --text-primary.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-muted" datatype="html">
+        <source>متن کم‌رنگ صفحات پنل و پوستهٔ پورتال (قدیمی). ویجت‌ها از --text-secondary استفاده می‌کنند.</source>
+        <target state="translated">Legacy muted text color for the control portal and shell. Widgets use --text-secondary.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.brand-primary" datatype="html">
+        <source>رنگ برند در منوی پنل مدیریت و دسته‌بندی خدمات.</source>
+        <target state="translated">Brand color in the control portal menu and service categories.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.brand-gradient" datatype="html">
+        <source>gradient برند: پس‌زمینهٔ لوگو در پوسته و بنر بالای صفحه.</source>
+        <target state="translated">Brand gradient behind the shell logo and page banner.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-error" datatype="html">
+        <source>خطا (همان error-500): متن و کادر فیلد نامعتبر، پیام خطا، alert و badge خطا و دکمهٔ حذف.</source>
+        <target state="translated">Error color (error-500) for invalid field text and borders, error messages, alerts, badges and delete buttons.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-warning" datatype="html">
+        <source>هشدار (همان warning-500): alert و badge هشدار و نوار پیشرفت در حالت هشدار.</source>
+        <target state="translated">Warning color (warning-500) for alerts, badges and progress bars in a warning state.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-info" datatype="html">
+        <source>اطلاع‌رسانی (همان info-500): alert و badge اطلاعاتی.</source>
+        <target state="translated">Information color (info-500) for informational alerts and badges.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-success" datatype="html">
+        <source>موفقیت (همان success-500): alert و badge موفق، آیکون و نتیجهٔ تراکنش موفق در پورتال، ویجت‌ها.</source>
+        <target state="translated">Success color (success-500) for alerts, badges, icons and successful transactions in the portal and widgets.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.text-on-primary" datatype="html">
+        <source>متن و آیکون روی زمینهٔ رنگی (دکمهٔ اصلی، badge و radio پررنگ، tooltip). در حالت روشن و تاریک یکی است؛ روشن بماند.</source>
+        <target state="translated">Text and icons on colored buttons, badges, radio controls and tooltips. Keep the same light color in both modes.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.color-scrim" datatype="html">
+        <source>تیرهٔ ثابت: پرده و پس‌زمینهٔ دوربین، سایه‌ها و متن روی زمینه‌های روشن وضعیت (هشدار، اطلاع). در حالت روشن و تاریک یکی است؛ تیره بماند.</source>
+        <target state="translated">Fixed dark color for camera backgrounds, overlays, shadows and text on light status backgrounds. Keep it dark in both modes.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.field-height-small" datatype="html">
+        <source>ارتفاع فیلدهای فرم در اندازهٔ small.</source>
+        <target state="translated">Height of small form fields.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.field-height-medium" datatype="html">
+        <source>ارتفاع فیلدهای فرم در اندازهٔ medium (پیش‌فرض).</source>
+        <target state="translated">Height of medium form fields, the default size.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.token.field-height-large" datatype="html">
+        <source>ارتفاع فیلدهای فرم در اندازهٔ large.</source>
+        <target state="translated">Height of large form fields.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.role.primary" datatype="html">
+        <source>طیف رنگ برند</source>
+        <target state="translated">Brand palette</target>
+      </trans-unit>
+      <trans-unit id="control.theme.role.secondary" datatype="html">
+        <source>طیف رنگ مکمل (منو، پلاک خودرو، radio)</source>
+        <target state="translated">Secondary palette used for menus, vehicle plates and radio controls</target>
+      </trans-unit>
+      <trans-unit id="control.theme.role.neutral" datatype="html">
+        <source>طیف خاکستری؛ پایهٔ متن، کادر و زمینه (تغییر آن text-* و border را عوض نمی‌کند؛ آن‌ها جدا تنظیم می‌شوند). در حالت تاریک برعکس می‌شود: ۵۰ تیره و ۹۰۰ روشن است، پس برای سفید یا مشکی ثابت از text-on-primary و color-scrim استفاده شود</source>
+        <target state="translated">Neutral palette for text, borders and surfaces. Adjust the semantic text and border tokens separately. In dark mode 50 is dark and 900 is light. For fixed light and dark colors, use text-on-primary and color-scrim</target>
+      </trans-unit>
+      <trans-unit id="control.theme.role.error" datatype="html">
+        <source>طیف خطا</source>
+        <target state="translated">Error palette</target>
+      </trans-unit>
+      <trans-unit id="control.theme.role.warning" datatype="html">
+        <source>طیف هشدار</source>
+        <target state="translated">Warning palette</target>
+      </trans-unit>
+      <trans-unit id="control.theme.role.info" datatype="html">
+        <source>طیف اطلاع‌رسانی</source>
+        <target state="translated">Information palette</target>
+      </trans-unit>
+      <trans-unit id="control.theme.role.success" datatype="html">
+        <source>طیف موفقیت</source>
+        <target state="translated">Success palette</target>
+      </trans-unit>
+      <trans-unit id="control.theme.step.50" datatype="html">
+        <source>روشن‌ترین tint: زمینهٔ کارت یا ردیف انتخاب‌شده و alert. برای زمینهٔ وابسته به حالت روشن و تاریک از توکن surface استفاده کنید.</source>
+        <target state="translated">Lightest tint for cards, selected rows and alerts. Use a surface token for backgrounds that follow the current mode.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.step.100" datatype="html">
+        <source>tint خیلی روشن: زمینهٔ دکمه و badge نوع soft و گزینهٔ انتخاب‌شده. برای زمینهٔ وابسته به حالت روشن و تاریک از توکن surface استفاده کنید.</source>
+        <target state="translated">Very light tint for soft buttons, badges and selected options. Use a surface token for backgrounds that follow the current mode.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.step.200" datatype="html">
+        <source>tint روشن: کادر حالت انتخاب و زمینهٔ نوار پیشرفت. برای زمینهٔ وابسته به حالت روشن و تاریک از توکن surface استفاده کنید.</source>
+        <target state="translated">Light tint for selected borders and progress tracks. Use a surface token for backgrounds that follow the current mode.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.step.300" datatype="html">
+        <source>کادر و آیکون کم‌تأکید.</source>
+        <target state="translated">Low-emphasis borders and icons.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.step.400" datatype="html">
+        <source>آیکون و نشانگر فعال روی زمینهٔ تیره (نوار پایین، تقویم).</source>
+        <target state="translated">Icons and active indicators on dark backgrounds, including bottom navigation and calendars.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.step.500" datatype="html">
+        <source>رنگ اصلی همین طیف: دکمه، لینک، آیکون و نشانگر.</source>
+        <target state="translated">Base palette color for buttons, links, icons and indicators.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.step.600" datatype="html">
+        <source>hover دکمه و لینک؛ متن همین رنگ روی زمینهٔ روشن.</source>
+        <target state="translated">Button and link hover states, and colored text on light backgrounds.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.step.700" datatype="html">
+        <source>حالت فشرده (active) دکمه؛ متن پررنگ همین رنگ.</source>
+        <target state="translated">Pressed buttons and emphasized text.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.step.800" datatype="html">
+        <source>متن و عنوان با کنتراست بالا (مثل رسید).</source>
+        <target state="translated">High-contrast text and headings, including receipts.</target>
+      </trans-unit>
+      <trans-unit id="control.theme.step.900" datatype="html">
+        <source>تیره‌ترین: متن روی tint روشن همین طیف.</source>
+        <target state="translated">Darkest shade for text on a light tint from the same palette.</target>
+      </trans-unit>
+      <trans-unit id="control.nav.primary" datatype="html">
+        <source>ناوبری اصلی</source>
+        <target state="translated">Primary navigation</target>
+      </trans-unit>
+      <trans-unit id="control.portals.name_unavailable" datatype="html">
+        <source>این شناسهٔ پورتال در دسترس نیست. شناسهٔ دیگری وارد کنید.</source>
+        <target state="translated">This portal identifier is unavailable. Choose another.</target>
       </trans-unit>
     </body>
   </file>

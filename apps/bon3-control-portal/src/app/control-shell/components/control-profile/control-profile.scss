@@ -1,0 +1,112 @@
+:host {
+   position: relative;
+   display: block;
+}
+
+button {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.65rem;
+   min-block-size: 2.75rem;
+   border-radius: 0.625rem;
+   font: inherit;
+   cursor: pointer;
+}
+
+.profile-toggle,
+.profile-toggle:hover:enabled {
+   padding: 0.2rem 0.5rem;
+   background: transparent;
+   color: var(--b3-text);
+   border: 0;
+   box-shadow: none;
+   transform: none;
+}
+
+.profile-toggle:hover:enabled,
+.profile-toggle[aria-expanded='true'] {
+   background: var(--shell-hover);
+}
+
+.avatar {
+   display: grid;
+   place-items: center;
+   inline-size: 2.25rem;
+   block-size: 2.25rem;
+   border-radius: 50%;
+   background: var(--shell-selected);
+   color: var(--shell-accent);
+}
+
+.profile-toggle bdi {
+   font-weight: 650;
+   font-variant-numeric: tabular-nums;
+}
+
+.chevron {
+   inline-size: 1rem;
+   color: var(--b3-muted);
+}
+
+[aria-expanded='true'] .chevron {
+   transform: rotate(180deg);
+}
+
+.profile-panel {
+   position: absolute;
+   z-index: 4;
+   inset-block-start: calc(100% + 0.5rem);
+   inset-inline-end: 0;
+   inline-size: max-content;
+   min-inline-size: 14rem;
+   max-inline-size: min(22rem, 80vw);
+   padding: 1rem;
+   border: 1px solid var(--b3-border);
+   border-radius: 0.875rem;
+   background: var(--b3-surface);
+   box-shadow: 0 0.75rem 2rem #051d4224;
+}
+
+dl {
+   display: grid;
+   gap: 0.65rem;
+   margin: 0 0 0.85rem;
+}
+
+dl div {
+   display: flex;
+   justify-content: space-between;
+   gap: 1.5rem;
+}
+
+dt {
+   color: var(--b3-muted);
+}
+
+dd {
+   display: flex;
+   flex-wrap: wrap;
+   justify-content: flex-end;
+   gap: 0.4rem;
+   margin: 0;
+   font-weight: 650;
+}
+
+.logout,
+.logout:hover:enabled {
+   inline-size: 100%;
+   border: 1px solid var(--b3-border);
+   background: var(--b3-surface);
+   color: var(--b3-text);
+   box-shadow: none;
+   transform: none;
+}
+
+.logout:hover:enabled {
+   background: var(--shell-hover);
+}
+
+button:focus-visible {
+   outline: 3px solid var(--b3-focus);
+   outline-offset: 2px;
+}

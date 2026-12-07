@@ -1,8 +1,11 @@
+import { ControlProfile } from '../control-profile/control-profile';
+import { ShellIcon } from '../shell-icon/shell-icon';
 import { controlNavigation } from '../../control-navigation';
 import {
    Component,
    computed,
    inject,
+   LOCALE_ID,
    signal,
    ChangeDetectionStrategy
 } from '@angular/core';
@@ -27,11 +30,17 @@ import { ToastComponent } from '@bon3/ui';
       RouterLinkActive,
       RouterOutlet,
       FormsModule,
+      ControlProfile,
+      ShellIcon,
       ToastComponent
    ],
    templateUrl: './control-shell.html',
    changeDetection: ChangeDetectionStrategy.OnPush,
-   styleUrl: './control-shell.scss'
+   styleUrls: [
+      './control-shell.scss',
+      './shell-context.scss',
+      './shell-primary.scss'
+   ]
 })
 export class ControlShell {
    readonly auth = inject(ControlAuthService);
@@ -46,25 +55,35 @@ export class ControlShell {
    readonly selectedPortalName = this.portalSelection.selectedPortalName;
    readonly hasPortal = computed(() => !!this.selectedPortalName());
    readonly portalLoading = signal(false);
-   readonly logoutBusy = signal(false);
-   readonly toastMessage = signal('');
-   private toastTimer: ReturnType<typeof setTimeout> | null = null;
-   readonly profile = this.auth.profile;
-   readonly selectedPortal = computed(() =>
-      this.portalSelection.selectedPortal()
-   );
-   readonly activePortalLabel = computed(() => {
-      const portal = this.selectedPortal();
-      return (
-         portal?.branding?.displayName ||
-         portal?.displayName ||
-         portal?.portalName ||
-         this.text('control.portals.select_placeholder')
-      );
-   });
+   readonly portalLoadFailed = signal(false);
+   readonly wordmark = inject(LOCALE_ID).startsWith('en')
+      ? '/logos/Bon3-Latin.svg'
+      : '/logos/Bon3-Persian.svg';
    readonly navItems = controlNavigation;
    readonly visibleNavItems = computed(() =>
       this.navItems.filter(item => this.auth.hasPermission(item.permission))
+   );
+
+   readonly primaryNavItems = computed(() => {
+      const available = this.visibleNavItems().filter(
+         item => !item.requiresPortal || this.hasPortal()
+      );
+      return ['/dashboard', '/services/portals', '/users'].flatMap(route =>
+         available.filter(item => item.route === route)
+      );
+   });
+   readonly navigationGroups = computed(() => {
+      const items = this.visibleNavItems();
+      return [
+         items.filter(item => item.requiresPortal),
+         items.filter(item => !item.requiresPortal)
+      ].filter(group => group.length);
+   });
+   readonly homeRoute = computed(
+      () =>
+         this.visibleNavItems().find(
+            item => !item.requiresPortal || this.hasPortal()
+         )?.route ?? null
    );
 
    constructor() {
@@ -93,39 +112,27 @@ export class ControlShell {
          : '/services/portals';
    }
 
-   async logout(): Promise<void> {
-      this.logoutBusy.set(true);
-      try {
-         await this.auth.logout();
-      } finally {
-         this.logoutBusy.set(false);
-      }
-   }
-
-   displayName(): string {
-      return this.profile()?.phone || this.text('control.user.unknown');
-   }
-
-   initials(): string {
-      return this.displayName().trim().slice(0, 2).toUpperCase();
-   }
-
-   roleLabelKey(): string {
-      const role = this.profile()?.roles?.[0];
-      return role ? `admin.login.role.${role}` : 'control.user.role_unknown';
-   }
-
-   permissionCount(): number {
-      return this.profile()?.permissions?.length || 0;
-   }
-
    private async loadPortals(): Promise<void> {
+      const initialCatalog = this.portals();
       this.portalLoading.set(true);
       try {
          const portals = await firstValueFrom(this.admin.listPortals());
-         this.portalSelection.setPortals(portals);
+         if (this.portals() === initialCatalog) {
+            this.portalSelection.setPortals(portals);
+            if (
+               this.hasPortal() &&
+               !this.activePortals().some(
+                  portal => portal.portalName === this.selectedPortalName()
+               )
+            ) {
+               this.portalSelection.select('');
+            }
+         }
       } catch {
-         this.portalSelection.setPortals([]);
+         if (this.portals() === initialCatalog) {
+            this.portalLoadFailed.set(true);
+            this.portalSelection.setPortals([]);
+         }
       } finally {
          this.portalLoading.set(false);
       }

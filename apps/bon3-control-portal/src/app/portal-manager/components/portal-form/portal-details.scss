@@ -1,0 +1,7 @@
+@use 'fields';
+@use 'section';
+
+:host {
+   display: grid;
+   gap: 1.25rem;
+}

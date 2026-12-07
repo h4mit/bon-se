@@ -17,7 +17,7 @@ export const CONTROL_PORTAL_MESSAGES: Record<string, string> = {
    'control.portals.selector_aria': $localize`:@@control.portals.selector_aria:انتخاب پورتال فعال`,
    'control.portals.select_placeholder': $localize`:@@control.portals.select_placeholder:انتخاب پورتال`,
    'control.portals.empty': $localize`:@@control.portals.empty:پورتالی ثبت نشده است`,
-   'control.portals.no_portal_selected': $localize`:@@control.portals.no_portal_selected:لطفاً از منوی سمت راست، پورتال مورد نظر خود را انتخاب کنید`,
+   'control.portals.no_portal_selected': $localize`:@@control.portals.no_portal_selected:برای مدیریت صفحات، یک پورتال را از بالای صفحه انتخاب کنید.`,
    'control.portals.load_failed': $localize`:@@control.portals.load_failed:فهرست پورتال‌ها بارگذاری نشد. صفحه را تازه کنید.`,
    'control.portals.name': $localize`:@@control.portals.name:شناسه پورتال`,
    'control.portals.display': $localize`:@@control.portals.display:نام نمایشی`,
@@ -103,5 +103,14 @@ export const CONTROL_PORTAL_MESSAGES: Record<string, string> = {
    'control.portals.auth.profile_registered_values': $localize`:@@control.portals.auth.profile_registered_values:مقادیر سطح registered`,
    'control.portals.auth.profile_verified_values': $localize`:@@control.portals.auth.profile_verified_values:مقادیر سطح verified`,
    'control.portals.auth.login_on': $localize`:@@control.portals.auth.login_on:دارای ورود`,
-   'control.portals.auth.login_off': $localize`:@@control.portals.auth.login_off:بدون ورود`
+   'control.portals.auth.login_off': $localize`:@@control.portals.auth.login_off:بدون ورود`,
+   'control.portals.domains_empty': $localize`:@@control.portals.domains_empty:دامنه‌ای اضافه نشده است`,
+   'control.portals.sections.identity': $localize`:@@control.portals.sections.identity:مشخصات پورتال`,
+   'control.portals.sections.delivery': $localize`:@@control.portals.sections.delivery:کانال‌ها و دامنه‌ها`,
+   'control.portals.sections.brand': $localize`:@@control.portals.sections.brand:فایل‌های برند`,
+   'control.portals.sections.outline': $localize`:@@control.portals.sections.outline:در این صفحه`,
+   'control.portals.domains_add': $localize`:@@control.portals.domains_add:افزودن دامنه`,
+   'control.portals.domains_remove': $localize`:@@control.portals.domains_remove:حذف دامنه`,
+   'control.portals.name_hint': $localize`:@@control.portals.name_hint:شناسه باید ۲ تا ۶۴ نویسه داشته باشد. از حروف لاتین و عدد استفاده کنید و بین واژه‌ها خط تیره بگذارید.`,
+   'control.portals.name_unavailable': $localize`:@@control.portals.name_unavailable:این شناسهٔ پورتال در دسترس نیست. شناسهٔ دیگری وارد کنید.`
 };
