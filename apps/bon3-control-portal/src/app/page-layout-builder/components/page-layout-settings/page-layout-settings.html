@@ -36,7 +36,7 @@
          <div class="settings-drawer__actions">
             <button
                type="submit"
-               [disabled]="store.saving() || store.form.invalid || !store.hasActivePortal() || hasEmptySection()"
+               [disabled]="store.saving() || store.form.invalid || !store.draftWritable() || hasEmptySection()"
             >
                {{ store.text('control.layouts.save') }}
             </button>

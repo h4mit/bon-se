@@ -48,7 +48,7 @@
          <button
             type="button"
             (click)="save(false)"
-            [disabled]="saving() || form.invalid || hasEmptySection()"
+            [disabled]="!store.draftWritable() || saving() || form.invalid || hasEmptySection()"
          >
             @if (saving()) {
             <span class="btn-spinner"></span>
@@ -57,7 +57,7 @@
          <button
             type="button"
             (click)="publish()"
-            [disabled]="saving() || form.invalid || hasEmptySection()"
+            [disabled]="!store.draftWritable() || saving() || form.invalid || hasEmptySection()"
          >
             @if (saving()) {
             <span class="btn-spinner"></span>
@@ -142,7 +142,14 @@
       </div>
    </header>
 
-   @if (!hasActivePortal()) {
+   @if (store.draftConflict()) {
+   <div role="alert">
+      <p>{{ text('control.pages.error.changed') }}</p>
+      <button type="button" (click)="store.load()">
+         {{ text('control.pages.reload_draft') }}
+      </button>
+   </div>
+   } @if (!hasActivePortal()) {
    <div class="empty-state" role="status">
       <svg
          width="48"
@@ -221,7 +228,8 @@
             <div class="page-strip__meta">
                <span class="status-badge" [attr.data-status]="page.status">
                   {{ text('control.pages.status.' + page.status) || page.status
-                  }} · v{{ page.version }}
+                  }} · v{{ page.version }} @if (page.hasUnpublishedChanges) { ·
+                  {{ text('control.pages.unpublished_changes') }} }
                </span>
                <span class="page-strip__info">
                   <svg

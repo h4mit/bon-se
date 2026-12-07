@@ -36,11 +36,7 @@ export class PortalPageEntity {
    @Prop({ type: String, required: true, default: 'draft' }) status!:
       'draft' | 'published' | 'inactive';
    @Prop({ type: Number, required: true, default: 1 }) version!: number;
-   /**
-    * Incremented by every draft write and checked by publish, so a draft that
-    * changed meanwhile is never published. No default: pages written before
-    * it existed have none, which a publish matches as `null`.
-    */
+   @Prop({ type: String }) draftId?: string;
    @Prop({ type: Number }) draftRevision?: number;
    @Prop({ type: [String], default: [] }) widgets!: string[];
 }

@@ -1,7 +1,8 @@
 import type {
    ActionBarBadge,
    PortalIconType,
-   PortalKycVisibility
+   PortalKycVisibility,
+   PageDraftSnapshot
 } from '@bon3/control-contracts';
 
 export type PageKycVisibility = PortalKycVisibility;
@@ -45,6 +46,7 @@ export interface PageCatalogItem {
    labelEn: string;
    status: 'draft' | 'published' | 'inactive';
    version: number;
+   hasUnpublishedChanges: boolean;
    showInMenu: boolean;
    kycVisibility?: PageKycVisibility;
    icon?: string;
@@ -109,6 +111,8 @@ export interface PageLayout {
    visibleUsers?: string[];
    requiredPermissions?: string[];
 }
+
+export type PageLayoutDraft = PageLayout & PageDraftSnapshot;
 
 export interface WidgetRelease {
    widgetId: string;

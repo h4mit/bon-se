@@ -4,21 +4,26 @@ import { firstValueFrom, map, type Observable } from 'rxjs';
 import { csrfWriteOptions } from '@bon3/control-client';
 import {
    PageLayout,
+   PageLayoutDraft,
    PageCatalogItem,
    PortalCatalogItem,
    WidgetRelease
 } from '../types/page-layout-builder.types';
 import { ADMIN_CONTROL_API_BASE } from '@bon3/control-client';
-import type { PortalPermissionCatalog } from '@bon3/control-contracts';
+import type {
+   PortalPermissionCatalog,
+   PublishedPageDraft,
+   SavedPageDraft
+} from '@bon3/control-contracts';
 
 @Injectable({ providedIn: 'root' })
 export class PageLayoutBuilderApi {
    private readonly http = inject(HttpClient);
    private readonly base = inject(ADMIN_CONTROL_API_BASE);
 
-   layout(portalName: string, pageName: string): Observable<PageLayout> {
+   layout(portalName: string, pageName: string): Observable<PageLayoutDraft> {
       return this.http
-         .get<{ data?: PageLayout } | PageLayout>(
+         .get<{ data?: PageLayoutDraft } | PageLayoutDraft>(
             this.path(portalName, pageName),
             { withCredentials: true }
          )
@@ -32,73 +37,70 @@ export class PageLayoutBuilderApi {
          );
    }
 
-   save(
+   async save(
       portalName: string,
       pageName: string,
-      schema: PageLayout
-   ): Promise<unknown> {
-      return firstValueFrom(
-         this.http.put(
+      schema: PageLayout,
+      draftRevision: string | null
+   ): Promise<SavedPageDraft> {
+      const response = await firstValueFrom(
+         this.http.put<SavedPageDraft | { data: SavedPageDraft }>(
             this.path(portalName, pageName),
-            schema,
+            { ...schema, draftRevision },
             csrfWriteOptions()
          )
       );
+      return 'data' in response ? response.data : response;
    }
 
-   publish(portalName: string, pageName: string): Promise<unknown> {
-      return firstValueFrom(
-         this.http.post(
+   async publish(
+      portalName: string,
+      pageName: string,
+      draftRevision: string
+   ): Promise<PublishedPageDraft> {
+      const response = await firstValueFrom(
+         this.http.post<PublishedPageDraft | { data: PublishedPageDraft }>(
             `${this.path(portalName, pageName)}/publish`,
-            {},
+            { draftRevision },
             csrfWriteOptions()
          )
       );
+      return 'data' in response ? response.data : response;
    }
 
-   async uploadIcon(
+   uploadIcon(
       portalName: string,
       pageName: string,
       file: File
    ): Promise<{ key: string; url: string }> {
-      const formData = new FormData();
-      formData.set('icon', file);
-
-      const response = await firstValueFrom(
-         this.http.post<
-            | { data?: { key: string; url: string } }
-            | { key: string; url: string }
-         >(
-            `${this.path(portalName, pageName)}/icon`,
-            formData,
-            csrfWriteOptions()
-         )
-      );
-
-      if ('url' in response) return response;
-      if (!response.data) throw new Error('Upload response has no data.');
-      return response.data;
+      return this.uploadAsset(this.path(portalName, pageName), 'icon', file);
    }
 
-   async uploadBackground(
+   uploadBackground(
       portalName: string,
       pageName: string,
       file: File
    ): Promise<{ key: string; url: string }> {
-      const formData = new FormData();
-      formData.set('background', file);
+      return this.uploadAsset(
+         this.path(portalName, pageName),
+         'background',
+         file
+      );
+   }
 
+   private async uploadAsset(
+      path: string,
+      field: 'icon' | 'background',
+      file: File
+   ): Promise<{ key: string; url: string }> {
+      const formData = new FormData();
+      formData.set(field, file);
       const response = await firstValueFrom(
          this.http.post<
             | { data?: { key: string; url: string } }
             | { key: string; url: string }
-         >(
-            `${this.path(portalName, pageName)}/background`,
-            formData,
-            csrfWriteOptions()
-         )
+         >(`${path}/${field}`, formData, csrfWriteOptions())
       );
-
       if ('url' in response) return response;
       if (!response.data) throw new Error('Upload response has no data.');
       return response.data;

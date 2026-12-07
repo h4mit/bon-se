@@ -83,11 +83,29 @@ describe('PortalPageAdminRepositoryImpl references', () => {
          pages: [{ pageName: 'transfer', path: 'money-transfer' }]
       });
 
-      await repository.delete('bon3', 'transfer');
+      portalModel.updateOne.mockResolvedValueOnce({ matchedCount: 1 });
+      await repository.delete('bon3', 'transfer', 'legacy:0');
 
       expect(portalModel.updateOne).toHaveBeenCalledWith(
-         { portalName: 'bon3' },
-         { $pull: { pages: { pageName: 'transfer' } } }
+         {
+            portalName: 'bon3',
+            pages: {
+               $elemMatch: {
+                  pageName: 'transfer',
+                  draftId: null,
+                  draftRevision: null
+               }
+            }
+         },
+         {
+            $pull: {
+               pages: {
+                  pageName: 'transfer',
+                  draftId: null,
+                  draftRevision: null
+               }
+            }
+         }
       );
       expect(serviceCategoryModel.updateMany).not.toHaveBeenCalled();
    });

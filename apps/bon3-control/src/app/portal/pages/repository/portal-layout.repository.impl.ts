@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+import { randomUUID } from 'node:crypto';
 import {
    isPortalItemVisibleForKyc,
    isPortalKycCheckEnabled,
@@ -12,6 +13,9 @@ import {
    PortalLayoutSchema,
    PortalLayoutSlot,
    PortalPageMeta,
+   PageDraftSnapshot,
+   PublishedPageDraft,
+   SavedPageDraft,
    ViewerClaims
 } from '@bon3/control-contracts';
 import { PortalEntity } from '../../schema/index';
@@ -39,6 +43,17 @@ import {
    kycVisibleSchema,
    permissionVisibleSchema
 } from '../policy/portal-page-access.policy';
+import {
+   assertDraftToken,
+   draftMatch,
+   draftToken,
+   nextDraftToken
+} from '../helper/page-draft-revision';
+import {
+   draftSchema,
+   draftPageValues,
+   draftSet
+} from '../helper/page-draft-update';
 
 @Injectable()
 /** MongoDB-backed page layouts with menu, audience and KYC rules applied. */
@@ -69,11 +84,12 @@ export class PortalLayoutRepositoryImpl implements PortalLayoutRepository {
    async layout(
       portalName: string,
       pageName: string
-   ): Promise<Record<string, unknown> & PortalPageMeta> {
+   ): Promise<PortalLayoutSchema & PortalPageMeta & PageDraftSnapshot> {
       const page = await this.page(portalName, pageName);
       const schema = page.draftSchema as unknown as PortalLayoutSchema;
       return {
          ...schema,
+         draftRevision: draftToken(page),
          path: page.path,
          category: page.category,
          icon: page.icon,
@@ -93,59 +109,29 @@ export class PortalLayoutRepositoryImpl implements PortalLayoutRepository {
       portalName: string,
       pageName: string,
       rawSchema: PortalLayoutSchema,
+      expectedDraftRevision: string | null,
       meta?: Partial<PortalPageMeta>
-   ): Promise<{ ok: boolean }> {
-      const schema = this.normalizeSchema(rawSchema);
+   ): Promise<SavedPageDraft> {
       const portal = await this.model.findOne({ portalName });
       if (!portal) throw new NotFoundException('portal_not_found');
       const current = portal.pages.find(page => page.pageName === pageName);
-      const nextPage = {
+      assertDraftToken(current, expectedDraftRevision);
+
+      const schema = draftSchema(rawSchema);
+      const next = draftPageValues(
          pageName,
-         path: meta?.path ?? current?.path ?? pageName,
-         category: meta?.category ?? current?.category ?? 'pages',
-         icon: meta?.icon ?? current?.icon ?? 'PAGE',
-         iconType:
-            meta?.iconType ??
-            (meta?.icon !== undefined && meta.icon !== current?.icon
-               ? 'static'
-               : (current?.iconType ?? 'static')),
-         order: meta?.order ?? current?.order ?? 100,
-         labelFa: meta?.labelFa ?? current?.labelFa ?? pageName,
-         labelEn: meta?.labelEn ?? current?.labelEn ?? pageName,
-         showInMenu: meta?.showInMenu ?? current?.showInMenu ?? false,
-         kycVisibility:
-            meta?.kycVisibility ?? current?.kycVisibility ?? 'verified',
-         visibleRoles: meta?.visibleRoles ?? current?.visibleRoles ?? [],
-         visibleUsers: meta?.visibleUsers ?? current?.visibleUsers ?? [],
-         requiredPermissions:
-            meta?.requiredPermissions ?? current?.requiredPermissions ?? [],
-         draftSchema: this.schemaOnly(schema),
-         publishedSchema: current?.publishedSchema ?? {},
-         // A draft save must not take a live (or switched-off) page offline.
-         status: current?.status ?? 'draft',
-         version: current?.version ?? 1,
-         widgets: this.widgets(
-            this.schemaOnly(schema) as unknown as PortalLayoutSchema
-         )
-      };
-      const route = `/${portalName}/${meta?.path ?? current?.path ?? pageName}`;
+         schema,
+         this.widgets(schema),
+         current,
+         meta
+      );
+      const route = `/${portalName}/${next.path}`;
+      const draft = { draftId: randomUUID(), draftRevision: 1 };
       const result = current
          ? await this.model.updateOne(
-              { portalName, 'pages.pageName': pageName },
+              { portalName, pages: { $elemMatch: draftMatch(current) } },
               {
-                 $set: Object.fromEntries(
-                    Object.entries(nextPage)
-                       .filter(
-                          ([key]) =>
-                             key === 'draftSchema' ||
-                             key === 'widgets' ||
-                             (key === 'iconType' &&
-                                meta?.icon !== undefined &&
-                                meta.icon !== current?.icon) ||
-                             meta?.[key as keyof PortalPageMeta] !== undefined
-                       )
-                       .map(([key, value]) => [`pages.$.${key}`, value])
-                 ),
+                 $set: draftSet(next, current, meta),
                  $inc: { 'pages.$.draftRevision': 1 },
                  $addToSet: { routes: route }
               }
@@ -153,12 +139,15 @@ export class PortalLayoutRepositoryImpl implements PortalLayoutRepository {
          : await this.model.updateOne(
               { portalName, 'pages.pageName': { $ne: pageName } },
               {
-                 $push: { pages: { ...nextPage, draftRevision: 1 } },
+                 $push: { pages: { ...next, ...draft } },
                  $addToSet: { routes: route }
               }
            );
       if (!result.matchedCount) throw new ConflictException('page_changed');
-      return { ok: true };
+      return {
+         ok: true,
+         draftRevision: current ? nextDraftToken(current) : draftToken(draft)
+      };
    }
 
    async menuItems(
@@ -374,34 +363,36 @@ export class PortalLayoutRepositoryImpl implements PortalLayoutRepository {
       pageName: string,
       sectionId: string,
       slotId: string,
-      widgetId: string
-   ): Promise<{ ok: boolean }> {
-      const schema = (await this.layout(
-         portalName,
-         pageName
-      )) as unknown as PortalLayoutSchema;
+      widgetId: string,
+      expectedDraftRevision: string
+   ): Promise<SavedPageDraft> {
+      const schema = await this.layout(portalName, pageName);
+      if (schema.draftRevision !== expectedDraftRevision) {
+         throw new ConflictException('page_changed');
+      }
       const section = schema.sections.find(
          item => item.sectionId === sectionId && item.type === 'widgets'
       );
       if (!section) throw new NotFoundException('section_not_found');
-      const slots = (section.items ?? []).filter(
-         (item): item is PortalLayoutSlot => item.type === 'slot'
+      const slot = section.items?.find(
+         (item): item is PortalLayoutSlot =>
+            item.type === 'slot' && item.slotId === slotId
       );
-      const slot = slots.find(item => item.slotId === slotId);
       if (!slot) throw new NotFoundException('slot_not_found');
       slot.widgetId = widgetId;
-      section.items = slots;
-      return this.save(portalName, pageName, schema);
+      return this.save(portalName, pageName, schema, expectedDraftRevision);
    }
 
    async publish(
       portalName: string,
-      pageName: string
-   ): Promise<{ ok: boolean; version: number }> {
+      pageName: string,
+      expectedDraftRevision: string
+   ): Promise<PublishedPageDraft> {
       const portal = await this.model.findOne({ portalName });
       if (!portal) throw new NotFoundException('portal_not_found');
       const page = portal.pages.find(item => item.pageName === pageName);
-      if (!page) throw new NotFoundException('page_not_found');
+      if (!page) throw new ConflictException('page_changed');
+      assertDraftToken(page, expectedDraftRevision);
       if (!Object.keys(page.draftSchema).length)
          throw new ConflictException('empty_layout');
       const widgets = this.widgets(
@@ -412,9 +403,8 @@ export class PortalLayoutRepositoryImpl implements PortalLayoutRepository {
             portalName,
             pages: {
                $elemMatch: {
-                  pageName,
-                  version: page.version,
-                  draftRevision: page.draftRevision ?? null
+                  ...draftMatch(page),
+                  version: page.version
                }
             }
          },
@@ -424,7 +414,7 @@ export class PortalLayoutRepositoryImpl implements PortalLayoutRepository {
                'pages.$.status': 'published',
                'pages.$.widgets': widgets
             },
-            $inc: { 'pages.$.version': 1 }
+            $inc: { 'pages.$.version': 1, 'pages.$.draftRevision': 1 }
          }
       );
       if (!result.matchedCount) throw new ConflictException('page_changed');
@@ -436,7 +426,11 @@ export class PortalLayoutRepositoryImpl implements PortalLayoutRepository {
          { arrayFilters: [{ 'elem.route': route }] }
       );
 
-      return { ok: true, version: page.version + 1 };
+      return {
+         ok: true,
+         version: page.version + 1,
+         draftRevision: nextDraftToken(page)
+      };
    }
 
    private async page(portalName: string, pageName: string) {
@@ -454,37 +448,5 @@ export class PortalLayoutRepositoryImpl implements PortalLayoutRepository {
                .filter(Boolean)
          )
       ];
-   }
-
-   private schemaOnly(schema: PortalLayoutSchema): Record<string, unknown> {
-      return {
-         layout: schema.layout,
-         sections: schema.sections,
-         ...(schema.backgroundImage === undefined
-            ? {}
-            : { backgroundImage: schema.backgroundImage }),
-         ...(schema.backgroundColor === undefined
-            ? {}
-            : { backgroundColor: schema.backgroundColor }),
-         ...(schema.fullBleed === undefined
-            ? {}
-            : { fullBleed: schema.fullBleed }),
-         ...(schema.padding === undefined ? {} : { padding: schema.padding }),
-         ...(schema.actionBar === undefined
-            ? {}
-            : { actionBar: schema.actionBar })
-      };
-   }
-
-   private normalizeSchema(schema: PortalLayoutSchema): PortalLayoutSchema {
-      return {
-         ...schema,
-         sections: schema.sections.map(section => ({
-            ...section,
-            direction:
-               section.direction ??
-               ((section.items?.length ?? 0) > 1 ? 'horizontal' : 'vertical')
-         }))
-      };
    }
 }

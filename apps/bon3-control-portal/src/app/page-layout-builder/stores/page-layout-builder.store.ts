@@ -42,6 +42,7 @@ import {
    PortalCatalogItem,
    WidgetRelease
 } from '../types/page-layout-builder.types';
+import { PageDraftWriter } from './page-draft-writer';
 import { apiErrorCode } from '@bon3/control-client';
 
 @Injectable()
@@ -62,6 +63,11 @@ export class PageLayoutBuilderStore {
    );
    readonly saving = signal(false);
    readonly errorKey = signal<string | null>(null);
+   private readonly draft = new PageDraftWriter(this.api);
+   readonly draftConflict = computed(() => this.errorKey() === 'page_changed');
+   readonly draftWritable = computed(
+      () => !!this.draft.revision() && !this.draftConflict() && !this.loading()
+   );
    readonly showCreatePageModal = signal(false);
    readonly layout = signal<PageLayout>(blankLayout());
    readonly portals = signal<PortalCatalogItem[]>([]);
@@ -173,10 +179,15 @@ export class PageLayoutBuilderStore {
             : undefined;
          const error = this.layoutResource.error();
          untracked(() => {
-            if (layout) this.applyLayout(layout);
+            if (layout) {
+               const { draftRevision, ...schema } = layout;
+               this.draft.load(draftRevision);
+               this.applyLayout(schema);
+            }
             if (error) {
                // Never leave the previous page in the editor: saving it would
                // write that page's content to the one that failed to load.
+               this.draft.load(null);
                this.applyLayout(blankLayout());
                this.errorKey.set('error.unexpected');
                this.toast.error(this.text('control.layouts.page_not_found'));
@@ -188,6 +199,7 @@ export class PageLayoutBuilderStore {
    load(): void {
       if (this.hasActivePortal()) {
          this.errorKey.set(null);
+         this.draft.load(null);
          const portalName = this.portalName();
          const pageName = this.pageName();
          if (
@@ -241,7 +253,12 @@ export class PageLayoutBuilderStore {
                      labelFa,
                      path
                   );
-                  await this.api.save(portalName, trimmedPageName, schema);
+                  await this.api.save(
+                     portalName,
+                     trimmedPageName,
+                     schema,
+                     null
+                  );
                   if (portalName === this.activePortalName()) {
                      this.form.patchValue({ pageName: trimmedPageName });
                      this.load();
@@ -254,8 +271,9 @@ export class PageLayoutBuilderStore {
                }
             } catch (err: unknown) {
                this.toast.error(
-                  apiErrorCode(err) ||
-                     this.text('control.layouts.create_failed')
+                  apiErrorCode(err) === 'page_changed'
+                     ? this.text('control.layouts.page_exists')
+                     : this.text('control.layouts.create_failed')
                );
             } finally {
                this.creatingPage.set(false);
@@ -398,36 +416,23 @@ export class PageLayoutBuilderStore {
       this.backgroundPreviewUrl.set(null);
    }
 
-   async save(closeDrawer = false): Promise<void> {
-      if (
-         !this.saving() &&
-         !this.loading() &&
-         !this.form.invalid &&
-         this.hasActivePortal() &&
-         this.iconReady()
-      ) {
-         this.saving.set(true);
-         this.errorKey.set(null);
-
-         try {
-            await this.performSave();
-            this.toast.success(this.text('control.layouts.save_success'));
-            if (closeDrawer) {
-               this.settingsDrawerOpen.set(false);
-            }
-         } catch (error) {
-            this.errorKey.set(apiErrorCode(error) || 'error.unexpected');
-            this.toast.error(this.failureMessage(error));
-         } finally {
-            this.saving.set(false);
-         }
-      }
+   save(closeDrawer = false): Promise<void> {
+      return this.writeDraft(false, closeDrawer);
    }
 
-   async publish(): Promise<void> {
+   publish(): Promise<void> {
+      return this.writeDraft(true);
+   }
+
+   private async writeDraft(
+      publish: boolean,
+      closeDrawer = false
+   ): Promise<void> {
+      const revision = this.draft.revision();
       if (
+         revision &&
+         this.draftWritable() &&
          !this.saving() &&
-         !this.loading() &&
          !this.form.invalid &&
          this.hasActivePortal() &&
          this.iconReady()
@@ -436,38 +441,40 @@ export class PageLayoutBuilderStore {
          this.errorKey.set(null);
          const portalName = this.portalName();
          const pageName = this.pageName();
+         const isCurrent = () =>
+            portalName === this.activePortalName() &&
+            pageName === this.pageName();
          try {
-            await this.performSave(portalName, pageName);
-            await this.api.publish(portalName, pageName);
-            if (portalName === this.activePortalName()) {
-               this.loadPages();
-               this.toast.success(this.text('control.layouts.publish_success'));
+            const schema = {
+               ...JSON.parse(this.form.controls.schema.value),
+               ...pageLayoutMeta(this.form.getRawValue())
+            } as PageLayout;
+            await this.draft.write(
+               portalName,
+               pageName,
+               schema,
+               revision,
+               publish
+            );
+            if (isCurrent()) {
+               this.toast.success(
+                  this.text(
+                     publish
+                        ? 'control.layouts.publish_success'
+                        : 'control.layouts.save_success'
+                  )
+               );
+               if (closeDrawer) this.settingsDrawerOpen.set(false);
             }
          } catch (error) {
-            this.errorKey.set(apiErrorCode(error) || 'error.unexpected');
-            this.toast.error(this.failureMessage(error));
+            if (isCurrent()) {
+               this.errorKey.set(apiErrorCode(error) || 'error.unexpected');
+               this.toast.error(this.failureMessage(error));
+            }
          } finally {
             this.saving.set(false);
+            if (isCurrent()) this.loadPages();
          }
-      }
-   }
-
-   private async performSave(
-      portalName = this.portalName(),
-      pageName = this.pageName()
-   ): Promise<void> {
-      const schema = {
-         ...JSON.parse(this.form.controls.schema.value),
-         ...pageLayoutMeta(this.form.getRawValue())
-      } as PageLayout;
-
-      await this.api.save(portalName, pageName, schema);
-      if (
-         portalName === this.activePortalName() &&
-         pageName === this.pageName()
-      ) {
-         this.applyLayout(schema);
-         this.loadPages();
       }
    }
 

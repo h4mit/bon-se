@@ -42,5 +42,8 @@ export const CONTROL_PAGE_MESSAGES: Record<string, string> = {
    'control.pages.error.used_in_service_menu': $localize`:@@control.pages.error.used_in_service_menu:این صفحه در منوی خدمات است. اول آن را از منو بردارید.`,
    'control.pages.error.used_in_action_bar': $localize`:@@control.pages.error.used_in_action_bar:صفحهٔ دیگری از نوار بالای خود به این صفحه لینک داده است. اول آن لینک را بردارید.`,
    'control.pages.cancel': $localize`:@@control.pages.cancel:انصراف`,
-   'control.pages.no_results': $localize`:@@control.pages.no_results:صفحه‌ای مطابق فیلتر پیدا نشد.`
+   'control.pages.no_results': $localize`:@@control.pages.no_results:صفحه‌ای مطابق فیلتر پیدا نشد.`,
+   'control.pages.error.changed': $localize`:@@control.pages.error.changed:نسخهٔ صفحه تغییر کرده است. تغییرات خود را با آخرین نسخه مقایسه کنید.`,
+   'control.pages.reload_draft': $localize`:@@control.pages.reload_draft:کنار گذاشتن تغییرات محلی و بازخوانی پیش‌نویس`,
+   'control.pages.unpublished_changes': $localize`:@@control.pages.unpublished_changes:تغییرات منتشرنشده`
 };

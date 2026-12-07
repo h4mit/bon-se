@@ -176,7 +176,10 @@ export class PageCatalog {
             firstValueFrom(
                this.http.delete(
                   `${this.apiBase}/page-layout/portal/${this.portalName()}/pages/${encodeURIComponent(page.pageName)}`,
-                  csrfWriteOptions()
+                  {
+                     ...csrfWriteOptions(),
+                     params: { draftRevision: page.draftRevision }
+                  }
                )
             )
          );
@@ -190,7 +193,7 @@ export class PageCatalog {
             firstValueFrom(
                this.http.patch(
                   `${this.apiBase}/page-layout/portal/${this.portalName()}/pages/${encodeURIComponent(page.pageName)}/active`,
-                  { isActive: !active },
+                  { isActive: !active, draftRevision: page.draftRevision },
                   csrfWriteOptions()
                )
             )
@@ -203,7 +206,10 @@ export class PageCatalog {
          firstValueFrom(
             this.http.patch(
                `${this.apiBase}/page-layout/portal/${this.portalName()}/pages/${encodeURIComponent(page.pageName)}/visibility`,
-               { showInMenu: !page.showInMenu },
+               {
+                  showInMenu: !page.showInMenu,
+                  draftRevision: page.draftRevision
+               },
                csrfWriteOptions()
             )
          )
@@ -288,7 +294,10 @@ export class PageCatalog {
          await action();
          this.load();
       } catch (error: unknown) {
-         this.actionError.set(pageCatalogActionErrorKey(error));
+         const errorKey = pageCatalogActionErrorKey(error);
+         this.actionError.set(errorKey);
+         if (errorKey === 'control.pages.error.changed')
+            this.pageResource.reload();
       } finally {
          this.busyPage.set(null);
       }

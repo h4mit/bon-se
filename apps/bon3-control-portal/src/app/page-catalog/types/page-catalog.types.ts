@@ -1,6 +1,9 @@
-import type { PortalIconType } from '@bon3/control-contracts';
+import type {
+   PageDraftSnapshot,
+   PortalIconType
+} from '@bon3/control-contracts';
 
-export interface PageItem {
+export interface PageItem extends PageDraftSnapshot {
    pageName: string;
    path: string;
    category: string;

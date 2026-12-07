@@ -1,87 +1,23 @@
-import {
-   CONTROL_LOCALIZATION_MESSAGES,
-   LOCALIZATION_MESSAGES,
-   RuntimeConfigService,
-   ToastService
-} from '@bon3/core';
+import { ToastService } from '@bon3/core';
 import {
    ComponentFixture,
-   DeferBlockBehavior,
    DeferBlockState,
    TestBed
 } from '@angular/core/testing';
-import { signal } from '@angular/core';
 import { of, Subject, throwError } from 'rxjs';
-import { AdminControlService } from '@bon3/control-client';
-import { ControlPortalSelectionService } from '../../../services/control-portal-selection.service';
-import type {
-   PageCatalogItem,
-   PageLayout
-} from '../../types/page-layout-builder.types';
-import { provideHttpClient } from '@angular/common/http';
+import type { PageLayout } from '../../types/page-layout-builder.types';
 import { PageLayoutBuilder } from './page-layout-builder';
-import { provideRouter } from '@angular/router';
-import { PageLayoutBuilderApi } from '../../services/page-layout-builder.api';
-
-const api = {
-   portals: vi.fn(() => Promise.resolve([])),
-   widgets: vi.fn(() => Promise.resolve([])),
-   pages: vi.fn(() => of([] as PageCatalogItem[])),
-   layout: vi.fn(() => of({ layout: 'mobile', sections: [] } as PageLayout)),
-   uploadIcon: vi.fn(),
-   save: vi.fn((_portalName: string, _pageName: string, _schema: PageLayout) =>
-      Promise.resolve()
-   )
-};
+import {
+   api,
+   locale,
+   makeFixture,
+   portal
+} from './page-layout-builder.test-helpers';
 
 describe('PageLayoutBuilder', () => {
    let fixture: ComponentFixture<PageLayoutBuilder>;
-   const portal = signal('');
-   const locale = signal<'fa' | 'en'>('fa');
-
    beforeEach(async () => {
-      vi.clearAllMocks();
-      api.layout
-         .mockReset()
-         .mockImplementation(() =>
-            of({ layout: 'mobile', sections: [] } as PageLayout)
-         );
-      portal.set('');
-      locale.set('fa');
-      await TestBed.configureTestingModule({
-         deferBlockBehavior: DeferBlockBehavior.Manual,
-         imports: [PageLayoutBuilder],
-         providers: [
-            {
-               // The deployment's runtime configuration (loaded at startup).
-               provide: RuntimeConfigService,
-               useValue: {
-                  config: () => ({ tenantId: '', locale: locale() })
-               }
-            },
-            provideHttpClient(),
-            provideRouter([]),
-            {
-               provide: LOCALIZATION_MESSAGES,
-               useValue: CONTROL_LOCALIZATION_MESSAGES
-            },
-            { provide: PageLayoutBuilderApi, useValue: api },
-            {
-               provide: AdminControlService,
-               useValue: { listServiceCategories: () => of([]) }
-            },
-            {
-               provide: ControlPortalSelectionService,
-               useValue: {
-                  selectedPortalName: portal,
-                  selectedPortal: () => null,
-                  setPortals: vi.fn()
-               }
-            }
-         ]
-      }).compileComponents();
-      fixture = TestBed.createComponent(PageLayoutBuilder);
-      await fixture.whenStable();
+      fixture = await makeFixture();
    });
 
    afterEach(() => {
@@ -382,6 +318,7 @@ describe('PageLayoutBuilder', () => {
                labelEn: 'Transfer',
                status: 'published',
                version: 1,
+               hasUnpublishedChanges: false,
                showInMenu: true,
                icon: 'page-icon-asset',
                iconType: 'lottie',

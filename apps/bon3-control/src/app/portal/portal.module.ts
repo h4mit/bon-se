@@ -26,6 +26,7 @@ import { IntentRepository } from './intents/repository/intent.repository';
 import { IntentRepositoryImpl } from './intents/repository/intent.repository.impl';
 import { PortalIntentController } from './intents/controller/portal-intent.controller';
 import { PagePreviewTokenService } from './pages/service/page-preview-token.service';
+import { PageCatalogAdminController } from './pages/controller/page-catalog.admin.controller';
 import { PortalLayoutAdminController } from './pages/controller/portal-layout.admin.controller';
 import { PortalLayoutReleaseEnricher } from './pages/service/portal-layout-release.enricher';
 import { PortalLayoutRepository } from './pages/repository/portal-layout.repository';
@@ -85,6 +86,7 @@ import { WidgetReleaseService } from './widget-releases/service/widget-release.s
    ],
    controllers: [
       ChannelAdminController,
+      PageCatalogAdminController,
       PortalCatalogAdminController,
       PortalConfigController,
       PortalDomainController,

@@ -27,7 +27,6 @@ describe('PageCatalog', () => {
          imports: [PageCatalog],
          providers: [
             {
-               // The deployment's runtime configuration (loaded at startup).
                provide: RuntimeConfigService,
                useValue: { config: () => ({ tenantId: '', locale: 'fa' }) }
             },
@@ -50,12 +49,10 @@ describe('PageCatalog', () => {
       fixture = TestBed.createComponent(PageCatalog);
       fixture.detectChanges();
    });
-
    afterEach(() => {
       window.lottie = undefined;
       vi.unstubAllGlobals();
    });
-
    it('creates', () => {
       expect(fixture.componentInstance).toBeTruthy();
    });
@@ -128,12 +125,17 @@ describe('PageCatalog', () => {
          showInMenu: false,
          status: 'published',
          version: 1,
+         draftRevision: 'legacy:1',
          widgets: []
       });
 
       const deletion = fixture.componentInstance.executeDelete();
       http
-         .expectOne('/api/page-layout/portal/portal/pages/transfer')
+         .expectOne(
+            req =>
+               req.url === '/api/page-layout/portal/portal/pages/transfer' &&
+               req.params.get('draftRevision') === 'legacy:1'
+         )
          .flush(
             { code: 'page_used_in_action_bar' },
             { status: 400, statusText: 'Bad Request' }

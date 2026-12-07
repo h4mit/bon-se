@@ -67,7 +67,7 @@ describe('page icon metadata round-trip', () => {
    );
 
    it('retains .lottie metadata from draft save through publish and both page-menu states', async () => {
-      await repository.save('demo', 'home', schema, {
+      const saved = await repository.save('demo', 'home', schema, 'legacy:1', {
          icon: 'lottie-asset-id',
          iconType: 'lottie'
       });
@@ -79,7 +79,11 @@ describe('page icon metadata round-trip', () => {
          []
       );
 
-      await repository.publish('demo', 'home');
+      const published = await repository.publish(
+         'demo',
+         'home',
+         saved.draftRevision
+      );
       await expect(repository.menuItems('demo', 'fa', null)).resolves.toEqual([
          expect.objectContaining({
             key: 'home',
@@ -88,7 +92,7 @@ describe('page icon metadata round-trip', () => {
          })
       ]);
 
-      await repository.save('demo', 'home', schema, {
+      await repository.save('demo', 'home', schema, published.draftRevision, {
          icon: 'static-image-id'
       });
       await expect(repository.layout('demo', 'home')).resolves.toMatchObject({

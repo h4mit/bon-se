@@ -1,8 +1,15 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { currentDraft, updateDraftField } from '../helper/page-catalog-draft';
+import { isDeepStrictEqual } from 'node:util';
+import {
+   ConflictException,
+   Injectable,
+   NotFoundException
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
 import { PortalEntity, ServiceCategoryEntity } from '../../schema/index';
 import { PortalPageAdminRepository } from './portal-page-admin.repository';
+import { draftMatch, draftToken } from '../helper/page-draft-revision';
 
 @Injectable()
 export class PortalPageAdminRepositoryImpl implements PortalPageAdminRepository {
@@ -33,25 +40,33 @@ export class PortalPageAdminRepositoryImpl implements PortalPageAdminRepository 
             requiredPermissions: page.requiredPermissions ?? [],
             status: page.status,
             version: page.version,
+            draftRevision: draftToken(page),
+            hasUnpublishedChanges:
+               page.status !== 'draft' &&
+               !isDeepStrictEqual(page.draftSchema, page.publishedSchema),
             widgets: page.widgets ?? [],
             sections: layoutSections(page.draftSchema)
          }))
          .sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
    }
 
-   async delete(portalName: string, pageName: string): Promise<void> {
-      const portal = await this.model.findOne({ portalName });
-      if (!portal) throw new NotFoundException('portal_not_found');
-
-      const pageToDelete = portal.pages.find(
-         page => page.pageName === pageName
+   async delete(
+      portalName: string,
+      pageName: string,
+      expectedDraftRevision: string
+   ): Promise<void> {
+      const page = await currentDraft(
+         this.model,
+         portalName,
+         pageName,
+         expectedDraftRevision
       );
-      if (!pageToDelete) throw new NotFoundException('page_not_found');
-
-      await this.model.updateOne(
-         { portalName },
-         { $pull: { pages: { pageName } } }
+      const match = draftMatch(page);
+      const result = await this.model.updateOne(
+         { portalName, pages: { $elemMatch: match } },
+         { $pull: { pages: match } }
       );
+      if (!result.matchedCount) throw new ConflictException('page_changed');
    }
 
    async isPageInServiceMenu(
@@ -104,30 +119,30 @@ export class PortalPageAdminRepositoryImpl implements PortalPageAdminRepository 
    async setMenuVisibility(
       portalName: string,
       pageName: string,
-      showInMenu: boolean
+      showInMenu: boolean,
+      expectedDraftRevision: string
    ): Promise<void> {
-      const portal = await this.model.findOne({ portalName });
-      if (!portal) throw new NotFoundException('portal_not_found');
-      const page = portal.pages.find(item => item.pageName === pageName);
-      if (!page) throw new NotFoundException('page_not_found');
-      await this.model.updateOne(
-         { portalName, 'pages.pageName': pageName },
-         { $set: { 'pages.$.showInMenu': showInMenu } }
+      await updateDraftField(
+         this.model,
+         portalName,
+         pageName,
+         expectedDraftRevision,
+         { 'pages.$.showInMenu': showInMenu }
       );
    }
 
    async setActive(
       portalName: string,
       pageName: string,
-      isActive: boolean
+      isActive: boolean,
+      expectedDraftRevision: string
    ): Promise<void> {
-      const portal = await this.model.findOne({ portalName });
-      if (!portal) throw new NotFoundException('portal_not_found');
-      const page = portal.pages.find(item => item.pageName === pageName);
-      if (!page) throw new NotFoundException('page_not_found');
-      await this.model.updateOne(
-         { portalName, 'pages.pageName': pageName },
-         { $set: { 'pages.$.status': isActive ? 'published' : 'inactive' } }
+      const page = await updateDraftField(
+         this.model,
+         portalName,
+         pageName,
+         expectedDraftRevision,
+         { 'pages.$.status': isActive ? 'published' : 'inactive' }
       );
 
       const route = page.path || page.pageName;

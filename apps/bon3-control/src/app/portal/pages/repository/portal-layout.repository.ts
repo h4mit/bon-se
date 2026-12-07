@@ -8,6 +8,9 @@ import type {
    KycLevel,
    PortalLayoutSchema,
    PortalPageMeta,
+   PageDraftSnapshot,
+   PublishedPageDraft,
+   SavedPageDraft,
    ViewerClaims
 } from '@bon3/control-contracts';
 
@@ -24,27 +27,30 @@ export abstract class PortalLayoutRepository {
    abstract layout(
       portalName: string,
       pageName: string
-   ): Promise<Record<string, unknown> & PortalPageMeta>;
+   ): Promise<PortalLayoutSchema & PortalPageMeta & PageDraftSnapshot>;
 
    abstract save(
       portalName: string,
       pageName: string,
       schema: PortalLayoutSchema,
+      expectedDraftRevision: string | null,
       meta?: Partial<PortalPageMeta>
-   ): Promise<{ ok: boolean }>;
+   ): Promise<SavedPageDraft>;
 
    abstract assign(
       portalName: string,
       pageName: string,
       sectionId: string,
       slotId: string,
-      widgetId: string
-   ): Promise<{ ok: boolean }>;
+      widgetId: string,
+      expectedDraftRevision: string
+   ): Promise<SavedPageDraft>;
 
    abstract publish(
       portalName: string,
-      pageName: string
-   ): Promise<{ ok: boolean; version: number }>;
+      pageName: string,
+      expectedDraftRevision: string
+   ): Promise<PublishedPageDraft>;
 
    abstract menuItems(
       portalName: string,

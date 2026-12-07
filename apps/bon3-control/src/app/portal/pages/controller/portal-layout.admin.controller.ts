@@ -1,10 +1,8 @@
 import {
    Body,
    Controller,
-   Delete,
    Get,
    Param,
-   Patch,
    Post,
    Put,
    UseInterceptors,
@@ -25,12 +23,9 @@ import {
    ApiForbiddenResponse
 } from '@nestjs/swagger';
 import { Permissions } from '../../../auth/access/decorator/permissions.decorator';
-import {
-   AssignWidgetDto,
-   LayoutDto,
-   PageActiveDto,
-   PageVisibilityDto
-} from '../dto/page.dto';
+import { AssignWidgetDto } from '../dto/page.dto';
+import { PageDraftRevisionDto } from '../dto/page-draft-revision.dto';
+import { SavePageLayoutDto } from '../dto/save-page-layout.dto';
 import { isValidImageAsset } from '../../../shared/object-storage/helper/image-asset.validation';
 import { ObjectStorageService } from '../../../shared/object-storage/service/object-storage.service';
 import type { StoredUploadFile } from '../../../shared/object-storage/types/object-storage.service.types';
@@ -74,39 +69,6 @@ export class PortalLayoutAdminController {
       return this.layoutService.listPages(portalName);
    }
 
-   @Permissions('pages.write')
-   @Delete('portal/:portalName/pages/:pageName')
-   async delete(
-      @Param('portalName') portalName: string,
-      @Param('pageName') pageName: string
-   ): Promise<unknown> {
-      return this.layoutService.deletePage(portalName, pageName);
-   }
-
-   @Permissions('pages.write')
-   @Patch('portal/:portalName/pages/:pageName/visibility')
-   async setVisibility(
-      @Param('portalName') portalName: string,
-      @Param('pageName') pageName: string,
-      @Body() dto: PageVisibilityDto
-   ): Promise<unknown> {
-      return this.layoutService.setMenuVisibility(
-         portalName,
-         pageName,
-         dto.showInMenu
-      );
-   }
-
-   @Permissions('pages.write')
-   @Patch('portal/:portalName/pages/:pageName/active')
-   async setActive(
-      @Param('portalName') portalName: string,
-      @Param('pageName') pageName: string,
-      @Body() dto: PageActiveDto
-   ): Promise<unknown> {
-      return this.layoutService.setActive(portalName, pageName, dto.isActive);
-   }
-
    @Permissions('pages.read')
    @Get(':portalName/:pageName')
    get(
@@ -120,12 +82,12 @@ export class PortalLayoutAdminController {
    @Put(':portalName/:pageName')
    @ApiConflictResponse({
       description:
-         'page_changed: the page was created or deleted concurrently; reload before retrying.'
+         'page_changed: the draft was edited, created, or deleted after it was loaded.'
    })
    async save(
       @Param('portalName') portalName: string,
       @Param('pageName') pageName: string,
-      @Body() dto: LayoutDto
+      @Body() dto: SavePageLayoutDto
    ): Promise<unknown> {
       const hasEmptySection = dto.sections?.some(section => {
          if (section.type !== 'widgets') return false;
@@ -147,12 +109,16 @@ export class PortalLayoutAdminController {
          portalName,
          pageName,
          toPortalLayoutSchema(dto),
-         dto
+         dto,
+         dto.draftRevision
       );
    }
 
    @Permissions('widgets.write')
    @Post(':portalName/:pageName/assign-widget')
+   @ApiConflictResponse({
+      description: 'page_changed: reload the draft before retrying.'
+   })
    assign(
       @Param('portalName') portalName: string,
       @Param('pageName') pageName: string,
@@ -163,7 +129,8 @@ export class PortalLayoutAdminController {
          pageName,
          dto.sectionId,
          dto.slotId,
-         dto.widgetId
+         dto.widgetId,
+         dto.draftRevision
       );
    }
 
@@ -175,9 +142,14 @@ export class PortalLayoutAdminController {
    })
    async publish(
       @Param('portalName') portalName: string,
-      @Param('pageName') pageName: string
+      @Param('pageName') pageName: string,
+      @Body() dto: PageDraftRevisionDto
    ): Promise<unknown> {
-      return this.layoutService.publish(portalName, pageName);
+      return this.layoutService.publish(
+         portalName,
+         pageName,
+         dto.draftRevision
+      );
    }
 
    @Permissions('pages.write')

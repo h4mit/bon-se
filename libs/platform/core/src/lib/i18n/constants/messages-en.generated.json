@@ -498,5 +498,8 @@
    "control.nav.widget_releases_hint": "Manage widget artifacts and rollouts.",
    "control.nav.widget_docs": "Widget guide",
    "control.nav.widget_docs_hint": "Build and connect widgets.",
-   "control.dashboard.tools": "Portal management tools"
+   "control.dashboard.tools": "Portal management tools",
+   "control.pages.error.changed": "This page has changed. Compare your edits with the latest version.",
+   "control.pages.reload_draft": "Discard local edits and reload draft",
+   "control.pages.unpublished_changes": "Unpublished changes"
 }

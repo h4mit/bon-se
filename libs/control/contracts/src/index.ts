@@ -2,6 +2,7 @@
 export * from './lib/auth/types/auth.types';
 // --- PORTAL ---
 export * from './lib/portal/types/portal-layout.types';
+export * from './lib/portal/types/page-draft.types';
 export type { PortalIconType } from './lib/portal/types/portal-icon.types';
 export * from './lib/portal/omni-channel.types';
 export type {

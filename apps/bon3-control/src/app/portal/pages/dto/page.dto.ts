@@ -25,6 +25,8 @@ import {
    WIDGET_PERMISSION_PATTERN
 } from '@bon3/control-validators';
 
+import { PageDraftRevisionDto } from './page-draft-revision.dto';
+
 export class LayoutActionBarBadgeDto {
    @IsIn(['intent', 'service']) source!: 'intent' | 'service';
    @IsIn(['count', 'dot']) style!: 'count' | 'dot';
@@ -282,7 +284,7 @@ export class LayoutSectionDto {
    items?: LayoutItemDto[];
 }
 
-export class AssignWidgetDto {
+export class AssignWidgetDto extends PageDraftRevisionDto {
    @ApiProperty({ example: 'dashboard-main' })
    @IsString()
    sectionId!: string;
@@ -294,13 +296,13 @@ export class AssignWidgetDto {
    widgetId!: string;
 }
 
-export class PageVisibilityDto {
+export class PageVisibilityDto extends PageDraftRevisionDto {
    @ApiProperty({ example: true })
    @IsBoolean()
    showInMenu!: boolean;
 }
 
-export class PageActiveDto {
+export class PageActiveDto extends PageDraftRevisionDto {
    @ApiProperty({ example: true })
    @IsBoolean()
    isActive!: boolean;

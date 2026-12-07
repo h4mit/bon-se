@@ -83,7 +83,7 @@ describe('PortalLayoutService', () => {
          pages[check].mockResolvedValueOnce(true);
 
          await expect(
-            service().deletePage('bon3', 'transfer')
+            service().deletePage('bon3', 'transfer', 'legacy:0')
          ).rejects.toMatchObject({ response: { message: code } });
          expect(pages.delete).not.toHaveBeenCalled();
       }
@@ -96,9 +96,9 @@ describe('PortalLayoutService', () => {
       pages.isPageInServiceMenu.mockResolvedValueOnce(false);
       pages.isPageInActionBar.mockResolvedValueOnce(false);
 
-      await service().deletePage('bon3', 'transfer');
+      await service().deletePage('bon3', 'transfer', 'legacy:0');
 
-      expect(pages.delete).toHaveBeenCalledWith('bon3', 'transfer');
+      expect(pages.delete).toHaveBeenCalledWith('bon3', 'transfer', 'legacy:0');
       expect(routeMeta.deletePage).toHaveBeenCalledWith('bon3', 'transfer');
    });
 
@@ -148,10 +148,12 @@ describe('PortalLayoutService', () => {
          .mockResolvedValueOnce(undefined);
       const subject = service();
 
-      await expect(subject.deletePage('bon3', 'transfer')).rejects.toThrow(
-         'metadata_delete_failed'
-      );
-      await expect(subject.deletePage('bon3', 'transfer')).resolves.toEqual({
+      await expect(
+         subject.deletePage('bon3', 'transfer', 'legacy:0')
+      ).rejects.toThrow('metadata_delete_failed');
+      await expect(
+         subject.deletePage('bon3', 'transfer', 'legacy:0')
+      ).resolves.toEqual({
          ok: true
       });
 
@@ -166,14 +168,16 @@ describe('PortalLayoutService', () => {
          'bon3',
          'dashboard',
          { layout: 'grid', sections: [] },
-         { title: 'Dashboard' }
+         { labelEn: 'Dashboard' },
+         'legacy:0'
       );
 
       expect(layouts.save).toHaveBeenCalledWith(
          'bon3',
          'dashboard',
          { layout: 'grid', sections: [] },
-         { title: 'Dashboard' }
+         'legacy:0',
+         { labelEn: 'Dashboard' }
       );
       expect(cache.deletePrefix).toHaveBeenCalledWith(
          'bon3:service-category:v3:bon3:'
@@ -198,7 +202,8 @@ describe('PortalLayoutService', () => {
                   }
                }
             },
-            {}
+            {},
+            'legacy:0'
          )
       ).rejects.toMatchObject({
          response: { message: 'page_action_target_not_found' }
@@ -217,7 +222,8 @@ describe('PortalLayoutService', () => {
             'bon3',
             'transfer',
             { layout: 'grid', sections: [] },
-            { path: '/new-transfer/' }
+            { path: '/new-transfer/' },
+            'legacy:0'
          )
       ).rejects.toMatchObject({
          response: { message: 'page_used_in_service_menu' }
@@ -236,7 +242,8 @@ describe('PortalLayoutService', () => {
          'bon3',
          'transfer',
          { layout: 'grid', sections: [] },
-         { path: 'transfer' }
+         { path: 'transfer' },
+         'legacy:0'
       );
 
       expect(pages.isPageInServiceMenu).not.toHaveBeenCalled();
@@ -246,9 +253,9 @@ describe('PortalLayoutService', () => {
    it('does not invalidate cache when the write fails', async () => {
       layouts.publish.mockRejectedValue(new Error('write_failed'));
 
-      await expect(service().publish('bon3', 'dashboard')).rejects.toThrow(
-         'write_failed'
-      );
+      await expect(
+         service().publish('bon3', 'dashboard', 'legacy:0')
+      ).rejects.toThrow('write_failed');
       expect(cache.deletePrefix).not.toHaveBeenCalled();
    });
 });

@@ -310,6 +310,27 @@
           <context context-type="linenumber">45</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="control.pages.error.changed" datatype="html">
+        <source>نسخهٔ صفحه تغییر کرده است. تغییرات خود را با آخرین نسخه مقایسه کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-pages.ts</context>
+          <context context-type="linenumber">46</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.pages.reload_draft" datatype="html">
+        <source>کنار گذاشتن تغییرات محلی و بازخوانی پیش‌نویس</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-pages.ts</context>
+          <context context-type="linenumber">47</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.pages.unpublished_changes" datatype="html">
+        <source>تغییرات منتشرنشده</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-pages.ts</context>
+          <context context-type="linenumber">48</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="control.nav.portals" datatype="html">
         <source>پورتال‌ها</source>
         <context-group purpose="location">

@@ -5,6 +5,9 @@ import {
 } from '@nestjs/common';
 import {
    type PortalLayoutSchema,
+   type PortalPageMeta,
+   type SavedPageDraft,
+   type PublishedPageDraft,
    type SupportedLocale
 } from '@bon3/control-contracts';
 import { PortalLayoutRepository } from '../repository/portal-layout.repository';
@@ -17,6 +20,13 @@ import {
    pageReferenceKey,
    widgetReferenceKey
 } from '../../../shared/reference-consistency/helper/reference-resource-key';
+import {
+   actionBarPageNames,
+   layoutReferenceKeys,
+   layoutWidgetIds,
+   normalizeRoute,
+   valuePath
+} from '../helper/layout-references';
 import { WidgetReleaseRepository } from '../../../widgets/repository/widget-release.repository';
 
 @Injectable()
@@ -52,7 +62,11 @@ export class PortalLayoutService {
       return this.layouts.layout(portalName, pageName);
    }
 
-   async deletePage(portalName: string, pageName: string): Promise<unknown> {
+   async deletePage(
+      portalName: string,
+      pageName: string,
+      expectedDraftRevision: string
+   ): Promise<unknown> {
       await this.consistency.deleteAtomic(
          pageReferenceKey(portalName, pageName),
          async () => {
@@ -69,7 +83,11 @@ export class PortalLayoutService {
                if (await this.pages.isPageInActionBar(portalName, pageName)) {
                   throw new BadRequestException('page_used_in_action_bar');
                }
-               await this.pages.delete(portalName, pageName);
+               await this.pages.delete(
+                  portalName,
+                  pageName,
+                  expectedDraftRevision
+               );
             }
             await this.routeMeta.deletePage(portalName, pageName);
          }
@@ -103,11 +121,18 @@ export class PortalLayoutService {
    async setMenuVisibility(
       portalName: string,
       pageName: string,
-      showInMenu: boolean
+      showInMenu: boolean,
+      expectedDraftRevision: string
    ): Promise<unknown> {
       await this.consistency.withActive(
          [pageReferenceKey(portalName, pageName)],
-         () => this.pages.setMenuVisibility(portalName, pageName, showInMenu)
+         () =>
+            this.pages.setMenuVisibility(
+               portalName,
+               pageName,
+               showInMenu,
+               expectedDraftRevision
+            )
       );
       await this.invalidate(portalName);
       return { ok: true };
@@ -116,11 +141,18 @@ export class PortalLayoutService {
    async setActive(
       portalName: string,
       pageName: string,
-      isActive: boolean
+      isActive: boolean,
+      expectedDraftRevision: string
    ): Promise<unknown> {
       await this.consistency.withActive(
          [pageReferenceKey(portalName, pageName)],
-         () => this.pages.setActive(portalName, pageName, isActive)
+         () =>
+            this.pages.setActive(
+               portalName,
+               pageName,
+               isActive,
+               expectedDraftRevision
+            )
       );
       await this.invalidate(portalName);
       return { ok: true };
@@ -130,8 +162,9 @@ export class PortalLayoutService {
       portalName: string,
       pageName: string,
       schema: PortalLayoutSchema,
-      metadata: object
-   ): Promise<unknown> {
+      metadata: Partial<PortalPageMeta>,
+      expectedDraftRevision: string | null
+   ): Promise<SavedPageDraft> {
       const result = await this.consistency.withResourceWrite(
          pageReferenceKey(portalName, pageName),
          () =>
@@ -139,7 +172,13 @@ export class PortalLayoutService {
          async () => {
             await this.assertPathChangeAllowed(portalName, pageName, metadata);
             await this.assertLayoutReferences(portalName, schema);
-            return this.layouts.save(portalName, pageName, schema, metadata);
+            return this.layouts.save(
+               portalName,
+               pageName,
+               schema,
+               expectedDraftRevision,
+               metadata
+            );
          }
       );
       await this.invalidate(portalName);
@@ -151,8 +190,9 @@ export class PortalLayoutService {
       pageName: string,
       sectionId: string,
       slotId: string,
-      widgetId: string
-   ): Promise<unknown> {
+      widgetId: string,
+      expectedDraftRevision: string
+   ): Promise<SavedPageDraft> {
       return this.consistency.withActive(
          [pageReferenceKey(portalName, pageName), widgetReferenceKey(widgetId)],
          async () => {
@@ -163,27 +203,33 @@ export class PortalLayoutService {
                pageName,
                sectionId,
                slotId,
-               widgetId
+               widgetId,
+               expectedDraftRevision
             );
          }
       );
    }
 
-   async publish(portalName: string, pageName: string): Promise<unknown> {
+   async publish(
+      portalName: string,
+      pageName: string,
+      expectedDraftRevision: string
+   ): Promise<PublishedPageDraft> {
       let schema: PortalLayoutSchema | undefined;
       const result = await this.consistency.withResolvedActive(
          [pageReferenceKey(portalName, pageName)],
          async () => {
-            schema = (await this.layouts.layout(
-               portalName,
-               pageName
-            )) as unknown as PortalLayoutSchema;
+            schema = await this.layouts.layout(portalName, pageName);
             return layoutReferenceKeys(portalName, pageName, schema);
          },
          async () => {
             if (!schema) throw new BadRequestException('invalid_page');
             await this.assertLayoutReferences(portalName, schema);
-            return this.layouts.publish(portalName, pageName);
+            return this.layouts.publish(
+               portalName,
+               pageName,
+               expectedDraftRevision
+            );
          }
       );
       await this.invalidate(portalName);
@@ -238,45 +284,4 @@ export class PortalLayoutService {
          }
       }
    }
-}
-
-function valuePath(metadata: object): string | undefined {
-   if (!('path' in metadata) || typeof metadata.path !== 'string') {
-      return undefined;
-   }
-   return metadata.path;
-}
-
-function normalizeRoute(value: string): string {
-   return value.replace(/^\/+|\/+$/g, '');
-}
-
-function layoutReferenceKeys(
-   portalName: string,
-   pageName: string,
-   schema: PortalLayoutSchema
-): string[] {
-   const pageNames = actionBarPageNames(schema);
-   const widgetIds = layoutWidgetIds(schema);
-   return [
-      pageReferenceKey(portalName, pageName),
-      ...pageNames.map(target => pageReferenceKey(portalName, target)),
-      ...widgetIds.map(widgetReferenceKey)
-   ];
-}
-
-function actionBarPageNames(schema: PortalLayoutSchema): string[] {
-   return [
-      schema.actionBar?.logo?.pageName,
-      schema.actionBar?.left?.pageName,
-      schema.actionBar?.right?.pageName
-   ].filter((value): value is string => Boolean(value));
-}
-
-function layoutWidgetIds(schema: PortalLayoutSchema): string[] {
-   return schema.sections.flatMap(section =>
-      (section.items ?? []).flatMap(item =>
-         item.type === 'slot' && item.widgetId ? [item.widgetId] : []
-      )
-   );
 }
