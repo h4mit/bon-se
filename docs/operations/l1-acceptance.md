@@ -34,6 +34,22 @@
 | APK  | `6d047329c6d2f846c1459dda0c37b620b0dae150bab1d157c5ad23df7dcb0fd0` |
 | AAB  | `37fac32562d4256e32cbdd2ea5033c12e5f2925601992b862939f4e17454a7a9` |
 
+در آزمون تکمیلی، نسخهٔ همکار `com.bon3.partner` با داشبورد اختصاصی روی Android 11 و 15
+باز شد. دو APK انتشار با کلیدهای موقت و شناسه‌های مستقل کنار هم روی Android 15 نصب شدند.
+سه خطای سند و قطع شبکه در اجرای سرد و حین دریافت پاسخ روی شبیه‌ساز بررسی شدند.
+[ماتریس Android](native-mobile-recovery.md) · [شواهد پورتال همکار](partner-android-acceptance.md)
+
+روی سورس `ac65c40`، نسخهٔ اصلی روی Android 11 و نسخهٔ همکار روی Android 15
+هر کدام هر ۱۴ آزمون دستگاه را بدون حذف یا رد گذراندند. در APKهای انتشار، هر دو
+اپ پس از روشن و خاموش‌کردن USB debugging به‌درستی به صفحهٔ مربوط برگشتند.
+خطای گواهی و قطع شبکه با رابط فارسی همکار و انگلیسی نسخهٔ اصلی ثبت شد.
+[آزمون بسته‌های امضاشده](native-mobile-recovery.md)
+
+خط امضای Android برای هر دو پورتال در GitLab تعریف شد. بدنهٔ job روی همین میزبان
+APK و AAB ساخت و اثرانگشت گواهی و امضای هر دو را بررسی کرد. برای اجرای عملیاتی،
+مالک انتشار باید پروژهٔ GitLab متصل به کامیت منبع، runner محافظت‌شده و کلید و
+اثرانگشت ثبت‌شدهٔ هر پورتال را فراهم کند. [شرایط و شواهد خط امضا](android-release.md)
+
 ## ورودی‌های لازم برای تصمیم انتشار
 
 | مسئول               | مدرک مورد نیاز                                                                                                                                             |
@@ -67,3 +83,7 @@
 | `8de14df` | feat(mobile): add signed Android release builds                       |
 | `f43f987` | fix(mobile): honor Android connectivity callback state                |
 | `898a586` | test(mobile): wait for WebView navigation history on Android          |
+| `62670c9` | docs(mobile): record Android emulator and release acceptance          |
+| `2b45410` | ci(mobile): add protected Android signing jobs                        |
+| `aaed1bf` | fix(mobile): preserve document errors until Android retries           |
+| `ac65c40` | fix(mobile): recreate the Android activity when USB policy changes    |
