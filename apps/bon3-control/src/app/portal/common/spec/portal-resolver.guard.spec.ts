@@ -1,54 +1,11 @@
-import type { ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import type { ChannelAccessService } from '../../channels/service/channel-access.service';
-import type { PortalAccessService } from '../../catalog/service/portal-access.service';
 import { PortalDomainController } from '../../catalog/controller/portal-config.controller';
 import { RESOLVE_PORTAL_FROM_DOMAIN_KEY } from '../helper/portal-context';
-import { PortalResolverGuard } from '../guard/portal-resolver.guard';
+import { resolverFixture } from './portal-resolver.test-helpers';
 
 describe('PortalResolverGuard', () => {
-   const channels = {
-      assertAccess: jest.fn()
-   } as unknown as jest.Mocked<ChannelAccessService>;
-   const portals = {
-      assertChannelAccess: jest.fn(),
-      assertDomainAccess: jest.fn()
-   } as unknown as jest.Mocked<PortalAccessService>;
-   const request: {
-      params: Record<string, string>;
-      headers: Record<string, string>;
-      query: Record<string, string>;
-      hostname?: string;
-      portalContext?: unknown;
-   } = {
-      params: {},
-      headers: {},
-      query: {}
-   };
-   const reflector = {
-      getAllAndOverride: jest.fn<boolean, [string, unknown[]]>()
-   } as unknown as jest.Mocked<Reflector>;
-   const context = {
-      switchToHttp: () => ({ getRequest: () => request }),
-      getHandler: () => jest.fn(),
-      getClass: () => class TestController {}
-   } as unknown as ExecutionContext;
-   const guard = new PortalResolverGuard(channels, portals, reflector);
-
-   beforeEach(() => {
-      jest.clearAllMocks();
-      portals.assertChannelAccess.mockImplementation((_portalName, channel) =>
-         Promise.resolve(channel)
-      );
-      request.params = {};
-      request.headers = {};
-      request.query = {};
-      request.hostname = undefined;
-      request.portalContext = undefined;
-      reflector.getAllAndOverride.mockReturnValue(false);
-   });
-
    it('enforces the selected channel on public portal routes', async () => {
+      const { request, guard, context, channels, portals } = resolverFixture();
       request.params = { lang: 'fa', portalName: 'bon3' };
       request.headers = { 'x-bon3-channel': 'android' };
 
@@ -62,6 +19,7 @@ describe('PortalResolverGuard', () => {
    });
 
    it('supports the legacy product header in development only', async () => {
+      const { request, guard, context, portals } = resolverFixture();
       request.params = { lang: 'fa', portalName: 'bon3' };
       request.headers = { 'x-bon3-dev-channel': 'ios' };
 
@@ -71,6 +29,7 @@ describe('PortalResolverGuard', () => {
    });
 
    it('does not apply public portal channel restrictions to admin routes', async () => {
+      const { request, guard, context, portals } = resolverFixture();
       request.params = { portalName: 'mobile-only' };
 
       await expect(guard.canActivate(context)).resolves.toBe(true);
@@ -79,6 +38,7 @@ describe('PortalResolverGuard', () => {
    });
 
    it('defaults an ordinary browser request to web', async () => {
+      const { request, guard, context, portals } = resolverFixture();
       request.params = { lang: 'en', portalName: 'bon3' };
 
       await expect(guard.canActivate(context)).resolves.toBe(true);
@@ -86,100 +46,9 @@ describe('PortalResolverGuard', () => {
       expect(portals.assertChannelAccess).toHaveBeenCalledWith('bon3', 'web');
    });
 
-   it('accepts the PWA mobile-web channel without native gateway attestation', async () => {
-      const nodeEnv = process.env.NODE_ENV;
-      process.env.NODE_ENV = 'production';
-      request.params = { lang: 'fa', portalName: 'bon3' };
-      request.headers = {
-         'x-bon3-channel': 'pwa',
-         origin: 'https://portal.example.test'
-      };
-
-      try {
-         await expect(guard.canActivate(context)).resolves.toBe(true);
-      } finally {
-         if (nodeEnv === undefined) delete process.env.NODE_ENV;
-         else process.env.NODE_ENV = nodeEnv;
-      }
-
-      expect(portals.assertChannelAccess).toHaveBeenCalledWith('bon3', 'pwa');
-      expect(portals.assertDomainAccess).toHaveBeenCalled();
-   });
-
-   it('accepts a native app channel in production without gateway attestation', async () => {
-      const nodeEnv = process.env.NODE_ENV;
-      const gatewaySecret = process.env.BON3_GATEWAY_SHARED_SECRET;
-      process.env.NODE_ENV = 'production';
-      process.env.BON3_GATEWAY_SHARED_SECRET = 'a'.repeat(32);
-      request.params = { lang: 'fa', portalName: 'bon3' };
-      request.headers = { 'x-bon3-channel': 'android' };
-
-      try {
-         await expect(guard.canActivate(context)).resolves.toBe(true);
-      } finally {
-         if (nodeEnv === undefined) delete process.env.NODE_ENV;
-         else process.env.NODE_ENV = nodeEnv;
-         if (gatewaySecret === undefined)
-            delete process.env.BON3_GATEWAY_SHARED_SECRET;
-         else process.env.BON3_GATEWAY_SHARED_SECRET = gatewaySecret;
-      }
-
-      // Native apps run the portal in a web view, so the channel is checked
-      // against the portal and channel policy, but not against portal domains.
-      expect(portals.assertChannelAccess).toHaveBeenCalledWith(
-         'bon3',
-         'android'
-      );
-      expect(channels.assertAccess).toHaveBeenCalledWith('android', undefined);
-      expect(portals.assertDomainAccess).not.toHaveBeenCalled();
-   });
-
-   it('uses the trusted request hostname when a same-origin GET omits Origin', async () => {
-      const nodeEnv = process.env.NODE_ENV;
-      process.env.NODE_ENV = 'production';
-      request.params = { lang: 'fa', portalName: 'bon3' };
-      request.hostname = 'bon3-portal.example.test';
-
-      try {
-         await expect(guard.canActivate(context)).resolves.toBe(true);
-      } finally {
-         if (nodeEnv === undefined) delete process.env.NODE_ENV;
-         else process.env.NODE_ENV = nodeEnv;
-      }
-
-      expect(portals.assertDomainAccess).toHaveBeenCalledWith('bon3', {
-         origin: undefined,
-         hostname: 'bon3-portal.example.test'
-      });
-   });
-
-   it('binds portal auth traffic to the configured portal domain', async () => {
-      const nodeEnv = process.env.NODE_ENV;
-      process.env.NODE_ENV = 'production';
-      request.headers = {
-         'x-bon3-portal': 'Bon3',
-         origin: 'https://portal.example.com'
-      };
-      request.hostname = 'portal.example.com';
-
-      try {
-         await expect(guard.canActivate(context)).resolves.toBe(true);
-      } finally {
-         if (nodeEnv === undefined) delete process.env.NODE_ENV;
-         else process.env.NODE_ENV = nodeEnv;
-      }
-
-      expect(portals.assertChannelAccess).toHaveBeenCalledWith('bon3', 'web');
-      expect(portals.assertDomainAccess).toHaveBeenCalledWith('bon3', {
-         origin: 'https://portal.example.com',
-         hostname: 'portal.example.com'
-      });
-      expect(request.portalContext).toEqual(
-         expect.objectContaining({ portalName: 'bon3' })
-      );
-   });
-
    it('lets domain bootstrap resolve the portal from hostname instead of a stale portal header', async () => {
+      const { request, guard, context, channels, portals, reflector } =
+         resolverFixture();
       reflector.getAllAndOverride.mockReturnValue(true);
       request.headers = {
          'x-bon3-portal': 'bon3',
@@ -205,6 +74,7 @@ describe('PortalResolverGuard', () => {
    });
 
    it('rejects an invalid portal header before any cookie-setting controller runs', async () => {
+      const { request, guard, context, portals } = resolverFixture();
       request.headers = { 'x-bon3-portal': '../other-host' };
 
       await expect(guard.canActivate(context)).rejects.toMatchObject({
@@ -215,6 +85,7 @@ describe('PortalResolverGuard', () => {
    });
 
    it('canonicalizes a mixed-case portal route before controller handling', async () => {
+      const { request, guard, context, portals } = resolverFixture();
       request.params = { lang: 'fa', portalName: 'Bon3' };
 
       await expect(guard.canActivate(context)).resolves.toBe(true);

@@ -7,21 +7,15 @@ import {
 } from '@nestjs/common';
 import { Request } from 'express';
 import { Reflector } from '@nestjs/core';
-import { timingSafeEqual } from 'node:crypto';
+import { BROWSER_CHANNELS, resolveChannel } from '../helper/request-channel';
 import { ChannelAccessService } from '../../channels/service/channel-access.service';
 import { PortalAccessService } from '../../catalog/service/portal-access.service';
-import {
-   OMNI_CHANNELS,
-   OmniChannel,
-   SupportedLocale
-} from '@bon3/control-contracts';
+import { SupportedLocale } from '@bon3/control-contracts';
 import { RESOLVE_PORTAL_FROM_DOMAIN_KEY } from '../helper/portal-context';
 import type { RequestWithPortalContext } from '../types/portal-context.types';
 import { isPortalName, normalizePortalName } from '@bon3/control-validators';
-import { requiredEnvironmentVariable } from '../../../../config/environment-variable';
 
 const SUPPORTED_LOCALES: SupportedLocale[] = ['fa', 'en'];
-const BROWSER_CHANNELS = new Set<OmniChannel>(['web', 'pwa', 'android', 'ios']);
 
 @Injectable()
 export class PortalResolverGuard implements CanActivate {
@@ -52,7 +46,7 @@ export class PortalResolverGuard implements CanActivate {
          lang || portalName || pageName || headerPortalName
       );
       if (!hasPortalContext && !this.hasChannelSignal(req)) return true;
-      const requestedChannel = this.resolveChannel(req);
+      const requestedChannel = resolveChannel(req);
       if (!hasPortalContext) {
          await this.channels.assertAccess(requestedChannel, req.headers.origin);
          return true;
@@ -67,36 +61,32 @@ export class PortalResolverGuard implements CanActivate {
       if (canonicalPortalName) req.params.portalName = canonicalPortalName;
       if (pageName && !/^[a-z0-9-]{1,64}$/i.test(pageName))
          throw new BadRequestException('invalid_page');
-      // Only public portal routes carry both values. Admin routes may contain a
-      // portalName too and must remain manageable from the control web app.
-      const effectivePortalName = canonicalPortalName ?? headerPortalName;
-      const channel =
-         lang && canonicalPortalName
-            ? await this.portals.assertChannelAccess(
-                 canonicalPortalName,
-                 requestedChannel
-              )
-            : headerPortalName
-              ? await this.portals.assertChannelAccess(
-                   headerPortalName,
-                   requestedChannel
-                )
-              : requestedChannel;
+      const publicRoute = lang || /^\/(?:api\/)?portal\//i.test(req.path);
+      const scopedRoute =
+         !/^\/(?:api\/)?(?:admin|auth\/control|healthz|readyz)(?:\/|$)/i.test(
+            req.path
+         );
+      const selectedPortal =
+         (publicRoute && scopedRoute ? canonicalPortalName : undefined) ??
+         headerPortalName;
+      const channel = selectedPortal
+         ? await this.portals.assertChannelAccess(
+              selectedPortal,
+              requestedChannel
+           )
+         : requestedChannel;
       await this.channels.assertAccess(channel, req.headers.origin);
       if (
-         effectivePortalName &&
-         ((lang && canonicalPortalName) || headerPortalName)
+         selectedPortal &&
+         process.env.NODE_ENV === 'production' &&
+         BROWSER_CHANNELS.has(channel)
       ) {
-         if (
-            process.env.NODE_ENV === 'production' &&
-            (channel === 'web' || channel === 'pwa')
-         ) {
-            await this.portals.assertDomainAccess(effectivePortalName, {
-               origin: req.headers.origin,
-               hostname: req.hostname
-            });
-         }
+         await this.portals.assertDomainAccess(selectedPortal, {
+            origin: req.headers.origin,
+            hostname: req.hostname
+         });
       }
+      const effectivePortalName = scopedRoute ? selectedPortal : undefined;
       labelRequest(req, {
          'bon3.channel': channel,
          ...(lang ? { 'bon3.lang': lang } : {}),
@@ -117,40 +107,6 @@ export class PortalResolverGuard implements CanActivate {
       if (value === undefined) return undefined;
       if (!isPortalName(value)) throw new BadRequestException('invalid_portal');
       return normalizePortalName(value);
-   }
-
-   private resolveChannel(req: Request): OmniChannel {
-      const production = process.env.NODE_ENV === 'production';
-      const trustedHeader = req.headers['x-bon3-channel'];
-      const developmentHeader =
-         trustedHeader ?? req.headers['x-bon3-dev-channel'];
-      const raw = production
-         ? (trustedHeader ?? 'web')
-         : (developmentHeader ?? req.query.channel ?? 'web');
-      const value = Array.isArray(raw) ? raw[0] : String(raw);
-      if (!OMNI_CHANNELS.includes(value as OmniChannel))
-         throw new BadRequestException('invalid_channel');
-      if (production && !BROWSER_CHANNELS.has(value as OmniChannel)) {
-         this.assertTrustedGateway(req);
-      }
-      return value as OmniChannel;
-   }
-
-   private assertTrustedGateway(req: Request): void {
-      const expected = requiredEnvironmentVariable(
-         'BON3_GATEWAY_SHARED_SECRET'
-      );
-      const raw = req.headers['x-bon3-gateway-secret'];
-      const actual = Array.isArray(raw) ? raw[0] : String(raw ?? '');
-      const expectedBytes = Buffer.from(expected);
-      const actualBytes = Buffer.from(actual);
-      if (
-         expectedBytes.length < 32 ||
-         expectedBytes.length !== actualBytes.length ||
-         !timingSafeEqual(expectedBytes, actualBytes)
-      ) {
-         throw new BadRequestException('untrusted_channel_header');
-      }
    }
 
    private hasChannelSignal(req: Request): boolean {

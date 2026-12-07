@@ -1,5 +1,5 @@
 import { ArgumentsHost, Catch, ExceptionFilter } from '@nestjs/common';
-import { Request } from 'express';
+import type { RequestWithPortalContext } from '../../../portal/common/types/portal-context.types';
 import {
    buildErrorResponse,
    statusCodeForException
@@ -20,7 +20,9 @@ export class ServiceErrorFilter implements ExceptionFilter {
 
    catch(exception: unknown, host: ArgumentsHost): void {
       const ctx = host.switchToHttp();
-      const req = ctx.getRequest<Request & { user?: { username?: string } }>();
+      const req = ctx.getRequest<
+         RequestWithPortalContext & { user?: { username?: string } }
+      >();
       const res = ctx.getResponse<{
          status: (c: number) => { json: (b: unknown) => void };
       }>();
@@ -42,7 +44,7 @@ export class ServiceErrorFilter implements ExceptionFilter {
          level: status >= 500 ? 'error' : 'warn',
          at: new Date().toISOString(),
          message: String(body.code),
-         portal: String(req.params.portalName ?? ''),
+         portal: req.portalContext?.portalName ?? '',
          lang: String(req.params.lang ?? ''),
          path: req.path,
          method: req.method,

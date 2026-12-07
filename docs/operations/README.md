@@ -266,15 +266,12 @@ APISIX باید headerهای زیر را از درخواست عمومی حذف �
 
 backend در production فقط نام عمومی `X-Bon3-Channel` را می‌خواند. نام legacy
 `X-Bon3-Dev-Channel` صرفاً در development قابل استفاده است و مرز امنیتی نیست.
-`web` و `pwa` کانال‌های browser هستند؛ Portal Shell آن‌ها را بر اساس runtime و
-viewport اعلام می‌کند و backend همچنان domain پورتال را کنترل می‌کند. `pwa`
-در این معماری native channel نیست و همان mobile-web تا حداکثر اندازه tablet
-است. کانال‌های native/privileged مانند `android`, `ios`, `kiosk`, `agent` و
-`widget` فقط وقتی پذیرفته می‌شوند که APISIX علاوه بر channel، secret را از
-secret manager تزریق کرده باشد. APISIX باید header secret ورودی client را حذف
-کند و اجازه ندهد browser برای کانال native attestation جعل کند.
+در نسخهٔ فعلی، وب، PWA و WebViewهای Android و iOS پورتال را از دامنهٔ عمومی
+آن باز می‌کنند. BFF برای هر چهار کانال، فعال‌بودن کانال و دامنهٔ پورتال را
+بررسی می‌کند. نام کانال برای اعطای مجوز بومی یا اثبات اصالت دستگاه کافی نیست.
+کانال‌های `kiosk`، `agent` و `widget` به secret تزریق‌شده در gateway نیاز دارند.
 
-برای web/PWA، `Origin.hostname` باید داخل `domains` همان portal باشد. در
+برای هر چهار کانال مرورگر و WebView، `Origin.hostname` باید داخل `domains` همان پورتال باشد. در
 درخواست‌های same-origin مانند `GET` که browser هدر `Origin` نمی‌فرستد، backend
 از hostname همان request استفاده می‌کند؛ بنابراین APISIX باید
 `X-Forwarded-Host` ورودی client را حذف و hostname عمومی واقعی را inject کند.

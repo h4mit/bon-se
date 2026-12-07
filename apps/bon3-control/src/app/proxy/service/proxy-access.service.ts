@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import type { ViewerClaims } from '@bon3/control-contracts';
-import { isPortalName, normalizePortalName } from '@bon3/control-validators';
+import { resolveProxyPortal } from '../helper/resolve-proxy-portal';
 import { PortalSessionRepository } from '../../auth/session/repository/portal-session.repository';
 import { currentRequestId } from '../../observability/request-context/middleware/request-context.middleware';
 import { PortalAccessService } from '../../portal/catalog/service/portal-access.service';
@@ -21,7 +21,11 @@ export class ProxyAccessService {
       route: ServiceProxyTarget,
       req: ProxyRequest
    ): Promise<string | undefined> {
-      const portalName = await this.resolvePortalName(req);
+      const portalName = await resolveProxyPortal(
+         req,
+         this.sessions,
+         this.portals
+      );
       const claims = this.viewerClaims(req);
       const access = await this.access(route, req, portalName, claims);
       if (!access.assigned) {
@@ -101,68 +105,6 @@ export class ProxyAccessService {
          permissions: req.user.permissions ?? [],
          kycLevel: req.user.kycLevel
       };
-   }
-
-   private async resolvePortalName(req: ProxyRequest): Promise<string> {
-      const contextPortal = req.portalContext?.portalName;
-      const sessionPortal = req.user
-         ? await this.sessionPortalName(req.cookies?.b3_session)
-         : null;
-      if (
-         contextPortal &&
-         sessionPortal &&
-         normalizePortalName(contextPortal) !==
-            normalizePortalName(sessionPortal)
-      ) {
-         throw new HttpException(
-            'portal_context_mismatch',
-            HttpStatus.FORBIDDEN
-         );
-      }
-      if (sessionPortal) return normalizePortalName(sessionPortal);
-      if (contextPortal) return normalizePortalName(contextPortal);
-
-      try {
-         return (await this.portals.resolveDomain(req.hostname)).portalName;
-      } catch {
-         const refererPortal = this.portalFromReferer(req);
-         if (refererPortal) {
-            if (process.env.NODE_ENV === 'production') {
-               await this.portals.assertDomainAccess(refererPortal, {
-                  origin: req.headers.origin,
-                  hostname: req.hostname
-               });
-            }
-            return refererPortal;
-         }
-      }
-      throw new HttpException('portal_context_missing', HttpStatus.FORBIDDEN);
-   }
-
-   private async sessionPortalName(
-      sessionId: string | undefined
-   ): Promise<string | null> {
-      return sessionId ? this.sessions.portalName(sessionId) : null;
-   }
-
-   private portalFromReferer(req: ProxyRequest): string | null {
-      const referer = req.get('referer');
-      if (!referer) return null;
-      try {
-         const url = new URL(referer);
-         if (url.hostname !== req.hostname) return null;
-         const [portalName, lang] = url.pathname.split('/').filter(Boolean);
-         if (
-            !portalName ||
-            !isPortalName(portalName) ||
-            (lang !== 'fa' && lang !== 'en')
-         ) {
-            return null;
-         }
-         return normalizePortalName(portalName);
-      } catch {
-         return null;
-      }
    }
 
    private async optionalKeycloakToken(

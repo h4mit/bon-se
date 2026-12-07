@@ -10,7 +10,6 @@ import {
    clientContextFromRequest,
    clientForwardingHeaders
 } from '../helper/client-forwarding';
-import { isPortalName, normalizePortalName } from '@bon3/control-validators';
 import { labelRequest } from '../../tracing/helper/request-span';
 import { clientLabels } from '../helper/client-labels';
 
@@ -66,14 +65,10 @@ function requestLabels(
    req: Request,
    language: RequestLanguage
 ): Record<string, string> {
-   const portal = req.headers['x-bon3-portal'];
    const channel = req.headers['x-bon3-channel'];
    return {
       'bon3.lang': language,
       ...clientLabels(req.headers['user-agent']),
-      ...(isPortalName(portal)
-         ? { 'bon3.portal': normalizePortalName(portal) }
-         : {}),
       ...(typeof channel === 'string' && SAFE_CHANNEL.test(channel)
          ? { 'bon3.channel': channel }
          : {})
