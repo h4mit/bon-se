@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -72,4 +73,31 @@ export function watchBrowser(page, errors) {
       if (status >= 400 && !(status === 401 && guestRead))
          errors.push(status + ' ' + path);
    });
+}
+
+export async function expectPhoneLayout(page, width, dashboard = false) {
+   const viewport = page.viewportSize();
+   const surface = page.locator(
+      dashboard ? '.app-shell' : 'b3w-bank-demo-auth'
+   );
+   const box = await surface.boundingBox();
+   expect(Math.abs(box.width - width)).toBeLessThanOrEqual(2);
+   expect(
+      Math.abs(box.x + box.width / 2 - viewport.width / 2)
+   ).toBeLessThanOrEqual(1);
+   if (width < viewport.width) {
+      const frame = await page.locator('mb-app-root').boundingBox();
+      expect(frame.height).toBeCloseTo(844, 0);
+      expect(frame.y + frame.height / 2).toBeCloseTo(viewport.height / 2, 0);
+   }
+   if (dashboard) {
+      const navigation = page.locator('.mobile-bottom-nav');
+      await expect(navigation).toBeVisible();
+      const bar = await navigation.boundingBox();
+      expect(bar.x).toBeGreaterThanOrEqual(box.x - 1);
+      expect(bar.x + bar.width).toBeLessThanOrEqual(box.x + box.width + 1);
+      const inset = box.y + box.height - (bar.y + bar.height);
+      expect(inset).toBeGreaterThanOrEqual(0);
+      expect(inset).toBeLessThanOrEqual(32);
+   }
 }

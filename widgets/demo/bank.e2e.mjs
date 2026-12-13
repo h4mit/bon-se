@@ -5,7 +5,7 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { expect } from '@playwright/test';
-import { startTestBank, watchBrowser } from './e2e-host.mjs';
+import { expectPhoneLayout, startTestBank, watchBrowser } from './e2e-host.mjs';
 
 const portal = '/bon3-bank/fa/';
 const authTag = 'b3w-bank-demo-auth';
@@ -61,9 +61,11 @@ test(
       watchBrowser(page, errors);
       await page.goto(origin);
       await page.locator(authTag).waitFor();
+      await expectPhoneLayout(page, 390);
       await screenshot(page, 'login-web');
       await register(page, '۰۹۰۰۰۰۰۰۰۰۱', password);
       await revealWidgets(page);
+      await expectPhoneLayout(page, 390, true);
       const accounts = widget(page, 'accounts');
       await accounts.getByRole('button', { name: 'پنهان کردن موجودی' }).click();
       await expect(accounts.getByText('موجودی پنهان است')).toBeAttached();
@@ -93,7 +95,7 @@ test(
       await screenshot(page, 'dashboard-web');
 
       const bob = await browser.newContext({
-         viewport: { width: 390, height: 844 },
+         viewport: { width: 412, height: 844 },
          isMobile: true,
          hasTouch: true,
          serviceWorkers: 'block'
@@ -102,6 +104,7 @@ test(
       watchBrowser(mobile, errors);
       await mobile.goto(origin);
       await mobile.locator(authTag).waitFor();
+      await expectPhoneLayout(mobile, 412);
       await screenshot(mobile, 'login-mobile');
       await register(
          mobile,
@@ -109,6 +112,7 @@ test(
          randomBytes(18).toString('base64url')
       );
       await revealWidgets(mobile);
+      await expectPhoneLayout(mobile, 412, true);
       await expect(
          widget(mobile, 'cards').getByRole('button', { name: 'مسدودسازی موقت' })
       ).toBeVisible();

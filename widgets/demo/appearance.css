@@ -1,51 +1,54 @@
-@media (min-width: 62rem) {
-   html[data-bank-demo] .app-shell {
+html[data-bank-demo] mb-app-root {
+   display: block;
+   container-type: inline-size;
+}
+
+@media (min-width: 36rem) {
+   html[data-bank-demo] body {
       display: grid;
-      grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
-      max-width: 94rem;
-      --shell-bottom-nav-height: 0px;
-      --shell-bottom-nav-inset: 0px;
-      background: var(--color-bg);
+      min-block-size: 100dvh;
+      place-items: center;
+      background: color-mix(in srgb, var(--color-bg, #f8fafc) 89%, #829ca9);
    }
-   html[data-bank-demo] .app-shell > .sidebar {
-      display: flex;
-      gap: 2rem;
-      padding: 2rem 1rem;
-      background: var(--color-surface);
+
+   html[data-bank-demo] mb-app-root {
+      --bank-screen-height: min(52.75rem, calc(100dvh - 2rem));
+      inline-size: 24.375rem;
+      block-size: var(--bank-screen-height);
+      overflow: auto;
+      contain: layout;
+      border-radius: 1.5rem;
+      background: var(--color-bg, #f8fafc);
+      outline: 1px solid var(--color-border, #d5dfeb);
+      box-shadow: 0 16px 48px rgb(22 44 62 / 12%);
    }
-   html[data-bank-demo] .app-shell .brand {
-      padding-inline: 0.5rem;
+
+   html[data-bank-demo] lib-portal-auth-widget {
+      display: flow-root;
+      min-height: var(--bank-screen-height);
    }
-   html[data-bank-demo] .sidebar .brand strong,
-   html[data-bank-demo] .sidebar .brand small {
-      display: block;
+
+   html[data-bank-demo] lib-portal-auth-widget .layout-slot--bare {
+      min-height: var(--bank-screen-height);
+      justify-content: center;
    }
-   html[data-bank-demo] .sidebar .service-menu a {
-      min-height: 44px;
-      padding: 0.65rem 0.85rem;
-      border-radius: 0.75rem;
+
+   html[data-bank-demo] .app-shell {
+      height: var(--bank-screen-height);
+      border-inline: 0;
+      box-shadow: none;
    }
-   html[data-bank-demo] .sidebar .service-menu a.active {
-      background: #dcefe9;
-      color: #174b4b;
+
+   html[data-bank-demo] .bon3-page {
+      min-height: calc(
+         var(--bank-screen-height) - var(--shell-bottom-clearance, 0px)
+      );
    }
-   html[data-bank-demo] .app-shell > .mobile-bottom-nav {
-      display: none;
-   }
-   html[data-bank-demo] .app-shell > .content {
-      min-width: 0;
-      --shell-bottom-clearance: 0px;
-   }
-   html[data-bank-demo] .content .bon3-page[data-page='dashboard'] {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-      align-items: start;
-      gap: 1.25rem;
-      padding: clamp(1.25rem, 2.5vw, 2.25rem);
-   }
-   html[data-bank-demo] .bon3-page lib-page-action-bar {
-      grid-column: 1/-1;
-   }
-   html[data-bank-demo] .bon3-page > .widget-board {
-      min-width: 0;
+
+   html[data-bank-demo]
+      .content
+      .bon3-page[data-page='dashboard']:not(.bon3-page--full-bleed) {
+      gap: clamp(16px, 4cqi, 22px);
+      padding: clamp(12px, 4cqi, 20px);
    }
 }
