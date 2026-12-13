@@ -6,6 +6,7 @@ import { persona } from '../../mocks/test/fixture.mjs';
 import { openBankDatabase } from '../../mocks/database.mjs';
 import { enrollClubMember } from '../../mocks/club.mjs';
 import {
+   expectDismissibleSuccessToast,
    expectPhoneLayout,
    revealWidgets,
    startBankFixture
@@ -131,6 +132,7 @@ test(
          .getByRole('button', { name: 'انتخاب سالن اختصاصی فرودگاه' })
          .click();
       await benefits.getByRole('button', { name: 'تأیید دریافت' }).click();
+      await expectDismissibleSuccessToast(vip);
       await expect(points).toHaveText('۳٬۴۰۰');
       await vip.reload();
       await revealWidgets(vip);

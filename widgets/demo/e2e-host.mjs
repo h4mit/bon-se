@@ -119,3 +119,16 @@ export async function revealWidgets(page) {
       await expect.poll(() => placeholders.count()).toBeLessThan(remaining);
    }
 }
+
+export async function expectDismissibleSuccessToast(page) {
+   const toast = page.locator('lib-toast bon3-alert[variant="success"]').last();
+   await expect(toast).toBeVisible();
+   const frame = await page.locator('mb-app-root').boundingBox();
+   const box = await toast.boundingBox();
+   expect(box.x - frame.x).toBeGreaterThanOrEqual(15);
+   expect(frame.x + frame.width - box.x - box.width).toBeGreaterThanOrEqual(15);
+   expect(box.y).toBeGreaterThanOrEqual(frame.y);
+   expect(box.y + box.height).toBeLessThanOrEqual(frame.y + frame.height);
+   await toast.getByRole('button', { name: 'بستن', exact: true }).click();
+   await expect(toast).toHaveCount(0);
+}
