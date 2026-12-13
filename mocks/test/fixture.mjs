@@ -11,9 +11,13 @@ export function persona(index = 1) {
    };
 }
 
-export async function fixture(t, filename = ':memory:') {
+export async function fixture(
+   t,
+   filename = ':memory:',
+   portalId = 'bon3-bank'
+) {
    const db = openBankDatabase(filename);
-   const handler = createBankHandler(db);
+   const handler = createBankHandler(db, portalId);
    const server = createServer(async (req, res) => {
       if (!(await handler(req, res))) {
          res.writeHead(404);
@@ -43,8 +47,8 @@ export async function fixture(t, filename = ':memory:') {
          },
          body: body === undefined ? undefined : JSON.stringify(body)
       });
-   const signup = async identity => {
-      const res = await call('auth/register', 'POST', identity);
+   const authenticate = async (path, identity) => {
+      const res = await call(path, 'POST', identity);
       const { csrfToken, user } = await res.json();
       const cookies = res.headers.getSetCookie();
       return {
@@ -55,5 +59,10 @@ export async function fixture(t, filename = ':memory:') {
          cookie: cookies.map(raw => raw.split(';')[0]).join('; ')
       };
    };
-   return { db, call, signup };
+   return {
+      db,
+      call,
+      signup: identity => authenticate('auth/register', identity),
+      login: identity => authenticate('auth/login', identity)
+   };
 }

@@ -1,5 +1,3 @@
-import { copy } from './copy.js';
-
 const eye =
    '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.2-7 10-7 10 7 10 7-3.2 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="m3 3 18 18"/></svg>';
 
@@ -14,16 +12,14 @@ function secret(key, text, isRegister) {
       ${policy ? `<small id="password-hint">${text.policy}</small>` : ''}`;
 }
 
-export function authView(locale, mode, canRegister) {
-   const text = copy[locale];
+export function authView(text, locale, mode, canRegister) {
    const registering = mode === 'register';
    const mark = locale === 'fa' ? 'Persian' : 'Latin';
    return `<div class="panel" dir="${locale === 'fa' ? 'rtl' : 'ltr'}" lang="${locale}">
-      <header class="identity">
+      <header class="identity ${text.mark ? 'branded' : ''}">
          <div class="brand" role="img" aria-label="${text.bank}">
             <img class="symbol" src="/logos/Bon3-Symbol.svg" alt="">
-            <img class="wordmark" src="/logos/Bon3-${mark}.svg" alt="">
-            <span>${text.bankLabel}</span>
+            ${text.mark ? `<strong class="monogram" dir="ltr">${text.mark}</strong><span>${text.bank}</span>` : `<img class="wordmark" src="/logos/Bon3-${mark}.svg" alt=""><span>${text.bankLabel}</span>`}
          </div><p>${text.motto}</p>
       </header>
       <section aria-labelledby="access-title">
@@ -65,4 +61,16 @@ export function canonicalPhone(value) {
       .replace(/[\s-]/g, '')
       .replace(/^(?:\+98|0098)/, '0');
    return /^09\d{9}$/.test(digits) ? digits : '';
+}
+
+export function togglePassword(button, root, text) {
+   const key = button.dataset.field;
+   const input = root.getElementById(key);
+   const reveal = input.type === 'password';
+   input.type = reveal ? 'text' : 'password';
+   button.classList.toggle('revealed', reveal);
+   button.setAttribute(
+      'aria-label',
+      (reveal ? text.hide : text.show) + ' · ' + text[key]
+   );
 }

@@ -5,7 +5,12 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { expect } from '@playwright/test';
-import { expectPhoneLayout, startTestBank, watchBrowser } from './e2e-host.mjs';
+import {
+   expectPhoneLayout,
+   revealWidgets,
+   startTestBank,
+   watchBrowser
+} from './e2e-host.mjs';
 
 const portal = '/bon3-bank/fa/';
 const authTag = 'b3w-bank-demo-auth';
@@ -29,19 +34,6 @@ async function register(page, phone, password) {
    await auth.locator('input[name=confirm]').fill(password);
    await auth.locator('button[type=submit]').click();
    await expect(page).toHaveURL(/\/fa\/dashboard$/);
-}
-
-async function revealWidgets(page) {
-   await page.locator('[data-page=dashboard] .widget-board').first().waitFor();
-   const placeholders = page.locator('.lazy-placeholder');
-   for (let index = 0; index < 8; index++) {
-      const remaining = await placeholders.evaluateAll(nodes => {
-         nodes[0]?.scrollIntoView({ block: 'center' });
-         return nodes.length;
-      });
-      if (!remaining) break;
-      await expect.poll(() => placeholders.count()).toBeLessThan(remaining);
-   }
 }
 
 test(

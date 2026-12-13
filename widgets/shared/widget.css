@@ -18,7 +18,7 @@ ul {
    container-type: inline-size;
    background: var(--bank-paper, #fff);
    border: 1px solid var(--bank-line, #dfe5e7);
-   border-radius: 20px;
+   border-radius: var(--bank-panel-radius, 20px);
    padding: clamp(16px, 5%, 26px);
 }
 h2 {
@@ -36,7 +36,7 @@ button {
 }
 button:focus-visible,
 input:focus-visible {
-   outline: 3px solid #197b7b;
+   outline: 3px solid var(--bank-primary, #197b7b);
    outline-offset: 3px;
 }
 button:disabled {
@@ -45,15 +45,15 @@ button:disabled {
 }
 .muted,
 small {
-   color: #536978;
+   color: var(--bank-muted, #536978);
    font-size: 0.85rem;
 }
 .notice {
    padding-block: 1rem;
-   color: #50636d;
+   color: var(--bank-muted, #50636d);
 }
 .retry {
-   color: #125c61;
+   color: var(--bank-primary, #125c61);
    border: 1px solid currentColor;
    background: transparent;
    padding-inline: 1em;

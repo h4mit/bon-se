@@ -5,7 +5,7 @@
    container-type: inline-size;
    padding: 0 0.75rem;
    box-sizing: border-box;
-   color: #172942;
+   color: var(--bank-ink, #172942);
    font-family: inherit;
 }
 *,
@@ -14,21 +14,21 @@
    box-sizing: border-box;
 }
 .panel {
-   border: 1px solid #d5dfeb;
+   border: 1px solid var(--bank-line, #d5dfeb);
    border-radius: 1.5rem;
    overflow: hidden;
-   background: white;
+   background: var(--bank-paper, white);
    box-shadow: 0 12px 40px rgb(18 43 78 / 9%);
 }
 .identity {
-   background: #102b53;
+   background: var(--bank-header, #102b53);
    color: #fff;
    padding: 1.3rem clamp(1.25rem, 5cqi, 2.45rem);
-   border-block-end: 0.25rem solid #729df5;
+   border-block-end: 0.25rem solid var(--bank-accent, #729df5);
 }
 .identity p {
    margin: 0.45rem 0 0;
-   color: #d3e2fa;
+   color: var(--bank-header-ink, #d3e2fa);
    font-size: 0.85rem;
 }
 .brand {
@@ -59,20 +59,20 @@ section {
 nav {
    display: flex;
    margin-block-end: 0.8rem;
-   background: #f0f4fa;
+   background: var(--bank-soft, #f0f4fa);
    padding: 0.2rem;
    border-radius: 0.75rem;
 }
 nav button {
    flex: 1;
    background: transparent;
-   color: #445a76;
+   color: var(--bank-muted, #445a76);
    border: 0;
    border-radius: 0.6rem;
 }
 nav [aria-current] {
-   color: #153869;
-   background: white;
+   color: var(--bank-primary, #153869);
+   background: var(--bank-paper, white);
    box-shadow: 0 1px 5px rgb(20 49 84 / 13%);
    font-weight: 700;
 }
@@ -82,7 +82,55 @@ h1 {
    line-height: 1.5;
 }
 .hint {
-   color: #50627a;
+   color: var(--bank-muted, #50627a);
    margin: 0.25rem 0 1.25rem;
    line-height: 1.7;
+}
+
+.identity.branded {
+   isolation: isolate;
+   position: relative;
+   padding: 1.75rem 1.25rem;
+   overflow: hidden;
+   color: var(--bank-header-ink);
+}
+.branded::before {
+   content: '';
+   position: absolute;
+   z-index: -1;
+   inset-block: -85%;
+   inset-inline-end: -34%;
+   inline-size: 95%;
+   transform: rotate(32deg);
+   border-radius: 45%;
+   background: repeating-radial-gradient(
+      ellipse at center,
+      transparent 0 7px,
+      currentColor 8px,
+      transparent 9px
+   );
+   opacity: 0.17;
+}
+.branded .brand {
+   flex-wrap: wrap;
+}
+.branded .symbol {
+   width: 2rem;
+   opacity: 0.85;
+}
+.branded .brand span {
+   flex-basis: 100%;
+   font-size: 0.96rem;
+}
+.monogram {
+   font:
+      650 clamp(2.1rem, 12cqi, 3.3rem)/1 system-ui,
+      sans-serif;
+   letter-spacing: -0.065em;
+}
+:host-context([data-bank-demo='bon3-onyx']) .monogram {
+   font:
+      400 2.8rem/1 Georgia,
+      serif;
+   letter-spacing: 0.12em;
 }

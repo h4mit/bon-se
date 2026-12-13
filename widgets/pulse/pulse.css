@@ -1,0 +1,104 @@
+.panel {
+   color: #182653;
+   background: #f4fbf9;
+   border-color: #d5e5e0;
+}
+.periods {
+   display: inline-flex;
+   gap: 0.18rem;
+   margin-block: 0.9rem 0.4rem;
+   border-radius: 0.8rem;
+   background: #dceae7;
+   padding: 0.18rem;
+}
+.periods button {
+   color: #334e4b;
+   border: 0;
+   border-radius: 0.65rem;
+   background: transparent;
+   padding-inline: 0.85rem;
+}
+.periods [aria-pressed='true'] {
+   color: #fff;
+   background: #3047a0;
+}
+.metric {
+   font-size: clamp(1.5rem, 9cqi, 2.35rem);
+   font-weight: 750;
+}
+.metric small,
+.range {
+   color: #4a6268;
+   font-size: 0.85rem;
+}
+.graph {
+   list-style: none;
+   display: grid;
+   grid-template-columns: repeat(7, minmax(0, 1fr));
+   gap: 0.4rem;
+   margin: 1rem 0 0.2rem;
+   padding: 0;
+}
+.graph li {
+   text-align: center;
+   font-variant-numeric: tabular-nums;
+   color: #405555;
+   font-size: 0.76rem;
+}
+.column {
+   display: flex;
+   align-items: flex-end;
+   height: 4rem;
+   padding-inline: 17%;
+   border-block-end: 1px solid #8eafa5;
+   background: repeating-linear-gradient(
+      to top,
+      transparent 0 19px,
+      #e2efea 19px 20px
+   );
+}
+.column i {
+   display: block;
+   inline-size: 100%;
+   border-radius: 0.3rem 0.3rem 0 0;
+   background: #2d8075;
+}
+details {
+   margin-block-start: 0.55rem;
+   border-block-start: 1px solid #c6d8d1;
+}
+summary {
+   display: list-item;
+   cursor: pointer;
+   color: #273a89;
+   font-weight: 650;
+   min-block-size: 44px;
+   padding-block-start: 0.8rem;
+}
+summary:focus-visible {
+   outline: 3px solid #293c9c;
+   outline-offset: 2px;
+}
+dl {
+   margin: 0.3rem 0 0;
+}
+dl div {
+   display: flex;
+   align-items: baseline;
+   justify-content: space-between;
+   gap: 0.4rem;
+   margin-block: 0.45rem;
+}
+dt,
+dd {
+   margin: 0;
+   font-size: 0.9rem;
+}
+.sr-only {
+   position: absolute;
+   width: 1px;
+   height: 1px;
+   overflow: hidden;
+   clip-path: inset(50%);
+   white-space: nowrap;
+}

@@ -1,112 +1,72 @@
 import { readBankSession } from '../../mocks/bank.mjs';
 import { respond } from '../../mocks/http.mjs';
-import { pages, portalId, portalMenus } from './catalog.mjs';
+import { demoGateway } from './gateway.mjs';
+import { portalMenus } from './portals.mjs';
 import { authConfig, portalConfig, renderPage } from './portal-config.mjs';
 
 const gatewayPath = '/api/bon3-bank-demo/1/';
-const readOwners = new Map([
-   ['accounts', 'accounts'],
-   ['transactions', 'activity'],
-   ['spending', 'spending'],
-   ['cards', 'cards'],
-   ['profile', 'profile']
-]);
+const unauthorized = res => respond(res, 401, { error: 'unauthenticated' });
 
-function widgetFor(method, route) {
-   if (method === 'GET') return readOwners.get(route);
-   if (method === 'PATCH' && /^cards\/[\w-]+$/.test(route)) return 'cards';
-   if (method === 'POST' && route === 'sign-out') return 'profile';
-   return undefined;
-}
-
-async function forward(bank, req, res, route) {
-   const original = req.url;
-   try {
-      req.url = '/demo-api/' + route;
-      await bank(req, res);
-   } finally {
-      req.url = original;
-   }
-}
-
-export function portalApi(db, bank, releases) {
-   async function gateway(req, res, route) {
-      const widget = req.headers['x-bon3-widget'];
-      const owner = widgetFor(req.method, route);
-      const release = owner && releases[owner];
-      if (!release || widget !== release.widgetId) {
-         return respond(res, 403, { error: 'widget_access_denied' });
-      }
-      if (route === 'profile') {
-         const { user } = readBankSession(db, req);
-         return user
-            ? respond(res, 200, {
-                 name: user.name,
-                 phone: user.phone.slice(0, 4) + '••••' + user.phone.slice(-3)
-              })
-            : respond(res, 401, { error: 'unauthenticated' });
-      }
-      return forward(
-         bank,
-         req,
-         res,
-         route === 'sign-out' ? 'auth/logout' : route
-      );
-   }
+export function portalApi(db, bank, releases, portal) {
+   const gateway = demoGateway(db, bank, releases, portal);
    return async (req, res, path) => {
       const get = req.method === 'GET';
       if (path.startsWith(gatewayPath))
          return gateway(req, res, path.slice(gatewayPath.length));
       if (path === '/api/portal/domain-context' && get)
-         return respond(res, 200, { portalName: portalId, locale: 'fa' });
-      if (path === '/api/portal/bon3-bank/service-category' && get) {
-         return readBankSession(db, req).user
-            ? respond(res, 200, [])
-            : respond(res, 401, { error: 'unauthenticated' });
-      }
+         return respond(res, 200, { portalName: portal.id, locale: 'fa' });
+      const session = () => readBankSession(db, req, portal.id).user;
+      if (path === '/api/portal/' + portal.id + '/service-category' && get)
+         return session() ? respond(res, 200, []) : unauthorized(res);
       if (path === '/api/auth/portal/me' && get) {
-         const { user } = readBankSession(db, req);
+         const user = session();
          return user
             ? respond(res, 200, {
-                 portalName: portalId,
+                 portalName: portal.id,
                  phone: user.phone,
-                 roles: ['customer'],
+                 roles: portal.registration
+                    ? ['customer']
+                    : ['customer', 'vip'],
                  kyc_level: 'registered',
                  permissions: {},
                  attributes: { name: user.name }
               })
-            : respond(res, 401, { error: 'unauthenticated' });
+            : unauthorized(res);
       }
-      if (path === '/api/auth/portal/refresh')
-         return respond(res, 401, { error: 'unauthenticated' });
+      if (path === '/api/auth/portal/refresh') return unauthorized(res);
       if (
          ['/api/auth/logout', '/api/auth/portal/logout'].includes(path) &&
          req.method === 'POST'
-      )
-         return forward(bank, req, res, 'auth/logout');
+      ) {
+         req.url = '/demo-api/auth/logout';
+         return bank(req, res);
+      }
       if (path === '/api/auth/portal/theme' && get)
          return respond(res, 200, null);
-      const match = path.match(/^\/api\/(fa|en)\/bon3-bank\/(.+)$/);
-      if (!get || !match) return respond(res, 404, { error: 'not_found' });
-      const [, lang, endpoint] = match;
-      const channel = req.headers['x-bon3-channel'];
-      if (endpoint === 'context')
+      const match = path.match(/^\/api\/(fa|en)\/([a-z0-9-]+)\/(.+)$/);
+      if (!get || !match || match[2] !== portal.id)
+         return respond(res, 404, { error: 'not_found' });
+      const [, lang, , endpoint] = match;
+      if (endpoint === 'context') {
+         const channel = req.headers['x-bon3-channel'];
          return respond(res, 200, {
-            portalName: portalId,
+            portalName: portal.id,
             locale: lang,
             authenticationRequired: true,
             channel: ['android', 'ios', 'pwa'].includes(channel)
                ? channel
                : 'web'
          });
+      }
       if (endpoint === 'auth-config')
-         return respond(res, 200, authConfig(lang, releases.auth));
-      if (endpoint === 'config') return respond(res, 200, portalConfig(lang));
-      if (!readBankSession(db, req).user)
-         return respond(res, 401, { error: 'unauthenticated' });
-      if (endpoint === 'menus') return respond(res, 200, portalMenus(lang));
-      const page = pages.find(
-         candidate => endpoint === 'pages/' + candidate.key + '/rendered'
+         return respond(res, 200, authConfig(portal, lang, releases.auth));
+      if (endpoint === 'config')
+         return respond(res, 200, portalConfig(portal, lang));
+      if (!session()) return unauthorized(res);
+      if (endpoint === 'menus')
+         return respond(res, 200, portalMenus(portal, lang));
+      const page = portal.pages.find(
+         item => endpoint === 'pages/' + item.key + '/rendered'
       );
       return page
          ? respond(res, 200, renderPage(page, releases, lang))

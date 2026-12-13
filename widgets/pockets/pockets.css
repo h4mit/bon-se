@@ -1,0 +1,129 @@
+.panel {
+   position: relative;
+   isolation: isolate;
+   overflow: hidden;
+   color: #fff;
+   border: 0;
+   background: linear-gradient(145deg, #243d9b, #172860 80%);
+}
+.panel::before {
+   content: '';
+   position: absolute;
+   z-index: -1;
+   inset-block-start: -3rem;
+   inset-inline-end: -3rem;
+   width: 13rem;
+   height: 13rem;
+   border-radius: 50%;
+   background: repeating-radial-gradient(
+      circle,
+      transparent 0 13px,
+      #b5f1e137 13px 14px,
+      transparent 14px 18px
+   );
+   mask-image: linear-gradient(165deg, black 5%, transparent 75%);
+}
+.chooser {
+   display: flex;
+   align-items: center;
+   gap: 0.6rem;
+   margin-block: 1.15rem 0.35rem;
+   color: #deebff;
+   font-size: 0.875rem;
+}
+select {
+   min-height: 44px;
+   max-width: 80%;
+   background: #283e83;
+   border: 1px solid #96adf3;
+   border-radius: 0.75rem;
+   color: white;
+   padding-inline: 0.8rem;
+   font: inherit;
+}
+.saved {
+   font-size: clamp(1.65rem, 10cqi, 2.65rem);
+   font-weight: 750;
+   line-height: 1.45;
+}
+.saved small,
+.track-label,
+.notice {
+   color: #dce8ff;
+}
+.track-label {
+   display: flex;
+   flex-wrap: wrap;
+   justify-content: space-between;
+   gap: 0.25rem 0.6rem;
+   font-size: 0.84rem;
+}
+.track-label strong {
+   color: #a4f3d8;
+}
+progress {
+   display: block;
+   inline-size: 100%;
+   height: 0.45rem;
+   margin-block: 0.45rem 1.3rem;
+   appearance: none;
+   border: none;
+   background: #495c94;
+   color: #93f1d1;
+   border-radius: 0.5rem;
+   overflow: hidden;
+}
+progress::-webkit-progress-bar {
+   background: #495c94;
+}
+progress::-moz-progress-bar {
+   background: #93f1d1;
+}
+progress::-webkit-progress-value {
+   background: #93f1d1;
+}
+form label {
+   display: block;
+   font-size: 0.83rem;
+   color: #e3ecff;
+}
+.entry {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 0.45rem;
+   margin-block-start: 0.38rem;
+}
+input {
+   flex: 1 1 6rem;
+   inline-size: 0;
+   min-inline-size: 5rem;
+   min-height: 44px;
+   padding-inline: 0.65rem;
+   border-radius: 0.7rem;
+   border: 1px solid #879bd3;
+   background: #102354;
+   color: white;
+}
+button {
+   border: 0;
+   border-radius: 0.7rem;
+   background: #a3f4d9;
+   color: #112f33;
+   padding-inline: 0.9rem;
+   font-weight: 650;
+}
+:focus-visible {
+   outline: 3px solid #deff89;
+   outline-offset: 2px;
+}
+.feedback,
+.complete {
+   font-size: 0.86rem;
+   color: #d1f8e8;
+}
+.feedback:not(:empty) {
+   margin-block-start: 0.75rem;
+}
+.retry {
+   color: white;
+}

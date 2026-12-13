@@ -2,21 +2,21 @@ dl {
    display: grid;
    grid-template-columns: max-content 1fr;
    gap: 1rem 2rem;
-   border-block: 1px solid #dfe5e7;
+   border-block: 1px solid var(--bank-line, #dfe5e7);
    padding-block: 1.5rem;
    margin-block: 1.25rem;
 }
 dt {
-   color: #526372;
+   color: var(--bank-muted, #526372);
 }
 dd {
    margin: 0;
    font-weight: 650;
 }
 button {
-   border: 1px solid #a93c49;
-   background: white;
-   color: #832333;
+   border: 1px solid var(--bank-error, #a93c49);
+   background: var(--bank-paper, white);
+   color: var(--bank-error, #832333);
    border-radius: 12px;
    padding: 0.5rem 1.25rem;
 }

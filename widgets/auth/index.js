@@ -1,11 +1,12 @@
 import panelCss from './auth.css';
 import formCss from './fields.css';
-import { copy } from './copy.js';
-import { authView } from './view.js';
+import { authCopy } from './brands.js';
+import { authView, togglePassword } from './view.js';
 import { authenticate, readCredentials } from './submit.js';
 
 class BankDemoAuth extends HTMLElement {
    #locale = 'fa';
+   #portalName;
    #mode = 'login';
    #register = true;
    #route;
@@ -24,7 +25,8 @@ class BankDemoAuth extends HTMLElement {
 
    set widgetContext(context) {
       const locale = context?.locale === 'en' ? 'en' : 'fa';
-      if (this.#locale !== locale) {
+      if (this.#locale !== locale || this.#portalName !== context?.portalName) {
+         this.#portalName = context?.portalName;
          this.#locale = locale;
          this.#draw();
       }
@@ -59,8 +61,14 @@ class BankDemoAuth extends HTMLElement {
       this.#pending?.abort();
       this.#pending = undefined;
       this.setAttribute('role', 'group');
-      this.setAttribute('aria-label', copy[this.#locale].bank);
-      this.#dom.innerHTML = authView(this.#locale, this.#mode, this.#register);
+      const text = authCopy(this.#locale, this.#portalName);
+      this.setAttribute('aria-label', text.bank);
+      this.#dom.innerHTML = authView(
+         text,
+         this.#locale,
+         this.#mode,
+         this.#register
+      );
       const style = document.createElement('style');
       style.textContent = panelCss + formCss;
       this.#dom.prepend(style);
@@ -84,16 +92,11 @@ class BankDemoAuth extends HTMLElement {
          }
          this.#emit('widget-route-change', { route: '/' + mode });
       }
-      const key = button.dataset.field;
-      if (key) {
-         const input = this.#dom.getElementById(key);
-         const show = input.type === 'password';
-         input.type = show ? 'text' : 'password';
-         button.classList.toggle('revealed', show);
-         const text = copy[this.#locale];
-         button.setAttribute(
-            'aria-label',
-            (show ? text.hide : text.show) + ' · ' + text[key]
+      if (button.dataset.field) {
+         togglePassword(
+            button,
+            this.#dom,
+            authCopy(this.#locale, this.#portalName)
          );
       }
    }
@@ -102,7 +105,7 @@ class BankDemoAuth extends HTMLElement {
       event.preventDefault();
       if (this.#pending) return;
       const form = event.target;
-      const text = copy[this.#locale];
+      const text = authCopy(this.#locale, this.#portalName);
       const registering = this.#mode === 'register';
       const payload = readCredentials(form, registering, text);
       if (!payload) return;

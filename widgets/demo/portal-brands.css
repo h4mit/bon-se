@@ -1,0 +1,47 @@
+html:is([data-bank-demo='bon3-neo'], [data-bank-demo='bon3-onyx']) body {
+   --color-bg: var(--bank-bg);
+   --page-bg: var(--bank-bg);
+   --color-surface: var(--bank-paper);
+   --color-text: var(--bank-ink);
+   --color-border: var(--bank-line);
+   --color-muted: var(--bank-muted);
+   --color-primary: var(--bank-primary);
+   --b3-primary: var(--bank-primary);
+   --b3-surface: var(--bank-paper);
+   --b3-fg: var(--bank-ink);
+   --b3-border: var(--bank-line);
+   --b3-muted: var(--bank-muted);
+   --bank-soft: color-mix(in srgb, var(--bank-primary) 9%, var(--bank-paper));
+   --bank-panel-radius: 1.1rem;
+   color: var(--bank-ink);
+   background-color: var(--bank-bg);
+}
+html[data-bank-demo='bon3-neo'] body {
+   --bank-action-ink: white;
+   --bank-positive: #157454;
+   --bank-error: #a22142;
+   --bank-header: linear-gradient(120deg, #253abb, #254ac9 70%, #3356d0);
+   --bank-header-ink: white;
+}
+html[data-bank-demo='bon3-onyx'] body {
+   color-scheme: dark;
+   --bank-action-ink: #1c1911;
+   --bank-positive: #addec1;
+   --bank-error: #ffabac;
+   --bank-header: linear-gradient(135deg, #383123, #141411 55%, #25231b);
+   --bank-header-ink: #f3da9d;
+   --bank-panel-radius: 0.85rem;
+}
+html[data-bank-demo='bon3-onyx'] .brand-logo,
+html[data-bank-demo='bon3-onyx'] .mobile-bottom-nav img {
+   filter: brightness(0) saturate(100%) invert(81%) sepia(32%) saturate(552%)
+      hue-rotate(352deg);
+}
+@media (min-width: 36rem) {
+   html[data-bank-demo='bon3-neo'] body {
+      background: radial-gradient(ellipse at 50% 20%, #f5fbff, #e2ecf0 80%);
+   }
+   html[data-bank-demo='bon3-onyx'] body {
+      background: radial-gradient(ellipse at 50% 32%, #312d24, #121311 72%);
+   }
+}

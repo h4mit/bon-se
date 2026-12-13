@@ -9,7 +9,7 @@
 .tabs {
    display: inline-flex;
    flex-wrap: wrap;
-   background: #f0f3f5;
+   background: var(--bank-soft, #f0f3f5);
    padding: 3px;
    border-radius: 12px;
 }
@@ -18,17 +18,17 @@
    border-radius: 10px;
    padding-inline: 0.9rem;
    background: transparent;
-   color: #435966;
+   color: var(--bank-muted, #435966);
 }
 .tabs button[aria-pressed='true'] {
-   color: #122e36;
-   background: #fff;
+   color: var(--bank-ink, #122e36);
+   background: var(--bank-paper, #fff);
    box-shadow: 0 1px 5px #102f3419;
    font-weight: 700;
 }
 .search {
-   border: 1px solid #d5dee0;
-   color: #62727f;
+   border: 1px solid var(--bank-line, #d5dee0);
+   color: var(--bank-muted, #62727f);
    display: flex;
    align-items: center;
    gap: 7px;
@@ -62,7 +62,7 @@ li {
    display: flex;
    align-items: center;
    gap: 0.7rem;
-   border-block-end: 1px solid #e7ecec;
+   border-block-end: 1px solid var(--bank-line, #e7ecec);
    padding-block: 0.9rem;
 }
 li:last-child {
@@ -75,12 +75,12 @@ li:last-child {
    width: 38px;
    height: 38px;
    border-radius: 12px;
-   background: #edf1f8;
-   color: #354c7a;
+   background: var(--bank-soft, #edf1f8);
+   color: var(--bank-primary, #354c7a);
 }
 .direction.credit {
-   background: #e2f4ec;
-   color: #176345;
+   background: var(--bank-soft, #e2f4ec);
+   color: var(--bank-positive, #176345);
 }
 .direction svg {
    width: 20px;
@@ -107,7 +107,7 @@ li:last-child {
    font-weight: 400;
 }
 .amount.positive {
-   color: #176345;
+   color: var(--bank-positive, #176345);
 }
 @container (max-width: 440px) {
    .search {

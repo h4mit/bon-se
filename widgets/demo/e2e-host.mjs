@@ -8,7 +8,12 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
 export async function startTestBank(t) {
+   return (await startBankFixture(t)).origin;
+}
+
+export async function startBankFixture(t) {
    const directory = await mkdtemp(join(tmpdir(), 'bon3-bank-e2e-'));
+   const database = join(directory, 'bank.sqlite');
    const script = fileURLToPath(new URL('./server.mjs', import.meta.url));
    const child = spawn(process.execPath, [script], {
       env: {
@@ -17,7 +22,7 @@ export async function startTestBank(t) {
          BANK_DEMO_CERT: '',
          BANK_DEMO_KEY: '',
          BANK_DEMO_PORT: '0',
-         BANK_DEMO_DB: join(directory, 'bank.sqlite')
+         BANK_DEMO_DB: database
       },
       stdio: ['ignore', 'pipe', 'pipe']
    });
@@ -36,7 +41,7 @@ export async function startTestBank(t) {
    try {
       for await (const line of lines) {
          const origin = line.match(/http:\/\/bank\.localhost:\d+/);
-         if (origin) return origin[0];
+         if (origin) return { origin: origin[0], database };
       }
       throw new Error(
          'Demo server stopped before reporting its port. ' + diagnostics
@@ -99,5 +104,18 @@ export async function expectPhoneLayout(page, width, dashboard = false) {
       const inset = box.y + box.height - (bar.y + bar.height);
       expect(inset).toBeGreaterThanOrEqual(0);
       expect(inset).toBeLessThanOrEqual(32);
+   }
+}
+
+export async function revealWidgets(page) {
+   await page.locator('[data-page=dashboard] .widget-board').first().waitFor();
+   const placeholders = page.locator('.lazy-placeholder');
+   for (let index = 0; index < 8; index++) {
+      const remaining = await placeholders.evaluateAll(nodes => {
+         nodes[0]?.scrollIntoView({ block: 'center' });
+         return nodes.length;
+      });
+      if (!remaining) break;
+      await expect.poll(() => placeholders.count()).toBeLessThan(remaining);
    }
 }

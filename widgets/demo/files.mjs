@@ -26,7 +26,7 @@ const mime = {
    '.ico': 'image/x-icon'
 };
 
-export async function serveFile(req, res, path, releases) {
+export async function serveFile(req, res, path, releases, portal) {
    let dir = shellDir;
    let name = path.slice(1);
    if (path.startsWith('/bank-widgets/')) {
@@ -35,8 +35,10 @@ export async function serveFile(req, res, path, releases) {
       dir = widgetDir;
       name = path.slice('/bank-widgets/'.length);
    } else if (
-      ['/bank-appearance.css', '/ngsw.json', '/index.html'].includes(path)
+      ['/ngsw.json', '/index.html', '/manifest.webmanifest'].includes(path)
    ) {
+      dir = resolve(widgetDir, portal.id);
+   } else if (path === '/bank-appearance.css') {
       dir = widgetDir;
    } else if (path.startsWith('/bank-icons/')) {
       dir = icons;
@@ -44,8 +46,11 @@ export async function serveFile(req, res, path, releases) {
    } else if (path.startsWith('/logos/')) {
       dir = logos;
       name = path.slice('/logos/'.length);
-   } else if (/^\/bon3-bank\/(fa|en)(?:\/[\w/-]*)?$/.test(path)) {
-      dir = widgetDir;
+   } else if (
+      path.startsWith('/' + portal.id + '/') &&
+      /^\/(fa|en)(?:\/[\w/-]*)?$/.test(path.slice(portal.id.length + 1))
+   ) {
+      dir = resolve(widgetDir, portal.id);
       name = 'index.html';
    }
    if (

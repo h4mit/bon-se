@@ -1,18 +1,12 @@
-import {
-   createHash,
-   randomBytes,
-   randomUUID,
-   scrypt,
-   timingSafeEqual
-} from 'node:crypto';
+import { randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { inTransaction } from './database.mjs';
 import { ApiError } from './http.mjs';
 import { seedHoldings } from './ledger.mjs';
+import { isClubMember } from './club.mjs';
+import { startSession } from './sessions.mjs';
 
 const derive = promisify(scrypt);
-const cookieName = 'bon3_bank_demo';
-const lifetime = 8 * 60 * 60;
 
 function credentials(body) {
    const phone =
@@ -34,64 +28,8 @@ function credentials(body) {
    return { phone, password: body.password };
 }
 
-function sessionHash(req) {
-   const token = (req.headers.cookie ?? '')
-      .split(';')
-      .map(part => part.trim())
-      .find(part => part.startsWith(cookieName + '='))
-      ?.slice(cookieName.length + 1);
-   return typeof token === 'string' && /^[a-zA-Z0-9_-]{43}$/.test(token)
-      ? digest(token)
-      : '';
-}
-
-function digest(value) {
-   return createHash('sha256').update(value).digest('hex');
-}
-
-function sessionCookies(req, token, csrfToken, age) {
-   const secure = req.socket.encrypted ? '; Secure' : '';
-   const scope = `Path=/; SameSite=Strict; Max-Age=${age}${secure}`;
-   return [
-      `${cookieName}=${token}; HttpOnly; ${scope}`,
-      `b3_csrf=${csrfToken}; ${scope}`
-   ];
-}
-
-export function sessionFor(db, req) {
-   const user = db
-      .prepare(
-         `
-      SELECT u.id, u.phone, u.name, s.csrf AS csrfToken FROM users u
-      JOIN sessions s ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires > ?
-   `
-      )
-      .get(sessionHash(req), Date.now());
-   if (!user) return { user: null, csrfToken: null };
-   const { csrfToken, ...identity } = user;
-   return { user: identity, csrfToken };
-}
-
-function startSession(db, req, user) {
-   db.prepare('DELETE FROM sessions WHERE token_hash = ? OR expires <= ?').run(
-      sessionHash(req),
-      Date.now()
-   );
-   const token = randomBytes(32).toString('base64url');
-   const csrfToken = randomBytes(24).toString('base64url');
-   db.prepare('INSERT INTO sessions VALUES (?, ?, ?, ?)').run(
-      digest(token),
-      user.id,
-      csrfToken,
-      Date.now() + lifetime * 1000
-   );
-   return {
-      cookies: sessionCookies(req, token, csrfToken, lifetime),
-      body: { user, csrfToken }
-   };
-}
-
-export async function register(db, req, body) {
+export async function register(db, req, body, portalId = 'bon3-bank') {
+   if (portalId === 'bon3-onyx') throw new ApiError(403, 'membership_required');
    const { phone, password } = credentials(body);
    const name = typeof body.name === 'string' ? body.name.trim() : '';
    if (name.length < 2 || name.length > 80)
@@ -107,23 +45,20 @@ export async function register(db, req, body) {
          .run(user.id, phone, name, salt, key);
       if (!insert.changes) throw new ApiError(409, 'phone_registered');
       seedHoldings(db, user.id);
-      return startSession(db, req, user);
+      return startSession(db, req, user, portalId);
    });
 }
 
-export async function login(db, req, body) {
+export async function login(db, req, body, portalId = 'bon3-bank') {
    const { phone, password } = credentials(body);
    const record = db.prepare('SELECT * FROM users WHERE phone = ?').get(phone);
    const derived = await derive(password, record?.salt ?? Buffer.alloc(16), 64);
    if (!record || !timingSafeEqual(derived, record.digest))
       throw new ApiError(401, 'invalid_credentials');
    const { id, name } = record;
-   return inTransaction(db, () => startSession(db, req, { id, phone, name }));
-}
-
-export function endSession(db, req) {
-   db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(
-      sessionHash(req)
-   );
-   return sessionCookies(req, '', '', 0);
+   return inTransaction(db, () => {
+      if (portalId === 'bon3-onyx' && !isClubMember(db, id))
+         throw new ApiError(403, 'membership_required');
+      return startSession(db, req, { id, phone, name }, portalId);
+   });
 }

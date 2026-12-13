@@ -6,8 +6,9 @@
       "build": "cd .. && pnpm exec nx build portal-shell --configuration=production --output-path=dist/bon3-bank/shell && node widgets/demo/build.mjs",
       "start": "node demo/server.mjs",
       "test": "node --test ../mocks/test/*.test.mjs auth/fields.test.mjs",
-      "test:e2e": "node --test demo/bank.e2e.mjs",
-      "build:managed-auth": "node auth/build-portal-release.mjs"
+      "test:e2e": "node --test demo/bank.e2e.mjs demo/portals.e2e.mjs",
+      "build:managed-auth": "node auth/build-portal-release.mjs",
+      "provision:managed": "node demo/manage/provision.mjs"
    },
    "engines": {
       "node": ">=22.23.0"

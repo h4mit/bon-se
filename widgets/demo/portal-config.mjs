@@ -1,11 +1,23 @@
-import { portalId } from './catalog.mjs';
-
-export function portalConfig(locale) {
-   const displayName = locale === 'fa' ? 'بن سه بانک' : 'Bon3 Bank';
+export function portalConfig(portal, locale) {
+   const displayName = portal.names[locale];
+   const { primary, accent, bg, surface, ink, muted, line } = portal.colors;
+   const tokens =
+      portal.id === 'bon3-bank'
+         ? {}
+         : {
+              '--color-primary': primary,
+              '--color-primary-500': primary,
+              '--color-accent': accent,
+              '--color-bg': bg,
+              '--color-surface': surface,
+              '--color-text': ink,
+              '--color-muted': muted,
+              '--color-border': line
+           };
    return {
-      tenantId: portalId,
+      tenantId: portal.id,
       locale,
-      theme: 'light',
+      theme: portal.theme,
       supportedLanguages: ['fa', 'en'],
       channels: ['web', 'pwa', 'android', 'ios'],
       kycChecks: [],
@@ -20,29 +32,26 @@ export function portalConfig(locale) {
          displayName,
          shortName: displayName,
          seoTitle: displayName,
-         slogan:
-            locale === 'fa'
-               ? 'سرعت، پایداری، یکپارچگی'
-               : 'Speed, Stability, Integration',
+         slogan: portal.slogans[locale],
          logoUrls: { sidebar: '/api/assets/bon3-bank-symbol.svg' },
          indexable: false,
-         defaultTheme: 'light',
-         supportedThemes: ['light'],
-         themeTokens: {},
-         themes: [{ name: 'light', tokens: {} }]
+         defaultTheme: portal.theme,
+         supportedThemes: [portal.theme],
+         themeTokens: tokens,
+         themes: [{ name: portal.theme, tokens }]
       }
    };
 }
 
-export function authConfig(locale, widget) {
+export function authConfig(portal, locale, widget) {
    return {
-      portalName: portalId,
+      portalName: portal.id,
       locale,
-      displayName: portalConfig(locale).branding.displayName,
+      displayName: portal.names[locale],
       authenticationRequired: true,
       introEnabled: false,
       loginEnabled: true,
-      registrationEnabled: true,
+      registrationEnabled: portal.registration,
       otpEnabled: false,
       passwordResetEnabled: false,
       widget
