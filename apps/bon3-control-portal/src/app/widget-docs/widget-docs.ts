@@ -1,68 +1,39 @@
 import {
-   afterNextRender,
+   ChangeDetectionStrategy,
    Component,
-   inject,
-   OnDestroy,
-   ChangeDetectionStrategy
+   computed,
+   inject
 } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
-
-declare global {
-   interface Window {
-      Redoc?: {
-         init(specUrl: string, options: object, element: HTMLElement): void;
-      };
-   }
-}
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { LocalizationService } from '@bon3/core';
+import { ControlAuthService } from '../auth/services/control-auth.service';
+import { ShellIcon } from '../control-shell/components/shell-icon/shell-icon';
+import { ApiReference } from './api-reference';
+import { WidgetExamples } from './widget-examples';
 
 @Component({
    selector: 'mcp-widget-docs',
+   imports: [ApiReference, RouterLink, ShellIcon, WidgetExamples],
    templateUrl: './widget-docs.html',
-   changeDetection: ChangeDetectionStrategy.OnPush,
-   styleUrl: './widget-docs.scss'
+   styleUrl: './widget-docs.scss',
+   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class WidgetDocs implements OnDestroy {
-   private readonly doc = inject(DOCUMENT);
-   private script: HTMLScriptElement | null = null;
-
-   constructor() {
-      afterNextRender(() => this.boot());
-   }
-
-   private boot(): void {
-      if (window.Redoc) {
-         this.init();
-      } else {
-         const s = this.doc.createElement('script');
-         s.src = '/vendor/redoc/redoc.standalone.js';
-         s.onload = () => this.init();
-         this.script = s;
-         this.doc.head.appendChild(s);
-      }
-   }
-
-   private init(): void {
-      const el = this.doc.getElementById('widget-redoc');
-      if (el && window.Redoc) {
-         window.Redoc.init(
-            '/widget-api.json',
-            {
-               theme: {
-                  colors: { primary: { main: '#2f4264' } },
-                  typography: { fontFamily: 'inherit', fontSize: '14px' },
-                  sidebar: { backgroundColor: '#f3f6fb', width: '260px' },
-                  rightPanel: { backgroundColor: '#0f1c34' }
-               },
-               hideDownloadButton: false,
-               noAutoAuth: true,
-               scrollYOffset: 0
-            },
-            el
-         );
-      }
-   }
-
-   ngOnDestroy(): void {
-      this.script?.remove();
-   }
+export class WidgetDocs {
+   protected readonly i18n = inject(LocalizationService);
+   private readonly auth = inject(ControlAuthService);
+   private readonly route = inject(ActivatedRoute);
+   private readonly fragment = toSignal(this.route.fragment, {
+      initialValue: this.route.snapshot.fragment
+   });
+   protected readonly reference = computed(() => {
+      const hash = this.fragment();
+      return !!hash && hash !== 'guide';
+   });
+   protected readonly canPublish = computed(() =>
+      this.auth.hasPermission('widgets.write')
+   );
+   protected readonly canSeeRegistry = computed(() =>
+      this.auth.hasPermission('admin.manage')
+   );
 }

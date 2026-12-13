@@ -1250,6 +1250,114 @@
         <source>تجربهٔ رستوران</source>
         <target state="translated">Dining</target>
       </trans-unit>
+      <trans-unit id="control.docs.guide_tab" datatype="html">
+        <source>راهنمای شروع</source>
+        <target state="translated">Getting started</target>
+      </trans-unit>
+      <trans-unit id="control.docs.reference_tab" datatype="html">
+        <source>مرجع API</source>
+        <target state="translated">API reference</target>
+      </trans-unit>
+      <trans-unit id="control.docs.download" datatype="html">
+        <source>دریافت OpenAPI</source>
+        <target state="translated">Download OpenAPI</target>
+      </trans-unit>
+      <trans-unit id="control.docs.copy_code" datatype="html">
+        <source>کپی کد</source>
+        <target state="translated">Copy code</target>
+      </trans-unit>
+      <trans-unit id="control.docs.copied" datatype="html">
+        <source>کپی شد</source>
+        <target state="translated">Copied</target>
+      </trans-unit>
+      <trans-unit id="control.docs.copy_failed" datatype="html">
+        <source>کد را انتخاب و کپی کنید.</source>
+        <target state="translated">Select the code and copy it.</target>
+      </trans-unit>
+      <trans-unit id="control.docs.reference_title" datatype="html">
+        <source>مرجع API ویجت‌ها</source>
+        <target state="translated">Widget API reference</target>
+      </trans-unit>
+      <trans-unit id="control.docs.reference_error" datatype="html">
+        <source>مرجع API بارگذاری نشد.</source>
+        <target state="translated">The API reference could not be loaded.</target>
+      </trans-unit>
+      <trans-unit id="control.docs.search_reference" datatype="html">
+        <source>جست‌وجو در مرجع API</source>
+        <target state="translated">Search the API reference</target>
+      </trans-unit>
+      <trans-unit id="control.docs.intro" datatype="html">
+        <source>از ساخت یک Web Component تا انتشار در پورتال و فراخوانی سرویس‌های بانکی.</source>
+        <target state="translated">Build a Web Component, publish it to a portal and call banking services.</target>
+      </trans-unit>
+      <trans-unit id="control.docs.publish_page_help" datatype="html">
+        <source>در صفحه‌ساز، ویجت را به صفحه اضافه کنید و صفحه را منتشر کنید.</source>
+        <target state="translated">Add the widget to a page in the page builder, then publish the page.</target>
+      </trans-unit>
+      <trans-unit id="control.docs.samples_title" datatype="html">
+        <source>نمونه‌کد</source>
+        <target state="translated">Code samples</target>
+      </trans-unit>
+      <trans-unit id="control.docs.steps_title" datatype="html">
+        <source>مراحل انتشار ویجت</source>
+        <target state="translated">Widget publishing steps</target>
+      </trans-unit>
+      <trans-unit id="control.docs.build_label" datatype="html">
+        <source>ساخت</source>
+        <target state="translated">Build</target>
+      </trans-unit>
+      <trans-unit id="control.docs.release_label" datatype="html">
+        <source>ثبت نسخه</source>
+        <target state="translated">Register a release</target>
+      </trans-unit>
+      <trans-unit id="control.docs.connect_label" datatype="html">
+        <source>اتصال به صفحه</source>
+        <target state="translated">Add to a page</target>
+      </trans-unit>
+      <trans-unit id="control.docs.example_request" datatype="html">
+        <source>فراخوانی سرویس</source>
+        <target state="translated">Call a service</target>
+      </trans-unit>
+      <trans-unit id="control.docs.example_element" datatype="html">
+        <source>تعریف ویجت</source>
+        <target state="translated">Define a widget</target>
+      </trans-unit>
+      <trans-unit id="control.docs.request_hint" datatype="html">
+        <source>در ویجت حساب‌ها، میزبان پورتال فهرست حساب‌ها و موجودی آن‌ها را از سرویس بانکی دمو می‌گیرد.</source>
+        <target state="translated">In the accounts widget, the portal host requests the accounts and their balances from the demo banking service.</target>
+      </trans-unit>
+      <trans-unit id="control.docs.element_hint" datatype="html">
+        <source>شناسهٔ نسخه را به نام تگ وصل کنید تا پورتال بتواند ویجت را نمایش دهد.</source>
+        <target state="translated">Map the release ID to its element tag so the portal can display the widget.</target>
+      </trans-unit>
+      <trans-unit id="control.docs.reference_menu" datatype="html">
+        <source>فهرست مرجع API</source>
+        <target state="translated">API reference navigation</target>
+      </trans-unit>
+      <trans-unit id="control.docs.reference_responses" datatype="html">
+        <source>پاسخ‌ها</source>
+        <target state="translated">Responses</target>
+      </trans-unit>
+      <trans-unit id="control.docs.reference_response_samples" datatype="html">
+        <source>نمونهٔ پاسخ</source>
+        <target state="translated">Response samples</target>
+      </trans-unit>
+      <trans-unit id="control.docs.reference_request_samples" datatype="html">
+        <source>نمونهٔ درخواست</source>
+        <target state="translated">Request samples</target>
+      </trans-unit>
+      <trans-unit id="control.docs.reference_no_results" datatype="html">
+        <source>نتیجه‌ای پیدا نشد</source>
+        <target state="translated">No results found</target>
+      </trans-unit>
+      <trans-unit id="control.docs.step_build" datatype="html">
+        <source>ویجت را به یک فایل جاوااسکریپت مستقل بیلد کنید.</source>
+        <target state="translated">Build the widget as a standalone JavaScript file.</target>
+      </trans-unit>
+      <trans-unit id="control.docs.step_register" datatype="html">
+        <source>فایل بیلد را در ریلیز ویجت آپلود و نسخه را فعال کنید.</source>
+        <target state="translated">Upload the build to the widget release registry and activate the version.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

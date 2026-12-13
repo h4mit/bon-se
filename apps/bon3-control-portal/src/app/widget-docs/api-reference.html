@@ -1,0 +1,16 @@
+@if (state() !== 'failed') {
+<iframe
+   #frame
+   src="/widget-reference/frame.html"
+   [title]="i18n.t('control.docs.reference_title')"
+   [class.pending]="state() === 'loading'"
+   (load)="mount(frame)"
+></iframe>
+} @if (state() === 'loading') {
+<p role="status">{{ i18n.t('admin.action.loading') }}</p>
+} @else if (state() === 'failed') {
+<p role="alert">{{ i18n.t('control.docs.reference_error') }}</p>
+<button type="button" class="btn-secondary" (click)="retry()">
+   {{ i18n.t('control.audit.retry') }}
+</button>
+}

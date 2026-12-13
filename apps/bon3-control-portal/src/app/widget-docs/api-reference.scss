@@ -1,0 +1,25 @@
+:host {
+   display: block;
+   min-inline-size: 0;
+}
+iframe {
+   display: block;
+   inline-size: 100%;
+   max-inline-size: 90rem;
+   block-size: clamp(20rem, 72dvh, 60rem);
+   margin-inline: auto;
+   border: 1px solid var(--b3-border);
+   border-radius: 0.875rem;
+   background: var(--b3-surface);
+}
+iframe.pending {
+   visibility: hidden;
+   block-size: 1px;
+}
+p {
+   margin-block: 0.75rem;
+   color: var(--b3-muted);
+}
+button {
+   min-block-size: 44px;
+}

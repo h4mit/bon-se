@@ -1,0 +1,32 @@
+<section class="samples" aria-labelledby="samples-title">
+   <h2 id="samples-title">{{ i18n.t('control.docs.samples_title') }}</h2>
+   <div class="options" role="group" aria-labelledby="samples-title">
+      @for (example of options; track example.label) {
+      <button
+         type="button"
+         [attr.aria-pressed]="current() === example"
+         (click)="select(example)"
+      >
+         {{ i18n.t(example.label) }}
+      </button>
+      }
+   </div>
+   <p class="hint">{{ i18n.t(current().hint) }}</p>
+   <div class="editor">
+      <div class="toolbar">
+         <code dir="ltr">{{ current().filename }}</code>
+         <button type="button" (click)="copy(snippet)">
+            {{ i18n.t('control.docs.copy_code') }}
+         </button>
+      </div>
+      <pre
+         #snippet
+         dir="ltr"
+         tabindex="0"
+         [attr.aria-label]="i18n.t(current().label)"
+      ><code>@for (token of tokens(); track $index) {<span [class]="token.kind">{{ token.text }}</span>}</code></pre>
+   </div>
+   <p class="feedback" role="status">
+      {{ copyMessage() ? i18n.t(copyMessage()) : '' }}
+   </p>
+</section>

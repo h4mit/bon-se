@@ -1,0 +1,110 @@
+:host {
+   display: block;
+   min-inline-size: 0;
+}
+.samples {
+   padding: clamp(1.15rem, 2.5cqi, 1.65rem);
+   border: 1px solid var(--b3-border);
+   border-radius: 1rem;
+   background: var(--b3-surface);
+}
+h2 {
+   margin: 0;
+   font-size: 1.2rem;
+}
+.options {
+   display: inline-flex;
+   flex-wrap: wrap;
+   margin-block-start: 1rem;
+   gap: 0.25rem;
+   padding: 0.2rem;
+   border-radius: 0.7rem;
+   background: color-mix(in srgb, var(--b3-border) 32%, var(--b3-surface));
+}
+.options button {
+   min-block-size: 2.5rem;
+   padding-inline: 0.85rem;
+   border: 1px solid transparent;
+   border-radius: 0.5rem;
+   background: transparent;
+   color: var(--b3-muted);
+   font-weight: 600;
+}
+.options button[aria-pressed='true'] {
+   background: var(--b3-surface);
+   border-color: var(--b3-border);
+   color: var(--b3-info);
+}
+.options button:hover {
+   color: var(--b3-info);
+}
+.hint {
+   margin-block: 0.85rem 1rem;
+   color: var(--b3-muted);
+   line-height: 1.85;
+}
+.editor {
+   overflow: hidden;
+   border-radius: 0.8rem;
+   background: #10243b;
+   color: #e6f2ff;
+}
+.toolbar {
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 0.5rem;
+   padding: 0.35rem 0.9rem;
+   border-block-end: 1px solid #3a5066;
+   background: #1d344c;
+}
+.toolbar code {
+   font-size: 0.83rem;
+}
+.toolbar button {
+   min-block-size: 2.5rem;
+   padding-inline: 0.65rem;
+   border: 0;
+   background: transparent;
+   color: #c8e2ff;
+   font-weight: 650;
+}
+.toolbar button:hover {
+   background: #324c67;
+}
+button {
+   cursor: pointer;
+   font: inherit;
+}
+button:hover {
+   transform: none;
+}
+pre {
+   margin: 0;
+   overflow: auto;
+   padding: 1rem;
+   text-align: left;
+   line-height: 1.75;
+   font-size: 0.87rem;
+   tab-size: 2;
+}
+code {
+   font-family: ui-monospace, 'DejaVu Sans Mono', monospace;
+}
+.quoted {
+   color: #a8edc4;
+}
+.syntax {
+   color: #a4caff;
+}
+:where(button, pre):focus-visible {
+   outline: 3px solid var(--b3-focus);
+   outline-offset: -3px;
+}
+.feedback {
+   margin: 0;
+   color: var(--b3-muted);
+}
+.feedback:not(:empty) {
+   margin-block-start: 0.5rem;
+}

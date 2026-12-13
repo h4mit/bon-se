@@ -1,0 +1,117 @@
+html {
+   scroll-behavior: auto;
+}
+body {
+   min-width: 0;
+   margin: 0;
+   color: #172f4c;
+   background: #fff;
+}
+* {
+   box-sizing: border-box;
+}
+[lang='fa'] .redoc-wrap {
+   flex-direction: row-reverse;
+}
+[lang='fa'] .menu-content,
+[lang='fa'] .api-content {
+   direction: rtl;
+   text-align: start;
+}
+.menu-content {
+   border-inline-end: 1px solid #d6e0ec;
+}
+.menu-content img {
+   display: block;
+   max-height: 44px;
+   margin: 16px auto;
+}
+#reference [role='search'] {
+   position: relative;
+}
+#reference .search-input {
+   min-height: 44px;
+   padding-inline: 12px 27px;
+   border: 1px solid #9daec4;
+   border-radius: 7px;
+   color: #172f4c;
+   background: #fff;
+}
+[lang='en'] #reference .search-input {
+   padding-inline: 27px 12px;
+}
+#reference .search-icon {
+   top: 18px;
+   left: 26px;
+}
+#reference .menu-content .operation-type {
+   flex: 0 0 2.6rem;
+   width: 2.6rem;
+   height: 18px;
+   margin: 2px 0 0;
+   margin-inline-end: 6px;
+   font-size: 9px;
+   line-height: 18px;
+}
+.api-content button:has(> .http-verb),
+.api-content button:has(> .http-verb) + div {
+   direction: ltr;
+   text-align: left;
+}
+.api-content {
+   min-width: 0;
+   overflow-wrap: anywhere;
+}
+.api-content pre,
+.api-content table,
+.api-content [role='tablist'],
+.api-content .http-verb,
+.api-content .token,
+.api-content code {
+   direction: ltr;
+   text-align: left;
+   unicode-bidi: isolate;
+}
+.api-content pre {
+   max-width: 100%;
+   overflow: auto;
+}
+.api-content table,
+.api-content button {
+   max-width: 100%;
+}
+.api-content button {
+   white-space: normal;
+   overflow-wrap: anywhere;
+}
+[lang='en'] .api-info h1 {
+   font-family: Inter, system-ui, sans-serif;
+}
+.api-content [data-role='redoc-description'] p {
+   line-height: 1.8;
+}
+#reference :is(h1, h2, h3, h4, h5, h6) > a[href^='#']:empty {
+   margin-left: 0;
+   margin-inline-start: -20px;
+}
+#reference
+   :is(h1, h2, h3, h4, h5, h6)
+   > a[href^='#']:empty:focus-visible::before {
+   visibility: visible;
+}
+#reference :focus-visible {
+   outline: 2px solid #205eb3;
+   outline-offset: -2px;
+}
+@media (max-width: 42rem) {
+   #reference .redoc-wrap > [role='button'] {
+      bottom: 14px;
+      right: 12px;
+      width: 44px;
+      height: 44px;
+      padding: 12px;
+   }
+   .api-content [data-section-id] {
+      scroll-margin-block-start: 8px;
+   }
+}

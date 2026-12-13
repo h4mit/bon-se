@@ -1,1 +1,71 @@
-<div id="widget-redoc"></div>
+<article class="guide" aria-labelledby="docs-title">
+   <header class="masthead">
+      <span class="book"><mcp-shell-icon name="docs" /></span>
+      <div class="heading">
+         <h1 id="docs-title">{{ i18n.t('control.docs.title') }}</h1>
+         <p>{{ i18n.t('control.docs.intro') }}</p>
+      </div>
+      <a
+         class="download"
+         href="/widget-api.json"
+         download="bon3-widget-api.json"
+      >
+         {{ i18n.t('control.docs.download') }}
+      </a>
+   </header>
+   <nav class="sections" [attr.aria-label]="i18n.t('control.nav.widget_docs')">
+      <a
+         [routerLink]="[]"
+         fragment="guide"
+         queryParamsHandling="preserve"
+         [attr.aria-current]="reference() ? null : 'page'"
+         >{{ i18n.t('control.docs.guide_tab') }}</a
+      >
+      <a
+         [routerLink]="[]"
+         fragment="reference"
+         queryParamsHandling="preserve"
+         [attr.aria-current]="reference() ? 'page' : null"
+         >{{ i18n.t('control.docs.reference_tab') }}</a
+      >
+   </nav>
+   @if (reference()) {
+   <mcp-api-reference />
+   } @else {
+   <div class="reading-grid">
+      <section class="steps" aria-labelledby="steps-title">
+         <h2 id="steps-title">{{ i18n.t('control.docs.steps_title') }}</h2>
+         <ol>
+            <li>
+               <h3>{{ i18n.t('control.docs.build_label') }}</h3>
+               <p>{{ i18n.t('control.docs.step_build') }}</p>
+            </li>
+            <li>
+               <h3>{{ i18n.t('control.docs.release_label') }}</h3>
+               <p>{{ i18n.t('control.docs.step_register') }}</p>
+            </li>
+            <li>
+               <h3>{{ i18n.t('control.docs.connect_label') }}</h3>
+               <p>{{ i18n.t('control.docs.publish_page_help') }}</p>
+            </li>
+         </ol>
+         @if (canPublish() || canSeeRegistry()) {
+         <div class="tools">
+            @if (canPublish()) {
+            <a routerLink="/services/releases"
+               ><mcp-shell-icon name="releases" />{{
+               i18n.t('control.nav.widget_releases') }}</a
+            >
+            } @if (canSeeRegistry()) {
+            <a routerLink="/services/registry"
+               ><mcp-shell-icon name="registry" />{{
+               i18n.t('control.nav.service_registry') }}</a
+            >
+            }
+         </div>
+         }
+      </section>
+      <mcp-widget-examples />
+   </div>
+   }
+</article>
