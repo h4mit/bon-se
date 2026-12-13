@@ -1,0 +1,107 @@
+table {
+   border-collapse: separate;
+   border-spacing: 0;
+   width: 100%;
+   text-align: start;
+}
+th,
+td {
+   text-align: start;
+   padding: 0.55rem clamp(0.8rem, 2.2vw, 1.65rem);
+}
+thead th {
+   font-size: 0.85rem;
+   color: var(--muted);
+   background: #eaf0f6;
+   padding-block: 0.9rem;
+}
+thead th:first-child {
+   border-start-start-radius: 1rem;
+}
+thead th:last-child {
+   border-start-end-radius: 1rem;
+}
+tbody :is(th, td) {
+   border-block-start: 1px solid var(--rule);
+}
+tbody tr:hover {
+   background: #f7faff;
+}
+.open {
+   display: grid;
+   align-content: center;
+   min-height: 48px;
+   color: var(--ink);
+   text-decoration: none;
+}
+.open code {
+   justify-self: start;
+   color: var(--muted);
+   font-size: 0.77rem;
+}
+.open:hover span,
+.back:hover,
+.launch a:hover {
+   text-decoration: underline;
+}
+.mobile-portals {
+   display: none;
+}
+.tenants {
+   color: var(--muted);
+   font-size: 0.88rem;
+}
+.launch a {
+   gap: 0.5rem;
+   min-height: 44px;
+   font-weight: 700;
+   text-decoration: none;
+}
+.tech {
+   display: inline-block;
+   width: fit-content;
+   padding: 0.15rem 0.65rem;
+   border-radius: 0.45rem;
+   background: #edf0f5;
+   color: #394b61;
+   font:
+      600 0.8rem/1.6 system-ui,
+      sans-serif;
+   white-space: nowrap;
+}
+.tech[data-tech='Angular'] {
+   background: #fbe8ef;
+   color: #8f214f;
+}
+.tech[data-tech='React'] {
+   background: #e3f3fb;
+   color: #125478;
+}
+.tech[data-tech='Vue'] {
+   background: #e1f4eb;
+   color: #165e44;
+}
+
+@media (max-width: 38rem) {
+   .launch {
+      display: none;
+   }
+   th,
+   td {
+      padding-inline: 0.7rem;
+   }
+}
+@media (max-width: 30rem) {
+   .tenants {
+      display: none;
+   }
+   .mobile-portals {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--muted);
+   }
+   thead th:nth-child(2) {
+      border-start-end-radius: 1rem;
+   }
+}

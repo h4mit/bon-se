@@ -3,11 +3,13 @@
    "private": true,
    "type": "module",
    "scripts": {
+      "dev": "node preview/server.mjs",
+      "build:widget": "node demo/build-one.mjs",
       "build": "cd .. && pnpm exec nx build portal-shell --configuration=production --output-path=dist/bon3-bank/shell && node widgets/demo/build.mjs",
       "start": "node demo/server.mjs",
       "start:registry-mocks": "node ../mocks/start-registry.mjs",
-      "test": "node --test ../mocks/test/*.test.mjs auth/fields.test.mjs demo/manage/registry.test.mjs",
-      "test:e2e": "node --test demo/bank.e2e.mjs demo/portals.e2e.mjs",
+      "test": "node --test ../mocks/test/*.test.mjs auth/fields.test.mjs demo/manage/registry.test.mjs preview/*.test.mjs",
+      "test:e2e": "node --test demo/bank.e2e.mjs demo/portals.e2e.mjs preview/preview.e2e.mjs",
       "build:managed-auth": "node auth/build-portal-release.mjs",
       "provision:registry": "node demo/manage/registry.mjs",
       "provision:managed": "node demo/manage/provision.mjs"
