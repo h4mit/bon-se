@@ -123,6 +123,10 @@ export async function revealWidgets(page) {
 export async function expectDismissibleSuccessToast(page) {
    const toast = page.locator('lib-toast bon3-alert[variant="success"]').last();
    await expect(toast).toBeVisible();
+   const foreground = await page
+      .locator('body')
+      .evaluate(body => getComputedStyle(body).color);
+   await expect(toast).toHaveCSS('color', foreground);
    const frame = await page.locator('mb-app-root').boundingBox();
    const box = await toast.boundingBox();
    expect(box.x - frame.x).toBeGreaterThanOrEqual(15);

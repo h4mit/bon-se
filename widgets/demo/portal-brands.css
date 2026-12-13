@@ -8,7 +8,9 @@ html:is([data-bank-demo='bon3-neo'], [data-bank-demo='bon3-onyx']) body {
    --color-primary: var(--bank-primary);
    --b3-primary: var(--bank-primary);
    --b3-surface: var(--bank-paper);
-   --b3-fg: var(--bank-ink);
+   --b3-text: var(--bank-ink);
+   --b3-success: var(--bank-positive);
+   --b3-danger: var(--bank-error);
    --b3-border: var(--bank-line);
    --b3-muted: var(--bank-muted);
    --bank-soft: color-mix(in srgb, var(--bank-primary) 9%, var(--bank-paper));
@@ -25,6 +27,9 @@ html[data-bank-demo='bon3-neo'] body {
 }
 html[data-bank-demo='bon3-onyx'] body {
    color-scheme: dark;
+   --b3-info: #a0cafe;
+   --b3-warning: var(--bank-accent);
+   --b3-focus: var(--bank-accent);
    --bank-action-ink: #1c1911;
    --bank-positive: #addec1;
    --bank-error: #ffabac;
