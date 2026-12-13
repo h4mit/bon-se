@@ -1,3 +1,4 @@
+import { registryPreviewPath } from './registry-preview-path';
 import type { AdminService, AdminServiceInput } from '@bon3/control-contracts';
 import type { MicroserviceTarget } from '../../service-registry/repository/types/service-registry.repository.types';
 import type { MicroserviceEntity } from '../../service-registry/schema/index';
@@ -8,7 +9,7 @@ export function toAdminService(
    contract: ServiceContractEntity,
    target: MicroserviceEntity | null | undefined
 ): AdminService {
-   return {
+   const service: AdminService = {
       key: contract.serviceKey,
       microserviceKey: contract.microserviceKey,
       url: target?.url ?? '',
@@ -22,6 +23,8 @@ export function toAdminService(
       status: contract.status,
       refreshesSession: contract.refreshesSession === true
    };
+   const previewPath = registryPreviewPath(service);
+   return previewPath ? { ...service, previewPath } : service;
 }
 
 export function targetOf(input: {

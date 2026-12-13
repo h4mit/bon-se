@@ -12,8 +12,8 @@ export const serviceRoutes: Route[] = [
       path: 'registry',
       canActivate: [controlPermissionGuard('admin.manage')],
       loadComponent: () =>
-         import('./services-registry/components/services-registry/services-registry').then(
-            m => m.ServicesRegistry
+         import('./services-registry/components/registry-preview/registry-page').then(
+            m => m.RegistryPage
          )
    },
    {

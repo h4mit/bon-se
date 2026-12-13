@@ -7,6 +7,7 @@ import { WidgetsModule } from '../widgets/widgets.module';
 import { OperationsAdminController } from './controller/operations.admin.controller';
 import { ServicesAdminController } from './controller/services.admin.controller';
 import { WidgetDeploymentAdminController } from './controller/widget-deployment.admin.controller';
+import { RegistryPreviewService } from './service/registry-preview.service';
 import { ServicesAdminService } from './service/services-admin.service';
 import { SharedModule } from '../shared/shared.module';
 
@@ -24,6 +25,6 @@ import { SharedModule } from '../shared/shared.module';
       ServicesAdminController,
       WidgetDeploymentAdminController
    ],
-   providers: [Logger, ServicesAdminService]
+   providers: [Logger, RegistryPreviewService, ServicesAdminService]
 })
 export class AdministrationModule {}

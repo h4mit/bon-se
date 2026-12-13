@@ -1,0 +1,76 @@
+@if (selected(); as service) {
+<section class="preview" aria-labelledby="service-preview-title">
+   <header>
+      <h2 id="service-preview-title">
+         {{ i18n.t('control.services.preview.title') }}
+      </h2>
+      <p>{{ i18n.t('control.services.preview.hint') }}</p>
+   </header>
+   <div class="request">
+      <label>
+         <span>{{ i18n.t('control.services.preview.service') }}</span>
+         <select #choice [value]="key()" (change)="select(choice.value)">
+            @for (item of options(); track item.key) {
+            <option [value]="item.key" [selected]="item.key === key()">
+               {{ label(item) }}
+            </option>
+            }
+         </select>
+      </label>
+      <code dir="ltr"><strong>GET</strong> {{ service.previewPath }}</code>
+      <button
+         type="button"
+         class="btn-primary"
+         (click)="run()"
+         [disabled]="service.status !== 'active' || state()?.pending"
+      >
+         {{ i18n.t(state()?.pending ? 'control.services.preview.running' :
+         'control.services.preview.run') }}
+      </button>
+   </div>
+   @if ((locale() === 'en' ? service.descriptionEn : service.descriptionFa); as
+   description) {
+   <p class="description">{{ description }}</p>
+   } @if (service.status !== 'active') {
+   <p role="status" class="description">
+      {{ i18n.t('control.services.preview.paused') }}
+   </p>
+   }
+   <div class="feedback" role="status" aria-live="polite">
+      @if (state()?.pending) { {{ i18n.t('control.services.preview.running') }}
+      } @else if (state()?.reply; as result) {
+      <strong class="success"
+         >{{ i18n.t('control.services.preview.received') }}</strong
+      >
+      <bdi dir="ltr">HTTP {{ result.status }}</bdi>
+      <span
+         >{{ i18n.t('control.services.preview.latency', { ms:
+         result.elapsedMs.toLocaleString(locale()) }) }}</span
+      >
+      @if (summary(); as sample) {
+      <span
+         >{{ i18n.t('control.services.preview.count', { count: sample.count })
+         }}</span
+      >
+      } }
+   </div>
+   @if (state()?.error; as error) {
+   <p class="error" role="alert">{{ error }}</p>
+   } @if (state()?.reply; as result) { @if (summary(); as sample) { @if
+   (sample.rows.length) {
+   <dl>
+      @for (row of sample.rows; track $index) {
+      <div>
+         <dt>{{ row.label }}</dt>
+         <dd><bdi>{{ row.value }}</bdi></dd>
+      </div>
+      }
+   </dl>
+   } }
+   <details>
+      <summary>{{ i18n.t('control.services.preview.json') }}</summary>
+      <pre tabindex="0" dir="ltr">{{ result.data | json }}</pre>
+   </details>
+   }
+</section>
+}

@@ -4,6 +4,7 @@ import { map, Observable } from 'rxjs';
 import type {
    AdminService,
    AdminServiceInput,
+   AdminServicePreview,
    AdminServiceUpdate,
    ServiceWritableStatus
 } from '@bon3/control-contracts';
@@ -24,6 +25,15 @@ export class AdminServicesService {
             { withCredentials: true }
          )
          .pipe(map(unwrapEnvelope));
+   }
+
+   preview(key: string): Observable<AdminServicePreview> {
+      return this.http
+         .get<AdminServicePreview | ApiEnvelope<AdminServicePreview>>(
+            `${this.path(key)}/preview`,
+            { withCredentials: true }
+         )
+         .pipe(map(reply => ('elapsedMs' in reply ? reply : reply.data)));
    }
 
    create(input: AdminServiceInput): Observable<AdminService> {

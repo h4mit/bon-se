@@ -700,5 +700,22 @@
    "control.theme.step.800": "High-contrast text and headings, including receipts.",
    "control.theme.step.900": "Darkest shade for text on a light tint from the same palette.",
    "control.nav.primary": "Primary navigation",
-   "control.portals.name_unavailable": "This portal identifier is unavailable. Choose another."
+   "control.portals.name_unavailable": "This portal identifier is unavailable. Choose another.",
+   "control.services.preview.title": "Test banking services",
+   "control.services.preview.hint": "Choose a service to see its live response for a sample customer.",
+   "control.services.preview.service": "Sample service",
+   "control.services.preview.run": "Run request",
+   "control.services.preview.running": "Waiting for response…",
+   "control.services.preview.received": "Response received",
+   "control.services.preview.latency": ":ms: ms",
+   "control.services.preview.count": ":count: records",
+   "control.services.preview.json": "View JSON response",
+   "control.services.preview.paused": "Activate this service in the registry to run a request.",
+   "control.services.preview.unavailable": "The service did not respond. Check the connection and try again.",
+   "control.services.preview.points": "points",
+   "control.services.preview.travel": "Next trip",
+   "control.services.preview.reserve": "Rainy-day fund",
+   "control.services.preview.lounge": "Airport lounge",
+   "control.services.preview.concierge": "Private concierge",
+   "control.services.preview.dining": "Dining"
 }

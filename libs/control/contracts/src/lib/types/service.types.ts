@@ -17,6 +17,7 @@ export interface AdminService {
    url: string;
    port?: number;
    methods: string[];
+   previewPath?: string;
    labelFa: string;
    labelEn: string;
    descriptionFa: string;
@@ -25,6 +26,12 @@ export interface AdminService {
    status: ServiceContractStatus;
    /** Successful changes through it reissue the user's access token. */
    refreshesSession: boolean;
+}
+
+export interface AdminServicePreview {
+   status: number;
+   elapsedMs: number;
+   data: Record<string, unknown>;
 }
 
 export interface AdminServiceInput {

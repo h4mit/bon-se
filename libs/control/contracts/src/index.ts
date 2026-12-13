@@ -39,10 +39,12 @@ export type {
 
 // --- SERVICES ---
 export * from './lib/services/service.types';
+export { default as REGISTRY_DEMO_SERVICES } from './lib/registry-demo-services.json';
 export type {
    ServiceMethod,
    ServiceWritableStatus,
    AdminService,
+   AdminServicePreview,
    AdminServiceInput,
    AdminServiceUpdate
 } from './lib/types/service.types';

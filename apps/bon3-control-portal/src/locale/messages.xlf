@@ -6914,6 +6914,125 @@
           <context context-type="linenumber">72</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="control.services.preview.title" datatype="html">
+        <source>آزمایش سرویس‌های بانکی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-registry.ts</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.services.preview.hint" datatype="html">
+        <source>یک سرویس را انتخاب کنید تا پاسخ آن را برای یک مشتری نمونه ببینید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-registry.ts</context>
+          <context context-type="linenumber">3</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.services.preview.service" datatype="html">
+        <source>سرویس نمونه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-registry.ts</context>
+          <context context-type="linenumber">4</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.services.preview.run" datatype="html">
+        <source>اجرای درخواست</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-registry.ts</context>
+          <context context-type="linenumber">5</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.services.preview.running" datatype="html">
+        <source>در حال دریافت پاسخ…</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-registry.ts</context>
+          <context context-type="linenumber">6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.services.preview.received" datatype="html">
+        <source>پاسخ دریافت شد</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-registry.ts</context>
+          <context context-type="linenumber">7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.services.preview.latency" datatype="html">
+        <source>:ms: میلی‌ثانیه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-registry.ts</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.services.preview.count" datatype="html">
+        <source>:count: رکورد</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-registry.ts</context>
+          <context context-type="linenumber">9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.services.preview.json" datatype="html">
+        <source>نمایش پاسخ JSON</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-registry.ts</context>
+          <context context-type="linenumber">10</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.services.preview.paused" datatype="html">
+        <source>برای اجرای درخواست، سرویس را در رجیستری فعال کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-registry.ts</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.services.preview.unavailable" datatype="html">
+        <source>سرویس پاسخ نداد. اتصال را بررسی و دوباره امتحان کنید.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-registry.ts</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.services.preview.points" datatype="html">
+        <source>امتیاز</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-registry.ts</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.services.preview.travel" datatype="html">
+        <source>سفر بعدی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-registry.ts</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.services.preview.reserve" datatype="html">
+        <source>ذخیرهٔ روز مبادا</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-registry.ts</context>
+          <context context-type="linenumber">15</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.services.preview.lounge" datatype="html">
+        <source>سالن اختصاصی فرودگاه</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-registry.ts</context>
+          <context context-type="linenumber">16</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.services.preview.concierge" datatype="html">
+        <source>کنسیرژ شخصی</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-registry.ts</context>
+          <context context-type="linenumber">17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="control.services.preview.dining" datatype="html">
+        <source>تجربهٔ رستوران</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/platform/core/src/lib/i18n/constants/messages-control-registry.ts</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
+      </trans-unit>
     </body>
   </file>
 </xliff>

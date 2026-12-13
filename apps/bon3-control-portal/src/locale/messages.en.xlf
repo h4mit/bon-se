@@ -1182,6 +1182,74 @@
         <source>این شناسهٔ پورتال در دسترس نیست. شناسهٔ دیگری وارد کنید.</source>
         <target state="translated">This portal identifier is unavailable. Choose another.</target>
       </trans-unit>
+      <trans-unit id="control.services.preview.title" datatype="html">
+        <source>آزمایش سرویس‌های بانکی</source>
+        <target state="translated">Test banking services</target>
+      </trans-unit>
+      <trans-unit id="control.services.preview.hint" datatype="html">
+        <source>یک سرویس را انتخاب کنید تا پاسخ آن را برای یک مشتری نمونه ببینید.</source>
+        <target state="translated">Choose a service to see its live response for a sample customer.</target>
+      </trans-unit>
+      <trans-unit id="control.services.preview.service" datatype="html">
+        <source>سرویس نمونه</source>
+        <target state="translated">Sample service</target>
+      </trans-unit>
+      <trans-unit id="control.services.preview.run" datatype="html">
+        <source>اجرای درخواست</source>
+        <target state="translated">Run request</target>
+      </trans-unit>
+      <trans-unit id="control.services.preview.running" datatype="html">
+        <source>در حال دریافت پاسخ…</source>
+        <target state="translated">Waiting for response…</target>
+      </trans-unit>
+      <trans-unit id="control.services.preview.received" datatype="html">
+        <source>پاسخ دریافت شد</source>
+        <target state="translated">Response received</target>
+      </trans-unit>
+      <trans-unit id="control.services.preview.latency" datatype="html">
+        <source>:ms: میلی‌ثانیه</source>
+        <target state="translated">:ms: ms</target>
+      </trans-unit>
+      <trans-unit id="control.services.preview.count" datatype="html">
+        <source>:count: رکورد</source>
+        <target state="translated">:count: records</target>
+      </trans-unit>
+      <trans-unit id="control.services.preview.json" datatype="html">
+        <source>نمایش پاسخ JSON</source>
+        <target state="translated">View JSON response</target>
+      </trans-unit>
+      <trans-unit id="control.services.preview.paused" datatype="html">
+        <source>برای اجرای درخواست، سرویس را در رجیستری فعال کنید.</source>
+        <target state="translated">Activate this service in the registry to run a request.</target>
+      </trans-unit>
+      <trans-unit id="control.services.preview.unavailable" datatype="html">
+        <source>سرویس پاسخ نداد. اتصال را بررسی و دوباره امتحان کنید.</source>
+        <target state="translated">The service did not respond. Check the connection and try again.</target>
+      </trans-unit>
+      <trans-unit id="control.services.preview.points" datatype="html">
+        <source>امتیاز</source>
+        <target state="translated">points</target>
+      </trans-unit>
+      <trans-unit id="control.services.preview.travel" datatype="html">
+        <source>سفر بعدی</source>
+        <target state="translated">Next trip</target>
+      </trans-unit>
+      <trans-unit id="control.services.preview.reserve" datatype="html">
+        <source>ذخیرهٔ روز مبادا</source>
+        <target state="translated">Rainy-day fund</target>
+      </trans-unit>
+      <trans-unit id="control.services.preview.lounge" datatype="html">
+        <source>سالن اختصاصی فرودگاه</source>
+        <target state="translated">Airport lounge</target>
+      </trans-unit>
+      <trans-unit id="control.services.preview.concierge" datatype="html">
+        <source>کنسیرژ شخصی</source>
+        <target state="translated">Private concierge</target>
+      </trans-unit>
+      <trans-unit id="control.services.preview.dining" datatype="html">
+        <source>تجربهٔ رستوران</source>
+        <target state="translated">Dining</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

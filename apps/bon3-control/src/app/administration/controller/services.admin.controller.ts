@@ -3,13 +3,17 @@ import {
    Controller,
    Delete,
    Get,
+   Header,
    Param,
    Patch,
    Post,
    Put
 } from '@nestjs/common';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { AdminService } from '@bon3/control-contracts';
+import type {
+   AdminService,
+   AdminServicePreview
+} from '@bon3/control-contracts';
 import { Permissions } from '../../auth/access/decorator/permissions.decorator';
 import {
    CreateServiceDto,
@@ -17,13 +21,17 @@ import {
    ServiceWidgetsDto,
    UpdateServiceDto
 } from '../dto/services.dto';
+import { RegistryPreviewService } from '../service/registry-preview.service';
 import { ServicesAdminService } from '../service/services-admin.service';
 
 @ApiTags('Admin / Services')
 @ApiCookieAuth('b3_access')
 @Controller('admin/services')
 export class ServicesAdminController {
-   constructor(private readonly services: ServicesAdminService) {}
+   constructor(
+      private readonly services: ServicesAdminService,
+      private readonly previews: RegistryPreviewService
+   ) {}
 
    @Permissions('admin.manage')
    @Get()
@@ -37,6 +45,16 @@ export class ServicesAdminController {
    @ApiOperation({ summary: 'جزئیات یک سرویس' })
    get(@Param('key') key: string): Promise<AdminService> {
       return this.services.get(key);
+   }
+
+   @Permissions('admin.manage')
+   @Get(':key/preview')
+   @Header('Cache-Control', 'no-store')
+   @ApiOperation({
+      summary: 'اجرای درخواست نمونهٔ خواندنی روی سرویس دموی ثبت‌شده'
+   })
+   preview(@Param('key') key: string): Promise<AdminServicePreview> {
+      return this.previews.run(key);
    }
 
    @Permissions('admin.manage')
